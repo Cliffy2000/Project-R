@@ -96,6 +96,7 @@ namespace AdvDeck.Presentation
             App.Query(className: "pill").ForEach(Pill.Attach);
             foreach (var col in new[] { root.Q("topbarLeft"), _topbarRight, root.Q("hudLeft"), _hudRight })
                 KeepContentWidth(col);
+            WatchHudPanels();
         }
 
         // Interactive wiring (Play mode only).
@@ -129,24 +130,59 @@ namespace AdvDeck.Presentation
             foreach (var child in col.Children()) child.RegisterCallback<GeometryChangedEvent>(_ => Measure());
         }
 
+        void WatchHudPanels()
+        {
+            foreach (var col in new[] { _hud.Q("hudLeft"), _hudRight })
+                foreach (var child in col.Children()) child.RegisterCallback<GeometryChangedEvent>(_ => UpdateHudRows());
+        }
+
         // ---------- Narrow screens (@media max-width: 900px) ----------
 
         void ApplyNarrow()
         {
             bool narrow = App.layout.width <= 900f;
-            if (narrow == App.ClassListContains("narrow") && App.layout.width > 0f) return;
-            App.EnableInClassList("narrow", narrow);
-            // The enemy bar and the hand move onto their own row.
-            if (narrow)
+            if (narrow != App.ClassListContains("narrow") || float.IsNaN(App.layout.width))
             {
-                _enemyBar.BringToFront();
-                Hand.BringToFront();
+                App.EnableInClassList("narrow", narrow);
+                // The enemy bar moves onto its own row.
+                if (narrow) _enemyBar.BringToFront();
+                else _enemyBar.PlaceBehind(_topbarRight);
             }
-            else
+            UpdateHudRows();
+        }
+
+        // Cards keep their full size, so when the stats panel, a full hand and the side panel
+        // don't fit in one row, the hand moves to its own row under the panels (always below
+        // 900 px, as in the prototype). Sized for a full hand so the layout doesn't jump as
+        // cards are played.
+        void UpdateHudRows()
+        {
+            float width = App.layout.width;
+            if (float.IsNaN(width) || width <= 0f) return;
+            bool narrow = App.ClassListContains("narrow");
+            var hs = _hud.resolvedStyle;
+            float cardW = narrow ? 104f : 128f, gap = 12f, colGap = 20f;
+            int cards = Mathf.Max(R.HandSize, Hand.childCount);
+            float handW = cards * cardW + (cards - 1) * gap;
+            var left = _hud.Q("hudLeft");
+            float need = hs.paddingLeft + hs.paddingRight + Natural(left) + Natural(_hudRight) + handW + 2f * colGap;
+            bool wrap = narrow || need > width;
+            if (wrap != _hud.ClassListContains("hud--wrap")) _hud.EnableInClassList("hud--wrap", wrap);
+            bool handLast = _hud.IndexOf(Hand) == _hud.childCount - 1;
+            if (wrap && !handLast) Hand.BringToFront();
+            else if (!wrap && handLast) Hand.PlaceBehind(_hudRight);
+        }
+
+        static float Natural(VisualElement col)
+        {
+            float w = 0f;
+            foreach (var child in col.Children())
             {
-                _enemyBar.PlaceBehind(_topbarRight);
-                Hand.PlaceBehind(_hudRight);
+                var s = child.resolvedStyle;
+                if (s.display == DisplayStyle.None || s.position == Position.Absolute) continue;
+                w += child.layout.width + s.marginLeft + s.marginRight;
             }
+            return float.IsNaN(w) ? 0f : w;
         }
 
         // ---------- Render ----------
@@ -234,6 +270,7 @@ namespace AdvDeck.Presentation
                 });
                 Hand.Add(el);
             }
+            UpdateHudRows();
         }
 
         void RenderOverlay(GameState state, ViewState view)

@@ -27,8 +27,7 @@
 
 /* Side columns never squeeze their panels (CSS grid minmax(auto, 1fr)); see GameUI.KeepContentWidth. */
 .topbar__col > *,
-.hud__col > *,
-.actions > .btn {
+.hud__col > * {
     flex-shrink: 0;
 }
 
@@ -378,8 +377,9 @@
     margin-left: 3px;
 }
 
+/* Play sequence above End round, both full-width pills, so the panel stays narrow. */
 .actions {
-    flex-direction: row;
+    align-items: stretch;
 }
 
 .is-walking .hud__side {
@@ -389,8 +389,7 @@
 /* ---------- Hand and cards ---------- */
 
 .hand {
-    flex-shrink: 1;
-    min-width: 0;
+    flex-shrink: 0;
     flex-direction: row;
     min-height: 180px;
     align-items: flex-end;
@@ -400,8 +399,7 @@
 .card {
     width: 128px;
     height: 180px;
-    flex-shrink: 1;
-    min-width: 74px;
+    flex-shrink: 0;
     margin-left: 12px;
     transition-duration: 0.18s;
     transition-timing-function: ease-out-circ;
@@ -627,7 +625,7 @@
 }
 
 .btn--gap {
-    margin-left: 8px;
+    margin-top: 8px;
 }
 
 /* ---------- Overlay ---------- */
@@ -706,15 +704,24 @@
     margin: 20px 0 0;
 }
 
-.narrow .hud {
+/* When the side panels don't fit beside a full hand, the hand gets its own row below them. */
+.hud--wrap {
     flex-wrap: wrap;
+}
+
+.hud--wrap > .hand {
+    flex: 0 0 100%;
+    justify-content: center;
+    margin: 20px 0 0;
+}
+
+.narrow .hud {
     padding: 24px 16px 16px;
 }
 
-.narrow .hand {
-    flex: 0 0 100%;
+.narrow .hud--wrap > .hand {
+    justify-content: flex-start;
     min-height: 0;
-    margin: 20px 0 0;
     padding-top: 14px;
 }
 
