@@ -45,11 +45,11 @@ namespace AdvDeck.Presentation
         public bool Pressing => _press != null;
 
         // Make a ghost of a hand card at its current spot on screen.
-        public Ghost Lift(VisualElement el, Card card)
+        public Ghost Lift(VisualElement el)
         {
             var r = el.worldBound;
-            var info = el.userData as CardInfo;
-            var ghost = new Ghost { El = CardView.Build(card, info?.Order ?? -1, true), Uid = card.Uid };
+            var info = (CardInfo)el.userData;
+            var ghost = new Ghost { El = CardView.Build(info, true), Uid = info.Uid };
             ghost.El.style.width = r.width;
             ghost.El.style.height = r.height;
             ghost.Move(r.xMin, r.yMin);
@@ -83,7 +83,7 @@ namespace AdvDeck.Presentation
             if (p.Ghost == null)
             {
                 if (Vector2.Distance(pos, p.Start) < T.DragThresholdPx) return;
-                p.Ghost = Lift(p.El, p.Card);
+                p.Ghost = Lift(p.El);
                 _app.AddToClassList("is-dragging");
             }
             p.Ghost.Move(pos.x - p.Off.x, pos.y - p.Off.y);

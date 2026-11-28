@@ -22,6 +22,7 @@ namespace AdvDeck.Presentation
         public int Pending;       // cards in the engine's discard that haven't arrived on screen
         public bool HoldOverlay;
         public bool Walking;      // the party walks to the next enemy
+        public bool Picking = true; // the deck picker is open (start of a run)
     }
 
     public interface IHandlers
@@ -32,6 +33,7 @@ namespace AdvDeck.Presentation
         void OnEndRound();
         void OnContinue();
         void OnRestart();
+        void OnPickDeck(string deckId);
     }
 
     [NoAutoStaticsCleanup] // static readonly easing tables only
@@ -43,7 +45,7 @@ namespace AdvDeck.Presentation
         readonly VisualElement _unitsLayer, _boardLayer, _dragLayer, _overlay;
         readonly VisualElement _topbar, _topbarRight, _enemyBar, _hud, _hudRight;
         readonly Label _waveLabel, _enemyName, _enemyHp, _tokens, _round, _drawCount, _discardCount;
-        readonly VisualElement _enemyFill, _apPips, _settings, _settingsPanel;
+        readonly VisualElement _enemyFill, _apPips, _counters, _settings, _settingsPanel;
         readonly Button _playSeq, _endRound;
         public readonly VisualElement Hand, DiscardPile;
         public Drag Drag { get; private set; }
@@ -72,6 +74,7 @@ namespace AdvDeck.Presentation
             _tokens = root.Q<Label>("tokens");
             _round = root.Q<Label>("round");
             _apPips = root.Q("apPips");
+            _counters = root.Q("counters");
             _drawCount = root.Q<Label>("drawCount");
             _discardCount = root.Q<Label>("discardCount");
             _playSeq = root.Q<Button>("playSeq");
@@ -218,6 +221,27 @@ namespace AdvDeck.Presentation
             int i = 0;
             foreach (var pip in _apPips.Children()) pip.EnableInClassList("is-full", i++ < state.Ap);
 
+            // Deck counters (Heat, Charge, lodged arrows...). Hidden while zero.
+            _counters.Clear();
+            foreach (var c in GameEngine.CounterList(state))
+            {
+                if (c.Value <= 0) continue;
+                var stat = new VisualElement();
+                stat.AddToClassList("stat");
+                stat.AddToClassList("stat__gap");
+                var label = new Label(c.Def.Label.ToUpperInvariant());
+                label.AddToClassList("stat__label");
+                label.AddToClassList("caps");
+                label.AddToClassList("w-600");
+                var value = new Label(c.Value.ToString());
+                value.AddToClassList("stat__value");
+                value.AddToClassList("w-700");
+                stat.Add(label);
+                stat.Add(value);
+                UiFonts.Apply(stat);
+                _counters.Add(stat);
+            }
+
             _drawCount.text = state.DrawPile.Count.ToString();
             _discardCount.text = Math.Max(0, state.Discard.Count - view.Pending).ToString();
 
@@ -250,7 +274,8 @@ namespace AdvDeck.Presentation
             {
                 var card = state.Hand[i];
                 int order = view.Selection.IndexOf(card.Uid);
-                var el = CardView.Build(card, order, false);
+                var info = new CardInfo { Uid = card.Uid, Def = GameEngine.CardDefOf(state, card), Cost = GameEngine.EffectiveCost(state, card), Order = order };
+                var el = CardView.Build(info, false);
                 if (i == 0) el.AddToClassList("card--first");
                 if (order >= 0) el.AddToClassList("is-selected");
                 el.SetEnabled(GameEngine.CanPlay(state, card));
@@ -278,7 +303,8 @@ namespace AdvDeck.Presentation
             var enemy = state.CurrentEnemy;
             var r = state.LastReward;
             string key = "";
-            if (view.HoldOverlay) key = "";
+            if (view.Picking) key = "picker";
+            else if (view.HoldOverlay) key = "";
             else if (state.Phase == Phase.Between || state.Phase == Phase.Won)
                 key = $"reward|{state.Phase}|{enemy.Name}|{r.Base}|{r.UnusedRounds}|{r.Bonus}|{state.Tokens}";
             else if (state.Phase == Phase.Lost)
@@ -297,8 +323,33 @@ namespace AdvDeck.Presentation
 
             var panel = new VisualElement();
             panel.AddToClassList("panel");
-            Button btn;
-            if (state.Phase == Phase.Lost)
+            Button btn = null;
+            if (key == "picker")
+            {
+                panel.AddToClassList("panel--wide");
+                panel.Add(PanelLabel("NEW RUN", "panel__eyebrow", "w-600"));
+                panel.Add(PanelLabel("Choose a deck", "panel__title", "w-700"));
+                var list = new ScrollView(ScrollViewMode.Vertical);
+                list.AddToClassList("deck-list");
+                for (int i = 0; i < Decks.All.Count; i++)
+                {
+                    var d = Decks.All[i];
+                    var opt = new Button(() => _handlers.OnPickDeck(d.Id));
+                    opt.AddToClassList("deck-option");
+                    if (i > 0) opt.AddToClassList("deck-option--gap");
+                    var head = new VisualElement { pickingMode = PickingMode.Ignore };
+                    head.AddToClassList("deck-option__head");
+                    head.Add(PanelLabel(d.Name, "deck-option__name", "w-700"));
+                    head.Add(PanelLabel(d.Pairing, "deck-option__pairing", null));
+                    opt.Add(head);
+                    opt.Add(PanelLabel(d.Description, "deck-option__desc", null));
+                    foreach (var l in opt.Query<Label>().ToList()) l.pickingMode = PickingMode.Ignore;
+                    list.Add(opt);
+                }
+                if (App.layout.height > 0f) list.style.maxHeight = App.layout.height * 0.6f; // max-height: 60vh
+                panel.Add(list);
+            }
+            else if (state.Phase == Phase.Lost)
             {
                 panel.Add(PanelLabel("OUT OF ROUNDS", "panel__eyebrow", "w-600"));
                 panel.Add(PanelLabel($"The {enemy.Name.ToLowerInvariant()} survived", "panel__title", "w-700"));
@@ -320,12 +371,15 @@ namespace AdvDeck.Presentation
                     ? new Button(() => _handlers.OnRestart()) { text = "Play again" }
                     : new Button(() => _handlers.OnContinue()) { text = "Continue" };
             }
-            btn.AddToClassList("btn");
-            btn.AddToClassList("btn--primary");
-            btn.AddToClassList("w-600");
-            btn.AddToClassList("pill");
-            Pill.Attach(btn);
-            panel.Add(btn);
+            if (btn != null)
+            {
+                btn.AddToClassList("btn");
+                btn.AddToClassList("btn--primary");
+                btn.AddToClassList("w-600");
+                btn.AddToClassList("pill");
+                Pill.Attach(btn);
+                panel.Add(btn);
+            }
             int n = 0;
             foreach (var child in panel.Children()) if (n++ > 0) child.AddToClassList("panel__row");
             UiFonts.Apply(panel);

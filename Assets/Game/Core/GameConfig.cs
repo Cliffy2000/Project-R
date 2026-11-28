@@ -20,34 +20,11 @@ namespace AdvDeck.Core
             public const int ActionPoints = 4;
             public const int RoundsPerWave = 3;
             public const int TokensPerUnusedRound = 1;
+            public const int LodgeCap = 8; // most arrows that can be stuck in one enemy
         }
 
-        // ---------- Cards (data.js CARDS) ----------
-        public sealed class CardDef
-        {
-            public string Id;
-            public string Name;
-            public int Cost;
-            public string Text;
-            public Action<PlayContext> Play;
-        }
-
-        public static readonly Dictionary<string, CardDef> Cards = new Dictionary<string, CardDef>
-        {
-            ["strike"] = new CardDef
-            {
-                Id = "strike",
-                Name = "Strike",
-                Cost = 1,
-                Text = "Deal 1 damage.",
-                Play = ctx => ctx.Deal(1),
-            },
-        };
-
-        public static readonly string[] StarterDeck = Repeat("strike", 12);
-
-        // ---------- Waves (data.js WAVES) ----------
-        // Filler cards cap damage at 4 per round, 12 per wave.
+        // ---------- Waves (data.js DEFAULT_WAVES) ----------
+        // Cards live in Core/Cards, decks in Core/Decks. Decks without their own waves use these.
         public sealed class WaveDef
         {
             public string Name;
@@ -56,7 +33,7 @@ namespace AdvDeck.Core
             public bool Boss;
         }
 
-        public static readonly WaveDef[] Waves =
+        public static readonly WaveDef[] DefaultWaves =
         {
             new WaveDef { Name = "Minion", Hp = 8, Reward = 3, Boss = false },
             new WaveDef { Name = "Minion", Hp = 8, Reward = 3, Boss = false },
@@ -70,11 +47,12 @@ namespace AdvDeck.Core
 
             // main.js
             public const float SequenceBeatMs = 100f;  // pause after each card lands in a sequence
-            // Sequence cards fly from their hand slot to a spot near the screen center
-            // (random offset within +/- spread so they don't stack exactly), then drop there.
-            public const float SequenceFlyMs = 220f;
-            public const float SequenceSpreadXPx = 40f;
-            public const float SequenceSpreadYPx = 24f;
+            // Sequence cards fly from their hand slot to a jittered spot around the screen
+            // center (main.js sequenceSpot), then drop there.
+            public const float SequenceFlyMs = 260f;          // board.js FLY_MS
+            public const float SequenceSpreadXPx = 70f;       // main.js SEQUENCE_SPREAD
+            public const float SequenceSpreadYPx = 40f;
+            public const float SequenceCenterYFrac = 0.45f;   // spot center at 45% of the screen height
 
             // board.js
             public const float HoldMs = 550f;          // rest after touchdown before going to the pile
@@ -187,11 +165,5 @@ namespace AdvDeck.Core
             public const float UnitShadowAlpha = 0.38f;
         }
 
-        static string[] Repeat(string id, int n)
-        {
-            var a = new string[n];
-            for (int i = 0; i < n; i++) a[i] = id;
-            return a;
-        }
     }
 }

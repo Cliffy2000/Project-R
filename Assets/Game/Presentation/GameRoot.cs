@@ -34,7 +34,8 @@ namespace AdvDeck.Presentation
         void OnEnable()
         {
             if (fieldCamera == null) return;
-            _state = Application.isPlaying ? GameEngine.CreateGame() : GameEngine.CreateGame(1);
+            _state = Application.isPlaying ? GameEngine.CreateGame() : GameEngine.CreateGame(seed: 1);
+            _view.Picking = Application.isPlaying; // a run starts at the deck picker
             _field = new FieldView(fieldCamera, transform);
             _field.Sync(_state);
             _field.Tick();
@@ -103,14 +104,14 @@ namespace AdvDeck.Presentation
         // ---------- Handlers ----------
 
         Card CardIn(int uid) => _state.Hand.Find(c => c.Uid == uid);
-        int CostOf(int uid) => CardIn(uid).Def.Cost;
+        int CostOf(int uid) => GameEngine.EffectiveCost(_state, CardIn(uid));
 
         // Called by a drag release outside the hand. Returns false to send the card home.
         public bool OnDrop(int uid, Ghost ghost)
         {
             var card = CardIn(uid);
             if (_view.Busy || card == null || !GameEngine.CanPlay(_state, card)) return false;
-            int cost = card.Def.Cost;
+            int cost = GameEngine.EffectiveCost(_state, card);
             if (_state.Ap - _view.LandingCost < cost) return false;
             _view.LandingCost += cost;
             CardView.RemoveOrderBadge(ghost.El); // played on its own, not as part of the queue
@@ -166,7 +167,7 @@ namespace AdvDeck.Presentation
                 // Fly from its hand slot to a spot near the screen center, keeping its order
                 // number, then drop there and play on touchdown. Each card then goes to the
                 // discard pile on its own timer.
-                var ghost = _ui.Drag.Lift(el, card);
+                var ghost = _ui.Drag.Lift(el);
                 yield return FlyToCenter(ghost);
                 yield return _board.Place(ghost, () => UpdateView(GameEngine.PlayCard(_state, uid)));
                 yield return Anim.Wait(T.SequenceBeatMs);
@@ -177,14 +178,14 @@ namespace AdvDeck.Presentation
             UpdateView();
         }
 
+        // A slightly randomized spot around the center of the screen (main.js sequenceSpot).
         IEnumerator FlyToCenter(Ghost ghost)
         {
             var app = _ui.App.layout;
-            var size = ghost.El.layout.size;
-            if (float.IsNaN(size.x) || size.x <= 0f) size = new Vector2(ghost.El.style.width.value.value, ghost.El.style.height.value.value);
-            float tx = app.width / 2f - size.x / 2f + UnityEngine.Random.Range(-T.SequenceSpreadXPx, T.SequenceSpreadXPx);
-            // The card comes to rest Drop.HeightPx below where the flight ends.
-            float ty = app.height / 2f - size.y / 2f - GameConfig.Drop.HeightPx + UnityEngine.Random.Range(-T.SequenceSpreadYPx, T.SequenceSpreadYPx);
+            var size = new Vector2(ghost.El.style.width.value.value, ghost.El.style.height.value.value);
+            float Jitter(float r) => UnityEngine.Random.Range(-r, r);
+            float tx = app.width / 2f - size.x / 2f + Jitter(T.SequenceSpreadXPx);
+            float ty = app.height * T.SequenceCenterYFrac - size.y / 2f + Jitter(T.SequenceSpreadYPx);
             Vector2 from = ghost.Pos;
             yield return Anim.Run(T.SequenceFlyMs, k =>
             {
@@ -212,9 +213,22 @@ namespace AdvDeck.Presentation
             _ui.SetWalking(false);
         }
 
+        public void OnPickDeck(string deckId)
+        {
+            _state = GameEngine.CreateGame(deckId);
+            _view.Picking = false;
+            ResetRun();
+        }
+
+        // Restart opens the deck picker again.
         public void OnRestart()
         {
-            _state = GameEngine.CreateGame();
+            _view.Picking = true;
+            ResetRun();
+        }
+
+        void ResetRun()
+        {
             _view.Selection.Clear();
             _view.LandingCost = 0;
             _board.Reset();
@@ -233,7 +247,7 @@ namespace AdvDeck.Presentation
         {
             _view.Pending = _board.Pending;
             // Hold the reward / loss panel until the board has cleared.
-            _view.HoldOverlay = _view.Busy || _board.Active;
+            _view.HoldOverlay = !_view.Picking && (_view.Busy || _board.Active);
         }
 
         // Drop queued cards that left the hand, and trim the tail if AP no longer covers it.

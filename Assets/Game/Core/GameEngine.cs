@@ -1,5 +1,6 @@
 // Combat rules. Pure state changes, no engine or UI types (engine.js).
 // Actions return a list of events the presentation layer can animate.
+// The card and deck API is documented in CardModel.cs.
 
 using System;
 using System.Collections.Generic;
@@ -14,7 +15,6 @@ namespace AdvDeck.Core
         public readonly int Uid;
         public readonly string Id;
         public Card(int uid, string id) { Uid = uid; Id = id; }
-        public GameConfig.CardDef Def => GameConfig.Cards[Id];
     }
 
     public sealed class Wave
@@ -24,6 +24,7 @@ namespace AdvDeck.Core
         public int MaxHp;
         public int Reward;
         public bool Boss;
+        public Wave Copy() => (Wave)MemberwiseClone();
     }
 
     public sealed class Reward
@@ -34,35 +35,29 @@ namespace AdvDeck.Core
         public int Total;
     }
 
-    public enum GameEventType { Play, Damage, Defeated, Lost, NewRound }
+    public enum GameEventType { Play, Damage, Draw, Defeated, Lost, NewRound }
 
     public sealed class GameEvent
     {
         public GameEventType Type;
         public Card Card;
         public int Amount;
+        public bool Hit;     // damage events: true for hits, false for non-hit damage
         public Reward Reward;
     }
 
-    // ctx passed to a card's Play: Deal(n) damages the current enemy.
-    public sealed class PlayContext
+    public readonly struct CounterValue
     {
-        readonly GameState _state;
-        readonly List<GameEvent> _events;
-        internal PlayContext(GameState state, List<GameEvent> events) { _state = state; _events = events; }
-
-        public void Deal(int amount)
-        {
-            var enemy = _state.CurrentEnemy;
-            if (enemy.Hp <= 0) return;
-            enemy.Hp = Math.Max(0, enemy.Hp - amount);
-            _events.Add(new GameEvent { Type = GameEventType.Damage, Amount = amount });
-        }
+        public readonly CounterDef Def;
+        public readonly int Value;
+        public CounterValue(CounterDef def, int value) { Def = def; Value = value; }
     }
 
     public sealed class GameState
     {
         public Phase Phase = Phase.Combat;
+        public DeckDef DeckDef;
+        public List<CounterDef> CounterDefs = new List<CounterDef>();
         public List<Wave> Waves = new List<Wave>();
         public int WaveIndex;
         public int Round = 1;
@@ -73,9 +68,27 @@ namespace AdvDeck.Core
         public List<Card> Discard = new List<Card>();
         public int Tokens;
         public Reward LastReward;
-        internal Random Rng;
+        public Dictionary<string, int> Counters = new Dictionary<string, int>();
+        public List<Mod> Mods = new List<Mod>();          // pending hit bonuses and repeats
+        public List<CardDef> Played = new List<CardDef>(); // defs played this round, in order
+        public int HitsThisRound;
+        public Random Rng;
 
         public Wave CurrentEnemy => Waves[WaveIndex];
+
+        // Deep copy for search-based simulations (shares the random generator).
+        public GameState Clone()
+        {
+            var c = (GameState)MemberwiseClone();
+            c.Waves = Waves.ConvertAll(w => w.Copy());
+            c.DrawPile = new List<Card>(DrawPile);
+            c.Hand = new List<Card>(Hand);
+            c.Discard = new List<Card>(Discard);
+            c.Counters = new Dictionary<string, int>(Counters);
+            c.Mods = Mods.ConvertAll(m => m.Copy());
+            c.Played = new List<CardDef>(Played);
+            return c;
+        }
     }
 
     // Card uids only need to be unique; carrying the counter across play sessions is harmless.
@@ -83,6 +96,11 @@ namespace AdvDeck.Core
     public static class GameEngine
     {
         static int _nextUid = 1;
+
+        static readonly CounterDef[] BuiltinCounters =
+        {
+            new CounterDef { Key = "lodged", Label = "Lodged arrows", Scope = "wave" },
+        };
 
         public static void Shuffle<T>(List<T> list, Random rng)
         {
@@ -93,35 +111,71 @@ namespace AdvDeck.Core
             }
         }
 
-        // seed: optional, for reproducible simulations.
-        public static GameState CreateGame(int? seed = null)
+        // deckId: a registered deck (falls back to the first). seed: optional, for reproducible sims.
+        public static GameState CreateGame(string deckId = null, int? seed = null) =>
+            CreateGame(Decks.Find(deckId), seed);
+
+        public static GameState CreateGame(DeckDef deck, int? seed = null)
         {
-            var state = new GameState { Rng = seed.HasValue ? new Random(seed.Value) : new Random() };
-            foreach (var w in GameConfig.Waves)
+            deck = deck ?? Decks.All[0];
+            var state = new GameState { DeckDef = deck, Rng = seed.HasValue ? new Random(seed.Value) : new Random() };
+            state.CounterDefs.AddRange(BuiltinCounters);
+            state.CounterDefs.AddRange(deck.Counters);
+            foreach (var w in deck.Waves ?? GameConfig.DefaultWaves)
                 state.Waves.Add(new Wave { Name = w.Name, Hp = w.Hp, MaxHp = w.Hp, Reward = w.Reward, Boss = w.Boss });
-            foreach (var id in GameConfig.StarterDeck)
+            foreach (var id in deck.List)
                 state.Deck.Add(new Card(_nextUid++, id));
             StartWave(state);
             return state;
         }
 
-        public static bool CanPlay(GameState state, Card card) =>
-            state.Phase == Phase.Combat && card.Def.Cost <= state.Ap;
+        public static CardDef CardDefOf(GameState state, Card card) => state.DeckDef.Cards[card.Id];
 
-        // Each wave is its own fight: the whole deck reshuffles.
+        public static int EffectiveCost(GameState state, Card card)
+        {
+            var def = CardDefOf(state, card);
+            return Math.Max(0, def.CostFn != null ? def.CostFn(new CostQuery(state)) : def.Cost);
+        }
+
+        public static bool CanPlay(GameState state, Card card) =>
+            state.Phase == Phase.Combat && EffectiveCost(state, card) <= state.Ap;
+
+        // Visible counters with their current values (the UI reads this).
+        public static List<CounterValue> CounterList(GameState state) =>
+            state.CounterDefs.ConvertAll(c => new CounterValue(c, state.Counters.TryGetValue(c.Key, out var v) ? v : 0));
+
+        static void ResetCounters(GameState state, string scope)
+        {
+            foreach (var c in state.CounterDefs)
+                if ((c.Scope ?? "round") == scope || scope == "all") state.Counters[c.Key] = 0;
+        }
+
+        static void StartRound(GameState state)
+        {
+            state.Ap = GameConfig.Rules.ActionPoints;
+            state.Played = new List<CardDef>();
+            state.HitsThisRound = 0;
+            state.Mods.RemoveAll(m => m.Duration == ModDuration.Round);
+            ResetCounters(state, "round");
+            DrawCards(state, GameConfig.Rules.HandSize, null);
+            state.DeckDef.OnRoundStart?.Invoke(new CardContext(state, null, new List<GameEvent>()));
+        }
+
+        // Each wave is its own fight: the whole deck reshuffles and all counters reset.
         static void StartWave(GameState state)
         {
             state.Phase = Phase.Combat;
             state.Round = 1;
-            state.Ap = GameConfig.Rules.ActionPoints;
+            state.Mods = new List<Mod>();
+            ResetCounters(state, "all");
             state.DrawPile = new List<Card>(state.Deck);
             Shuffle(state.DrawPile, state.Rng);
             state.Hand = new List<Card>();
             state.Discard = new List<Card>();
-            DrawCards(state, GameConfig.Rules.HandSize);
+            StartRound(state);
         }
 
-        static void DrawCards(GameState state, int n)
+        internal static void DrawCards(GameState state, int n, List<GameEvent> events)
         {
             for (int i = 0; i < n; i++)
             {
@@ -135,6 +189,7 @@ namespace AdvDeck.Core
                 int last = state.DrawPile.Count - 1;
                 state.Hand.Add(state.DrawPile[last]);
                 state.DrawPile.RemoveAt(last);
+                events?.Add(new GameEvent { Type = GameEventType.Draw });
             }
         }
 
@@ -145,13 +200,25 @@ namespace AdvDeck.Core
             if (idx < 0 || !CanPlay(state, state.Hand[idx])) return events;
 
             var card = state.Hand[idx];
-            var def = card.Def;
-            state.Ap -= def.Cost;
+            var def = CardDefOf(state, card);
+            state.Ap -= EffectiveCost(state, card);
             state.Hand.RemoveAt(idx);
             state.Discard.Add(card);
             events.Add(new GameEvent { Type = GameEventType.Play, Card = card });
 
-            def.Play(new PlayContext(state, events));
+            // A pending repeat that matches this card makes it resolve extra times.
+            int times = 1;
+            var rep = state.Mods.Find(m => m.Type == ModType.Repeat && (m.Match == null || m.Match(def)));
+            if (rep != null)
+            {
+                times += rep.Times;
+                state.Mods.Remove(rep);
+            }
+
+            var ctx = new CardContext(state, def, events);
+            for (int i = 0; i < times && state.CurrentEnemy.Hp > 0; i++) def.Play(ctx);
+            state.Played.Add(def);
+            if (state.CurrentEnemy.Hp > 0) state.DeckDef.OnPlay?.Invoke(ctx, def);
 
             if (state.CurrentEnemy.Hp <= 0) DefeatEnemy(state, events);
             return events;
@@ -183,8 +250,7 @@ namespace AdvDeck.Core
             state.Discard.AddRange(state.Hand);
             state.Hand = new List<Card>();
             state.Round += 1;
-            state.Ap = GameConfig.Rules.ActionPoints;
-            DrawCards(state, GameConfig.Rules.HandSize);
+            StartRound(state);
             return new List<GameEvent> { new GameEvent { Type = GameEventType.NewRound } };
         }
 

@@ -530,7 +530,7 @@
 
 .card__text {
     margin-top: auto;
-    font-size: 13px;
+    font-size: 12px;
     color: var(--card-muted);
     white-space: normal;
     -unity-text-align: lower-center;
@@ -728,4 +728,86 @@
 .narrow .card {
     width: 104px;
     height: 150px;
+}
+
+/* ---------- Deck cards: tags, cost changes ---------- */
+
+.counters {
+    flex-direction: row;
+}
+
+.card__tags {
+    margin-top: 8px;
+    font-size: 10px;
+    letter-spacing: 0.6px;
+    color: var(--card-muted);
+    opacity: 0.8;
+    -unity-text-align: upper-center;
+    padding: 0;
+}
+
+.card__cost.is-reduced {
+    background-color: #4f8a5b;
+}
+
+.card__cost.is-raised {
+    background-color: #a4483f;
+}
+
+/* ---------- Deck picker ---------- */
+
+.panel--wide {
+    width: 560px;
+}
+
+.deck-list {
+    max-height: 444px;
+}
+
+.deck-option {
+    margin: 0;
+    padding: 14px 16px;
+    border-width: 1px;
+    border-color: var(--panel-line);
+    border-radius: 14px;
+    background-color: rgba(255, 255, 255, 0.04);
+    color: var(--text);
+    align-items: stretch;
+    transition-duration: 0.2s;
+}
+
+.deck-option--gap {
+    margin-top: 10px;
+}
+
+.deck-option:hover {
+    border-color: var(--accent);
+    background-color: rgba(242, 166, 90, 0.08);
+}
+
+.deck-option__head {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.deck-option__name {
+    font-size: 15px;
+    padding: 0;
+}
+
+.deck-option__pairing {
+    font-size: 12px;
+    color: var(--accent);
+    margin-left: 12px;
+    padding: 0;
+}
+
+.deck-option__desc {
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--muted);
+    white-space: normal;
+    -unity-text-align: upper-left;
+    padding: 0;
 }

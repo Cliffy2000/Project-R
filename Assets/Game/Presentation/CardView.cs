@@ -9,15 +9,20 @@ namespace AdvDeck.Presentation
     public sealed class CardInfo
     {
         public int Uid;
+        public CardDef Def;
+        public int Cost;       // effective cost when rendered
         public int Order = -1; // position in the queued sequence, -1 if not queued
+
+        public CardInfo With(int order) { var c = (CardInfo)MemberwiseClone(); c.Order = order; return c; }
     }
 
     public static class CardView
     {
-        public static VisualElement Build(Card card, int order, bool ghost)
+        public static VisualElement Build(CardInfo info, bool ghost)
         {
-            var def = card.Def;
-            var el = new VisualElement { name = "card", userData = new CardInfo { Uid = card.Uid, Order = order } };
+            var def = info.Def;
+            int order = info.Order;
+            var el = new VisualElement { name = "card", userData = info };
             el.AddToClassList("card");
 
             if (ghost)
@@ -43,12 +48,25 @@ namespace AdvDeck.Presentation
             el.Add(face);
             face.Add(MakeLabel(def.Name, "card__name", "w-700"));
             face.Add(MakeLabel(def.Text, "card__text", null));
+            face.Add(MakeLabel(TagLine(def), "card__tags", "w-600"));
 
-            el.Add(MakeLabel(def.Cost.ToString(), "card__badge", "card__cost", "w-700"));
+            var cost = MakeLabel(info.Cost.ToString(), "card__badge", "card__cost", "w-700");
+            if (info.Cost < def.Cost) cost.AddToClassList("is-reduced");
+            else if (info.Cost > def.Cost) cost.AddToClassList("is-raised");
+            el.Add(cost);
             if (order >= 0) el.Add(MakeLabel((order + 1).ToString(), "card__badge", "card__order", "w-700"));
 
             UiFonts.Apply(el);
             return el;
+        }
+
+        // Footer tag line: owner and tags, e.g. "ELF · ARROW" (uppercased like the CSS).
+        public static string TagLine(CardDef def)
+        {
+            var parts = new System.Collections.Generic.List<string>();
+            if (!string.IsNullOrEmpty(def.Owner) && def.Owner != Owners.Neutral) parts.Add(def.Owner);
+            parts.AddRange(def.Tags);
+            return string.Join(" · ", parts).ToUpperInvariant();
         }
 
         public static int UidOf(VisualElement el) => (el.userData as CardInfo)?.Uid ?? -1;

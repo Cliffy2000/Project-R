@@ -54,6 +54,7 @@
                         <ui:Label text="ACTIONS" class="stat__label caps w-600" />
                         <ui:VisualElement name="apPips" class="pips" />
                     </ui:VisualElement>
+                    <ui:VisualElement name="counters" class="counters" />
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement name="hand" class="hand" />
