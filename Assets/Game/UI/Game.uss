@@ -886,10 +886,6 @@
     background-color: rgba(242, 166, 90, 0.3);
 }
 
-.map-node.is-cleared:hover .map-node__halo {
-    background-color: rgba(242, 166, 90, 0);
-}
-
 .map-node.is-locked:hover .map-node__halo {
     background-color: rgba(255, 255, 255, 0.12);
 }
@@ -909,7 +905,8 @@
     transition-duration: 0.2s;
 }
 
-.map-node.is-open:hover .map-node__dot {
+.map-node.is-open:hover .map-node__dot,
+.map-node.is-cleared:hover .map-node__dot {
     scale: 1.12 1.12;
 }
 
@@ -1343,7 +1340,10 @@
     color: var(--accent);
 }
 
-.map-node.is-locked .map-plate__foot,
-.map-node.is-cleared .map-plate__foot {
+.map-node.is-locked .map-plate__foot {
     color: var(--muted);
+}
+
+.map-node.is-cleared .map-plate__foot {
+    color: #9fd39a;
 }

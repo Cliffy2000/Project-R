@@ -158,7 +158,7 @@ namespace AdvDeck.Core
         public static void EnterLocation(GameState state, string locationId)
         {
             var loc = Locations.Get(locationId);
-            if (loc == null || state.Cleared.Contains(loc.Id) || !Locations.IsUnlocked(loc, state.Cleared)) return;
+            if (loc == null || !Locations.IsUnlocked(loc, state.Cleared)) return; // cleared locations can be replayed
             state.Location = loc;
             state.Tokens = 0;
             state.Relics.Clear();
@@ -362,8 +362,10 @@ namespace AdvDeck.Core
             }
             else
             {
-                if (state.Location != null && !state.Cleared.Contains(state.Location.Id)) state.Cleared.Add(state.Location.Id);
-                state.Phase = state.Cleared.Count == Locations.All.Count ? Phase.Won : Phase.Cleared;
+                // The run is won the first time every location is cleared; replays after that just clear.
+                bool first = state.Location != null && !state.Cleared.Contains(state.Location.Id);
+                if (first) state.Cleared.Add(state.Location.Id);
+                state.Phase = first && state.Cleared.Count == Locations.All.Count ? Phase.Won : Phase.Cleared;
             }
             events.Add(new GameEvent { Type = GameEventType.Defeated, Reward = reward });
         }

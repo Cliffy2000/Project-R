@@ -324,7 +324,7 @@ namespace AdvDeck.Presentation
             // expanded plate sits above the others.
             node.RegisterCallback<PointerEnterEvent>(_ => { node.AddToClassList("is-hover"); node.BringToFront(); });
             node.RegisterCallback<PointerLeaveEvent>(_ => node.RemoveFromClassList("is-hover"));
-            if (kind == NodeKind.Open)
+            if (kind != NodeKind.Locked)
                 node.RegisterCallback<ClickEvent>(e => { if (e.button == 0) _handlers.OnEnterLocation(loc.Id); });
             return node;
         }
@@ -383,7 +383,7 @@ namespace AdvDeck.Presentation
                 waves.Add(row);
             }
             more.Add(waves);
-            more.Add(L(kind == NodeKind.Locked ? Locations.UnlockHint(loc) : kind == NodeKind.Cleared ? "Already cleared" : "Click to enter",
+            more.Add(L(kind == NodeKind.Locked ? Locations.UnlockHint(loc) : kind == NodeKind.Cleared ? "Cleared · click to play again" : "Click to enter",
                 "map-plate__foot", "w-600"));
             return more;
         }
