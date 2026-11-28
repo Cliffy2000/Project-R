@@ -98,7 +98,7 @@ namespace AdvDeck.Presentation
                 {
                     float f = 1.4f - i * 0.052f;
                     p.fillColor = c.WithAlpha(0.055f);
-                    Ellipse(p, loc.X, loc.Y, 260f * f, 180f * f);
+                    Ellipse(p, loc.ArtX, loc.ArtY, 260f * f, 180f * f);
                     p.Fill();
                 }
             }
@@ -159,9 +159,9 @@ namespace AdvDeck.Presentation
         {
             p.fillColor = c;
             p.BeginPath();
-            p.MoveTo(M(loc.X + dx, loc.Y + dy - h));
-            p.LineTo(M(loc.X + dx + w / 2f, loc.Y + dy));
-            p.LineTo(M(loc.X + dx - w / 2f, loc.Y + dy));
+            p.MoveTo(M(loc.ArtX + dx, loc.ArtY + dy - h));
+            p.LineTo(M(loc.ArtX + dx + w / 2f, loc.ArtY + dy));
+            p.LineTo(M(loc.ArtX + dx - w / 2f, loc.ArtY + dy));
             p.ClosePath();
             p.Fill();
         }
@@ -178,7 +178,7 @@ namespace AdvDeck.Presentation
                     p.lineCap = LineCap.Round;
                     foreach (var (dx, dy) in new[] { (-120f, -40f), (60f, -80f), (-60f, 70f), (120f, 50f), (-170f, 30f), (10f, 110f) })
                     {
-                        float x = loc.X + dx, y = loc.Y + dy, w = 22f;
+                        float x = loc.ArtX + dx, y = loc.ArtY + dy, w = 22f;
                         p.BeginPath();
                         p.MoveTo(M(x - w, y));
                         Quad(p, x - w, y, x, y - w * 0.8f, x + w, y);
@@ -197,7 +197,7 @@ namespace AdvDeck.Presentation
                     var c = T("hillNear", "#c6a06c");
                     foreach (var (dx, dy) in new[] { (-130f, -40f), (90f, -60f), (-70f, 70f), (130f, 50f), (10f, 110f) })
                     {
-                        float x = loc.X + dx, y = loc.Y + dy;
+                        float x = loc.ArtX + dx, y = loc.ArtY + dy;
                         p.fillColor = c;
                         p.BeginPath();
                         p.MoveTo(M(x - 55f, y));
@@ -230,7 +230,7 @@ namespace AdvDeck.Presentation
                     // Two dark peaks and a volcano: flat crater, lava glow, streaks down the slope, smoke.
                     var rock = T("hillNear", "#4a3b3a");
                     var lava = Pal.C("#e07a45");
-                    float x = loc.X, y = loc.Y;
+                    float x = loc.ArtX, y = loc.ArtY;
                     Tri(p, loc, -110f, -25f, 70f, 70f, rock);
                     Tri(p, loc, 110f, -10f, 60f, 60f, rock);
                     p.fillColor = rock;

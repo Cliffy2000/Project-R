@@ -1,5 +1,5 @@
 {
-  "_about": "World map locations. tier 1 is open from the start; each higher tier unlocks once every location in the tiers below is cleared. Each location has two minion waves and a boss. pos is the node's spot in the 1600 x 900 map space. theme sets the battle field's look (keys in js/scene.js; an empty theme uses the default palette). Each enemy's drops give tokens (spent in this location's shops, reset when it ends) and/or gems (kept for the whole game).",
+  "_about": "World map locations. tier 1 is open from the start; each higher tier unlocks once every location in the tiers below is cleared. Each location has two minion waves and a boss. pos is the node's spot in the 1600 x 900 map space; artPos (optional) is where its landmarks and region color sit, if not at the node. theme sets the battle field's look (keys in js/scene.js; an empty theme uses the default palette). Each enemy's drops give tokens (spent in this location's shops, reset when it ends) and/or gems (kept for the whole game).",
   "locations": [
     {
       "id": "meadow",
@@ -149,6 +149,10 @@
       "blurb": "Thin air, deep snow, and sharp stone.",
       "tier": 2,
       "pos": {
+        "x": 800,
+        "y": 140
+      },
+      "artPos": {
         "x": 900,
         "y": 230
       },
@@ -257,6 +261,10 @@
       "blurb": "A ruined fortress where the night never lifts.",
       "tier": 3,
       "pos": {
+        "x": 1280,
+        "y": 270
+      },
+      "artPos": {
         "x": 1340,
         "y": 300
       },

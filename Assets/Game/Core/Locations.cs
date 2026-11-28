@@ -20,7 +20,8 @@ namespace AdvDeck.Core
     {
         public string Id, Name, Blurb;
         public int Tier;
-        public float X, Y; // in the 1600 x 900 map space
+        public float X, Y;       // the node, in the 1600 x 900 map space
+        public float ArtX, ArtY; // where its landmarks and region color sit (artPos, else the node)
         public List<WaveDef> Waves = new List<WaveDef>();
         public Dictionary<string, object> Theme = new Dictionary<string, object>(); // raw theme keys (see FieldView)
     }
@@ -59,6 +60,8 @@ namespace AdvDeck.Core
                     Tier = MiniJson.I(d, "tier", 1),
                     X = MiniJson.F(pos, "x"),
                     Y = MiniJson.F(pos, "y"),
+                    ArtX = MiniJson.F(MiniJson.O(MiniJson.Get(d, "artPos") ?? pos), "x"),
+                    ArtY = MiniJson.F(MiniJson.O(MiniJson.Get(d, "artPos") ?? pos), "y"),
                     Theme = MiniJson.O(MiniJson.Get(d, "theme")),
                 };
                 foreach (var w in MiniJson.A(MiniJson.Get(d, "waves")))
