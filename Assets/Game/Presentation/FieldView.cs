@@ -21,6 +21,68 @@ namespace AdvDeck.Presentation
         const int QUnits = 3000;
 
         const float SkyDepth = 2900f, HillFarDepth = 2800f, HillMidDepth = 2700f, HillNearDepth = 2600f;
+
+        // A location's look (scene.js THEME_KNOBS), read from its theme in locations.json.
+        // Missing keys fall back to the default palette.
+        public sealed class Theme
+        {
+            public Color SkyTop = Pal.C(P.SkyTop), SkyBottom = Pal.C(P.SkyBottom);
+            public Color HillFar = Pal.C(P.HillFar), HillMid = Pal.C(P.HillMid), HillNear = Pal.C(P.HillNear);
+            public Color GroundFar = Pal.C(P.GroundFar), GroundNear = Pal.C(P.GroundNear);
+            public Color Path = Pal.C(P.Path), PathEdge = Pal.C(P.PathEdge), Stone = Pal.C(P.Stone), Tuft = Pal.C(P.Tuft);
+            public Color TreeColor = Pal.C("#4a6450");
+            public Color? Snow;
+            public Color? Ink;            // unit label color on dark ground
+            public string Hills = "rolling"; // rolling | peaks | dunes
+            public float HillScale = 1f, Trees, TuftRatio = 0.6f;
+
+            public static Theme From(Dictionary<string, object> raw)
+            {
+                var t = new Theme();
+                if (raw == null) return t;
+                Color C(string key, Color def) => raw.TryGetValue(key, out var v) && v is string hex ? ParseColor(hex, def) : def;
+                float N(string key, float def) => raw.TryGetValue(key, out var v) && v is double d ? (float)d : def;
+                t.SkyTop = C("skyTop", t.SkyTop); t.SkyBottom = C("skyBottom", t.SkyBottom);
+                t.HillFar = C("hillFar", t.HillFar); t.HillMid = C("hillMid", t.HillMid); t.HillNear = C("hillNear", t.HillNear);
+                t.GroundFar = C("groundFar", t.GroundFar); t.GroundNear = C("groundNear", t.GroundNear);
+                t.Path = C("path", t.Path); t.PathEdge = C("pathEdge", t.PathEdge);
+                t.Stone = C("stone", t.Stone); t.Tuft = C("tuft", t.Tuft); t.TreeColor = C("treeColor", t.TreeColor);
+                if (raw.TryGetValue("snow", out var sn) && sn is string snHex) t.Snow = ParseColor(snHex, Color.white);
+                if (raw.TryGetValue("ink", out var ink) && ink is string inkStr) t.Ink = ParseColor(inkStr, Color.white);
+                if (raw.TryGetValue("hills", out var h) && h is string hs) t.Hills = hs;
+                t.HillScale = N("hillScale", 1f); t.Trees = N("trees", 0f); t.TuftRatio = N("tuftRatio", 0.6f);
+                return t;
+            }
+
+            // "#rrggbb" or "rgba(r, g, b, a)".
+            static Color ParseColor(string s, Color def)
+            {
+                s = s.Trim();
+                if (s.StartsWith("#")) return Pal.C(s);
+                if (s.StartsWith("rgba(") || s.StartsWith("rgb("))
+                {
+                    var parts = s.Substring(s.IndexOf('(') + 1).TrimEnd(')').Split(',');
+                    float P(int i) => float.Parse(parts[i].Trim(), System.Globalization.CultureInfo.InvariantCulture);
+                    return new Color(P(0) / 255f, P(1) / 255f, P(2) / 255f, parts.Length > 3 ? P(3) : 1f);
+                }
+                return def;
+            }
+        }
+
+        Theme _th = new Theme();
+        public Theme CurrentTheme => _th;
+
+        // Swap the terrain to a location's theme.
+        public void SetTheme(Dictionary<string, object> raw)
+        {
+            _th = Theme.From(raw);
+            _cam.backgroundColor = _th.SkyTop;
+            _detailList.Clear();
+            BuildDetailList();
+            BuildGround();
+            BuildPath();
+            if (_w > 0) { BuildSky(); BuildDetails(); }
+        }
         const float GroundFarZ = 2000f, GroundHalfWidth = 20000f;
 
         public sealed class Unit
@@ -78,7 +140,7 @@ namespace AdvDeck.Presentation
             if (_shader == null) Debug.LogError("[FieldView] FieldUnlit shader not found in Resources.");
 
             cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = Pal.C(P.SkyTop);
+            cam.backgroundColor = _th.SkyTop;
             cam.nearClipPlane = 0.1f;
             cam.farClipPlane = 3000f;
             cam.transform.rotation = Quaternion.identity;
@@ -214,7 +276,7 @@ namespace AdvDeck.Presentation
                 float depth = 5f + (float)rand() * 26f;
                 bool onPath = depth > F.PathNear && depth < F.PathFar;
                 float x = -20f + (float)rand() * 90f;
-                bool stone = onPath || rand() < 0.4;
+                bool stone = onPath || !(rand() < _th.TuftRatio);
                 float size = 0.5f + (float)rand() * 0.8f;
                 _detailList.Add(new Detail { X = x, Depth = depth, Size = size, Stone = stone });
             }
@@ -226,7 +288,7 @@ namespace AdvDeck.Presentation
         void BuildGround()
         {
             _mb.Clear();
-            Color far = Pal.C(P.GroundFar), near = Pal.C(P.GroundNear);
+            Color far = _th.GroundFar, near = _th.GroundNear;
             float k = F.CamHeight * F.FocalFrac / (1f - F.HorizonFrac);
             float tMin = k / GroundFarZ;
             const int rows = 64;
@@ -248,7 +310,7 @@ namespace AdvDeck.Presentation
         void BuildPath()
         {
             _mb.Clear();
-            Color edge = Pal.C(P.PathEdge), path = Pal.C(P.Path);
+            Color edge = _th.PathEdge, path = _th.Path;
             float[] fr = { 0f, 0.04f, 0.08f, 0.12f, 0.88f, 0.92f, 0.96f, 1f };
             int prevL = -1, prevR = -1;
             foreach (float f in fr)
@@ -295,7 +357,7 @@ namespace AdvDeck.Presentation
         void BuildSky()
         {
             _mb.Clear();
-            Color top = Pal.C(P.SkyTop), bottom = Pal.C(P.SkyBottom);
+            Color top = _th.SkyTop, bottom = _th.SkyBottom;
             float d = SkyDepth;
             float[] ys = { 0f, _horizon, _horizon + 2f };
             Color[] cs = { top, bottom, bottom };
@@ -309,19 +371,69 @@ namespace AdvDeck.Presentation
             _mb.ApplyTo(_sky);
         }
 
-        void BuildHills(Mesh mesh, float depth, float parallax, float baseY, float amp, float freq, Color fill)
+        // Hill height profile (roughly 0..2.6) for the theme's hill shape.
+        float Profile(float a)
+        {
+            if (_th.Hills == "peaks") return 2.6f * Mathf.Pow(1f - Mathf.Abs(Mathf.Sin(a)), 1.5f) + 0.25f * Mathf.Sin(a * 3.1f);
+            if (_th.Hills == "dunes") return 1.25f + 1.05f * Mathf.Sin(a * 0.6f) + 0.2f * Mathf.Sin(a * 1.7f + 0.4f);
+            return 1.2f + Mathf.Sin(a) + 0.45f * Mathf.Sin(a * 2.3f + 1.7f);
+        }
+
+        // One hill layer, plus snow caps above its snow line and pines along its ridge
+        // when the theme has them (later triangles draw over earlier ones).
+        void BuildHills(Mesh mesh, float depth, float parallax, float baseY, float amp, float freq, Color fill,
+            bool snowLine = false, float treeSize = 0f, int seed = 0)
         {
             _mb.Clear();
+            amp *= _th.HillScale;
             float bottom = _horizon + 2f;
+            float ToWorld(float sx) => (sx - _w / 2f) / (_h * 0.1f) + _camX * parallax;
+            float YAt(float wx) => baseY - amp * Profile(wx * freq);
+
             int prevTop = -1, prevBot = -1;
-            for (float sx = 0f; sx <= _w + 8f; sx += 8f)
+            for (float sx = 0f; sx <= _w + 6f; sx += 6f)
             {
-                float wx = (sx - _w / 2f) / (_h * 0.1f) + _camX * parallax;
-                float y = baseY - amp * (1.2f + Mathf.Sin(wx * freq) + 0.45f * Mathf.Sin(wx * freq * 2.3f + 1.7f));
+                float y = YAt(ToWorld(sx));
                 int t = _mb.V(ScreenToCamLocal(sx, y, depth), fill);
                 int b = _mb.V(ScreenToCamLocal(sx, bottom, depth), fill);
                 if (prevTop >= 0) _mb.Quad(prevTop, t, b, prevBot);
                 prevTop = t; prevBot = b;
+            }
+
+            if (snowLine && _th.Snow.HasValue)
+            {
+                var snow = _th.Snow.Value;
+                float line = baseY - amp * 1.75f;
+                prevTop = prevBot = -1;
+                for (float sx = 0f; sx <= _w + 6f; sx += 6f)
+                {
+                    float y = YAt(ToWorld(sx));
+                    float capBottom = Mathf.Max(y, line);
+                    int t = _mb.V(ScreenToCamLocal(sx, y, depth), snow);
+                    int b = _mb.V(ScreenToCamLocal(sx, capBottom, depth), snow);
+                    if (prevTop >= 0) _mb.Quad(prevTop, t, b, prevBot);
+                    prevTop = t; prevBot = b;
+                }
+            }
+
+            if (treeSize > 0f && _th.Trees > 0f)
+            {
+                // Pines on a fixed world grid, so they scroll with the hills.
+                const float step = 0.55f;
+                int first = Mathf.FloorToInt(ToWorld(-40f) / step), last = Mathf.CeilToInt(ToWorld(_w + 40f) / step);
+                for (int k = first; k <= last; k++)
+                {
+                    float r = (float)Seeded(k * 7919 + seed)();
+                    if (r > _th.Trees) continue;
+                    float wx = k * step + r * 0.3f;
+                    float sx = (wx - _camX * parallax) * _h * 0.1f + _w / 2f;
+                    float y = YAt(wx) + 2f;
+                    float h = treeSize * (0.7f + r * 0.6f);
+                    int a = _mb.V(ScreenToCamLocal(sx, y - h, depth), _th.TreeColor);
+                    int b = _mb.V(ScreenToCamLocal(sx + h * 0.32f, y, depth), _th.TreeColor);
+                    int c = _mb.V(ScreenToCamLocal(sx - h * 0.32f, y, depth), _th.TreeColor);
+                    _mb.Tri(a, b, c);
+                }
             }
             _mb.ApplyTo(mesh);
         }
@@ -329,7 +441,7 @@ namespace AdvDeck.Presentation
         void BuildDetails()
         {
             _mb.Clear();
-            Color stone = Pal.C(P.Stone), tuft = Pal.C(P.Tuft);
+            Color stone = _th.Stone, tuft = _th.Tuft;
             foreach (var d in _detailList)
             {
                 float r = d.Size * 0.1f; // world radius (r = size * 0.1 * scale on screen)
@@ -460,9 +572,11 @@ namespace AdvDeck.Presentation
             _cam.transform.position = new Vector3(_camX, F.CamHeight, 0f);
             _cam.projectionMatrix = Projection();
 
-            BuildHills(_hillFar, HillFarDepth, 0.06f, _horizon - _h * 0.06f, _h * 0.04f, 0.22f, Pal.C(P.HillFar));
-            BuildHills(_hillMid, HillMidDepth, 0.18f, _horizon - _h * 0.025f, _h * 0.025f, 0.42f, Pal.C(P.HillMid));
-            BuildHills(_hillNear, HillNearDepth, 0.35f, _horizon - _h * 0.004f, _h * 0.014f, 0.75f, Pal.C(P.HillNear));
+            BuildHills(_hillFar, HillFarDepth, 0.06f, _horizon - _h * 0.06f, _h * 0.04f, 0.22f, _th.HillFar, snowLine: true);
+            BuildHills(_hillMid, HillMidDepth, 0.18f, _horizon - _h * 0.025f, _h * 0.025f, 0.42f, _th.HillMid,
+                snowLine: true, treeSize: _h * 0.03f, seed: 1);
+            BuildHills(_hillNear, HillNearDepth, 0.35f, _horizon - _h * 0.004f, _h * 0.014f, 0.75f, _th.HillNear,
+                treeSize: _h * 0.05f, seed: 2);
 
             float now = Time.unscaledTime;
             foreach (var p in _party) PlaceUnit(p, _partyX + p.Dx, now);

@@ -1,5 +1,6 @@
-// Rendering (ui.js). Reads state, writes UI elements. Never changes game state.
-// Also places the unit labels, glyphs and damage numbers over the field standees.
+// Rendering (ui.js + map.js deck menu). Reads state, writes UI elements. Never changes
+// game state. Also places the unit labels, glyphs and damage numbers over the field
+// standees, and drives the card effects layer (FxView) from engine events.
 
 using System;
 using System.Collections;
@@ -22,7 +23,7 @@ namespace AdvDeck.Presentation
         public int Pending;       // cards in the engine's discard that haven't arrived on screen
         public bool HoldOverlay;
         public bool Walking;      // the party walks to the next enemy
-        public bool Picking = true; // the deck picker is open (start of a run)
+        public string ShopMode;   // "upgrade" | "remove" while choosing a deck card in the shop
     }
 
     public interface IHandlers
@@ -33,7 +34,14 @@ namespace AdvDeck.Presentation
         void OnEndRound();
         void OnContinue();
         void OnRestart();
-        void OnPickDeck(string deckId);
+        void OnEnterLocation(string id);
+        void OnSetActiveDeck(string id);
+        void OnReturnToMap();
+        void OnGiveUp();
+        void OnBuyCard(int i);
+        void OnBuyRelic(int i);
+        void OnShopAction(string action);
+        void OnShopPickCard(int uid);
     }
 
     [NoAutoStaticsCleanup] // static readonly easing tables only
@@ -44,13 +52,15 @@ namespace AdvDeck.Presentation
         public readonly VisualElement App;
         readonly VisualElement _unitsLayer, _boardLayer, _dragLayer, _overlay;
         readonly VisualElement _topbar, _topbarRight, _enemyBar, _hud, _hudRight;
-        readonly Label _waveLabel, _enemyName, _enemyHp, _tokens, _round, _drawCount, _discardCount;
-        readonly VisualElement _enemyFill, _apPips, _counters, _settings, _settingsPanel;
-        readonly Button _playSeq, _endRound;
+        readonly Label _waveLabel, _enemyName, _enemyHp, _tokens, _gems, _round, _drawCount, _discardCount;
+        readonly VisualElement _enemyFill, _apPips, _counters, _settings, _settingsPanel, _relicBar, _deckMenu, _settingsFight;
+        readonly Button _playSeq, _endRound, _giveUp;
         public readonly VisualElement Hand, DiscardPile;
+        public readonly FxView Fx;
+        public readonly MapView Map;
         public Drag Drag { get; private set; }
 
-        string _overlayKey = "";
+        string _overlayKey = "", _deckMenuKey = "", _relicKey = "";
         Coroutine _overlayFade, _bump;
 
         public GameUI(MonoBehaviour host, VisualElement root, IHandlers handlers)
@@ -72,6 +82,7 @@ namespace AdvDeck.Presentation
             _enemyHp = root.Q<Label>("enemyHp");
             _enemyFill = root.Q("enemyFill");
             _tokens = root.Q<Label>("tokens");
+            _gems = root.Q<Label>("gems");
             _round = root.Q<Label>("round");
             _apPips = root.Q("apPips");
             _counters = root.Q("counters");
@@ -81,19 +92,19 @@ namespace AdvDeck.Presentation
             _endRound = root.Q<Button>("endRound");
             _settings = root.Q("settings");
             _settingsPanel = root.Q("settingsPanel");
+            _settingsFight = root.Q("settingsFight");
+            _giveUp = root.Q<Button>("giveUp");
+            _relicBar = root.Q("relicBar");
+            _deckMenu = root.Q("deckMenu");
             Hand = root.Q("hand");
             DiscardPile = root.Q("discardPile");
 
+            Fx = new FxView();
+            root.Q("fxLayer").Add(Fx);
+            Map = new MapView(root.Q("mapLayer"), handlers);
+
             UiFonts.ApplyRoot(App);
             _overlay.style.display = DisplayStyle.None;
-
-            for (int i = 0; i < R.ActionPoints; i++)
-            {
-                var pip = new VisualElement();
-                pip.AddToClassList("pip");
-                if (i == 0) pip.AddToClassList("pip--first");
-                _apPips.Add(pip);
-            }
 
             App.RegisterCallback<GeometryChangedEvent>(_ => ApplyNarrow());
             App.Query(className: "pill").ForEach(Pill.Attach);
@@ -108,11 +119,29 @@ namespace AdvDeck.Presentation
             Drag = new Drag(_host, App, _dragLayer, Hand);
             _playSeq.clicked += () => { if (!Blocked) _handlers.OnPlaySequence(); };
             _endRound.clicked += () => { if (!Blocked) _handlers.OnEndRound(); };
+            _giveUp.clicked += () => _handlers.OnGiveUp();
             new SettingsMenu(App, _settings).Init();
+            // Any click outside the deck menu closes it.
+            App.RegisterCallback<ClickEvent>(e =>
+            {
+                if (e.target is VisualElement ve && (ve == _deckMenu || _deckMenu.Contains(ve))) return;
+                _deckMenu.Q("deckMenuPanel")?.RemoveFromClassList("is-open");
+            });
         }
 
         ViewState _view;
         bool Blocked => _view != null && _view.Walking; // .app.is-walking .hud__side { pointer-events: none }
+
+        public void CloseSettings() => _settingsPanel.RemoveFromClassList("is-open");
+
+        // The give-up button asks for a second click before acting.
+        public bool ConfirmGiveUp()
+        {
+            if (_giveUp.ClassListContains("is-confirm")) return true;
+            _giveUp.AddToClassList("is-confirm");
+            _giveUp.text = "Click again to give up";
+            return false;
+        }
 
         // A side column is at least as wide as its content, like a CSS grid track sized
         // minmax(auto, 1fr): it grows with its share but never squeezes its panels.
@@ -200,24 +229,59 @@ namespace AdvDeck.Presentation
         public void RenderChrome(GameState state, ViewState view)
         {
             _view = view;
+            bool onMap = state.Phase == Phase.Map;
+            App.EnableInClassList("is-map", onMap);
+            if (onMap) { Map.Render(state); RenderDeckMenu(state); }
             RenderTopbar(state);
             RenderHud(state, view);
+            RenderGiveUp(state);
             RenderOverlay(state, view);
         }
 
         void RenderTopbar(GameState state)
         {
             var enemy = state.CurrentEnemy;
-            _waveLabel.text = $"WAVE {state.WaveIndex + 1} OF {state.Waves.Count}";
-            _enemyName.text = enemy.Name;
-            _enemyHp.text = $"{enemy.Hp} / {enemy.MaxHp}";
-            _enemyFill.style.width = Length.Percent(100f * enemy.Hp / enemy.MaxHp);
+            if (enemy != null && state.Location != null)
+            {
+                _waveLabel.text = $"{state.Location.Name.ToUpperInvariant()} · WAVE {state.WaveIndex + 1} OF {state.Waves.Count}";
+                _enemyName.text = enemy.Name;
+                _enemyHp.text = $"{enemy.Hp} / {enemy.MaxHp}";
+                _enemyFill.style.width = Length.Percent(100f * enemy.Hp / enemy.MaxHp);
+            }
             _tokens.text = state.Tokens.ToString();
+            _gems.text = state.Gems.ToString();
+
+            // Owned relics; hover shows what each does.
+            string key = string.Join(",", state.Relics);
+            if (key == _relicKey) return;
+            _relicKey = key;
+            _relicBar.Clear();
+            foreach (var id in state.Relics)
+            {
+                var r = Relics.Get(id);
+                var chip = new Label(r.Name) { tooltip = r.Text };
+                chip.AddToClassList("relic-chip");
+                chip.AddToClassList("panel-glass");
+                chip.AddToClassList("pill");
+                chip.AddToClassList("w-600");
+                Pill.Attach(chip);
+                _relicBar.Add(chip);
+            }
+            UiFonts.Apply(_relicBar);
         }
 
         void RenderHud(GameState state, ViewState view)
         {
-            _round.text = $"{state.Round} / {R.RoundsPerWave}";
+            _round.text = $"{state.Round} / {state.Rules.RoundsPerWave}";
+            int pips = Mathf.Max(state.Rules.ActionPoints, state.Ap);
+            while (_apPips.childCount < pips)
+            {
+                var pip = new VisualElement();
+                pip.AddToClassList("pip");
+                if (_apPips.childCount == 0) pip.AddToClassList("pip--first");
+                _apPips.Add(pip);
+            }
+            while (_apPips.childCount > pips) _apPips.RemoveAt(_apPips.childCount - 1);
             int i = 0;
             foreach (var pip in _apPips.Children()) pip.EnableInClassList("is-full", i++ < state.Ap);
 
@@ -252,6 +316,72 @@ namespace AdvDeck.Presentation
             _endRound.SetEnabled(inCombat);
             _endRound.EnableInClassList("is-ready", inCombat && state.Ap == 0);
         }
+
+        // The give-up option only exists while fighting a location.
+        void RenderGiveUp(GameState state)
+        {
+            bool inFight = state.Phase == Phase.Combat || state.Phase == Phase.Between;
+            _settingsFight.EnableInClassList("is-visible", inFight);
+            _giveUp.RemoveFromClassList("is-confirm");
+            _giveUp.text = "Give up and return to map";
+        }
+
+        // ---------- Deck menu (map, top left) ----------
+
+        void RenderDeckMenu(GameState state)
+        {
+            var counts = new List<string>();
+            foreach (var kv in state.Decks) counts.Add(kv.Value.Count.ToString());
+            string key = state.ActiveDeck + "|" + string.Join(",", counts);
+            if (key == _deckMenuKey) return;
+            _deckMenuKey = key;
+            bool wasOpen = _deckMenu.Q("deckMenuPanel")?.ClassListContains("is-open") ?? false;
+            _deckMenu.Clear();
+
+            var active = Decks.Find(state.ActiveDeck);
+            var panel = new VisualElement { name = "deckMenuPanel" };
+            panel.AddToClassList("deck-menu__panel");
+            panel.EnableInClassList("is-open", wasOpen);
+
+            var btn = new Button(() => panel.ToggleInClassList("is-open"));
+            btn.AddToClassList("deck-menu__button");
+            btn.AddToClassList("panel-glass");
+            btn.Add(Lbl("ACTIVE DECK", "deck-menu__eyebrow", "w-600"));
+            btn.Add(Lbl(active.Name, "deck-menu__name", "w-700"));
+            _deckMenu.Add(btn);
+
+            panel.Add(Lbl("YOUR DECKS", "settings__title", "caps", "w-600"));
+            foreach (var d in Decks.All)
+            {
+                string id = d.Id;
+                var row = new Button(() => _handlers.OnSetActiveDeck(id));
+                row.AddToClassList("deck-row");
+                row.EnableInClassList("is-active", id == state.ActiveDeck);
+                row.Add(Lbl(d.Name, "deck-row__name", "w-700"));
+                row.Add(Lbl($"{d.Pairing} · {state.Decks[id].Count} cards", "deck-row__meta"));
+                if (id == state.ActiveDeck) row.Add(Lbl("ACTIVE", "deck-row__badge", "w-700"));
+                panel.Add(row);
+            }
+            var build = new Button { text = "Build a new deck", tooltip = "Coming next" };
+            build.AddToClassList("btn");
+            build.AddToClassList("pill");
+            build.AddToClassList("w-600");
+            build.AddToClassList("deck-menu__build");
+            build.SetEnabled(false);
+            Pill.Attach(build);
+            panel.Add(build);
+            _deckMenu.Add(panel);
+            UiFonts.Apply(_deckMenu);
+        }
+
+        static Label Lbl(string text, params string[] classes)
+        {
+            var l = new Label(text) { pickingMode = PickingMode.Ignore, enableRichText = true };
+            foreach (var c in classes) if (c != null) l.AddToClassList(c);
+            return l;
+        }
+
+        // ---------- Hand ----------
 
         bool GhostOut(int uid)
         {
@@ -300,16 +430,19 @@ namespace AdvDeck.Presentation
             UpdateHudRows();
         }
 
+        // ---------- Overlay: shop, rewards, loss ----------
+
         void RenderOverlay(GameState state, ViewState view)
         {
             var enemy = state.CurrentEnemy;
             var r = state.LastReward;
             string key = "";
-            if (view.Picking) key = "picker";
-            else if (view.HoldOverlay) key = "";
-            else if (state.Phase == Phase.Between || state.Phase == Phase.Won)
-                key = $"reward|{state.Phase}|{enemy.Name}|{r.Base}|{r.UnusedRounds}|{r.Bonus}|{state.Tokens}";
-            else if (state.Phase == Phase.Lost)
+            if (view.HoldOverlay || state.Phase == Phase.Map) key = "";
+            else if (state.Phase == Phase.Between && state.Shop != null)
+                key = ShopKey(state, view);
+            else if (state.Phase == Phase.Between || state.Phase == Phase.Cleared || state.Phase == Phase.Won)
+                key = $"reward|{state.Phase}|{enemy?.Name}|{r?.Tokens}|{r?.Bonus}|{r?.Gems}|{state.Tokens}|{state.Gems}";
+            else if (state.Phase == Phase.Lost && enemy != null)
                 key = $"lost|{enemy.Name}|{enemy.Hp}";
 
             // Only rebuild when the content changes, so the panel doesn't re-animate.
@@ -323,67 +456,49 @@ namespace AdvDeck.Presentation
                 return;
             }
 
-            var panel = new VisualElement();
-            panel.AddToClassList("panel");
-            Button btn = null;
-            if (key == "picker")
-            {
-                panel.AddToClassList("panel--wide");
-                panel.Add(PanelLabel("NEW RUN", "panel__eyebrow", "w-600"));
-                panel.Add(PanelLabel("Choose a deck", "panel__title", "w-700"));
-                var list = new ScrollView(ScrollViewMode.Vertical);
-                list.AddToClassList("deck-list");
-                for (int i = 0; i < Decks.All.Count; i++)
-                {
-                    var d = Decks.All[i];
-                    var opt = new Button(() => _handlers.OnPickDeck(d.Id));
-                    opt.AddToClassList("deck-option");
-                    if (i > 0) opt.AddToClassList("deck-option--gap");
-                    var head = new VisualElement { pickingMode = PickingMode.Ignore };
-                    head.AddToClassList("deck-option__head");
-                    head.Add(PanelLabel(d.Name, "deck-option__name", "w-700"));
-                    head.Add(PanelLabel(d.Pairing, "deck-option__pairing", null));
-                    opt.Add(head);
-                    opt.Add(PanelLabel(d.Description, "deck-option__desc", null));
-                    foreach (var l in opt.Query<Label>().ToList()) l.pickingMode = PickingMode.Ignore;
-                    list.Add(opt);
-                }
-                if (App.layout.height > 0f) list.style.maxHeight = App.layout.height * 0.6f; // max-height: 60vh
-                panel.Add(list);
-            }
-            else if (state.Phase == Phase.Lost)
-            {
-                panel.Add(PanelLabel("OUT OF ROUNDS", "panel__eyebrow", "w-600"));
-                panel.Add(PanelLabel($"The {enemy.Name.ToLowerInvariant()} survived", "panel__title", "w-700"));
-                panel.Add(PanelLabel($"It had {enemy.Hp} HP left.", "panel__body", null));
-                btn = new Button(() => _handlers.OnRestart()) { text = "Try again" };
-            }
+            VisualElement panel;
+            if (key.StartsWith("shop")) panel = ShopPanel(state, view);
             else
             {
-                bool won = state.Phase == Phase.Won;
-                panel.Add(PanelLabel(won ? "LOCATION CLEARED" : "WAVE CLEARED", "panel__eyebrow", "w-600"));
-                panel.Add(PanelLabel($"{enemy.Name} defeated", "panel__title", "w-700"));
-                var lines = new VisualElement();
-                lines.AddToClassList("panel__lines");
-                lines.Add(Line("Reward", $"+{r.Base}", null));
-                lines.Add(Line($"Unused rounds × {r.UnusedRounds}", $"+{r.Bonus}", "panel__line--gap"));
-                lines.Add(Line("Tokens", state.Tokens.ToString(), "is-total"));
-                panel.Add(lines);
-                btn = won
-                    ? new Button(() => _handlers.OnRestart()) { text = "Play again" }
-                    : new Button(() => _handlers.OnContinue()) { text = "Continue" };
-            }
-            if (btn != null)
-            {
-                btn.AddToClassList("btn");
-                btn.AddToClassList("btn--primary");
-                btn.AddToClassList("w-600");
-                btn.AddToClassList("pill");
-                Pill.Attach(btn);
+                panel = new VisualElement();
+                panel.AddToClassList("panel");
+                Button btn;
+                if (state.Phase == Phase.Lost)
+                {
+                    panel.Add(PanelLabel("OUT OF ROUNDS", "panel__eyebrow", "w-600"));
+                    panel.Add(PanelLabel($"The {enemy.Name.ToLowerInvariant()} survived", "panel__title", "w-700"));
+                    panel.Add(PanelLabel($"It had {enemy.Hp} HP left. {state.Location?.Name} stays uncleared. Your deck and gems are kept; this location's tokens and relics are lost.", "panel__body", null));
+                    btn = new Button(() => _handlers.OnReturnToMap()) { text = "Return to map" };
+                }
+                else
+                {
+                    bool won = state.Phase == Phase.Won, cleared = state.Phase == Phase.Cleared;
+                    panel.Add(PanelLabel(won ? "RUN COMPLETE · EVERY LOCATION CLEARED" : cleared ? $"{state.Location?.Name.ToUpperInvariant()} CLEARED" : "WAVE CLEARED", "panel__eyebrow", "w-600"));
+                    panel.Add(PanelLabel($"{enemy?.Name} defeated", "panel__title", "w-700"));
+                    var lines = new VisualElement();
+                    lines.AddToClassList("panel__lines");
+                    bool final = won || cleared;
+                    bool first = true;
+                    void Add(string left, string right)
+                    {
+                        lines.Add(Line(left, right, first ? null : "panel__line--gap"));
+                        first = false;
+                    }
+                    // After the boss, tokens no longer matter (they reset with the location).
+                    if (r.Tokens > 0 && !final) Add("Tokens", $"+{r.Tokens}");
+                    if (r.Bonus > 0 && !final) Add($"Unused rounds × {r.UnusedRounds}", $"+{r.Bonus}");
+                    if (r.Gems > 0) Add("Gems", $"+{r.Gems}");
+                    lines.Add(final ? Line("Gems", state.Gems.ToString(), "is-total") : Line("Tokens", state.Tokens.ToString(), "is-total"));
+                    panel.Add(lines);
+                    btn = won ? new Button(() => _handlers.OnRestart()) { text = "New game" }
+                        : cleared ? new Button(() => _handlers.OnReturnToMap()) { text = "Return to map" }
+                        : new Button(() => _handlers.OnContinue()) { text = "Continue" };
+                }
+                StylePrimary(btn);
                 panel.Add(btn);
+                int n = 0;
+                foreach (var child in panel.Children()) if (n++ > 0) child.AddToClassList("panel__row");
             }
-            int n = 0;
-            foreach (var child in panel.Children()) if (n++ > 0) child.AddToClassList("panel__row");
             UiFonts.Apply(panel);
             _overlay.Add(panel);
             _overlay.style.display = DisplayStyle.Flex;
@@ -394,6 +509,171 @@ namespace AdvDeck.Presentation
                 _overlay.style.opacity = 0f;
                 _overlayFade = _host.StartCoroutine(Anim.Run(250f, k => _overlay.style.opacity = Ease.Out.Evaluate(k)));
             }
+        }
+
+        static void StylePrimary(Button btn)
+        {
+            btn.AddToClassList("btn");
+            btn.AddToClassList("btn--primary");
+            btn.AddToClassList("w-600");
+            btn.AddToClassList("pill");
+            Pill.Attach(btn);
+        }
+
+        static Button SmallButton(string text, Action onClick, bool enabled, params string[] extra)
+        {
+            var b = new Button(onClick) { text = text };
+            b.AddToClassList("btn");
+            b.AddToClassList("btn--small");
+            b.AddToClassList("w-600");
+            b.AddToClassList("pill");
+            foreach (var c in extra) b.AddToClassList(c);
+            b.SetEnabled(enabled);
+            Pill.Attach(b);
+            return b;
+        }
+
+        static string ShopKey(GameState s, ViewState v)
+        {
+            var parts = new List<string> { "shop", s.Tokens.ToString(), v.ShopMode ?? "", s.Deck.Count.ToString(), string.Join(",", s.Relics) };
+            foreach (var o in s.Shop.Cards) parts.Add(o.Id + o.Sold);
+            foreach (var o in s.Shop.Relics) parts.Add(o.Id + o.Sold);
+            foreach (var c in s.Deck) if (c.Upgraded) parts.Add("u" + c.Uid);
+            return string.Join("|", parts);
+        }
+
+        static string Price(int n) => $"{n} tokens";
+
+        VisualElement ShopPanel(GameState state, ViewState view)
+        {
+            var r = state.LastReward;
+            var panel = new VisualElement();
+            panel.AddToClassList("panel");
+            panel.AddToClassList("panel--shop");
+
+            var head = new VisualElement();
+            head.AddToClassList("shop__head");
+            var left = new VisualElement();
+            left.Add(PanelLabel("WAVE CLEARED · SHOP", "panel__eyebrow", "w-600"));
+            left.Add(PanelLabel($"{state.CurrentEnemy?.Name} defeated", "panel__title", "w-700"));
+            var parts = new List<string>();
+            if (r.Tokens > 0) parts.Add($"Tokens +{r.Tokens}");
+            if (r.Bonus > 0) parts.Add($"Unused rounds × {r.UnusedRounds} +{r.Bonus}");
+            if (r.Gems > 0) parts.Add($"Gems +{r.Gems}");
+            left.Add(PanelLabel(string.Join(" · ", parts), "shop__reward", null));
+            head.Add(left);
+            var tokens = new VisualElement();
+            tokens.AddToClassList("shop__tokens");
+            tokens.AddToClassList("panel-glass");
+            tokens.AddToClassList("pill");
+            var dot = new VisualElement();
+            dot.AddToClassList("token-dot");
+            tokens.Add(dot);
+            tokens.Add(PanelLabel(state.Tokens.ToString(), "w-700", null));
+            Pill.Attach(tokens);
+            head.Add(tokens);
+            panel.Add(head);
+
+            // Choosing a card from the deck to upgrade or remove.
+            if (view.ShopMode != null)
+            {
+                bool upgrading = view.ShopMode == "upgrade";
+                int price = upgrading ? Shop.UpgradePrice : Shop.RemovePrice(state);
+                panel.Add(PanelLabel((upgrading ? "CHOOSE A CARD TO UPGRADE (SHOWN UPGRADED)" : "CHOOSE A CARD TO REMOVE FROM YOUR DECK") + $" · {Price(price)}", "shop__label", "w-600"));
+                var grid = new VisualElement();
+                grid.AddToClassList("shop__row");
+                grid.AddToClassList("shop__deck");
+                foreach (var card in state.Deck)
+                {
+                    bool ok = upgrading ? Shop.CanUpgrade(state, card) : state.Deck.Count > 5;
+                    var def = upgrading && ok ? Cards.Get(card.Id).Upgraded : GameEngine.CardDefOf(state, card);
+                    int uid = card.Uid;
+                    var b = new Button(() => _handlers.OnShopPickCard(uid));
+                    b.AddToClassList("card-mini");
+                    b.style.backgroundColor = Color.clear;
+                    b.style.borderLeftWidth = b.style.borderRightWidth = b.style.borderTopWidth = b.style.borderBottomWidth = 0;
+                    b.style.paddingLeft = b.style.paddingRight = b.style.paddingTop = b.style.paddingBottom = 0;
+                    b.Add(Mini(def));
+                    b.SetEnabled(ok);
+                    grid.Add(b);
+                }
+                panel.Add(grid);
+                var foot = new VisualElement();
+                foot.AddToClassList("shop__foot");
+                var cancel = new Button(() => _handlers.OnShopAction("cancel")) { text = "Cancel" };
+                cancel.AddToClassList("btn");
+                cancel.AddToClassList("w-600");
+                cancel.AddToClassList("pill");
+                Pill.Attach(cancel);
+                foot.Add(cancel);
+                panel.Add(foot);
+                return panel;
+            }
+
+            panel.Add(PanelLabel("CARDS", "shop__label", "w-600"));
+            var cards = new VisualElement();
+            cards.AddToClassList("shop__row");
+            for (int i = 0; i < state.Shop.Cards.Count; i++)
+            {
+                var o = state.Shop.Cards[i];
+                int idx = i;
+                var item = new VisualElement();
+                item.AddToClassList("shop-item");
+                item.EnableInClassList("is-sold", o.Sold);
+                var holder = new VisualElement();
+                holder.AddToClassList("card-mini");
+                holder.Add(Mini(Cards.Get(o.Id)));
+                item.Add(holder);
+                item.Add(SmallButton(o.Sold ? "Sold" : Price(o.Price), () => _handlers.OnBuyCard(idx), !o.Sold && state.Tokens >= o.Price));
+                cards.Add(item);
+            }
+            panel.Add(cards);
+
+            panel.Add(PanelLabel($"RELICS · {state.Relics.Count} / {Shop.RelicSlots}", "shop__label", "w-600"));
+            var relics = new VisualElement();
+            relics.AddToClassList("shop__row");
+            bool full = state.Relics.Count >= Shop.RelicSlots;
+            for (int i = 0; i < state.Shop.Relics.Count; i++)
+            {
+                var o = state.Shop.Relics[i];
+                var def = Relics.Get(o.Id);
+                int idx = i;
+                var tile = new VisualElement();
+                tile.AddToClassList("relic-offer");
+                tile.EnableInClassList("is-sold", o.Sold);
+                tile.Add(PanelLabel(def.Name, "relic-offer__name", "w-700"));
+                tile.Add(PanelLabel(def.Text, "relic-offer__text", null));
+                tile.Add(SmallButton(o.Sold ? "Sold" : Price(o.Price), () => _handlers.OnBuyRelic(idx), !o.Sold && !full && state.Tokens >= o.Price));
+                relics.Add(tile);
+            }
+            if (state.Shop.Relics.Count == 0) relics.Add(PanelLabel("No relics left to offer.", "panel__body", null));
+            panel.Add(relics);
+
+            panel.Add(PanelLabel("SERVICES", "shop__label", "w-600"));
+            var services = new VisualElement();
+            services.AddToClassList("shop__row");
+            services.AddToClassList("shop__services");
+            int removeAt = Shop.RemovePrice(state);
+            services.Add(SmallButton($"Upgrade a card · {Price(Shop.UpgradePrice)}", () => _handlers.OnShopAction("upgrade"), state.Tokens >= Shop.UpgradePrice));
+            services.Add(SmallButton($"Remove a card · {Price(removeAt)}", () => _handlers.OnShopAction("remove"), state.Tokens >= removeAt));
+            services.Add(SmallButton($"Reroll offers · {Price(Shop.RerollPrice)}", () => _handlers.OnShopAction("reroll"), state.Tokens >= Shop.RerollPrice));
+            panel.Add(services);
+
+            var footer = new VisualElement();
+            footer.AddToClassList("shop__foot");
+            var go = new Button(() => _handlers.OnContinue()) { text = "Continue" };
+            StylePrimary(go);
+            footer.Add(go);
+            panel.Add(footer);
+            return panel;
+        }
+
+        static VisualElement Mini(CardDef def)
+        {
+            var el = CardView.Build(new CardInfo { Uid = -1, Def = def, Cost = def.Cost }, false);
+            el.pickingMode = PickingMode.Ignore;
+            el.Query().ForEach(c => c.pickingMode = PickingMode.Ignore);
+            return el;
         }
 
         static Label PanelLabel(string text, string cls, string weight)
@@ -466,6 +746,7 @@ namespace AdvDeck.Presentation
             public VisualElement Root;
             public Label Label, Glyph;
             public float SizeCss;
+            public BodyRect Body;
         }
 
         sealed class Floater
@@ -477,6 +758,8 @@ namespace AdvDeck.Presentation
 
         readonly Dictionary<FieldView.Unit, UnitEl> _units = new Dictionary<FieldView.Unit, UnitEl>();
         readonly List<Floater> _floaters = new List<Floater>();
+        FieldView _field;
+        int _currentWave;
 
         UnitEl GetUnit(FieldView.Unit u)
         {
@@ -503,6 +786,7 @@ namespace AdvDeck.Presentation
         // Called after the field has placed its standees this frame.
         public void PlaceUnits(FieldView field, float cssPerScreenPx)
         {
+            _field = field;
             // Units the field no longer has (enemies rebuilt on a new game).
             var live = new HashSet<FieldView.Unit>(field.Party);
             live.UnionWith(field.Enemies);
@@ -510,7 +794,14 @@ namespace AdvDeck.Presentation
             foreach (var kv in _units) if (!live.Contains(kv.Key)) stale.Add(kv.Key);
             foreach (var u in stale) { _units[u].Root.RemoveFromHierarchy(); _units.Remove(u); }
 
-            foreach (var u in live) PlaceUnit(u, GetUnit(u), cssPerScreenPx);
+            var ink = field.CurrentTheme.Ink;
+            foreach (var u in live)
+            {
+                var ue = GetUnit(u);
+                PlaceUnit(u, ue, cssPerScreenPx);
+                if (ink.HasValue) ue.Label.style.color = ink.Value;
+                else ue.Label.style.color = StyleKeyword.Null;
+            }
 
             float now = Anim.Now;
             for (int i = _floaters.Count - 1; i >= 0; i--)
@@ -525,6 +816,20 @@ namespace AdvDeck.Presentation
                 }
                 PlaceFloater(f, k);
             }
+
+            Fx.Body = Body;
+            Fx.Tick();
+        }
+
+        // Body rects for the effects layer: "elf", "mage" or "enemy" (the current one).
+        BodyRect Body(string who)
+        {
+            if (_field == null) return default;
+            if (who == "enemy")
+                return _currentWave < _field.Enemies.Count && _units.TryGetValue(_field.Enemies[_currentWave], out var e) ? e.Body : default;
+            foreach (var p in _field.Party)
+                if (string.Equals(p.Label, who, StringComparison.OrdinalIgnoreCase) && _units.TryGetValue(p, out var ue)) return ue.Body;
+            return default;
         }
 
         static void PlaceUnit(FieldView.Unit u, UnitEl ue, float s)
@@ -533,6 +838,7 @@ namespace AdvDeck.Presentation
             ue.Root.style.translate = new Translate(u.FeetPx.x * s, u.FeetPx.y * s);
             ue.Root.style.opacity = u.Alpha;
             ue.Label.style.top = ue.SizeCss * 0.1f;
+            ue.Body = new BodyRect { Center = new Vector2(u.BodyCenterPx.x * s, u.BodyCenterPx.y * s), Bottom = u.FeetPx.y * s, Size = ue.SizeCss };
             if (ue.Glyph != null)
             {
                 float fs = ue.SizeCss * 0.2f;
@@ -558,19 +864,64 @@ namespace AdvDeck.Presentation
             f.El.style.scale = new Scale(new Vector2(sc, sc));
         }
 
-        // One-shot effects driven by engine events, played after render.
+        // Match the stuck arrows to the state with no animation (new wave, new location).
+        public void SyncArrows(GameState state)
+        {
+            _currentWave = state.WaveIndex;
+            int lodged = state.Phase == Phase.Map ? 0 : state.Counters.TryGetValue("lodged", out var n) ? n : 0;
+            Fx.SetStuckArrows(lodged, animate: false);
+        }
+
+        // Plays engine events as a short timeline (fx.js playEvents): each attack gets its own
+        // visual, the damage number lands on impact, and lodged arrows stick in or burn away.
         public void Animate(List<GameEvent> events, GameState state, FieldView field)
         {
-            if (events == null || state.WaveIndex >= field.Enemies.Count) return;
-            var enemy = field.Enemies[state.WaveIndex];
-            float delayMs = 0f;
-            foreach (var ev in events)
+            _currentWave = state.WaveIndex;
+            if (events == null || events.Count == 0 || state.WaveIndex >= field.Enemies.Count) return;
+            var enemyUnit = field.Enemies[state.WaveIndex];
+            int wave = state.WaveIndex;
+            float delayMs = 0f, lastImpactMs = 0f;
+            int arcIndex = 0;
+
+            for (int i = 0; i < events.Count; i++)
             {
-                if (ev.Type != GameEventType.Damage) continue;
-                int amount = ev.Amount, wave = state.WaveIndex;
-                _host.StartCoroutine(AfterMs(delayMs, () =>
+                var ev = events[i];
+                if (ev.Type == GameEventType.Play) { arcIndex = 0; continue; }
+                if (ev.Type == GameEventType.Counter && ev.Key == "lodged")
                 {
-                    var ue = GetUnit(enemy);
+                    int to = ev.To;
+                    _host.StartCoroutine(AfterMs(lastImpactMs, () => Fx.SetStuckArrows(to)));
+                    continue;
+                }
+                if (ev.Type != GameEventType.Damage) continue;
+
+                var tags = ev.Tags ?? Array.Empty<string>();
+                bool Has(string t) => Array.IndexOf(tags, t) >= 0;
+                float travel = 0f, gap = T.DamageStaggerMs;
+                Action visual;
+                if (Has("lightning") && !ev.Hit && ArcsFollow(events, i))
+                {
+                    int k = arcIndex++;
+                    gap = 55f;
+                    visual = () => Fx.ArcTo(Body("enemy"), k);
+                }
+                else if (Has("lightning"))
+                {
+                    travel = 40f;
+                    bool hit = ev.Hit;
+                    visual = () => Fx.BoltAt(Body("enemy"), hit);
+                }
+                else if (Has("arrow")) { travel = 130f; visual = () => Fx.ArrowAt(Body("enemy")); }
+                else if (Has("sword")) visual = () => Fx.SlashAt(Body("enemy"));
+                else if (Has("staff")) visual = () => Fx.EmbersAt(Body("enemy"));
+                else visual = () => Fx.ImpactAt(Body("enemy"));
+
+                float at = delayMs * Speed.Factor, hitAt = (delayMs + travel) * Speed.Factor;
+                int amount = ev.Amount;
+                _host.StartCoroutine(AfterMs(at, visual));
+                _host.StartCoroutine(AfterMs(hitAt, () =>
+                {
+                    var ue = GetUnit(enemyUnit);
                     var num = new Label(amount.ToString()) { pickingMode = PickingMode.Ignore };
                     num.AddToClassList("floater");
                     num.AddToClassList("w-800");
@@ -581,8 +932,21 @@ namespace AdvDeck.Presentation
                     _floaters.Add(f);
                     field.Flinch(wave); // restart the flinch animation
                 }));
-                delayMs += T.DamageStaggerMs * Speed.Factor;
+                lastImpactMs = Mathf.Max(lastImpactMs, hitAt);
+                delayMs += gap;
             }
+        }
+
+        // Is this non-hit lightning damage one of a run of arcs that ends by burning arrows?
+        static bool ArcsFollow(List<GameEvent> events, int i)
+        {
+            for (int j = i + 1; j < events.Count; j++)
+            {
+                var e = events[j];
+                if (e.Type == GameEventType.Play) return false;
+                if (e.Type == GameEventType.Counter && e.Key == "lodged") return e.To < e.From;
+            }
+            return false;
         }
 
         static IEnumerator AfterMs(float realMs, Action fn)

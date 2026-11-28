@@ -2,10 +2,14 @@
     <ui:Style src="Game.uss" />
     <ui:VisualElement name="app" class="app">
         <ui:VisualElement name="unitsLayer" class="layer" picking-mode="Ignore" />
+        <ui:VisualElement name="fxLayer" class="layer" picking-mode="Ignore" />
+        <ui:VisualElement name="mapLayer" class="layer map-layer" />
 
         <ui:VisualElement name="topbar" class="topbar" picking-mode="Ignore">
             <ui:VisualElement name="topbarLeft" class="topbar__col" picking-mode="Ignore">
+                <ui:VisualElement name="deckMenu" class="deck-menu" />
                 <ui:Label name="waveLabel" class="topbar__wave panel-glass caps w-600 pill" />
+                <ui:VisualElement name="relicBar" class="relic-bar" picking-mode="Ignore" />
             </ui:VisualElement>
             <ui:VisualElement name="enemyBar" class="enemy-bar panel-glass pill">
                 <ui:Label name="enemyName" class="enemy-bar__name w-600" />
@@ -15,9 +19,13 @@
                 <ui:Label name="enemyHp" class="enemy-bar__hp" />
             </ui:VisualElement>
             <ui:VisualElement name="topbarRight" class="topbar__col topbar__right" picking-mode="Ignore">
-                <ui:VisualElement class="topbar__tokens panel-glass pill">
+                <ui:VisualElement name="tokensPill" class="topbar__tokens panel-glass pill" tooltip="Tokens: spent in this location's shops">
                     <ui:VisualElement class="token-dot" />
                     <ui:Label name="tokens" class="w-600" />
+                </ui:VisualElement>
+                <ui:VisualElement name="gemsPill" class="topbar__tokens topbar__gems panel-glass pill" tooltip="Gems: boss rewards, kept for the whole game">
+                    <ui:VisualElement class="gem-dot" />
+                    <ui:Label name="gems" class="w-600" />
                 </ui:VisualElement>
                 <ui:VisualElement name="settings" class="settings">
                     <ui:Button name="settingsBtn" class="icon-btn panel-glass">
@@ -35,6 +43,10 @@
                                 <ui:VisualElement class="toggle__switch pill" picking-mode="Ignore">
                                     <ui:VisualElement class="toggle__knob" picking-mode="Ignore" />
                                 </ui:VisualElement>
+                            </ui:VisualElement>
+                            <ui:VisualElement name="settingsFight" class="settings__fight">
+                                <ui:Button name="giveUp" text="Give up and return to map" class="btn btn--danger w-600 pill" />
+                                <ui:Label text="The location stays uncleared. Your deck and gems are kept; this location's tokens and relics are lost." class="toggle__hint settings__fight-hint" />
                             </ui:VisualElement>
                         </ui:VisualElement>
                     </ui:VisualElement>

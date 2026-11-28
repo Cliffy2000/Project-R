@@ -46,7 +46,7 @@ namespace AdvDeck.Tools
                     roundDamage.Add(before - state.CurrentEnemy.Hp);
                     if (state.Phase == Phase.Combat) GameEngine.EndRound(state);
                 }
-                if (state.Phase == Phase.Won) { wins++; cleared++; }
+                if ((state.Phase == Phase.Won || state.Phase == Phase.Cleared)) { wins++; cleared++; }
                 wavesCleared.Add(cleared);
             }
             var sb = new StringBuilder();
@@ -125,7 +125,7 @@ namespace AdvDeck.Tools
                     }
                     else GameEngine.EndRound(state);
                 }
-                if (state.Phase == Phase.Won) wins++;
+                if ((state.Phase == Phase.Won || state.Phase == Phase.Cleared)) wins++;
             }
 
             // Uncapped potential: fight a dummy for 3 rounds, record damage by round.
@@ -178,7 +178,7 @@ namespace AdvDeck.Tools
 
         static DeckDef StaffDeck(string id)
         {
-            foreach (var v in new[] { Decks.SwordStaffEvery, Decks.SwordStaffUnbroken })
+            foreach (var v in new[] { Decks.Find("sword-staff-every"), Decks.Find("sword-staff-unbroken") })
             {
                 if (v.Id == id) return v;
                 if (v.Id.Replace("sword", "test-arrow") == id)
@@ -230,7 +230,7 @@ namespace AdvDeck.Tools
             bool unbroken = state.DeckDef.Id.Contains("unbroken");
             int Rank(Card c)
             {
-                var def = state.DeckDef.Cards[c.Id];
+                var def = GameEngine.CardDefOf(state, c);
                 int heat = state.Counters.TryGetValue("heat", out var h) ? h : 0;
                 if (c.Id == "staff_twirl" || c.Id == "sidestep") return unbroken && heat > 0 ? -10 : 100;
                 if (c.Id == "inferno") return 0;
@@ -275,7 +275,7 @@ namespace AdvDeck.Tools
                     else if (state.Round == 3) (enemy.Boss ? bossKillRound : minionKillRound)[0]++;
                     if (state.Phase == Phase.Combat) GameEngine.EndRound(state);
                 }
-                if (state.Phase == Phase.Won) wins++;
+                if ((state.Phase == Phase.Won || state.Phase == Phase.Cleared)) wins++;
 
                 // Uncapped damage potential: three rounds against a dummy with huge HP.
                 var dummy = GameEngine.CreateGame(deck, rng.Next());

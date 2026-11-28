@@ -34,9 +34,10 @@ namespace AdvDeck.Presentation
         void OnEnable()
         {
             if (fieldCamera == null) return;
-            _state = Application.isPlaying ? GameEngine.CreateGame() : GameEngine.CreateGame(seed: 1);
-            _view.Picking = Application.isPlaying; // a run starts at the deck picker
+            // Play mode opens on the world map; the Edit-mode preview shows a fight.
+            _state = Application.isPlaying ? GameEngine.CreateRun() : GameEngine.CreateGame(seed: 1);
             _field = new FieldView(fieldCamera, transform);
+            if (_state.Location != null) _field.SetTheme(_state.Location.Theme);
             _field.Sync(_state);
             _field.Tick();
             EnsureUi();
@@ -204,6 +205,7 @@ namespace AdvDeck.Presentation
 
         IEnumerator Continue()
         {
+            _view.ShopMode = null;
             GameEngine.NextWave(_state);
             _view.Walking = true;
             _ui.SetWalking(true);
@@ -213,24 +215,70 @@ namespace AdvDeck.Presentation
             _ui.SetWalking(false);
         }
 
-        public void OnPickDeck(string deckId)
+        public void OnSetActiveDeck(string deckId)
         {
-            _state = GameEngine.CreateGame(deckId);
-            _view.Picking = false;
-            ResetRun();
+            GameEngine.SetActiveDeck(_state, deckId);
+            UpdateView();
         }
 
-        // Restart opens the deck picker again.
+        public void OnEnterLocation(string id)
+        {
+            GameEngine.EnterLocation(_state, id);
+            if (_state.Location == null) return;
+            ResetField();
+            _field.SetTheme(_state.Location.Theme);
+            UpdateView();
+        }
+
+        public void OnReturnToMap()
+        {
+            StopAllCoroutines();
+            _view.Busy = false;
+            _ui.App.RemoveFromClassList("is-busy");
+            GameEngine.ReturnToMap(_state);
+            ResetField();
+            UpdateView();
+        }
+
+        // Leave the current fight (from the settings menu). Two clicks, to avoid accidents.
+        public void OnGiveUp()
+        {
+            if (!_ui.ConfirmGiveUp()) return;
+            _ui.CloseSettings();
+            OnReturnToMap();
+        }
+
+        // A new game after clearing everything: fresh map, decks and gems.
         public void OnRestart()
         {
-            _view.Picking = true;
-            ResetRun();
+            _state = GameEngine.CreateRun(_state.ActiveDeck);
+            ResetField();
+            UpdateView();
         }
 
-        void ResetRun()
+        public void OnBuyCard(int i) { Shop.BuyCard(_state, i); UpdateView(); }
+        public void OnBuyRelic(int i) { Shop.BuyRelic(_state, i); UpdateView(); }
+
+        public void OnShopAction(string action)
+        {
+            if (action == "reroll") Shop.Reroll(_state);
+            else _view.ShopMode = action == "cancel" ? null : action;
+            UpdateView();
+        }
+
+        public void OnShopPickCard(int uid)
+        {
+            if (_view.ShopMode == "upgrade") Shop.UpgradeCard(_state, uid);
+            if (_view.ShopMode == "remove") Shop.RemoveCard(_state, uid);
+            _view.ShopMode = null;
+            UpdateView();
+        }
+
+        void ResetField()
         {
             _view.Selection.Clear();
             _view.LandingCost = 0;
+            _view.ShopMode = null;
             _board.Reset();
             _field.Reset(0);
             if (_view.Walking)
@@ -238,7 +286,6 @@ namespace AdvDeck.Presentation
                 _view.Walking = false;
                 _ui.SetWalking(false);
             }
-            UpdateView();
         }
 
         // ---------- View ----------
@@ -247,7 +294,7 @@ namespace AdvDeck.Presentation
         {
             _view.Pending = _board.Pending;
             // Hold the reward / loss panel until the board has cleared.
-            _view.HoldOverlay = !_view.Picking && (_view.Busy || _board.Active);
+            _view.HoldOverlay = _view.Busy || _board.Active;
         }
 
         // Drop queued cards that left the hand, and trim the tail if AP no longer covers it.
@@ -266,6 +313,7 @@ namespace AdvDeck.Presentation
 
         void UpdateView(List<GameEvent> events = null)
         {
+            Shop.Ensure(_state);
             if (!_view.Busy) PruneSelection();
             RefreshView();
             // While a sequence fires, the hand keeps its layout (played cards leave empty
@@ -273,7 +321,9 @@ namespace AdvDeck.Presentation
             if (_view.Busy) _ui.RenderChrome(_state, _view);
             else _ui.Render(_state, _view);
             _field.Sync(_state);
-            _ui.Animate(events, _state, _field);
+            // Actions play their effects; plain refreshes (new wave, new location) just match the field.
+            if (events != null && events.Count > 0) _ui.Animate(events, _state, _field);
+            else _ui.SyncArrows(_state);
         }
     }
 }

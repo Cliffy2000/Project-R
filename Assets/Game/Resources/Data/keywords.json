@@ -1,0 +1,16 @@
+{
+  "_about": "Keyword mechanics. Cards list the keywords they use (data/cards.json). Rules that need code (counters and hooks) live in js/mechanics.js under the same id.",
+  "keywords": [
+    { "id": "hit", "name": "Hit", "text": "One instance of damage. Hits build Charge and Heat, lodge arrows, and get hit bonuses." },
+    { "id": "damage", "name": "Damage", "text": "Damage that is not a hit: it builds nothing and gets no hit bonuses." },
+    { "id": "lodge", "name": "Lodge", "text": "Each arrow hit sticks an arrow in the enemy, up to 8. Lodged arrows stay for the whole wave." },
+    { "id": "arc", "name": "Arc", "text": "Lightning strikes each lodged arrow for damage (not a hit), then the arrows burn away." },
+    { "id": "charge", "name": "Charge", "text": "Every hit adds 1 Charge. Lightning cards spend or scale with it. Resets each round." },
+    { "id": "heat", "name": "Heat", "text": "Every hit adds 1 Heat. Staff hits deal extra damage equal to Heat. Resets each round." },
+    { "id": "vent", "name": "Vent", "text": "Set Heat to 0 after using it." },
+    { "id": "free", "name": "Free", "text": "Costs 0 actions when its condition is met." },
+    { "id": "draw", "name": "Draw", "text": "Take cards from your deck into your hand." },
+    { "id": "action", "name": "Action", "text": "The points you spend to play cards. Most cards cost 1; you get 4 each round." },
+    { "id": "twice", "name": "Resolve twice", "text": "The card's whole effect happens two times." }
+  ]
+}

@@ -23,24 +23,6 @@ namespace AdvDeck.Core
             public const int LodgeCap = 8; // most arrows that can be stuck in one enemy
         }
 
-        // ---------- Waves (data.js WAVES) ----------
-        // The location's enemies. They belong to the location, not the deck: every deck
-        // faces this list. Later, each location on the world map gets its own.
-        public sealed class WaveDef
-        {
-            public string Name;
-            public int Hp;
-            public int Reward;
-            public bool Boss;
-        }
-
-        public static readonly WaveDef[] Waves =
-        {
-            new WaveDef { Name = "Minion", Hp = 10, Reward = 3, Boss = false },
-            new WaveDef { Name = "Minion", Hp = 10, Reward = 3, Boss = false },
-            new WaveDef { Name = "Boss", Hp = 50, Reward = 6, Boss = true },
-        };
-
         // ---------- Animation timing (ms, before the speed factor) ----------
         public static class Timing
         {

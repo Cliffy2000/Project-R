@@ -825,3 +825,504 @@
     -unity-text-align: upper-left;
     padding: 0;
 }
+
+/* ---------- World map ---------- */
+
+.map-layer {
+    display: none;
+}
+
+.app.is-map .map-layer {
+    display: flex;
+}
+
+/* On the map: no battle HUD, enemy bar, wave label, tokens or relics. */
+.app.is-map .hud,
+.app.is-map .enemy-bar,
+.app.is-map .topbar__wave,
+.app.is-map .relic-bar,
+.app.is-map #tokensPill,
+.app.is-map #unitsLayer,
+.app.is-map #fxLayer {
+    display: none;
+}
+
+.map__title {
+    position: absolute;
+    top: 18px;
+    left: 50%;
+    translate: -50% 0;
+    padding: 12px 22px;
+    border-radius: 18px;
+    align-items: center;
+}
+
+.map__sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+    padding: 0;
+}
+
+.map-node {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: visible;
+}
+
+.map-node__halo {
+    position: absolute;
+    left: -26px;
+    top: -26px;
+    width: 52px;
+    height: 52px;
+    border-radius: 26px;
+    background-color: rgba(242, 166, 90, 0);
+    transition-duration: 0.2s;
+}
+
+.map-node:hover .map-node__halo {
+    background-color: rgba(242, 166, 90, 0.3);
+}
+
+.map-node.is-cleared:hover .map-node__halo {
+    background-color: rgba(242, 166, 90, 0);
+}
+
+.map-node.is-locked:hover .map-node__halo {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.map-node__dot {
+    position: absolute;
+    left: -16.5px;
+    top: -16.5px;
+    width: 33px;
+    height: 33px;
+    border-radius: 16.5px;
+    border-width: 3px;
+    border-color: var(--accent);
+    background-color: #1f2228;
+    align-items: center;
+    justify-content: center;
+    transition-duration: 0.2s;
+}
+
+.map-node.is-open:hover .map-node__dot {
+    scale: 1.12 1.12;
+}
+
+.map-node.is-locked .map-node__dot {
+    background-color: #3a3e45;
+    border-color: #8b9099;
+}
+
+.map-node.is-cleared .map-node__dot {
+    background-color: var(--accent);
+    border-color: #1f2228;
+}
+
+.map-node__glyph {
+    font-size: 14px;
+    color: var(--accent);
+    padding: 0;
+    margin: 0;
+    -unity-text-align: middle-center;
+}
+
+.map-node.is-cleared .map-node__glyph {
+    color: var(--accent-ink);
+    font-size: 15px;
+}
+
+.map-node__lock {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 20px;
+    height: 20px;
+    translate: 3px 2px;
+}
+
+.map-plate {
+    position: absolute;
+    left: 24px;
+    top: -22px;
+    padding: 5px 14px 6px 14px;
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.08);
+    background-color: rgba(16, 18, 22, 0.78);
+}
+
+.map-plate__status {
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--accent);
+    padding: 0;
+    margin: 0;
+}
+
+.map-plate__name {
+    font-size: 17px;
+    color: var(--text);
+    padding: 0;
+    margin: 0;
+}
+
+.map-node.is-locked .map-plate__status {
+    color: #9aa0a8;
+}
+
+.map-node.is-locked .map-plate__name {
+    color: #b9bdc4;
+}
+
+.map-node.is-cleared .map-plate__status {
+    color: #9fd39a;
+}
+
+.map-card {
+    position: absolute;
+    width: 280px;
+    padding: 14px 16px;
+    border-radius: 16px;
+}
+
+.map-card > * {
+    padding: 0;
+    margin: 0 0 6px 0;
+    white-space: normal;
+}
+
+.map-card__name {
+    font-size: 16px;
+    -unity-font-style: bold;
+}
+
+.map-card__blurb {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.map-card__waves {
+    font-size: 13px;
+}
+
+.map-card__foot {
+    flex-direction: row;
+    justify-content: space-between;
+    margin-bottom: 0;
+}
+
+.map-card__foot > Label {
+    font-size: 12px;
+    color: var(--muted);
+    padding: 0;
+    margin: 0;
+}
+
+/* ---------- Deck menu (map, top left) ---------- */
+
+.deck-menu {
+    display: none;
+    margin-right: 8px;
+}
+
+.app.is-map .deck-menu {
+    display: flex;
+}
+
+.deck-menu__button {
+    padding: 8px 16px;
+    margin: 0;
+    border-radius: 14px;
+    align-items: flex-start;
+}
+
+.deck-menu__button:hover {
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.deck-menu__eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    color: var(--accent);
+    padding: 0;
+    margin: 0;
+}
+
+.deck-menu__name {
+    font-size: 15px;
+    color: var(--text);
+    padding: 0;
+    margin: 2px 0 0 0;
+}
+
+.deck-menu__panel {
+    position: absolute;
+    top: 62px;
+    left: 0;
+    width: 320px;
+    padding: 16px;
+    border-width: 1px;
+    border-color: var(--panel-line);
+    border-radius: 16px;
+    background-color: rgba(18, 20, 24, 0.94);
+    display: none;
+}
+
+.deck-menu__panel.is-open {
+    display: flex;
+}
+
+.deck-row {
+    margin: 8px 0 0 0;
+    padding: 10px 12px;
+    border-width: 1px;
+    border-color: var(--panel-line);
+    border-radius: 12px;
+    background-color: rgba(255, 255, 255, 0.04);
+    align-items: flex-start;
+}
+
+.deck-row:hover {
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.deck-row.is-active {
+    border-color: var(--accent);
+    background-color: rgba(242, 166, 90, 0.08);
+}
+
+.deck-row__name {
+    font-size: 14px;
+    color: var(--text);
+    padding: 0;
+    margin: 0;
+}
+
+.deck-row__meta {
+    font-size: 12px;
+    color: var(--muted);
+    padding: 0;
+    margin: 2px 0 0 0;
+}
+
+.deck-row__badge {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    color: var(--accent);
+    padding: 0;
+    margin: 0;
+}
+
+.deck-menu__build {
+    margin-top: 12px;
+}
+
+/* ---------- Relics, gems, give up ---------- */
+
+.relic-bar {
+    flex-direction: row;
+    margin-left: 8px;
+}
+
+.relic-chip {
+    padding: 6px 12px;
+    margin-right: 6px;
+    font-size: 12px;
+    color: var(--text);
+}
+
+.topbar__gems {
+    margin-left: 8px;
+}
+
+.gem-dot {
+    width: 10px;
+    height: 10px;
+    margin-right: 9px;
+    border-radius: 2px;
+    rotate: 45deg;
+    background-color: #a879e6;
+}
+
+.settings__fight {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top-width: 1px;
+    border-color: var(--panel-line);
+    display: none;
+}
+
+.settings__fight.is-visible {
+    display: flex;
+}
+
+.settings__fight-hint {
+    white-space: normal;
+    margin-top: 8px;
+    padding: 0;
+}
+
+.btn--danger {
+    border-color: rgba(229, 83, 75, 0.5);
+    color: #f1b5b0;
+    white-space: normal;
+}
+
+.btn--danger:hover:enabled {
+    border-color: #e5534b;
+}
+
+.btn--danger.is-confirm {
+    background-color: #c9443c;
+    border-color: #c9443c;
+    color: #ffffff;
+}
+
+/* ---------- Shop ---------- */
+
+.panel--shop {
+    width: 820px;
+}
+
+.shop__head {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.shop__reward {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 6px;
+    padding: 0;
+}
+
+.shop__tokens {
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 16px;
+    font-size: 18px;
+}
+
+.shop__label {
+    margin-top: 18px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    letter-spacing: 0.96px;
+    color: var(--muted);
+    padding: 0;
+}
+
+.shop__row {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.shop-item {
+    align-items: center;
+    margin-right: 14px;
+}
+
+.shop-item.is-sold .card-mini {
+    opacity: 0.4;
+}
+
+.card-mini {
+    width: 112px;
+    height: 158px;
+    overflow: visible;
+}
+
+.card-mini > .card {
+    margin-left: 0;
+    scale: 0.875 0.875;
+    transform-origin: left top;
+}
+
+.shop__deck .card-mini {
+    margin: 0 10px 10px 0;
+}
+
+.shop__deck .card-mini:hover > .card {
+    translate: 0 -6px;
+}
+
+.shop__deck .card-mini:disabled {
+    opacity: 0.4;
+}
+
+.relic-offer {
+    flex: 1 1 220px;
+    margin-right: 14px;
+    padding: 14px;
+    border-width: 1px;
+    border-color: var(--panel-line);
+    border-radius: 14px;
+    background-color: rgba(255, 255, 255, 0.04);
+}
+
+.relic-offer.is-sold {
+    opacity: 0.4;
+}
+
+.relic-offer__name {
+    font-size: 15px;
+    padding: 0;
+}
+
+.relic-offer__text {
+    font-size: 13px;
+    color: var(--muted);
+    white-space: normal;
+    margin: 6px 0 10px 0;
+    padding: 0;
+    flex-grow: 1;
+}
+
+.btn--small {
+    padding: 7px 14px;
+    font-size: 13px;
+    align-self: flex-start;
+}
+
+.panel .btn--small {
+    margin-top: 8px;
+}
+
+.shop__services .btn {
+    margin: 0 10px 0 0;
+}
+
+.shop__foot {
+    flex-direction: row;
+    justify-content: flex-end;
+}
+
+.shop__foot .btn {
+    margin-top: 16px;
+}
+
+.price {
+    flex-direction: row;
+    align-items: center;
+}
+
+.price .token-dot {
+    width: 8px;
+    height: 8px;
+    margin-right: 6px;
+}
+
+.price .gem-dot {
+    width: 9px;
+    height: 9px;
+    margin-right: 7px;
+}

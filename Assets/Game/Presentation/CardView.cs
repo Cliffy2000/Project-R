@@ -46,7 +46,9 @@ namespace AdvDeck.Presentation
             var face = new VisualElement { pickingMode = PickingMode.Ignore };
             face.AddToClassList("card__face");
             el.Add(face);
-            face.Add(MakeLabel(def.Name, "card__name", "w-700"));
+            // An upgraded card's + shows in the accent color.
+            string name = def.IsUpgraded && def.Name.EndsWith("+") ? def.Name.Substring(0, def.Name.Length - 1) + "<color=#F2A65A>+</color>" : def.Name;
+            face.Add(MakeLabel(name, "card__name", "w-700"));
             face.Add(MakeLabel(def.Text, "card__text", null));
             face.Add(MakeLabel(TagLine(def), "card__tags", "w-600"));
 
