@@ -35,9 +35,9 @@ namespace AdvDeck.Core
 
         public static readonly WaveDef[] DefaultWaves =
         {
-            new WaveDef { Name = "Minion", Hp = 8, Reward = 3, Boss = false },
-            new WaveDef { Name = "Minion", Hp = 8, Reward = 3, Boss = false },
-            new WaveDef { Name = "Boss", Hp = 11, Reward = 6, Boss = true },
+            new WaveDef { Name = "Minion", Hp = 10, Reward = 3, Boss = false },
+            new WaveDef { Name = "Minion", Hp = 15, Reward = 3, Boss = false },
+            new WaveDef { Name = "Boss", Hp = 30, Reward = 6, Boss = true },
         };
 
         // ---------- Animation timing (ms, before the speed factor) ----------

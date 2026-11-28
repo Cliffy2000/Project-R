@@ -39,9 +39,9 @@ namespace AdvDeck.Core
             Counters = new[] { LightningCards.ChargeCounter },
             Waves = new[]
             {
-                new W { Name = "Minion", Hp = 60, Reward = 3, Boss = false },
-                new W { Name = "Minion", Hp = 60, Reward = 3, Boss = false },
-                new W { Name = "Boss", Hp = 106, Reward = 6, Boss = true },
+                new W { Name = "Minion", Hp = 10, Reward = 3, Boss = false },
+                new W { Name = "Minion", Hp = 15, Reward = 3, Boss = false },
+                new W { Name = "Boss", Hp = 30, Reward = 6, Boss = true },
             },
             OnHit = LightningCards.ChargeOnHit,
         };
@@ -63,9 +63,9 @@ namespace AdvDeck.Core
             Counters = new[] { LightningCards.ChargeCounter },
             Waves = new[]
             {
-                new W { Name = "Minion", Hp = 64, Reward = 3, Boss = false },
-                new W { Name = "Minion", Hp = 64, Reward = 3, Boss = false },
-                new W { Name = "Boss", Hp = 103, Reward = 6, Boss = true },
+                new W { Name = "Minion", Hp = 10, Reward = 3, Boss = false },
+                new W { Name = "Minion", Hp = 15, Reward = 3, Boss = false },
+                new W { Name = "Boss", Hp = 30, Reward = 6, Boss = true },
             },
             OnHit = LightningCards.ChargeOnHit,
         };
@@ -89,9 +89,9 @@ namespace AdvDeck.Core
             List = SwordStaffList,
             Waves = new[]
             {
-                new W { Name = "Minion", Hp = 48, Reward = 3, Boss = false },
-                new W { Name = "Minion", Hp = 48, Reward = 3, Boss = false },
-                new W { Name = "Boss", Hp = 105, Reward = 6, Boss = true },
+                new W { Name = "Minion", Hp = 10, Reward = 3, Boss = false },
+                new W { Name = "Minion", Hp = 15, Reward = 3, Boss = false },
+                new W { Name = "Boss", Hp = 30, Reward = 6, Boss = true },
             },
         };
 
