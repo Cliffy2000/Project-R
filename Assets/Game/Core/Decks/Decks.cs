@@ -3,7 +3,6 @@
 
 using System.Collections.Generic;
 using Unity.Scripting.LifecycleManagement;
-using W = AdvDeck.Core.GameConfig.WaveDef;
 
 namespace AdvDeck.Core
 {
@@ -37,12 +36,6 @@ namespace AdvDeck.Core
                 "spark", "spark", "spark", "chain_lightning", "chain_lightning", "thunderstorm", "conduit",
             },
             Counters = new[] { LightningCards.ChargeCounter },
-            Waves = new[]
-            {
-                new W { Name = "Minion", Hp = 10, Reward = 3, Boss = false },
-                new W { Name = "Minion", Hp = 10, Reward = 3, Boss = false },
-                new W { Name = "Boss", Hp = 50, Reward = 6, Boss = true },
-            },
             OnHit = LightningCards.ChargeOnHit,
         };
 
@@ -61,12 +54,6 @@ namespace AdvDeck.Core
                 "spark", "spark", "spark", "chain_lightning", "chain_lightning", "thunderstorm", "conduit",
             },
             Counters = new[] { LightningCards.ChargeCounter },
-            Waves = new[]
-            {
-                new W { Name = "Minion", Hp = 10, Reward = 3, Boss = false },
-                new W { Name = "Minion", Hp = 10, Reward = 3, Boss = false },
-                new W { Name = "Boss", Hp = 50, Reward = 6, Boss = true },
-            },
             OnHit = LightningCards.ChargeOnHit,
         };
 
@@ -87,12 +74,6 @@ namespace AdvDeck.Core
             Pairing = "Sword + Burning staff",
             Cards = DeckDef.Merge(CommonCards.All, StaffCards.All),
             List = SwordStaffList,
-            Waves = new[]
-            {
-                new W { Name = "Minion", Hp = 10, Reward = 3, Boss = false },
-                new W { Name = "Minion", Hp = 10, Reward = 3, Boss = false },
-                new W { Name = "Boss", Hp = 50, Reward = 6, Boss = true },
-            },
         };
 
         public static readonly DeckDef SwordStaffEvery = StaffCards.ApplyHeatRules(With(SwordStaffBase(),

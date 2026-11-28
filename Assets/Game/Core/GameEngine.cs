@@ -121,7 +121,7 @@ namespace AdvDeck.Core
             var state = new GameState { DeckDef = deck, Rng = seed.HasValue ? new Random(seed.Value) : new Random() };
             state.CounterDefs.AddRange(BuiltinCounters);
             state.CounterDefs.AddRange(deck.Counters);
-            foreach (var w in deck.Waves ?? GameConfig.DefaultWaves)
+            foreach (var w in GameConfig.Waves)
                 state.Waves.Add(new Wave { Name = w.Name, Hp = w.Hp, MaxHp = w.Hp, Reward = w.Reward, Boss = w.Boss });
             foreach (var id in deck.List)
                 state.Deck.Add(new Card(_nextUid++, id));

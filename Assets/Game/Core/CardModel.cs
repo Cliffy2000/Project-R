@@ -3,7 +3,7 @@
 //
 // CARD: Id, Name, Owner ("elf" | "mage" | "neutral"), Tags ("arrow", "sword", "lightning",
 //   "staff", ...), Cost, Text, optional CostFn(query) for a dynamic cost, Play(ctx).
-// DECK: Id, Name, Pairing, Description, Cards (id -> def), List (deck ids), optional Waves,
+// DECK: Id, Name, Pairing, Description, Cards (id -> def), List (deck ids),
 //   Counters (key, label, scope "round" | "wave"), hooks OnHit / OnPlay / OnRoundStart.
 //   Hooks must not call ctx.Hit (no recursion); use ctx.Damage or counters.
 
@@ -53,7 +53,6 @@ namespace AdvDeck.Core
         public string Description;
         public Dictionary<string, CardDef> Cards;
         public string[] List;
-        public GameConfig.WaveDef[] Waves;            // null: GameConfig.DefaultWaves
         public CounterDef[] Counters = Array.Empty<CounterDef>();
         public Action<CardContext, HitInfo> OnHit;
         public Action<CardContext, CardDef> OnPlay;
