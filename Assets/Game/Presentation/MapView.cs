@@ -109,6 +109,14 @@ namespace AdvDeck.Presentation
                 }
             }
 
+            // Repaint the sea over anything that spilled past the coast (the SVG clips instead).
+            p.fillColor = Sea;
+            p.BeginPath();
+            p.MoveTo(Vector2.zero); p.LineTo(new Vector2(r.width, 0f)); p.LineTo(new Vector2(r.width, r.height)); p.LineTo(new Vector2(0f, r.height));
+            p.ClosePath();
+            foreach (var path in LandPaths) TraceLand(p, path, begin: false);
+            p.Fill(FillRule.OddEven);
+
             foreach (var path in LandPaths)
             {
                 TraceLand(p, path);
@@ -120,9 +128,9 @@ namespace AdvDeck.Presentation
             foreach (var loc in Locations.All) DrawLandmarks(p, loc);
         }
 
-        void TraceLand(Painter2D p, float[] d)
+        void TraceLand(Painter2D p, float[] d, bool begin = true)
         {
-            p.BeginPath();
+            if (begin) p.BeginPath();
             p.MoveTo(M(d[0], d[1]));
             for (int i = 2; i + 5 < d.Length; i += 6)
                 p.BezierCurveTo(M(d[i], d[i + 1]), M(d[i + 2], d[i + 3]), M(d[i + 4], d[i + 5]));
@@ -215,11 +223,31 @@ namespace AdvDeck.Presentation
                 }
                 case "ember":
                 {
+                    // Two dark peaks and a volcano: flat crater, lava glow, streaks down the slope, smoke.
                     var rock = T("hillNear", "#4a3b3a");
-                    foreach (var (dx, dy, w, h) in new[] { (-110f, -25f, 70f, 70f), (0f, -70f, 90f, 90f), (110f, -10f, 60f, 60f) })
-                        Tri(p, loc, dx, dy, w, h, rock);
-                    p.fillColor = Pal.C("#e07a45").WithAlpha(0.8f);
-                    p.BeginPath(); p.Arc(M(loc.X, loc.Y - 165f), 8f * _scale, 0f, 360f); p.Fill();
+                    var lava = Pal.C("#e07a45");
+                    float x = loc.X, y = loc.Y;
+                    Tri(p, loc, -110f, -25f, 70f, 70f, rock);
+                    Tri(p, loc, 110f, -10f, 60f, 60f, rock);
+                    p.fillColor = rock;
+                    p.BeginPath();
+                    p.MoveTo(M(x - 58f, y - 60f)); p.LineTo(M(x - 13f, y - 150f)); p.LineTo(M(x + 13f, y - 150f)); p.LineTo(M(x + 58f, y - 60f));
+                    p.ClosePath();
+                    p.Fill();
+                    p.fillColor = lava;
+                    Ellipse(p, x, y - 150f, 13f, 4f);
+                    p.Fill();
+                    p.strokeColor = lava;
+                    p.lineWidth = 3f * _scale;
+                    p.lineCap = LineCap.Round;
+                    p.BeginPath(); p.MoveTo(M(x - 5f, y - 148f)); p.LineTo(M(x - 15f, y - 112f)); p.Stroke();
+                    p.BeginPath(); p.MoveTo(M(x + 6f, y - 148f)); p.LineTo(M(x + 12f, y - 122f)); p.Stroke();
+                    p.fillColor = new Color(90f / 255f, 80f / 255f, 80f / 255f, 0.4f);
+                    foreach (var (dx, dy, rr) in new[] { (6f, -170f, 7f), (15f, -186f, 9f), (28f, -200f, 11f) })
+                    {
+                        Ellipse(p, x + dx, y + dy, rr, rr);
+                        p.Fill();
+                    }
                     break;
                 }
             }
@@ -256,10 +284,12 @@ namespace AdvDeck.Presentation
             node.AddToClassList("map-node");
             node.AddToClassList(kind == NodeKind.Open ? "is-open" : kind == NodeKind.Locked ? "is-locked" : "is-cleared");
 
-            var halo = new VisualElement { pickingMode = PickingMode.Ignore };
+            // The node itself is a zero-size anchor, so its visible parts take the pointer;
+            // their hover and click events reach the node.
+            var halo = new VisualElement();
             halo.AddToClassList("map-node__halo");
             node.Add(halo);
-            var dot = new VisualElement { pickingMode = PickingMode.Ignore };
+            var dot = new VisualElement();
             dot.AddToClassList("map-node__dot");
             var glyph = new Label(kind == NodeKind.Cleared ? "✓" : kind == NodeKind.Locked ? "" : loc.Name.Substring(0, 1)) { pickingMode = PickingMode.Ignore };
             glyph.AddToClassList("map-node__glyph");
@@ -274,7 +304,7 @@ namespace AdvDeck.Presentation
             }
             node.Add(dot);
 
-            var plate = new VisualElement { pickingMode = PickingMode.Ignore };
+            var plate = new VisualElement();
             plate.AddToClassList("map-plate");
             var st = new Label(status) { pickingMode = PickingMode.Ignore };
             st.AddToClassList("map-plate__status");
