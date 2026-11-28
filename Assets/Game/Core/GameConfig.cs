@@ -16,11 +16,12 @@ namespace AdvDeck.Core
         // ---------- Rules (data.js RULES) ----------
         public static class Rules
         {
-            public const int HandSize = 6;
+            public const int HandSize = 6;          // cards drawn each turn, and the most a hand can hold
             public const int ActionPoints = 4;
-            public const int RoundsPerWave = 3;
+            public const int RoundsPerWave = 3;     // turns per wave
+            public const int DiscardsPerWave = 3;   // each discard throws one card and draws a replacement
             public const int TokensPerUnusedRound = 1;
-            public const int LodgeCap = 8; // most arrows that can be stuck in one enemy
+            public const int MaxReplays = 2;        // most times one card can be replayed
         }
 
         // ---------- Animation timing (ms, before the speed factor) ----------
@@ -90,7 +91,7 @@ namespace AdvDeck.Core
             public const float Spacing = 7f;          // world units between waves
             public const float PartyOffset = -7f;     // party anchor relative to the current enemy
             public const float CamOffset = -3.5f;     // camera x relative to the current enemy
-            public const float HorizonFrac = 0.38f;   // horizon = H * 0.38
+            public const float HorizonFrac = 0.2f;    // horizon = H * 0.2: the party's feet near mid-screen
             public const float FocalFrac = 1.4f;      // f = H * 1.4
             public const float FocalXMaxFrac = 0.78f; // fx = min(f, W * 0.78)
 

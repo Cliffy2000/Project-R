@@ -105,7 +105,6 @@ namespace AdvDeck.Presentation
         // ---------- Handlers ----------
 
         Card CardIn(int uid) => _state.Hand.Find(c => c.Uid == uid);
-        int CostOf(int uid) => GameEngine.EffectiveCost(_state, CardIn(uid));
 
         // Called by a drag release outside the hand. Returns false to send the card home.
         public bool OnDrop(int uid, Ghost ghost)
@@ -115,6 +114,7 @@ namespace AdvDeck.Presentation
             int cost = GameEngine.EffectiveCost(_state, card);
             if (_state.Ap - _view.LandingCost < cost) return false;
             _view.LandingCost += cost;
+            _view.Zoom = -1;
             CardView.RemoveOrderBadge(ghost.El); // played on its own, not as part of the queue
             StartCoroutine(DropThenPlay(uid, ghost, cost));
             return true;
@@ -130,21 +130,39 @@ namespace AdvDeck.Presentation
             });
         }
 
+        // Dropped on the discard area: throw it (uses a discard) and draw a replacement.
+        public bool OnDiscardDrop(int uid, Ghost ghost)
+        {
+            if (_view.Busy || CardIn(uid) == null || !GameEngine.CanDiscard(_state)) return false;
+            _view.Selection.Remove(uid);
+            if (_view.Zoom == uid) _view.Zoom = -1;
+            _board.Toss(new List<Ghost> { ghost });
+            UpdateView(GameEngine.DiscardCards(_state, new[] { uid }));
+            return true;
+        }
+
+        // Right click selects cards, in order. A selection can be played as a sequence or discarded.
         public void OnToggleSelect(int uid)
         {
             if (_view.Busy || _state.Phase != Phase.Combat) return;
-            int i = _view.Selection.IndexOf(uid);
-            if (i >= 0)
-            {
-                _view.Selection.RemoveAt(i);
-            }
-            else
-            {
-                int queued = 0;
-                foreach (var u in _view.Selection) queued += CostOf(u);
-                if (queued + CostOf(uid) > _state.Ap - _view.LandingCost) return;
-                _view.Selection.Add(uid);
-            }
+            if (!_view.Selection.Remove(uid)) _view.Selection.Add(uid);
+            UpdateView();
+        }
+
+        public void OnDiscardSelected()
+        {
+            var uids = _view.Selection.FindAll(u => CardIn(u) != null && _ui.Drag.FindInHand(u) != null);
+            if (_view.Busy || !GameEngine.CanDiscard(_state, uids.Count)) return;
+            _board.Toss(uids.ConvertAll(u => _ui.Drag.Lift(_ui.Drag.FindInHand(u))));
+            _view.Selection.Clear();
+            _view.Zoom = -1;
+            UpdateView(GameEngine.DiscardCards(_state, uids));
+        }
+
+        // Left click (without dragging) enlarges a card; clicking it again shrinks it back.
+        public void OnZoom(int uid)
+        {
+            _view.Zoom = _view.Zoom == uid ? -1 : uid;
             UpdateView();
         }
 
@@ -157,6 +175,7 @@ namespace AdvDeck.Presentation
         IEnumerator PlaySequence()
         {
             _view.Busy = true;
+            _view.Zoom = -1;
             _ui.App.AddToClassList("is-busy");
             UpdateView();
             foreach (int uid in new List<int>(_view.Selection))
@@ -197,7 +216,20 @@ namespace AdvDeck.Presentation
 
         public void OnEndRound()
         {
-            if (_view.Busy) return;
+            if (_view.Busy || _state.Phase != Phase.Combat) return;
+            // Unplayed cards go to the discard pile (unless this was the last turn).
+            if (_state.Round < _state.Rules.RoundsPerWave)
+            {
+                var ghosts = new List<Ghost>();
+                foreach (var c in _state.Hand)
+                {
+                    var el = _ui.Drag.FindInHand(c.Uid);
+                    if (el != null) ghosts.Add(_ui.Drag.Lift(el));
+                }
+                _board.Toss(ghosts);
+            }
+            _view.Selection.Clear();
+            _view.Zoom = -1;
             UpdateView(GameEngine.EndRound(_state));
         }
 
@@ -279,6 +311,7 @@ namespace AdvDeck.Presentation
             _view.Selection.Clear();
             _view.LandingCost = 0;
             _view.ShopMode = null;
+            _view.Zoom = -1;
             _board.Reset();
             _field.Reset(0);
             if (_view.Walking)
@@ -297,18 +330,11 @@ namespace AdvDeck.Presentation
             _view.HoldOverlay = _view.Busy || _board.Active;
         }
 
-        // Drop queued cards that left the hand, and trim the tail if AP no longer covers it.
+        // Drop selected or zoomed cards that left the hand.
         void PruneSelection()
         {
             _view.Selection.RemoveAll(uid => CardIn(uid) == null);
-            int budget = _state.Ap - _view.LandingCost;
-            while (true)
-            {
-                int sum = 0;
-                foreach (var u in _view.Selection) sum += CostOf(u);
-                if (sum <= budget || _view.Selection.Count == 0) break;
-                _view.Selection.RemoveAt(_view.Selection.Count - 1);
-            }
+            if (_view.Zoom >= 0 && CardIn(_view.Zoom) == null) _view.Zoom = -1;
         }
 
         void UpdateView(List<GameEvent> events = null)
@@ -321,9 +347,9 @@ namespace AdvDeck.Presentation
             if (_view.Busy) _ui.RenderChrome(_state, _view);
             else _ui.Render(_state, _view);
             _field.Sync(_state);
-            // Actions play their effects; plain refreshes (new wave, new location) just match the field.
+            // Actions play their effects; plain refreshes (new wave, new location) just match the Combo.
             if (events != null && events.Count > 0) _ui.Animate(events, _state, _field);
-            else _ui.SyncArrows(_state);
+            else _ui.SyncCombo(_state);
         }
     }
 }

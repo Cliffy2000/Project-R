@@ -26,7 +26,10 @@ namespace AdvDeck.Presentation
             public Rect Rect;
             public Ghost Ghost;
             public Func<Vector2, bool> CanDrop;
-            public Func<Ghost, bool> OnDrop;
+            public Func<Ghost, Vector2, bool> OnDrop;
+            public Action OnClick;
+            public Action<Vector2?> OnMove;
+            public bool CanDrag;
             // Recent pointer samples (time, position) for the release velocity.
             public readonly System.Collections.Generic.List<(float t, Vector2 p)> Samples = new System.Collections.Generic.List<(float, Vector2)>();
         }
@@ -58,16 +61,23 @@ namespace AdvDeck.Presentation
             return ghost;
         }
 
-        // onDrop(ghost) returns true if it took the card; otherwise the card flies home.
-        public void Begin(PointerDownEvent e, VisualElement el, Card card, Func<Vector2, bool> canDrop, Func<Ghost, bool> onDrop)
+        // A press that doesn't move is a click (onClick). A drag makes a ghost that follows the
+        // pointer (onMove(pos) while dragging, onMove(null) at the end); on release,
+        // onDrop(ghost, pos) returns true if it took the card, otherwise the card flies home.
+        // canDrag false allows clicks only. The grab offset is kept inside the card, so a press
+        // on a zoomed copy still holds the card by a sensible spot.
+        public void Begin(PointerDownEvent e, VisualElement el, Card card, Func<Vector2, bool> canDrop,
+            Func<Ghost, Vector2, bool> onDrop, Action onClick = null, Action<Vector2?> onMove = null, bool canDrag = true)
         {
             if (e.button != 0 || _press != null) return;
             var rect = el.worldBound;
+            Vector2 off = (Vector2)e.position - rect.min;
+            off = new Vector2(Mathf.Clamp(off.x, 0f, rect.width), Mathf.Clamp(off.y, 0f, rect.height));
             _press = new Press
             {
                 PointerId = e.pointerId, El = el, Card = card,
-                Start = e.position, Off = (Vector2)e.position - rect.min, Rect = rect,
-                CanDrop = canDrop, OnDrop = onDrop,
+                Start = e.position, Off = off, Rect = rect,
+                CanDrop = canDrop, OnDrop = onDrop, OnClick = onClick, OnMove = onMove, CanDrag = canDrag,
             };
             _app.CapturePointer(e.pointerId);
         }
@@ -82,11 +92,12 @@ namespace AdvDeck.Presentation
             while (p.Samples.Count > 2 && now - p.Samples[0].t > D.VelocityWindowSec) p.Samples.RemoveAt(0);
             if (p.Ghost == null)
             {
-                if (Vector2.Distance(pos, p.Start) < T.DragThresholdPx) return;
+                if (!p.CanDrag || Vector2.Distance(pos, p.Start) < T.DragThresholdPx) return;
                 p.Ghost = Lift(p.El);
                 _app.AddToClassList("is-dragging");
             }
             p.Ghost.Move(pos.x - p.Off.x, pos.y - p.Off.y);
+            p.OnMove?.Invoke(pos);
         }
 
         void End(int pointerId, Vector2 pos, bool released)
@@ -96,11 +107,16 @@ namespace AdvDeck.Presentation
             _press = null;
             if (_app.HasPointerCapture(pointerId)) _app.ReleasePointer(pointerId);
             _app.RemoveFromClassList("is-dragging");
-            if (p.Ghost == null) return;
+            p.OnMove?.Invoke(null);
+            if (p.Ghost == null)
+            {
+                if (released) p.OnClick?.Invoke();
+                return;
+            }
 
             var g = p.Ghost;
             g.Velocity = ReleaseVelocity(p);
-            if (released && p.CanDrop(pos) && p.OnDrop(g)) return;
+            if (released && p.CanDrop(pos) && p.OnDrop(g, pos)) return;
 
             // Released over the hand: fly back into it.
             g.El.AddToClassList("is-returning");

@@ -1,63 +1,29 @@
 {
-  "_about": "Premade decks. list is the deck's cards (ids from data/cards.json, repeats allowed). directions decides which cards the shop offers (every card tagged with one of them). mechanics are keyword rules from js/mechanics.js that this deck's cards need.",
+  "_about": "Starting decks. list is the deck's cards (ids from data/cards.json, repeats allowed). directions decides which cards the shop offers (every card tagged with one of them). Both starters share 12 cards and differ in 3.",
   "decks": [
     {
       "id": "arrow-lightning",
       "name": "Arrow + Lightning",
       "pairing": "Arrow + Lightning",
-      "description": "Load the enemy with arrows, then one bolt arcs through every one of them.",
+      "description": "Steady. Arrows hit hard and build Combo; lightning cashes it in.",
       "directions": ["arrow", "lightning"],
-      "mechanics": ["charge"],
       "list": [
-        "volley", "barbed_arrow", "barbed_arrow", "copper_arrow", "copper_arrow",
-        "quick_shot", "quick_shot", "quick_shot",
-        "spark", "spark", "spark", "chain_lightning", "chain_lightning", "thunderstorm", "conduit"
+        "longshot", "longshot", "twin_shot", "twin_shot", "quick_shot",
+        "chain_lightning", "chain_lightning", "chain_lightning", "thunderbolt", "thunderbolt", "thunderclap", "spark",
+        "steady_aim", "piercing_arrow", "discharge"
       ]
     },
     {
-      "id": "sword-lightning",
-      "name": "Sword + Lightning",
-      "pairing": "Sword + Lightning",
-      "description": "Every sword hit builds Charge, and a lightning finisher lands every round.",
-      "directions": ["sword", "lightning"],
-      "mechanics": ["charge"],
+      "id": "rune-lightning",
+      "name": "Rune + Lightning",
+      "pairing": "Rune + Lightning",
+      "description": "Risky. Runes turn a lightning chain into extra hits for one huge strike.",
+      "directions": ["rune", "lightning"],
       "list": [
-        "slash", "flurry", "flurry", "flurry", "rising_cut", "rising_cut", "crosscut", "crosscut",
-        "spark", "spark", "spark", "chain_lightning", "chain_lightning", "thunderstorm", "conduit"
+        "longshot", "longshot", "twin_shot", "twin_shot", "quick_shot",
+        "chain_lightning", "chain_lightning", "chain_lightning", "thunderbolt", "thunderbolt", "thunderclap", "spark",
+        "gather_rune", "rune_of_many", "rune_of_many"
       ]
-    },
-    {
-      "id": "sword-staff-every",
-      "name": "Sword + Staff: Every Hit",
-      "pairing": "Sword + Burning staff",
-      "description": "Every hit this round adds 1 Heat, whatever you play in between.",
-      "directions": ["sword", "staff"],
-      "mechanics": ["heat-every"],
-      "list": [
-        "slash", "slash", "flurry", "follow_cut", "follow_cut", "launcher", "sidestep",
-        "staff_strike", "staff_strike", "ember_jab", "ember_jab", "whirl", "afterburn", "inferno", "staff_twirl"
-      ]
-    },
-    {
-      "id": "sword-staff-unbroken",
-      "name": "Sword + Staff: Unbroken String",
-      "pairing": "Sword + Burning staff",
-      "description": "Every hit adds 1 Heat, but any card that deals no hit drops Heat to 0.",
-      "directions": ["sword", "staff"],
-      "mechanics": ["heat-unbroken"],
-      "list": [
-        "slash", "slash", "flurry", "follow_cut", "follow_cut", "launcher", "sidestep",
-        "staff_strike", "staff_strike", "ember_jab", "ember_jab", "whirl", "afterburn", "inferno", "staff_twirl"
-      ]
-    },
-    {
-      "id": "filler",
-      "name": "Filler",
-      "pairing": "None",
-      "description": "Twelve basic strikes. A baseline for testing.",
-      "directions": [],
-      "mechanics": [],
-      "list": ["strike", "strike", "strike", "strike", "strike", "strike", "strike", "strike", "strike", "strike", "strike", "strike"]
     }
   ]
 }

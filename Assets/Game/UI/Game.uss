@@ -358,19 +358,78 @@
     transition-duration: 0.3s;
 }
 
+.hud__side > .stats__row {
+    padding: 2px 6px;
+    margin-bottom: 12px;
+}
+
+/* Discard area, Discard selected and the pile counts (left of the hand). */
+.hud__left {
+    padding: 14px;
+    border-radius: 18px;
+    transition-duration: 0.3s;
+}
+
+.discard-zone {
+    width: 168px;
+    height: 92px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    transition-property: background-color, scale, opacity;
+    transition-duration: 0.15s;
+}
+
+.discard-zone > Label {
+    padding: 0;
+    margin: 0;
+    -unity-text-align: middle-center;
+}
+
+.discard-zone__title {
+    font-size: 12px;
+    letter-spacing: 0.96px;
+}
+
+.discard-zone__hint {
+    margin-top: 2px;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.discard-zone__left {
+    margin-top: 2px;
+    font-size: 11px;
+    color: var(--accent);
+}
+
+.discard-zone.is-over {
+    background-color: rgba(242, 166, 90, 0.28);
+    scale: 1.04 1.04;
+}
+
+.discard-zone.is-empty {
+    opacity: 0.45;
+}
+
+.discard-zone.is-empty > .discard-zone__left {
+    color: var(--muted);
+}
+
+.discard-sel {
+    margin-top: 10px;
+}
+
 .piles {
     flex-direction: row;
-    padding: 0 6px;
-    margin-bottom: 12px;
+    justify-content: space-between;
+    padding: 0 4px;
+    margin-top: 10px;
 }
 
 .piles__item {
     flex-direction: row;
     font-size: 12px;
-}
-
-.piles__gap {
-    margin-left: 14px;
 }
 
 .piles__name {
@@ -388,7 +447,8 @@
     align-items: stretch;
 }
 
-.is-walking .hud__side {
+.is-walking .hud__side,
+.is-walking .hud__left {
     opacity: 0.4;
 }
 
@@ -399,7 +459,7 @@
     flex-direction: row;
     min-height: 180px;
     align-items: flex-end;
-    margin: 0 20px;
+    margin: 0 10px;
 }
 
 .card {
@@ -407,6 +467,7 @@
     height: 180px;
     flex-shrink: 0;
     margin-left: 12px;
+    transform-origin: 50% 100%;
     transition-duration: 0.18s;
     transition-timing-function: ease-out-circ;
 }
@@ -423,8 +484,9 @@
     translate: 0 -12px;
 }
 
-.card:disabled {
-    opacity: 0.45;
+.card:disabled,
+.card.is-unplayable {
+    opacity: 0.5;
 }
 
 .card.is-selected {
@@ -738,24 +800,13 @@
 
 /* ---------- Deck cards: tags, cost changes ---------- */
 
-.counters {
-    flex-direction: row;
-    flex-wrap: wrap;
-    max-width: 260px;
-    margin-top: 12px;
-}
-
-.counter-stat {
-    margin-right: 24px;
-    margin-top: 4px;
-}
-
 .card__tags {
     margin-top: 8px;
     font-size: 10px;
     letter-spacing: 0.6px;
     color: var(--card-muted);
     opacity: 0.8;
+    white-space: normal;
     -unity-text-align: upper-center;
     padding: 0;
 }
@@ -1346,4 +1397,125 @@
 
 .map-node.is-cleared .map-plate__foot {
     color: #9fd39a;
+}
+
+/* ---------- Card rarity gem ---------- */
+
+.card__rarity {
+    position: absolute;
+    bottom: 7px;
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    margin-left: -3.5px;
+    rotate: 45deg;
+    border-radius: 1px;
+    background-color: #9aa0a6;
+}
+
+.card__rarity.is-uncommon {
+    background-color: #5b9bd5;
+}
+
+.card__rarity.is-rare {
+    background-color: #e0b340;
+}
+
+/* ---------- Zoom: a clicked card grows, the rest of the hand shrinks a little ---------- */
+
+.hand.has-zoom > .card {
+    scale: 0.9 0.9;
+    opacity: 0.8;
+}
+
+.hand.has-zoom > .card.is-zoom-source {
+    opacity: 0;
+}
+
+/* The enlarged copy sits in a layer above the hand, over its slot. */
+.card.card--zoom,
+.card.card--zoom:hover:enabled,
+.card.card--zoom.is-selected,
+.card.card--zoom.is-selected:hover:enabled {
+    position: absolute;
+    margin: 0;
+    translate: 0 -24px;
+    scale: 1.55 1.55;
+    transition-duration: 0s;
+}
+
+/* Keyword explanations beside the zoomed card (inside it, so sizes are pre-scale). */
+.card__kw {
+    position: absolute;
+    left: 100%;
+    top: 0;
+    width: 150px;
+    margin-left: 8px;
+    padding: 8px 9px;
+    border-radius: 9px;
+    border-width: 1px;
+    border-color: var(--panel-line);
+    background-color: rgba(16, 18, 22, 0.92);
+}
+
+.card__kw-item--gap {
+    margin-top: 6px;
+}
+
+.card__kw-name {
+    font-size: 9px;
+    color: var(--accent);
+    padding: 0;
+    margin: 0 0 2px 0;
+}
+
+.card__kw-text {
+    font-size: 8px;
+    color: var(--text);
+    white-space: normal;
+    padding: 0;
+    margin: 0;
+}
+
+/* ---------- Combo counter (above the party) ---------- */
+
+.combo {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    overflow: visible;
+    opacity: 0;
+}
+
+.combo > Label {
+    position: absolute;
+    left: 0;
+    translate: -50% 0;
+    padding: 0;
+    margin: 0;
+    white-space: nowrap;
+    -unity-text-align: lower-center;
+}
+
+.combo__num {
+    bottom: 6px;
+    font-size: 64px;
+    -unity-text-outline-width: 2px;
+    -unity-text-outline-color: rgba(10, 12, 16, 0.6);
+    text-shadow: 0 4px 6px rgba(0, 0, 0, 0.45);
+}
+
+.combo__label {
+    bottom: 0;
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+}
+
+.floater--callout {
+    font-size: 18px;
+    letter-spacing: 2px;
+    color: #ffffff;
 }

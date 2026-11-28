@@ -1,6 +1,6 @@
 // Rendering (ui.js + map.js deck menu). Reads state, writes UI elements. Never changes
-// game state. Also places the unit labels, glyphs and damage numbers over the field
-// standees, and drives the card effects layer (FxView) from engine events.
+// game state. Also places the unit labels, glyphs, damage numbers and the Combo counter
+// over the field standees, and drives the card effects layer (FxView) from engine events.
 
 using System;
 using System.Collections;
@@ -24,11 +24,15 @@ namespace AdvDeck.Presentation
         public bool HoldOverlay;
         public bool Walking;      // the party walks to the next enemy
         public string ShopMode;   // "upgrade" | "remove" while choosing a deck card in the shop
+        public int Zoom = -1;     // uid of the card shown enlarged, -1 for none
     }
 
     public interface IHandlers
     {
         bool OnDrop(int uid, Ghost ghost);
+        bool OnDiscardDrop(int uid, Ghost ghost);
+        void OnDiscardSelected();
+        void OnZoom(int uid);
         void OnToggleSelect(int uid);
         void OnPlaySequence();
         void OnEndRound();
@@ -50,12 +54,15 @@ namespace AdvDeck.Presentation
         readonly MonoBehaviour _host;
         readonly IHandlers _handlers;
         public readonly VisualElement App;
-        readonly VisualElement _unitsLayer, _boardLayer, _dragLayer, _overlay;
+        readonly VisualElement _unitsLayer, _boardLayer, _dragLayer, _zoomLayer, _overlay;
         readonly VisualElement _topbar, _topbarRight, _enemyBar, _hud, _hudRight;
-        readonly Label _waveLabel, _enemyName, _enemyHp, _tokens, _gems, _round, _drawCount, _discardCount;
-        readonly VisualElement _enemyFill, _apPips, _counters, _settings, _settingsPanel, _relicBar, _deckMenu, _settingsFight;
-        readonly Button _playSeq, _endRound, _giveUp;
-        public readonly VisualElement Hand, DiscardPile;
+        readonly Label _waveLabel, _enemyName, _enemyHp, _tokens, _gems, _round, _drawCount, _discardCount, _discardsLeft;
+        readonly VisualElement _enemyFill, _apPips, _settings, _settingsPanel, _relicBar, _deckMenu, _settingsFight;
+        readonly VisualElement _discardZone, _combo;
+        readonly DashedBox _discardDash;
+        readonly Label _comboNum, _comboLabel;
+        readonly Button _playSeq, _endRound, _giveUp, _discardSel;
+        public readonly VisualElement Hand, DiscardPile, DrawPile;
         public readonly FxView Fx;
         public readonly MapView Map;
         public Drag Drag { get; private set; }
@@ -71,6 +78,7 @@ namespace AdvDeck.Presentation
             _unitsLayer = root.Q("unitsLayer");
             _boardLayer = root.Q("boardLayer");
             _dragLayer = root.Q("dragLayer");
+            _zoomLayer = root.Q("zoomLayer");
             _overlay = root.Q("overlay");
             _topbar = root.Q("topbar");
             _topbarRight = root.Q("topbarRight");
@@ -85,9 +93,12 @@ namespace AdvDeck.Presentation
             _gems = root.Q<Label>("gems");
             _round = root.Q<Label>("round");
             _apPips = root.Q("apPips");
-            _counters = root.Q("counters");
             _drawCount = root.Q<Label>("drawCount");
             _discardCount = root.Q<Label>("discardCount");
+            _discardsLeft = root.Q<Label>("discardsLeft");
+            _discardZone = root.Q("discardZone");
+            _discardDash = root.Q<DashedBox>("discardDash");
+            _discardSel = root.Q<Button>("discardSel");
             _playSeq = root.Q<Button>("playSeq");
             _endRound = root.Q<Button>("endRound");
             _settings = root.Q("settings");
@@ -98,9 +109,23 @@ namespace AdvDeck.Presentation
             _deckMenu = root.Q("deckMenu");
             Hand = root.Q("hand");
             DiscardPile = root.Q("discardPile");
+            DrawPile = root.Q("drawPile");
 
             Fx = new FxView();
             root.Q("fxLayer").Add(Fx);
+
+            // The Combo counter floats above the party (placed in PlaceUnits).
+            _combo = new VisualElement { pickingMode = PickingMode.Ignore };
+            _combo.AddToClassList("combo");
+            _comboNum = new Label("0") { pickingMode = PickingMode.Ignore };
+            _comboNum.AddToClassList("combo__num");
+            _comboNum.AddToClassList("w-900i");
+            _comboLabel = new Label("COMBO") { pickingMode = PickingMode.Ignore };
+            _comboLabel.AddToClassList("combo__label");
+            _comboLabel.AddToClassList("w-800i");
+            _combo.Add(_comboNum);
+            _combo.Add(_comboLabel);
+            root.Q("fxLayer").Add(_combo);
             Map = new MapView(root.Q("mapLayer"), handlers);
 
             UiFonts.ApplyRoot(App);
@@ -119,6 +144,7 @@ namespace AdvDeck.Presentation
             Drag = new Drag(_host, App, _dragLayer, Hand);
             _playSeq.clicked += () => { if (!Blocked) _handlers.OnPlaySequence(); };
             _endRound.clicked += () => { if (!Blocked) _handlers.OnEndRound(); };
+            _discardSel.clicked += () => { if (!Blocked) _handlers.OnDiscardSelected(); };
             _giveUp.clicked += () => _handlers.OnGiveUp();
             new SettingsMenu(App, _settings).Init();
             // Any click outside the deck menu closes it.
@@ -193,7 +219,9 @@ namespace AdvDeck.Presentation
             if (float.IsNaN(width) || width <= 0f) return;
             bool narrow = App.ClassListContains("narrow");
             var hs = _hud.resolvedStyle;
-            float cardW = narrow ? 104f : 128f, gap = 12f, colGap = 20f;
+            // The side panels may eat into the 20 px gaps, as the prototype's grid lets them,
+            // so the hand only wraps when the panels would touch it (or below 900 px).
+            float cardW = narrow ? 104f : 128f, gap = 12f, colGap = 10f;
             int cards = Mathf.Max(R.HandSize, Hand.childCount);
             float handW = cards * cardW + (cards - 1) * gap;
             var left = _hud.Q("hudLeft");
@@ -285,36 +313,32 @@ namespace AdvDeck.Presentation
             int i = 0;
             foreach (var pip in _apPips.Children()) pip.EnableInClassList("is-full", i++ < state.Ap);
 
-            // Deck counters (Heat, Charge, lodged arrows...). Hidden while zero. They sit on
-            // their own row under Round/Actions and wrap further if there are many.
-            _counters.Clear();
-            foreach (var c in GameEngine.CounterList(state))
-            {
-                if (c.Value <= 0) continue;
-                var stat = new VisualElement();
-                stat.AddToClassList("stat");
-                stat.AddToClassList("counter-stat");
-                var label = new Label(c.Def.Label.ToUpperInvariant());
-                label.AddToClassList("stat__label");
-                label.AddToClassList("caps");
-                label.AddToClassList("w-600");
-                var value = new Label(c.Value.ToString());
-                value.AddToClassList("stat__value");
-                value.AddToClassList("w-700");
-                stat.Add(label);
-                stat.Add(value);
-                UiFonts.Apply(stat);
-                _counters.Add(stat);
-            }
-            _counters.style.display = _counters.childCount > 0 ? DisplayStyle.Flex : DisplayStyle.None;
-
             _drawCount.text = state.DrawPile.Count.ToString();
             _discardCount.text = Math.Max(0, state.Discard.Count - view.Pending).ToString();
+            _discardsLeft.text = $"{state.DiscardsLeft} left this wave";
+            _discardZone.EnableInClassList("is-empty", state.DiscardsLeft == 0);
 
             bool inCombat = state.Phase == Phase.Combat && !view.Busy;
-            _playSeq.SetEnabled(inCombat && view.Selection.Count > 0);
+            int selCost = 0;
+            foreach (int uid in view.Selection)
+            {
+                var card = state.Hand.Find(c => c.Uid == uid);
+                if (card != null) selCost += GameEngine.EffectiveCost(state, card);
+            }
+            int n = view.Selection.Count;
+            _playSeq.SetEnabled(inCombat && n > 0 && selCost <= state.Ap - view.LandingCost);
+            _discardSel.SetEnabled(inCombat && n > 0 && n <= state.DiscardsLeft);
+            _discardSel.text = n > 0 ? $"Discard selected ({n})" : "Discard selected";
             _endRound.SetEnabled(inCombat);
             _endRound.EnableInClassList("is-ready", inCombat && state.Ap == 0);
+        }
+
+        // Highlights the discard area while a dragged card is over it.
+        void SetDiscardHover(bool over)
+        {
+            if (over == _discardZone.ClassListContains("is-over")) return;
+            _discardZone.EnableInClassList("is-over", over);
+            _discardDash.LineColor = over ? Pal.C(GameConfig.Palette.Accent) : new Color(1f, 1f, 1f, 0.24f);
         }
 
         // The give-up option only exists while fighting a location.
@@ -391,17 +415,23 @@ namespace AdvDeck.Presentation
             return false;
         }
 
+        readonly HashSet<int> _shown = new HashSet<int>(); // card uids on screen, to animate new draws
+
         void RenderHand(GameState state, ViewState view)
         {
-            // A drop counts as a play anywhere outside the hand area.
-            Func<Vector2, bool> canDrop = p =>
+            // A drop on the discard area discards; anywhere else outside the hand plays.
+            bool InZone(Vector2 p) => _discardZone.worldBound.Contains(p);
+            bool OutsideHand(Vector2 p)
             {
                 var r = Hand.worldBound;
                 float m = T.HandDropMarginPx;
                 return p.x < r.xMin - m || p.x > r.xMax + m || p.y < r.yMin - m || p.y > r.yMax + m;
-            };
+            }
 
             Hand.Clear();
+            _zoomLayer.Clear();
+            Hand.EnableInClassList("has-zoom", view.Zoom >= 0);
+            var added = new List<VisualElement>();
             for (int i = 0; i < state.Hand.Count; i++)
             {
                 var card = state.Hand[i];
@@ -410,15 +440,21 @@ namespace AdvDeck.Presentation
                 var el = CardView.Build(info, false);
                 if (i == 0) el.AddToClassList("card--first");
                 if (order >= 0) el.AddToClassList("is-selected");
-                el.SetEnabled(GameEngine.CanPlay(state, card));
+                // Unplayable cards stay pressable: they can still be zoomed or discarded.
+                if (!GameEngine.CanPlay(state, card)) el.AddToClassList("is-unplayable");
                 // A card whose ghost is out (dragged or flying to the board) leaves an empty slot.
                 if (GhostOut(card.Uid)) el.AddToClassList("is-lifted");
 
-                el.RegisterCallback<PointerDownEvent>(e =>
+                void Press(PointerDownEvent e)
                 {
-                    if (!el.enabledSelf || view.Busy || view.Walking || Drag == null || Drag.Pressing) return;
-                    Drag.Begin(e, el, card, canDrop, g => _handlers.OnDrop(card.Uid, g));
-                });
+                    if (view.Busy || view.Walking || Drag == null || Drag.Pressing) return;
+                    Drag.Begin(e, el, card, p => InZone(p) || OutsideHand(p),
+                        (g, p) => InZone(p) ? _handlers.OnDiscardDrop(card.Uid, g) : _handlers.OnDrop(card.Uid, g),
+                        onClick: () => _handlers.OnZoom(card.Uid),
+                        onMove: p => SetDiscardHover(p.HasValue && InZone(p.Value)),
+                        canDrag: state.Phase == Phase.Combat);
+                }
+                el.RegisterCallback<PointerDownEvent>(Press);
                 // Right click (the browser's contextmenu, which fires on release on Windows).
                 el.RegisterCallback<PointerUpEvent>(e =>
                 {
@@ -426,8 +462,92 @@ namespace AdvDeck.Presentation
                     _handlers.OnToggleSelect(card.Uid);
                 });
                 Hand.Add(el);
+                if (!_shown.Contains(card.Uid)) added.Add(el);
+
+                if (card.Uid == view.Zoom) ShowZoom(el, info, Press);
             }
+
+            // Cards new to the hand fly in from the deck, one after another.
+            _shown.Clear();
+            foreach (var c in state.Hand) _shown.Add(c.Uid);
+            for (int i = 0; i < added.Count; i++) AnimateDraw(added[i], i);
             UpdateHudRows();
+        }
+
+        // ---------- Zoom: the clicked card grows, the rest of the hand shrinks a little ----------
+
+        // UI Toolkit draws in hierarchy order, so the enlarged card is a copy in a layer above
+        // the hand, over its slot; the slot itself goes invisible. Pressing the copy acts on
+        // the card (click to shrink it back, drag to play or discard it).
+        void ShowZoom(VisualElement source, CardInfo info, EventCallback<PointerDownEvent> press)
+        {
+            source.AddToClassList("is-zoom-source");
+            var copy = CardView.Build(info, false);
+            copy.AddToClassList("card--zoom");
+            if (info.Order >= 0) copy.AddToClassList("is-selected");
+            var kw = CardView.KeywordPanel(info.Def);
+            if (kw != null) copy.Add(kw);
+            copy.RegisterCallback<PointerDownEvent>(press);
+            copy.RegisterCallback<PointerUpEvent>(e =>
+            {
+                if (e.button == 1 && _view != null && !_view.Busy && !App.ClassListContains("is-dragging")) _handlers.OnToggleSelect(info.Uid);
+            });
+            copy.style.visibility = Visibility.Hidden;
+            _zoomLayer.Add(copy);
+            void Place()
+            {
+                // The slot is shrunk with the rest of the hand; the copy takes the card's
+                // full size, standing on the slot's bottom center.
+                var r = source.worldBound;
+                float w = source.layout.width, h = source.layout.height;
+                if (float.IsNaN(r.width) || r.width <= 0f || float.IsNaN(w) || w <= 0f) return;
+                copy.style.left = r.center.x - w / 2f;
+                copy.style.top = r.yMax - h;
+                copy.style.width = w;
+                copy.style.height = h;
+                copy.style.visibility = Visibility.Visible;
+            }
+            source.RegisterCallback<GeometryChangedEvent>(_ => Place());
+            Place();
+        }
+
+        // ---------- Draw animation ----------
+
+        const float DrawMs = 360f, DrawStaggerMs = 70f;
+
+        void AnimateDraw(VisualElement el, int index)
+        {
+            el.style.opacity = 0f;
+            bool started = false;
+            void Start()
+            {
+                if (started) return;
+                var r = el.worldBound;
+                var from = DrawPile.worldBound;
+                if (float.IsNaN(r.width) || r.width <= 0f || from.width <= 0f) return;
+                started = true;
+                Vector2 d = from.center - r.center;
+                _host.StartCoroutine(DrawIn(el, d, index * DrawStaggerMs));
+            }
+            el.RegisterCallback<GeometryChangedEvent>(_ => Start());
+        }
+
+        IEnumerator DrawIn(VisualElement el, Vector2 d, float delayMs)
+        {
+            el.style.translate = new Translate(d.x, d.y);
+            el.style.scale = new Scale(new Vector2(0.2f, 0.2f));
+            yield return Anim.Run(DrawMs, k =>
+            {
+                float e = Ease.Out.Evaluate(k);
+                el.style.translate = new Translate(d.x * (1f - e), d.y * (1f - e));
+                float sc = Mathf.LerpUnclamped(0.2f, 1f, e);
+                el.style.scale = new Scale(new Vector2(sc, sc));
+                el.style.opacity = e;
+            }, delayMs);
+            // Hand the element back to its stylesheet (hover, selection, lifted).
+            el.style.translate = StyleKeyword.Null;
+            el.style.scale = StyleKeyword.Null;
+            el.style.opacity = StyleKeyword.Null;
         }
 
         // ---------- Overlay: shop, rewards, loss ----------
@@ -441,7 +561,7 @@ namespace AdvDeck.Presentation
             else if (state.Phase == Phase.Between && state.Shop != null)
                 key = ShopKey(state, view);
             else if (state.Phase == Phase.Between || state.Phase == Phase.Cleared || state.Phase == Phase.Won)
-                key = $"reward|{state.Phase}|{enemy?.Name}|{r?.Tokens}|{r?.Bonus}|{r?.Gems}|{state.Tokens}|{state.Gems}";
+                key = $"reward|{state.Phase}|{enemy?.Name}|{r?.Tokens}|{r?.Bonus}|{r?.Gems}|{r?.Score}|{state.Tokens}|{state.Gems}";
             else if (state.Phase == Phase.Lost && enemy != null)
                 key = $"lost|{enemy.Name}|{enemy.Hp}";
 
@@ -465,7 +585,7 @@ namespace AdvDeck.Presentation
                 Button btn;
                 if (state.Phase == Phase.Lost)
                 {
-                    panel.Add(PanelLabel("OUT OF ROUNDS", "panel__eyebrow", "w-600"));
+                    panel.Add(PanelLabel("OUT OF TURNS", "panel__eyebrow", "w-600"));
                     panel.Add(PanelLabel($"The {enemy.Name.ToLowerInvariant()} survived", "panel__title", "w-700"));
                     panel.Add(PanelLabel($"It had {enemy.Hp} HP left. {state.Location?.Name} stays uncleared. Your deck and gems are kept; this location's tokens and relics are lost.", "panel__body", null));
                     btn = new Button(() => _handlers.OnReturnToMap()) { text = "Return to map" };
@@ -486,8 +606,9 @@ namespace AdvDeck.Presentation
                     }
                     // After the boss, tokens no longer matter (they reset with the location).
                     if (r.Tokens > 0 && !final) Add("Tokens", $"+{r.Tokens}");
-                    if (r.Bonus > 0 && !final) Add($"Unused rounds × {r.UnusedRounds}", $"+{r.Bonus}");
+                    if (r.Bonus > 0 && !final) Add($"Unused turns × {r.UnusedRounds}", $"+{r.Bonus}");
                     if (r.Gems > 0) Add("Gems", $"+{r.Gems}");
+                    if (final) Add("Score", r.Score.ToString());
                     lines.Add(final ? Line("Gems", state.Gems.ToString(), "is-total") : Line("Tokens", state.Tokens.ToString(), "is-total"));
                     panel.Add(lines);
                     btn = won ? new Button(() => _handlers.OnRestart()) { text = "New game" }
@@ -558,7 +679,7 @@ namespace AdvDeck.Presentation
             left.Add(PanelLabel($"{state.CurrentEnemy?.Name} defeated", "panel__title", "w-700"));
             var parts = new List<string>();
             if (r.Tokens > 0) parts.Add($"Tokens +{r.Tokens}");
-            if (r.Bonus > 0) parts.Add($"Unused rounds × {r.UnusedRounds} +{r.Bonus}");
+            if (r.Bonus > 0) parts.Add($"Unused turns × {r.UnusedRounds} +{r.Bonus}");
             if (r.Gems > 0) parts.Add($"Gems +{r.Gems}");
             left.Add(PanelLabel(string.Join(" · ", parts), "shop__reward", null));
             head.Add(left);
@@ -817,8 +938,62 @@ namespace AdvDeck.Presentation
                 PlaceFloater(f, k);
             }
 
+            PlaceCombo();
             Fx.Body = Body;
             Fx.Tick();
+        }
+
+        // ---------- Combo counter ----------
+
+        // Centered over the party, just above the taller standee.
+        void PlaceCombo()
+        {
+            float x = 0f, top = float.MaxValue;
+            int n = 0;
+            foreach (var who in new[] { "elf", "mage" })
+            {
+                var b = Body(who);
+                if (!b.Valid) continue;
+                x += b.Center.x;
+                top = Mathf.Min(top, b.Top);
+                n++;
+            }
+            if (n == 0) return;
+            _combo.style.translate = new Translate(x / n, top - 14f);
+        }
+
+        static readonly Color ComboWhite = Color.white, ComboArrow = Pal.C("#a6ec7a"), ComboLightning = Pal.C("#7fdcff");
+        Coroutine _comboFade, _comboPop;
+        float _comboOpacity;
+
+        // Hidden at 0; colored by the Combo's color; pops when it changes.
+        public void SetCombo(int value, string color, bool pop = true)
+        {
+            var c = color == ComboColors.Arrow ? ComboArrow : color == ComboColors.Lightning ? ComboLightning : ComboWhite;
+            _comboNum.style.color = c;
+            _comboLabel.style.color = c;
+            bool changed = _comboNum.text != value.ToString();
+            if (value > 0) _comboNum.text = value.ToString();
+            float target = value > 0 ? 1f : 0f;
+            if (!Mathf.Approximately(target, _comboOpacity))
+            {
+                if (_comboFade != null) _host.StopCoroutine(_comboFade);
+                float from = _comboOpacity;
+                _comboFade = _host.StartCoroutine(Anim.Run(250f, k =>
+                {
+                    _comboOpacity = Mathf.LerpUnclamped(from, target, k);
+                    _combo.style.opacity = _comboOpacity;
+                }));
+            }
+            if (pop && changed && value > 0)
+            {
+                if (_comboPop != null) _host.StopCoroutine(_comboPop);
+                _comboPop = _host.StartCoroutine(Anim.Run(220f, k =>
+                {
+                    float sc = Mathf.LerpUnclamped(1.45f, 1f, Ease.Out.Evaluate(k));
+                    _comboNum.style.scale = new Scale(new Vector2(sc, sc));
+                }));
+            }
         }
 
         // Body rects for the effects layer: "elf", "mage" or "enemy" (the current one).
@@ -864,16 +1039,31 @@ namespace AdvDeck.Presentation
             f.El.style.scale = new Scale(new Vector2(sc, sc));
         }
 
-        // Match the stuck arrows to the state with no animation (new wave, new location).
-        public void SyncArrows(GameState state)
+        // Match the Combo counter to the state with no animation (new wave, new location).
+        public void SyncCombo(GameState state)
         {
             _currentWave = state.WaveIndex;
-            int lodged = state.Phase == Phase.Map ? 0 : state.Counters.TryGetValue("lodged", out var n) ? n : 0;
-            Fx.SetStuckArrows(lodged, animate: false);
+            SetCombo(state.Phase == Phase.Map ? 0 : state.Combo.Value, state.Combo.Color, pop: false);
         }
 
-        // Plays engine events as a short timeline (fx.js playEvents): each attack gets its own
-        // visual, the damage number lands on impact, and lodged arrows stick in or burn away.
+        // A damage number (or a word like "REPLAY") over a unit, floating up.
+        void FloatText(FieldView.Unit unit, string text, string extraClass)
+        {
+            var ue = GetUnit(unit);
+            var num = new Label(text) { pickingMode = PickingMode.Ignore };
+            num.AddToClassList("floater");
+            num.AddToClassList("w-800");
+            if (extraClass != null) num.AddToClassList(extraClass);
+            UiFonts.Apply(num);
+            ue.Root.Add(num);
+            var f = new Floater { El = num, Unit = ue, Start = Anim.Now, Dur = Speed.T(T.FloaterMs) };
+            PlaceFloater(f, 0f);
+            _floaters.Add(f);
+        }
+
+        // Plays engine events as a short timeline (fx.js playEvents): each hit gets its own
+        // visual, the damage number lands on impact, and the Combo counter updates as each
+        // hit lands (a rune's Combo right away).
         public void Animate(List<GameEvent> events, GameState state, FieldView field)
         {
             _currentWave = state.WaveIndex;
@@ -881,72 +1071,50 @@ namespace AdvDeck.Presentation
             var enemyUnit = field.Enemies[state.WaveIndex];
             int wave = state.WaveIndex;
             float delayMs = 0f, lastImpactMs = 0f;
-            int arcIndex = 0;
 
-            for (int i = 0; i < events.Count; i++)
+            foreach (var ev in events)
             {
-                var ev = events[i];
-                if (ev.Type == GameEventType.Play) { arcIndex = 0; continue; }
-                if (ev.Type == GameEventType.Counter && ev.Key == "lodged")
+                switch (ev.Type)
                 {
-                    int to = ev.To;
-                    _host.StartCoroutine(AfterMs(lastImpactMs, () => Fx.SetStuckArrows(to)));
-                    continue;
+                    case GameEventType.Combo:
+                    {
+                        int to = ev.To;
+                        string color = ev.Color;
+                        _host.StartCoroutine(AfterMs(Mathf.Max(lastImpactMs, delayMs * Speed.Factor), () => SetCombo(to, color)));
+                        continue;
+                    }
+                    case GameEventType.NewRound:
+                        _host.StartCoroutine(AfterMs(lastImpactMs, () => SetCombo(0, null, false)));
+                        continue;
+                    case GameEventType.Replay:
+                        _host.StartCoroutine(AfterMs(delayMs * Speed.Factor, () => FloatText(enemyUnit, "REPLAY", "floater--callout")));
+                        delayMs += T.DamageStaggerMs;
+                        continue;
+                    case GameEventType.Damage:
+                        break;
+                    default:
+                        continue;
                 }
-                if (ev.Type != GameEventType.Damage) continue;
 
                 var tags = ev.Tags ?? Array.Empty<string>();
                 bool Has(string t) => Array.IndexOf(tags, t) >= 0;
-                float travel = 0f, gap = T.DamageStaggerMs;
+                float travel = 0f;
                 Action visual;
-                if (Has("lightning") && !ev.Hit && ArcsFollow(events, i))
-                {
-                    int k = arcIndex++;
-                    gap = 55f;
-                    visual = () => Fx.ArcTo(Body("enemy"), k);
-                }
-                else if (Has("lightning"))
-                {
-                    travel = 40f;
-                    bool hit = ev.Hit;
-                    visual = () => Fx.BoltAt(Body("enemy"), hit);
-                }
+                if (Has("lightning")) { travel = 40f; visual = () => Fx.BoltAt(Body("enemy"), true); }
                 else if (Has("arrow")) { travel = 130f; visual = () => Fx.ArrowAt(Body("enemy")); }
-                else if (Has("sword")) visual = () => Fx.SlashAt(Body("enemy"));
-                else if (Has("staff")) visual = () => Fx.EmbersAt(Body("enemy"));
                 else visual = () => Fx.ImpactAt(Body("enemy"));
 
                 float at = delayMs * Speed.Factor, hitAt = (delayMs + travel) * Speed.Factor;
-                int amount = ev.Amount;
+                string amount = ev.Amount.ToString();
                 _host.StartCoroutine(AfterMs(at, visual));
                 _host.StartCoroutine(AfterMs(hitAt, () =>
                 {
-                    var ue = GetUnit(enemyUnit);
-                    var num = new Label(amount.ToString()) { pickingMode = PickingMode.Ignore };
-                    num.AddToClassList("floater");
-                    num.AddToClassList("w-800");
-                    UiFonts.Apply(num);
-                    ue.Root.Add(num);
-                    var f = new Floater { El = num, Unit = ue, Start = Anim.Now, Dur = Speed.T(T.FloaterMs) };
-                    PlaceFloater(f, 0f);
-                    _floaters.Add(f);
+                    FloatText(enemyUnit, amount, null);
                     field.Flinch(wave); // restart the flinch animation
                 }));
                 lastImpactMs = Mathf.Max(lastImpactMs, hitAt);
-                delayMs += gap;
+                delayMs += T.DamageStaggerMs;
             }
-        }
-
-        // Is this non-hit lightning damage one of a run of arcs that ends by burning arrows?
-        static bool ArcsFollow(List<GameEvent> events, int i)
-        {
-            for (int j = i + 1; j < events.Count; j++)
-            {
-                var e = events[j];
-                if (e.Type == GameEventType.Play) return false;
-                if (e.Type == GameEventType.Counter && e.Key == "lodged") return e.To < e.From;
-            }
-            return false;
         }
 
         static IEnumerator AfterMs(float realMs, Action fn)

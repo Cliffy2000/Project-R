@@ -57,10 +57,32 @@
         <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
             <adv:VerticalGradient name="hudShade" class="layer" picking-mode="Ignore" />
             <ui:VisualElement name="hudLeft" class="hud__col" picking-mode="Ignore">
-                <ui:VisualElement class="hud__stats panel-glass">
+                <ui:VisualElement name="hudDiscard" class="hud__left panel-glass">
+                    <ui:VisualElement name="discardZone" class="discard-zone">
+                        <adv:DashedBox name="discardDash" class="layer" picking-mode="Ignore" />
+                        <ui:Label text="DISCARD" class="discard-zone__title w-700" picking-mode="Ignore" />
+                        <ui:Label text="Drag a card here" class="discard-zone__hint" picking-mode="Ignore" />
+                        <ui:Label name="discardsLeft" class="discard-zone__left w-600" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:Button name="discardSel" text="Discard selected" class="btn w-600 pill discard-sel" />
+                    <ui:VisualElement class="piles">
+                        <ui:VisualElement name="drawPile" class="piles__item">
+                            <ui:Label text="Deck" class="piles__name" />
+                            <ui:Label name="drawCount" class="piles__count w-600" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="discardPile" class="piles__item">
+                            <ui:Label text="Discard pile" class="piles__name" />
+                            <ui:Label name="discardCount" class="piles__count w-600" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="hand" class="hand" />
+            <ui:VisualElement name="hudRight" class="hud__col hud__col--right" picking-mode="Ignore">
+                <ui:VisualElement name="hudSide" class="hud__side panel-glass">
                     <ui:VisualElement class="stats__row">
                         <ui:VisualElement class="stat">
-                            <ui:Label text="ROUND" class="stat__label caps w-600" />
+                            <ui:Label text="TURN" class="stat__label caps w-600" />
                             <ui:Label name="round" class="stat__value w-700" />
                         </ui:VisualElement>
                         <ui:VisualElement class="stat stat__gap">
@@ -68,30 +90,15 @@
                             <ui:VisualElement name="apPips" class="pips" />
                         </ui:VisualElement>
                     </ui:VisualElement>
-                    <ui:VisualElement name="counters" class="counters" />
-                </ui:VisualElement>
-            </ui:VisualElement>
-            <ui:VisualElement name="hand" class="hand" />
-            <ui:VisualElement name="hudRight" class="hud__col hud__col--right" picking-mode="Ignore">
-                <ui:VisualElement name="hudSide" class="hud__side panel-glass">
-                    <ui:VisualElement class="piles">
-                        <ui:VisualElement class="piles__item">
-                            <ui:Label text="Deck" class="piles__name" />
-                            <ui:Label name="drawCount" class="piles__count w-600" />
-                        </ui:VisualElement>
-                        <ui:VisualElement name="discardPile" class="piles__item piles__gap">
-                            <ui:Label text="Discard" class="piles__name" />
-                            <ui:Label name="discardCount" class="piles__count w-600" />
-                        </ui:VisualElement>
-                    </ui:VisualElement>
                     <ui:VisualElement class="actions">
                         <ui:Button name="playSeq" text="Play sequence" class="btn w-600 pill" />
-                        <ui:Button name="endRound" text="End round" class="btn btn--gap w-600 pill" />
+                        <ui:Button name="endRound" text="End turn" class="btn btn--gap w-600 pill" />
                     </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
 
+        <ui:VisualElement name="zoomLayer" class="layer" picking-mode="Ignore" />
         <ui:VisualElement name="boardLayer" class="layer" picking-mode="Ignore" />
         <ui:VisualElement name="overlay" class="layer overlay" />
         <ui:VisualElement name="dragLayer" class="layer" picking-mode="Ignore" />

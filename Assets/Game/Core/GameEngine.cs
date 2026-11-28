@@ -1,6 +1,11 @@
 // Combat and map rules. Pure state changes, no UI types (engine.js).
 // Actions return a list of events the presentation layer can animate.
-// The card and deck API is documented in CardModel.cs.
+// The card, deck and Combo rules are documented in CardModel.cs.
+//
+// TURNS: each wave gives Rules.RoundsPerWave turns. Each turn: draw Rules.HandSize cards,
+// get Rules.ActionPoints. Unplayed cards are discarded at the end of the turn. The hand
+// never holds more than Rules.HandSize. Rules.DiscardsPerWave discards per wave: each
+// throws one card and draws a replacement (no AP).
 //
 // The player's game: the world map, every deck they own (one is active) and the gems
 // they've earned. Shop changes apply to the active deck. Tokens and relics are earned
@@ -38,29 +43,23 @@ namespace AdvDeck.Core
         public int Tokens;
         public int Gems;
         public int UnusedRounds;
-        public int Bonus; // tokens for unused rounds
+        public int Bonus; // tokens for unused turns (minions only)
+        public int Score; // damage dealt in the wave, overkill included
     }
 
-    public enum GameEventType { Play, Damage, Counter, Draw, Defeated, Lost, NewRound }
+    public enum GameEventType { Play, Damage, Combo, Draw, Discard, Replay, Defeated, Lost, NewRound }
 
     public sealed class GameEvent
     {
         public GameEventType Type;
-        public Card Card;
-        public int Amount;
-        public bool Hit;       // damage events: true for hits, false for non-hit damage
+        public Card Card;      // play, draw, discard, replay
+        public int Amount;     // damage
+        public bool Hit;       // damage events: always hits for now
         public string[] Tags;  // damage events: the source card's tags
         public string Owner;   // damage events: the source card's owner
-        public string Key;     // counter events
-        public int From, To;   // counter events
+        public int From, To;   // combo events
+        public string Color;   // combo events
         public Reward Reward;
-    }
-
-    public readonly struct CounterValue
-    {
-        public readonly CounterDef Def;
-        public readonly int Value;
-        public CounterValue(CounterDef def, int value) { Def = def; Value = value; }
     }
 
     public sealed class GameState
@@ -76,20 +75,23 @@ namespace AdvDeck.Core
         public int Gems;                                 // kept for the whole game
         public ShopState Shop;
         public int Removals;
-        public List<CounterDef> CounterDefs = new List<CounterDef>();
         public List<Wave> Waves = new List<Wave>();
         public int WaveIndex;
         public int Round = 1;
         public int Ap = GameConfig.Rules.ActionPoints;
+        public int DiscardsLeft = GameConfig.Rules.DiscardsPerWave;
         public List<Card> Deck = new List<Card>();      // the active deck (same list as Decks[ActiveDeck])
         public List<Card> DrawPile = new List<Card>();
         public List<Card> Hand = new List<Card>();
         public List<Card> Discard = new List<Card>();
         public int Tokens;                              // this location only
         public Reward LastReward;
-        public Dictionary<string, int> Counters = new Dictionary<string, int>();
-        public List<Mod> Mods = new List<Mod>();          // pending hit bonuses and repeats
-        public List<CardDef> Played = new List<CardDef>(); // defs played this round, in order
+        public int Score;                               // damage dealt this wave, overkill included
+        public ComboState Combo = new ComboState();
+        public TurnMods Turn = new TurnMods();
+        public NextAttackBuff NextAttack;               // pending buffs for the next Attack this turn
+        public List<Mod> Mods = new List<Mod>();          // relic hit bonuses
+        public List<CardDef> Played = new List<CardDef>(); // defs played this turn, in order
         public int HitsThisRound;
         public Random Rng;
 
@@ -103,7 +105,9 @@ namespace AdvDeck.Core
             c.DrawPile = new List<Card>(DrawPile);
             c.Hand = new List<Card>(Hand);
             c.Discard = new List<Card>(Discard);
-            c.Counters = new Dictionary<string, int>(Counters);
+            c.Combo = Combo.Copy();
+            c.Turn = Turn.Copy();
+            c.NextAttack = NextAttack?.Copy();
             c.Mods = Mods.ConvertAll(m => m.Copy());
             c.Played = new List<CardDef>(Played);
             return c;
@@ -115,11 +119,6 @@ namespace AdvDeck.Core
     public static class GameEngine
     {
         static int _nextUid = 1;
-
-        static readonly CounterDef[] BuiltinCounters =
-        {
-            new CounterDef { Key = "lodged", Label = "Lodged arrows", Scope = "wave" },
-        };
 
         public static Card MakeCard(string id) => new Card(_nextUid++, id);
 
@@ -149,8 +148,6 @@ namespace AdvDeck.Core
             var deck = Decks.Find(deckId);
             state.ActiveDeck = deck.Id;
             state.DeckDef = deck;
-            state.CounterDefs = new List<CounterDef>(BuiltinCounters);
-            state.CounterDefs.AddRange(deck.Counters);
             state.Deck = state.Decks[deck.Id];
         }
 
@@ -169,7 +166,7 @@ namespace AdvDeck.Core
             });
             state.WaveIndex = 0;
             state.Shop = null;
-            StartWave(state);
+            StartWave(state, null);
         }
 
         // Back to the map: after clearing a location, after losing, or by giving up.
@@ -188,6 +185,8 @@ namespace AdvDeck.Core
             state.DrawPile = new List<Card>();
             state.Discard = new List<Card>();
             state.Mods = new List<Mod>();
+            state.Combo = new ComboState();
+            state.NextAttack = null;
         }
 
         // A game that goes straight into a location (simulations and tests).
@@ -198,18 +197,6 @@ namespace AdvDeck.Core
             foreach (var l in Locations.All) if (l.Tier < loc.Tier) state.Cleared.Add(l.Id);
             EnterLocation(state, loc.Id);
             state.Cleared.Clear();
-            return state;
-        }
-
-        public static GameState CreateGame(DeckDef deck, int? seed = null)
-        {
-            var state = CreateGame((string)null, seed);
-            // A deck that isn't registered (simulation variants): swap it in directly.
-            state.DeckDef = deck;
-            state.CounterDefs = new List<CounterDef>(BuiltinCounters);
-            state.CounterDefs.AddRange(deck.Counters);
-            state.Deck = new List<Card>(Array.ConvertAll(deck.List, MakeCard));
-            StartWave(state);
             return state;
         }
 
@@ -230,16 +217,14 @@ namespace AdvDeck.Core
         public static bool CanPlay(GameState state, Card card) =>
             state.Phase == Phase.Combat && EffectiveCost(state, card) <= state.Ap;
 
-        // Visible counters with their current values (the UI reads this).
-        public static List<CounterValue> CounterList(GameState state) =>
-            state.CounterDefs.ConvertAll(c => new CounterValue(c, state.Counters.TryGetValue(c.Key, out var v) ? v : 0));
+        public static bool CanDiscard(GameState state, int n = 1) =>
+            state.Phase == Phase.Combat && n > 0 && n <= state.DiscardsLeft;
 
         // ---------- Hooks and rules ----------
 
-        // Run a hook on the deck, then on each relic in purchase order.
+        // Run a hook on each relic, in purchase order.
         internal static void Fire(GameState state, Action<Hooks> call)
         {
-            call(state.DeckDef);
             foreach (var id in state.Relics)
             {
                 var r = Relics.Get(id);
@@ -254,44 +239,42 @@ namespace AdvDeck.Core
             foreach (var id in state.Relics) Relics.Get(id)?.Rules?.Invoke(state.Rules);
         }
 
-        static void ResetCounters(GameState state, string scope)
-        {
-            if (scope == "all") { state.Counters.Clear(); return; } // includes hidden helper counters
-            foreach (var c in state.CounterDefs)
-                if ((c.Scope ?? "round") == scope) state.Counters[c.Key] = 0;
-        }
+        // ---------- Turns and waves ----------
 
-        // ---------- Rounds and waves ----------
-
-        static void StartRound(GameState state)
+        static void StartRound(GameState state, List<GameEvent> events)
         {
             state.Ap = state.Rules.ActionPoints;
             state.Played = new List<CardDef>();
             state.HitsThisRound = 0;
+            state.Combo = new ComboState();
+            state.Turn = new TurnMods();
+            state.NextAttack = null;
             state.Mods.RemoveAll(m => m.Duration == ModDuration.Round);
-            ResetCounters(state, "round");
-            DrawCards(state, state.Rules.HandSize, null);
-            var ctx = new CardContext(state, null, new List<GameEvent>());
+            DrawCards(state, state.Rules.HandSize, events);
+            var ctx = new CardContext(state, null, events ?? new List<GameEvent>());
             Fire(state, h => h.OnRoundStart?.Invoke(ctx));
         }
 
-        // Each wave is its own fight: the whole deck reshuffles and all counters reset.
-        static void StartWave(GameState state)
+        // Each wave is its own fight: the whole deck reshuffles.
+        static void StartWave(GameState state, List<GameEvent> events)
         {
             state.Phase = Phase.Combat;
             state.Round = 1;
             state.Mods = new List<Mod>();
-            ResetCounters(state, "all");
+            state.Score = 0;
+            state.DiscardsLeft = state.Rules.DiscardsPerWave;
             state.DrawPile = new List<Card>(state.Deck);
             Shuffle(state.DrawPile, state.Rng);
             state.Hand = new List<Card>();
             state.Discard = new List<Card>();
-            StartRound(state);
+            StartRound(state, events);
         }
 
+        // Draw from the top of the draw pile, up to the hand limit. The discard pile is
+        // shuffled back in when the draw pile runs out.
         internal static void DrawCards(GameState state, int n, List<GameEvent> events)
         {
-            for (int i = 0; i < n; i++)
+            for (int i = 0; i < n && state.Hand.Count < state.Rules.HandSize; i++)
             {
                 if (state.DrawPile.Count == 0)
                 {
@@ -301,10 +284,27 @@ namespace AdvDeck.Core
                     state.Discard = new List<Card>();
                 }
                 int last = state.DrawPile.Count - 1;
-                state.Hand.Add(state.DrawPile[last]);
+                var card = state.DrawPile[last];
+                state.Hand.Add(card);
                 state.DrawPile.RemoveAt(last);
-                events?.Add(new GameEvent { Type = GameEventType.Draw });
+                events?.Add(new GameEvent { Type = GameEventType.Draw, Card = card });
             }
+        }
+
+        // Draw the first copy of a card from the draw pile (nothing if none is there).
+        internal static bool DrawSpecific(GameState state, string id, List<GameEvent> events)
+        {
+            if (state.Hand.Count >= state.Rules.HandSize) return false;
+            for (int i = state.DrawPile.Count - 1; i >= 0; i--)
+            {
+                if (state.DrawPile[i].Id != id) continue;
+                var card = state.DrawPile[i];
+                state.DrawPile.RemoveAt(i);
+                state.Hand.Add(card);
+                events?.Add(new GameEvent { Type = GameEventType.Draw, Card = card });
+                return true;
+            }
+            return false;
         }
 
         public static List<GameEvent> PlayCard(GameState state, int uid)
@@ -320,28 +320,58 @@ namespace AdvDeck.Core
             state.Discard.Add(card);
             events.Add(new GameEvent { Type = GameEventType.Play, Card = card });
 
-            // A pending repeat that matches this card makes it resolve extra times.
-            int times = 1;
-            var rep = state.Mods.Find(m => m.Type == ModType.Repeat && (m.Match == null || m.Match(def)));
-            if (rep != null)
+            // An Attack takes the pending "next Attack" buffs, counted from Combo right now.
+            int extraHits = 0, replays = 0;
+            if (def.IsAttack && state.NextAttack != null)
             {
-                times += rep.Times;
-                state.Mods.Remove(rep);
+                var b = state.NextAttack;
+                int c = state.Combo.Value;
+                state.NextAttack = null;
+                extraHits = b.Hits;
+                foreach (int per in b.HitsPer) extraHits += c / per;
+                foreach (int per in b.ReplayPer) replays += c / per;
+                replays = Math.Min(state.Rules.MaxReplays, replays);
             }
 
-            var ctx = new CardContext(state, def, events);
-            for (int i = 0; i < times && state.CurrentEnemy.Hp > 0; i++) def.Play(ctx);
+            var ctx = new CardContext(state, def, events, extraHits);
+            for (int i = 0; i <= replays; i++)
+            {
+                if (i > 0) events.Add(new GameEvent { Type = GameEventType.Replay, Card = card });
+                def.Play(ctx);
+            }
             state.Played.Add(def);
-            if (state.CurrentEnemy.Hp > 0) Fire(state, h => h.OnPlay?.Invoke(ctx, def));
+            Fire(state, h => h.OnPlay?.Invoke(ctx, def));
 
             if (state.CurrentEnemy.Hp <= 0) DefeatEnemy(state, events);
+            return events;
+        }
+
+        // Throw cards from the hand (one discard each) and draw replacements.
+        public static List<GameEvent> DiscardCards(GameState state, IEnumerable<int> uids)
+        {
+            var events = new List<GameEvent>();
+            if (state.Phase != Phase.Combat) return events;
+            int thrown = 0;
+            foreach (int uid in uids)
+            {
+                if (state.DiscardsLeft <= 0) break;
+                int i = state.Hand.FindIndex(c => c.Uid == uid);
+                if (i < 0) continue;
+                var card = state.Hand[i];
+                state.Hand.RemoveAt(i);
+                state.Discard.Add(card);
+                state.DiscardsLeft -= 1;
+                thrown += 1;
+                events.Add(new GameEvent { Type = GameEventType.Discard, Card = card });
+            }
+            DrawCards(state, thrown, events);
             return events;
         }
 
         static void DefeatEnemy(GameState state, List<GameEvent> events)
         {
             // Drops are set per enemy in locations.json: tokens (spent in this location's
-            // shops) and/or gems (kept for the whole game). Unused rounds pay bonus tokens.
+            // shops) and/or gems (kept for the whole game). Unused turns pay bonus tokens.
             var enemy = state.CurrentEnemy;
             int unusedRounds = state.Rules.RoundsPerWave - state.Round;
             var reward = new Reward
@@ -349,7 +379,8 @@ namespace AdvDeck.Core
                 Tokens = enemy.DropTokens,
                 Gems = enemy.DropGems,
                 UnusedRounds = unusedRounds,
-                Bonus = unusedRounds * state.Rules.TokensPerUnusedRound,
+                Bonus = enemy.Boss ? 0 : unusedRounds * state.Rules.TokensPerUnusedRound,
+                Score = state.Score,
             };
             state.Tokens += reward.Tokens + reward.Bonus;
             state.Gems += reward.Gems;
@@ -378,13 +409,16 @@ namespace AdvDeck.Core
                 state.Phase = Phase.Lost;
                 return new List<GameEvent> { new GameEvent { Type = GameEventType.Lost } };
             }
-            var ctx = new CardContext(state, null, new List<GameEvent>());
+            var events = new List<GameEvent>();
+            var ctx = new CardContext(state, null, events);
             Fire(state, h => h.OnRoundEnd?.Invoke(ctx));
+            foreach (var card in state.Hand) events.Add(new GameEvent { Type = GameEventType.Discard, Card = card });
             state.Discard.AddRange(state.Hand);
             state.Hand = new List<Card>();
             state.Round += 1;
-            StartRound(state);
-            return new List<GameEvent> { new GameEvent { Type = GameEventType.NewRound } };
+            events.Add(new GameEvent { Type = GameEventType.NewRound });
+            StartRound(state, events);
+            return events;
         }
 
         public static void NextWave(GameState state)
@@ -392,7 +426,7 @@ namespace AdvDeck.Core
             if (state.Phase != Phase.Between) return;
             state.Shop = null;
             state.WaveIndex += 1;
-            StartWave(state);
+            StartWave(state, null);
         }
     }
 }

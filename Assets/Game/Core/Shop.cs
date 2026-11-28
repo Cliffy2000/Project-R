@@ -23,20 +23,52 @@ namespace AdvDeck.Core
     [NoAutoStaticsCleanup] // constants only
     public static class Shop
     {
-        public const int CardOffers = 3, CardPrice = 3, RelicOffers = 2, RelicSlots = 5;
+        public const int CardOffers = 3, RelicOffers = 2, RelicSlots = 5;
         public const int UpgradePrice = 2, RemoveBasePrice = 2, RerollPrice = 1;
+
+        // % chance per card offer, and card prices, by rarity.
+        public static readonly (string Rarity, int Odds, int Price)[] Rarities =
+        {
+            ("common", 60, 3), ("uncommon", 30, 4), ("rare", 10, 6),
+        };
+
+        public static int CardPrice(string id)
+        {
+            string r = Cards.Get(id).Rarity;
+            foreach (var x in Rarities) if (x.Rarity == r) return x.Price;
+            return Rarities[0].Price;
+        }
+
+        // Each offer rolls a rarity, then a card of that rarity not already offered
+        // (falling back to any rarity if that one is used up).
+        static List<string> RollCards(GameState s)
+        {
+            var left = new List<string>(s.DeckDef.Pool);
+            var outList = new List<string>();
+            while (outList.Count < CardOffers && left.Count > 0)
+            {
+                int roll = s.Rng.Next(100);
+                string rarity = Rarities[0].Rarity;
+                foreach (var x in Rarities) { if (roll < x.Odds) { rarity = x.Rarity; break; } roll -= x.Odds; }
+                var of = left.FindAll(id => Cards.Get(id).Rarity == rarity);
+                var from = of.Count > 0 ? of : left;
+                string pick = from[s.Rng.Next(from.Count)];
+                left.Remove(pick);
+                outList.Add(pick);
+            }
+            return outList;
+        }
 
         static void RollOffers(GameState s)
         {
-            var cards = new List<string>(s.DeckDef.Pool);
-            GameEngine.Shuffle(cards, s.Rng);
+            var cards = RollCards(s);
             var relics = new List<string>();
             foreach (var r in Relics.All) if (!s.Relics.Contains(r.Id)) relics.Add(r.Id);
             GameEngine.Shuffle(relics, s.Rng);
 
             s.Shop.Cards.Clear();
             for (int i = 0; i < CardOffers && i < cards.Count; i++)
-                s.Shop.Cards.Add(new ShopOffer { Id = cards[i], Price = CardPrice });
+                s.Shop.Cards.Add(new ShopOffer { Id = cards[i], Price = CardPrice(cards[i]) });
             s.Shop.Relics.Clear();
             for (int i = 0; i < RelicOffers && i < relics.Count; i++)
                 s.Shop.Relics.Add(new ShopOffer { Id = relics[i], Price = Relics.Get(relics[i]).Price });

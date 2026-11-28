@@ -1,4 +1,4 @@
-// Deck registry (js/decks/index.js): Resources/Data/decks.json + mechanics -> decks.
+// Deck registry (js/decks/index.js): Resources/Data/decks.json -> decks.
 // Pool is every card tagged with one of the deck's directions (what the shop offers).
 
 using System;
@@ -16,8 +16,8 @@ namespace AdvDeck.Core
 
         public static DeckDef Find(string id) => All.Find(d => d.Id == id) ?? All[0];
 
-        // The deck a new game starts with: the first real (non-filler) deck.
-        public static string DefaultId => (All.Find(d => d.Id != "filler") ?? All[0]).Id;
+        // The deck a new game starts with: the first one.
+        public static string DefaultId => All[0].Id;
 
         static List<DeckDef> Build()
         {
@@ -40,7 +40,6 @@ namespace AdvDeck.Core
                 foreach (var c in Cards.All.Values)
                     if (Array.Exists(c.Tags, t => Array.IndexOf(dirs, t) >= 0)) pool.Add(c.Id);
                 deck.Pool = pool.ToArray();
-                Mechanics.ApplyTo(deck, MiniJson.Strings(d, "mechanics"));
                 list.Add(deck);
             }
             return list;

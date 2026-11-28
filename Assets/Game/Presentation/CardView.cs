@@ -49,8 +49,13 @@ namespace AdvDeck.Presentation
             // An upgraded card's + shows in the accent color.
             string name = def.IsUpgraded && def.Name.EndsWith("+") ? def.Name.Substring(0, def.Name.Length - 1) + "<color=#F2A65A>+</color>" : def.Name;
             face.Add(MakeLabel(name, "card__name", "w-700"));
-            face.Add(MakeLabel(def.Text, "card__text", null));
+            face.Add(MakeLabel(BoldKeywords(def.Text), "card__text", null));
             face.Add(MakeLabel(TagLine(def), "card__tags", "w-600"));
+            // Rarity gem at the bottom.
+            var gem = new VisualElement { pickingMode = PickingMode.Ignore, tooltip = Cap(def.Rarity) };
+            gem.AddToClassList("card__rarity");
+            gem.AddToClassList("is-" + def.Rarity);
+            face.Add(gem);
 
             var cost = MakeLabel(info.Cost.ToString(), "card__badge", "card__cost", "w-700");
             if (info.Cost < def.Cost) cost.AddToClassList("is-reduced");
@@ -62,13 +67,44 @@ namespace AdvDeck.Presentation
             return el;
         }
 
-        // Footer tag line: owner and tags, e.g. "ELF · ARROW" (uppercased like the CSS).
+        // Type line: character · direction · card type, e.g. "ELF · ARROW · ATTACK".
         public static string TagLine(CardDef def)
         {
-            var parts = new System.Collections.Generic.List<string>();
-            if (!string.IsNullOrEmpty(def.Owner) && def.Owner != Owners.Neutral) parts.Add(def.Owner);
+            var parts = new System.Collections.Generic.List<string> { def.Owner };
             parts.AddRange(def.Tags);
+            parts.Add(def.Type);
             return string.Join(" · ", parts).ToUpperInvariant();
+        }
+
+        static string Cap(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s.Substring(1);
+
+        // Keywords are shown bold (and in the card's text color).
+        static string BoldKeywords(string text)
+        {
+            foreach (var k in Cards.Keywords)
+                text = System.Text.RegularExpressions.Regex.Replace(text, $@"\b{k.Name}\b", $"<b><color=#1B1C1F>{k.Name}</color></b>");
+            return text;
+        }
+
+        // Keyword explanations beside a zoomed card (null if the card has none).
+        public static VisualElement KeywordPanel(CardDef def)
+        {
+            if (def.Keywords.Length == 0) return null;
+            var panel = new VisualElement { pickingMode = PickingMode.Ignore };
+            panel.AddToClassList("card__kw");
+            foreach (var id in def.Keywords)
+            {
+                var k = Cards.Keyword(id);
+                if (k == null) continue;
+                var block = new VisualElement { pickingMode = PickingMode.Ignore };
+                block.AddToClassList("card__kw-item");
+                if (panel.childCount > 0) block.AddToClassList("card__kw-item--gap");
+                block.Add(MakeLabel(k.Name, "card__kw-name", "w-700"));
+                block.Add(MakeLabel(k.Text, "card__kw-text", null));
+                panel.Add(block);
+            }
+            UiFonts.Apply(panel);
+            return panel;
         }
 
         public static int UidOf(VisualElement el) => (el.userData as CardInfo)?.Uid ?? -1;

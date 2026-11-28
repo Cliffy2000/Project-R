@@ -1,5 +1,6 @@
 // Card registry (js/cards/index.js): Resources/Data/cards.json + Effects -> card definitions.
 // Cards.Get(id) is the base card; .Upgraded is its upgraded version (or null).
+// Keywords come from Resources/Data/keywords.json; a card uses every keyword its text names.
 
 using System;
 using System.Collections.Generic;
@@ -16,6 +17,27 @@ namespace AdvDeck.Core
         public static Dictionary<string, CardDef> All => _all ??= Build();
 
         public static CardDef Get(string id) => All.TryGetValue(id, out var d) ? d : null;
+
+        static List<KeywordDef> _keywords;
+
+        public static List<KeywordDef> Keywords => _keywords ??= BuildKeywords();
+
+        public static KeywordDef Keyword(string id) => Keywords.Find(k => k.Id == id);
+
+        static List<KeywordDef> BuildKeywords()
+        {
+            var list = new List<KeywordDef>();
+            foreach (var o in MiniJson.A(MiniJson.Get(GameData.Keywords, "keywords")))
+            {
+                var k = MiniJson.O(o);
+                list.Add(new KeywordDef { Id = MiniJson.S(k, "id"), Name = MiniJson.S(k, "name"), Text = MiniJson.S(k, "text") });
+            }
+            return list;
+        }
+
+        // Keywords a card uses: every keyword whose name appears in its text.
+        static string[] KeywordsIn(string text) =>
+            Keywords.FindAll(k => Regex.IsMatch(text, $@"\b{Regex.Escape(k.Name)}\b")).ConvertAll(k => k.Id).ToArray();
 
         // Fill a text template like "Deal {damage}." from a card's values.
         static string Fill(string text, Dictionary<string, int> values) =>
@@ -38,17 +60,20 @@ namespace AdvDeck.Core
             int cost = upgrade != null && MiniJson.Get(upgrade, "cost") is double c ? (int)c : MiniJson.I(card, "cost");
             string text = (upgrade != null ? MiniJson.S(upgrade, "text") : null) ?? MiniJson.S(card, "text", "");
             string name = MiniJson.S(card, "name");
+            string filled = Fill(text, values);
 
             var def = new CardDef
             {
                 Id = id,
                 Name = upgrade != null ? name + "+" : name,
-                Owner = MiniJson.S(card, "owner", Owners.Neutral),
+                Owner = MiniJson.S(card, "owner", Owners.Elf),
                 Tags = MiniJson.Strings(card, "tags"),
-                Keywords = MiniJson.Strings(card, "keywords"),
+                Type = MiniJson.S(card, "type", CardTypes.Attack),
+                Rarity = MiniJson.S(card, "rarity", "common"),
+                Keywords = KeywordsIn(filled),
                 Cost = cost,
                 Values = values,
-                Text = Fill(text, values),
+                Text = filled,
                 IsUpgraded = upgrade != null,
             };
             if (effect.Cost != null) def.CostFn = q => effect.Cost(q, values, cost);

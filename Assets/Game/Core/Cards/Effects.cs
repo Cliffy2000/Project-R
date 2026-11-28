@@ -1,6 +1,9 @@
 // What each card does (js/cards/effects.js). Keyed by card id (Resources/Data/cards.json);
 // v is the card's values (already upgraded for an upgraded card). Play(ctx, v) runs when
 // the card is played; Cost(q, v, baseCost), if set, gives its current cost.
+//
+// ctx.Attack(times, damage): damage is a number or (combo, color) => number, read before
+// each hit adds its own Combo. Attacks get the pending "next Attack" extra hits.
 
 using System;
 using System.Collections.Generic;
@@ -17,69 +20,48 @@ namespace AdvDeck.Core
     [NoAutoStaticsCleanup] // constant table
     public static class Effects
     {
-        static int Heat(CardContext c) => c.Get("heat");
-        static bool IsElf(CardDef d) => d?.Owner == Owners.Elf;
-        static bool IsMage(CardDef d) => d?.Owner == Owners.Mage;
-
         static CardEffect P(Action<CardContext, Dictionary<string, int>> play) => new CardEffect { Play = play };
 
         public static readonly Dictionary<string, CardEffect> All = new Dictionary<string, CardEffect>
         {
-            ["strike"] = P((c, v) => c.Hit(v["damage"])),
+            // Mage · Lightning
+            ["spark"] = P((c, v) => { c.Attack(2, v["d"]); c.Draw(1); }),
+            ["chain_lightning"] = P((c, v) =>
+            {
+                int bonus = Math.Min(v["max"], v["per"] * Math.Max(0, c.Owned("chain_lightning") - 1));
+                c.Attack(3, v["d"] + bonus);
+            }),
+            ["thunderbolt"] = P((c, v) => c.Attack(1, (combo, col) => v["d"] + combo / v["per"])),
+            ["thunderclap"] = P((c, v) => c.Attack(1, (combo, col) => v["d"] + (col == ComboColors.Arrow ? v["m"] * combo : 0))),
+            ["discharge"] = P((c, v) => { c.Attack(1, (combo, col) => v["m"] * combo); c.SetCombo(0); }),
+            ["storm_call"] = P((c, v) => c.Attack(6, v["d"])),
+            ["conductor"] = P((c, v) => c.Turn.LightningCombo += v["n"]),
+            ["heavens_wrath"] = P((c, v) => c.Attack(1, (combo, col) => v["d"] + v["m"] * combo)),
 
             // Elf · Arrow
-            ["quick_shot"] = P((c, v) => c.Hit(v["damage"])),
-            ["volley"] = P((c, v) => c.Hits(v["times"], v["damage"])),
-            ["barbed_arrow"] = P((c, v) => c.Hit(v["damage"], v["lodge"])),
-            ["copper_arrow"] = P((c, v) => c.Hit(v["damage"], v["lodge"])),
+            ["longshot"] = P((c, v) => c.Attack(1, v["d"])),
+            ["twin_shot"] = P((c, v) => c.Attack(2, v["d"])),
+            ["steady_aim"] = P((c, v) => c.Attack(1, (combo, col) => v["d"] + combo)),
+            ["quick_shot"] = P((c, v) => { c.Attack(1, v["d"]); c.Draw(1); }),
+            ["piercing_arrow"] = P((c, v) => c.Attack(2, v["d"])),
+            ["volley"] = P((c, v) => c.Attack(5, v["d"])),
+            ["heavy_shot"] = P((c, v) => c.Attack(1, v["d"])),
+            ["arrowstorm"] = P((c, v) =>
+            {
+                int repeats = 1 + c.Combo / v["per"];
+                for (int i = 0; i < repeats; i++) c.Attack(3, v["d"]);
+            }),
 
-            // Elf · Sword
-            ["slash"] = P((c, v) => c.Hit(v["damage"])),
-            ["flurry"] = P((c, v) => c.Hits(v["times"], v["damage"])),
-            ["rising_cut"] = P((c, v) => c.Hit(v["damage"] + v["perHit"] * c.HitsThisRound)),
-            ["crosscut"] = P((c, v) => c.Hits(v["times"], v["damage"])),
-            ["follow_cut"] = new CardEffect
-            {
-                Cost = (q, v, baseCost) => IsMage(q.Prev) ? 0 : baseCost,
-                Play = (c, v) => c.Hit(v["damage"]),
-            },
-            ["launcher"] = P((c, v) =>
-            {
-                c.Hit(v["damage"]);
-                c.BonusHits(v["bonus"], IsMage, ModDuration.Next);
-            }),
-            ["sidestep"] = P((c, v) => { c.Draw(v["draw"]); c.GainAp(v["ap"]); }),
+            // Elf · Rune
+            ["gather_rune"] = P((c, v) => { c.GainCombo(v["n"]); c.DrawCard("chain_lightning"); }),
+            ["insight_rune"] = P((c, v) => { c.GainCombo(v["n"]); c.Draw(1); }),
+            ["rune_of_many"] = P((c, v) => { c.GainCombo(v["n"]); c.BuffNextAttack(hitsPer: v["per"]); }),
+            ["tally_rune"] = P((c, v) => c.GainCombo(v["n"] * c.HitsThisRound)),
+            ["rune_of_echo"] = P((c, v) => { c.GainCombo(1); c.BuffNextAttack(replayPer: v["per"]); }),
 
-            // Mage · Lightning
-            ["spark"] = P((c, v) => c.Hit(v["damage"] + v["perCharge"] * c.Get("charge"))),
-            ["chain_lightning"] = P((c, v) => { c.Hit(v["damage"]); Mechanics.Arc(c, v["arc"]); }),
-            ["thunderstorm"] = P((c, v) =>
-            {
-                int charge = c.Get("charge");
-                c.Set("charge", 0);
-                c.Damage(v["damage"] + v["perCharge"] * charge);
-            }),
-            ["conduit"] = P((c, v) => { c.Hit(v["damage"]); c.RepeatNext(IsElf); }),
-
-            // Mage · Burning staff
-            ["staff_strike"] = P((c, v) => c.Hit(v["damage"] + Heat(c))),
-            ["ember_jab"] = new CardEffect
-            {
-                Cost = (q, v, baseCost) => q.Get("_prevHit") != 0 ? 0 : baseCost,
-                Play = (c, v) => c.Hit(v["damage"] + Heat(c)),
-            },
-            ["whirl"] = P((c, v) => { for (int i = 0; i < v["times"]; i++) c.Hit(v["damage"] + Heat(c)); }),
-            ["afterburn"] = P((c, v) =>
-            {
-                c.Hit(v["damage"] + Heat(c));
-                if (Heat(c) >= v["threshold"]) c.GainAp(1);
-            }),
-            ["inferno"] = P((c, v) =>
-            {
-                c.Hit(v["damage"] + v["perHeat"] * Heat(c));
-                c.Set("heat", 0);
-            }),
-            ["staff_twirl"] = P((c, v) => c.Draw(v["draw"])),
+            // Mage · Wind
+            ["tailwind"] = P((c, v) => c.Turn.ArrowBonus += v["n"]),
+            ["updraft"] = P((c, v) => c.BuffNextAttack(hits: 1)),
         };
     }
 }

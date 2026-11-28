@@ -106,6 +106,79 @@ namespace AdvDeck.Presentation
         }
     }
 
+    // A CSS dashed border (border: 1.5px dashed) around the element's box, with rounded
+    // corners. The dash pattern walks the rounded outline.
+    [UxmlElement]
+    public partial class DashedBox : VisualElement
+    {
+        Color _color = new Color(1f, 1f, 1f, 0.24f);
+        float _width = 1.5f, _radius = 14f, _dash = 6f, _gap = 4f;
+
+        [UxmlAttribute] public Color LineColor { get => _color; set { _color = value; MarkDirtyRepaint(); } }
+        [UxmlAttribute] public float LineWidth { get => _width; set { _width = value; MarkDirtyRepaint(); } }
+        [UxmlAttribute] public float Radius { get => _radius; set { _radius = value; MarkDirtyRepaint(); } }
+
+        public DashedBox()
+        {
+            pickingMode = PickingMode.Ignore;
+            generateVisualContent += Draw;
+        }
+
+        // The rounded outline as a closed polyline, starting at the top-left corner's end.
+        static List<Vector2> Outline(float x, float y, float w, float h, float r)
+        {
+            r = Mathf.Min(r, Mathf.Min(w, h) * 0.5f);
+            var pts = new List<Vector2>();
+            void Corner(float cx, float cy, float a0)
+            {
+                for (int i = 0; i <= 6; i++)
+                {
+                    float a = (a0 + 90f * i / 6f) * Mathf.Deg2Rad;
+                    pts.Add(new Vector2(cx + Mathf.Cos(a) * r, cy + Mathf.Sin(a) * r));
+                }
+            }
+            Corner(x + w - r, y + r, -90f);     // top right
+            Corner(x + w - r, y + h - r, 0f);   // bottom right
+            Corner(x + r, y + h - r, 90f);      // bottom left
+            Corner(x + r, y + r, 180f);         // top left
+            pts.Add(pts[0]);
+            return pts;
+        }
+
+        void Draw(MeshGenerationContext ctx)
+        {
+            float half = _width / 2f;
+            float w = contentRect.width - _width, h = contentRect.height - _width;
+            if (w < 2f || h < 2f) return;
+            var pts = Outline(half, half, w, h, _radius - half);
+            var p = ctx.painter2D;
+            p.strokeColor = _color;
+            p.lineWidth = _width;
+            p.lineCap = LineCap.Butt;
+            // Walk the outline, drawing `_dash` on and `_gap` off.
+            bool on = true;
+            float left = _dash;
+            p.BeginPath();
+            p.MoveTo(pts[0]);
+            for (int i = 1; i < pts.Count; i++)
+            {
+                Vector2 a = pts[i - 1], b = pts[i];
+                float seg = Vector2.Distance(a, b), pos = 0f;
+                while (seg - pos > left)
+                {
+                    pos += left;
+                    var q = Vector2.Lerp(a, b, pos / seg);
+                    if (on) p.LineTo(q); else p.MoveTo(q);
+                    on = !on;
+                    left = on ? _dash : _gap;
+                }
+                left -= seg - pos;
+                if (on) p.LineTo(b); else p.MoveTo(b);
+            }
+            p.Stroke();
+        }
+    }
+
     // CSS font: system-ui. Loaded from the OS at runtime in the four weights the prototype uses:
     // 400, 600 (w-600), 650/700 (w-700), 800 (w-800). Falls back to the panel's default font.
     [NoAutoStaticsCleanup] // OS font assets are reusable across play sessions
@@ -157,6 +230,9 @@ namespace AdvDeck.Presentation
             tree.Query(className: "w-600").ForEach(e => Set(e, Get("Semibold", "Bold")));
             tree.Query(className: "w-700").ForEach(e => Set(e, Get("Bold")));
             tree.Query(className: "w-800").ForEach(e => Set(e, Get("Black", "Bold")));
+            // Italic heavies for the Combo counter (font-style: italic).
+            tree.Query(className: "w-900i").ForEach(e => Set(e, Get("Black Italic", "Bold Italic", "Black", "Bold")));
+            tree.Query(className: "w-800i").ForEach(e => Set(e, Get("Bold Italic", "Bold")));
         }
     }
 }

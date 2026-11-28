@@ -91,6 +91,16 @@ namespace AdvDeck.Presentation
             fn();
         }
 
+        // Send cards straight into the discard pile (discards, end of turn).
+        public void Toss(List<Ghost> batch)
+        {
+            if (batch.Count == 0) return;
+            foreach (var g in batch) if (g.El.parent != _boardLayer) _boardLayer.Add(g.El);
+            _cards.AddRange(batch);
+            _resting += batch.Count;
+            Sweep(batch);
+        }
+
         void Sweep(List<Ghost> batch)
         {
             int myGen = _gen;
@@ -110,7 +120,9 @@ namespace AdvDeck.Presentation
         IEnumerator Fly(Ghost g, float tx, float ty, int index, int myGen)
         {
             float x = g.Pos.x, y = g.Pos.y;
+            // A ghost lifted this frame has no layout yet; its size is set inline.
             float w = g.El.layout.width, h = g.El.layout.height;
+            if (float.IsNaN(w) || w <= 0f) { w = g.El.style.width.value.value; h = g.El.style.height.value.value; }
             float toX = tx - w / 2f, toY = ty - h / 2f;
             yield return Anim.Run(T.SweepMs, k =>
             {
