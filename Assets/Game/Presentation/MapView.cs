@@ -27,7 +27,7 @@ namespace AdvDeck.Presentation
             new float[] { 1240,880, 1260,850,1330,850,1345,880, 1355,900,1300,915,1265,905, 1240,880 },
         };
 
-        readonly VisualElement _layer, _canvas, _nodes, _card, _title;
+        readonly VisualElement _layer, _canvas, _nodes, _title;
         readonly Label _sub;
         readonly IHandlers _handlers;
         GameState _state;
@@ -56,15 +56,9 @@ namespace AdvDeck.Presentation
             _title.Add(eyebrow);
             _title.Add(_sub);
 
-            _card = new VisualElement { pickingMode = PickingMode.Ignore };
-            _card.AddToClassList("map-card");
-            _card.AddToClassList("panel-glass");
-            _card.style.display = DisplayStyle.None;
-
             _layer.Add(_canvas);
             _layer.Add(_nodes);
             _layer.Add(_title);
-            _layer.Add(_card);
             _layer.RegisterCallback<GeometryChangedEvent>(_ => Layout());
         }
 
@@ -100,10 +94,10 @@ namespace AdvDeck.Presentation
             foreach (var loc in Locations.All)
             {
                 var c = Pal.C(ThemeString(loc, "groundNear") ?? DefaultGround);
-                for (int i = 0; i < 9; i++)
+                for (int i = 0; i < 20; i++)
                 {
-                    float f = 1.35f - i * 0.11f;
-                    p.fillColor = c.WithAlpha(0.11f);
+                    float f = 1.4f - i * 0.052f;
+                    p.fillColor = c.WithAlpha(0.055f);
                     Ellipse(p, loc.X, loc.Y, 260f * f, 180f * f);
                     p.Fill();
                 }
@@ -149,6 +143,16 @@ namespace AdvDeck.Presentation
             p.ClosePath();
         }
 
+        // A quadratic curve as short line segments, from the current point a to b.
+        void Quad(Painter2D p, float ax, float ay, float cx, float cy, float bx, float by)
+        {
+            for (int i = 1; i <= 16; i++)
+            {
+                float t = i / 16f, u = 1f - t;
+                p.LineTo(M(u * u * ax + 2f * u * t * cx + t * t * bx, u * u * ay + 2f * u * t * cy + t * t * by));
+            }
+        }
+
         static string ThemeString(LocationDef loc, string key) => loc.Theme.TryGetValue(key, out var v) ? v as string : null;
 
         void Tri(Painter2D p, LocationDef loc, float dx, float dy, float w, float h, Color c)
@@ -177,7 +181,7 @@ namespace AdvDeck.Presentation
                         float x = loc.X + dx, y = loc.Y + dy, w = 22f;
                         p.BeginPath();
                         p.MoveTo(M(x - w, y));
-                        p.QuadraticCurveTo(M(x, y - w * 0.8f), M(x + w, y));
+                        Quad(p, x - w, y, x, y - w * 0.8f, x + w, y);
                         p.Stroke();
                     }
                     break;
@@ -197,7 +201,7 @@ namespace AdvDeck.Presentation
                         p.fillColor = c;
                         p.BeginPath();
                         p.MoveTo(M(x - 55f, y));
-                        p.QuadraticCurveTo(M(x - 10f, y - 30f), M(x + 55f, y));
+                        Quad(p, x - 55f, y, x - 10f, y - 30f, x + 55f, y);
                         p.ClosePath();
                         p.Fill();
                     }
@@ -267,7 +271,6 @@ namespace AdvDeck.Presentation
             string key = string.Join(",", state.Cleared) + "|" + state.ActiveDeck;
             if (key == _key) return;
             _key = key;
-            _card.style.display = DisplayStyle.None;
             _nodes.Clear();
             foreach (var loc in Locations.All) _nodes.Add(BuildNode(loc));
             UiFonts.Apply(_nodes);
@@ -314,10 +317,13 @@ namespace AdvDeck.Presentation
             nm.AddToClassList("w-600");
             plate.Add(st);
             plate.Add(nm);
+            plate.Add(BuildMore(loc, kind));
             node.Add(plate);
 
-            node.RegisterCallback<PointerEnterEvent>(_ => ShowCard(loc, kind, dot));
-            node.RegisterCallback<PointerLeaveEvent>(_ => _card.style.display = DisplayStyle.None);
+            // Hover expands this plate in place; the node comes to the front so the
+            // expanded plate sits above the others.
+            node.RegisterCallback<PointerEnterEvent>(_ => { node.AddToClassList("is-hover"); node.BringToFront(); });
+            node.RegisterCallback<PointerLeaveEvent>(_ => node.RemoveFromClassList("is-hover"));
             if (kind == NodeKind.Open)
                 node.RegisterCallback<ClickEvent>(e => { if (e.button == 0) _handlers.OnEnterLocation(loc.Id); });
             return node;
@@ -354,40 +360,32 @@ namespace AdvDeck.Presentation
             }
         }
 
-        void ShowCard(LocationDef loc, NodeKind kind, VisualElement dot)
+        // The part of a plate shown on hover: description, enemies, and what clicking does.
+        static VisualElement BuildMore(LocationDef loc, NodeKind kind)
         {
-            _card.Clear();
-            void Line(string text, string cls)
+            Label L(string text, params string[] classes)
             {
-                var l = new Label(text) { pickingMode = PickingMode.Ignore, enableRichText = true };
-                l.AddToClassList(cls);
-                _card.Add(l);
+                var l = new Label(text) { pickingMode = PickingMode.Ignore };
+                foreach (var c in classes) if (c != null) l.AddToClassList(c);
+                return l;
             }
-            Line(loc.Name, "map-card__name");
-            Line(loc.Blurb, "map-card__blurb");
-            var waves = new List<string>();
-            foreach (var w in loc.Waves) waves.Add($"{w.Name} <color=#F2A65A><b>{w.Hp}</b></color>");
-            Line(string.Join(" · ", waves), "map-card__waves");
-            var foot = new VisualElement { pickingMode = PickingMode.Ignore };
-            foot.AddToClassList("map-card__foot");
-            foot.Add(new Label($"Tier {loc.Tier}") { pickingMode = PickingMode.Ignore });
-            foot.Add(new Label(kind == NodeKind.Locked ? Locations.UnlockHint(loc) : kind == NodeKind.Cleared ? "Cleared" : "Click to enter") { pickingMode = PickingMode.Ignore });
-            _card.Add(foot);
-            UiFonts.Apply(_card);
-            _card.style.display = DisplayStyle.Flex;
-
-            // Above the node if there's room, otherwise below; kept on screen.
-            _card.schedule.Execute(() =>
+            var more = new VisualElement { pickingMode = PickingMode.Ignore };
+            more.AddToClassList("map-plate__more");
+            more.Add(L(loc.Blurb, "map-plate__blurb"));
+            var waves = new VisualElement { pickingMode = PickingMode.Ignore };
+            waves.AddToClassList("map-plate__waves");
+            foreach (var w in loc.Waves)
             {
-                var r = dot.worldBound;
-                var layer = _layer.worldBound;
-                float w = _card.layout.width, h = _card.layout.height;
-                float cx = r.center.x - layer.x, top = r.yMin - layer.y, bottom = r.yMax - layer.y;
-                float left = Mathf.Clamp(cx - w / 2f, 16f, layer.width - w - 16f);
-                float y = top - h - 16f > 80f ? top - h - 16f : bottom + 16f;
-                _card.style.left = left;
-                _card.style.top = y;
-            });
+                var row = new VisualElement { pickingMode = PickingMode.Ignore };
+                row.AddToClassList("map-plate__wave");
+                row.Add(L((w.Boss ? "Boss · " : "") + w.Name, w.Boss ? "w-600" : null));
+                row.Add(L($"{w.Hp} HP", "map-plate__hp", "w-600"));
+                waves.Add(row);
+            }
+            more.Add(waves);
+            more.Add(L(kind == NodeKind.Locked ? Locations.UnlockHint(loc) : kind == NodeKind.Cleared ? "Already cleared" : "Click to enter",
+                "map-plate__foot", "w-600"));
+            return more;
         }
     }
 }

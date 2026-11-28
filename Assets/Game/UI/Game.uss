@@ -983,46 +983,6 @@
     color: #9fd39a;
 }
 
-.map-card {
-    position: absolute;
-    width: 280px;
-    padding: 14px 16px;
-    border-radius: 16px;
-}
-
-.map-card > * {
-    padding: 0;
-    margin: 0 0 6px 0;
-    white-space: normal;
-}
-
-.map-card__name {
-    font-size: 16px;
-    -unity-font-style: bold;
-}
-
-.map-card__blurb {
-    font-size: 13px;
-    color: var(--muted);
-}
-
-.map-card__waves {
-    font-size: 13px;
-}
-
-.map-card__foot {
-    flex-direction: row;
-    justify-content: space-between;
-    margin-bottom: 0;
-}
-
-.map-card__foot > Label {
-    font-size: 12px;
-    color: var(--muted);
-    padding: 0;
-    margin: 0;
-}
-
 /* ---------- Deck menu (map, top left) ---------- */
 
 .deck-menu {
@@ -1325,4 +1285,65 @@
     width: 9px;
     height: 9px;
     margin-right: 7px;
+}
+
+/* ---------- Location plates: expand in place on hover ---------- */
+
+.map-node.is-hover .map-plate {
+    background-color: rgba(16, 18, 22, 0.94);
+    border-color: rgba(255, 255, 255, 0.16);
+}
+
+.map-plate__more {
+    display: none;
+    width: 250px;
+}
+
+.map-node.is-hover .map-plate__more {
+    display: flex;
+}
+
+.map-plate__more Label {
+    padding: 0;
+    margin: 0;
+}
+
+.map-plate__blurb {
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--muted);
+    white-space: normal;
+}
+
+.map-plate__waves {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top-width: 1px;
+    border-color: var(--panel-line);
+}
+
+.map-plate__wave {
+    flex-direction: row;
+    justify-content: space-between;
+    margin-bottom: 4px;
+}
+
+.map-plate__wave > Label {
+    font-size: 13px;
+    color: var(--text);
+}
+
+.map-plate__wave > .map-plate__hp {
+    color: var(--accent);
+}
+
+.map-plate__foot {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--accent);
+}
+
+.map-node.is-locked .map-plate__foot,
+.map-node.is-cleared .map-plate__foot {
+    color: var(--muted);
 }
