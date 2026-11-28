@@ -221,14 +221,15 @@ namespace AdvDeck.Presentation
             int i = 0;
             foreach (var pip in _apPips.Children()) pip.EnableInClassList("is-full", i++ < state.Ap);
 
-            // Deck counters (Heat, Charge, lodged arrows...). Hidden while zero.
+            // Deck counters (Heat, Charge, lodged arrows...). Hidden while zero. They sit on
+            // their own row under Round/Actions and wrap further if there are many.
             _counters.Clear();
             foreach (var c in GameEngine.CounterList(state))
             {
                 if (c.Value <= 0) continue;
                 var stat = new VisualElement();
                 stat.AddToClassList("stat");
-                stat.AddToClassList("stat__gap");
+                stat.AddToClassList("counter-stat");
                 var label = new Label(c.Def.Label.ToUpperInvariant());
                 label.AddToClassList("stat__label");
                 label.AddToClassList("caps");
@@ -241,6 +242,7 @@ namespace AdvDeck.Presentation
                 UiFonts.Apply(stat);
                 _counters.Add(stat);
             }
+            _counters.style.display = _counters.childCount > 0 ? DisplayStyle.Flex : DisplayStyle.None;
 
             _drawCount.text = state.DrawPile.Count.ToString();
             _discardCount.text = Math.Max(0, state.Discard.Count - view.Pending).ToString();

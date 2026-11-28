@@ -46,13 +46,15 @@
             <adv:VerticalGradient name="hudShade" class="layer" picking-mode="Ignore" />
             <ui:VisualElement name="hudLeft" class="hud__col" picking-mode="Ignore">
                 <ui:VisualElement class="hud__stats panel-glass">
-                    <ui:VisualElement class="stat">
-                        <ui:Label text="ROUND" class="stat__label caps w-600" />
-                        <ui:Label name="round" class="stat__value w-700" />
-                    </ui:VisualElement>
-                    <ui:VisualElement class="stat stat__gap">
-                        <ui:Label text="ACTIONS" class="stat__label caps w-600" />
-                        <ui:VisualElement name="apPips" class="pips" />
+                    <ui:VisualElement class="stats__row">
+                        <ui:VisualElement class="stat">
+                            <ui:Label text="ROUND" class="stat__label caps w-600" />
+                            <ui:Label name="round" class="stat__value w-700" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="stat stat__gap">
+                            <ui:Label text="ACTIONS" class="stat__label caps w-600" />
+                            <ui:VisualElement name="apPips" class="pips" />
+                        </ui:VisualElement>
                     </ui:VisualElement>
                     <ui:VisualElement name="counters" class="counters" />
                 </ui:VisualElement>
