@@ -1,0 +1,84 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:adv="AdvDeck.Presentation">
+    <ui:Style src="Game.uss" />
+    <ui:VisualElement name="app" class="app">
+        <ui:VisualElement name="unitsLayer" class="layer" picking-mode="Ignore" />
+
+        <ui:VisualElement name="topbar" class="topbar" picking-mode="Ignore">
+            <ui:VisualElement name="topbarLeft" class="topbar__col" picking-mode="Ignore">
+                <ui:Label name="waveLabel" class="topbar__wave panel-glass caps w-600" />
+            </ui:VisualElement>
+            <ui:VisualElement name="enemyBar" class="enemy-bar panel-glass">
+                <ui:Label name="enemyName" class="enemy-bar__name w-600" />
+                <ui:VisualElement class="enemy-bar__track">
+                    <ui:VisualElement name="enemyFill" class="enemy-bar__fill" />
+                </ui:VisualElement>
+                <ui:Label name="enemyHp" class="enemy-bar__hp" />
+            </ui:VisualElement>
+            <ui:VisualElement name="topbarRight" class="topbar__col topbar__right" picking-mode="Ignore">
+                <ui:VisualElement class="topbar__tokens panel-glass">
+                    <ui:VisualElement class="token-dot" />
+                    <ui:Label name="tokens" class="w-600" />
+                </ui:VisualElement>
+                <ui:VisualElement name="settings" class="settings">
+                    <ui:Button name="settingsBtn" class="icon-btn panel-glass">
+                        <ui:VisualElement class="icon-btn__glyph" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:VisualElement name="settingsPanel" class="settings__panel">
+                        <adv:SoftShadow name="settingsShadow" class="settings__shadow" picking-mode="Ignore" />
+                        <ui:VisualElement class="settings__face">
+                            <ui:Label text="SETTINGS" class="settings__title caps w-600" />
+                            <ui:VisualElement name="fastToggle" class="toggle">
+                                <ui:VisualElement class="toggle__text" picking-mode="Ignore">
+                                    <ui:Label text="Fast mode" class="toggle__label w-600" picking-mode="Ignore" />
+                                    <ui:Label text="Speeds up animations" class="toggle__hint" picking-mode="Ignore" />
+                                </ui:VisualElement>
+                                <ui:VisualElement class="toggle__switch" picking-mode="Ignore">
+                                    <ui:VisualElement class="toggle__knob" picking-mode="Ignore" />
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
+            <adv:VerticalGradient name="hudShade" class="layer" picking-mode="Ignore" />
+            <ui:VisualElement name="hudLeft" class="hud__col" picking-mode="Ignore">
+                <ui:VisualElement class="hud__stats panel-glass">
+                    <ui:VisualElement class="stat">
+                        <ui:Label text="ROUND" class="stat__label caps w-600" />
+                        <ui:Label name="round" class="stat__value w-700" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="stat stat__gap">
+                        <ui:Label text="ACTIONS" class="stat__label caps w-600" />
+                        <ui:VisualElement name="apPips" class="pips" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="hand" class="hand" />
+            <ui:VisualElement name="hudRight" class="hud__col hud__col--right" picking-mode="Ignore">
+                <ui:VisualElement name="hudSide" class="hud__side panel-glass">
+                    <ui:VisualElement class="piles">
+                        <ui:VisualElement class="piles__item">
+                            <ui:Label text="Deck" class="piles__name" />
+                            <ui:Label name="drawCount" class="piles__count w-600" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="discardPile" class="piles__item piles__gap">
+                            <ui:Label text="Discard" class="piles__name" />
+                            <ui:Label name="discardCount" class="piles__count w-600" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="actions">
+                        <ui:Button name="playSeq" text="Play sequence" class="btn w-600" />
+                        <ui:Button name="endRound" text="End round" class="btn btn--gap w-600" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="boardLayer" class="layer" picking-mode="Ignore" />
+        <ui:VisualElement name="overlay" class="layer overlay" />
+        <ui:VisualElement name="dragLayer" class="layer" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

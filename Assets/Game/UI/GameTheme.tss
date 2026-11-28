@@ -1,0 +1,8 @@
+/* Game theme. No Unity default theme: every element is styled by Game.uss. */
+.unity-ui-document__root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
