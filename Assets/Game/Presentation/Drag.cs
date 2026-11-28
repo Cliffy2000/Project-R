@@ -7,6 +7,7 @@ using AdvDeck.Core;
 using UnityEngine;
 using UnityEngine.UIElements;
 using T = AdvDeck.Core.GameConfig.Timing;
+using D = AdvDeck.Core.GameConfig.Drop;
 
 namespace AdvDeck.Presentation
 {
@@ -26,6 +27,8 @@ namespace AdvDeck.Presentation
             public Ghost Ghost;
             public Func<Vector2, bool> CanDrop;
             public Func<Ghost, bool> OnDrop;
+            // Recent pointer samples (time, position) for the release velocity.
+            public readonly System.Collections.Generic.List<(float t, Vector2 p)> Samples = new System.Collections.Generic.List<(float, Vector2)>();
         }
 
         Press _press;
@@ -74,6 +77,9 @@ namespace AdvDeck.Presentation
             var p = _press;
             if (p == null || e.pointerId != p.PointerId) return;
             Vector2 pos = e.position;
+            float now = Anim.Now;
+            p.Samples.Add((now, pos));
+            while (p.Samples.Count > 2 && now - p.Samples[0].t > D.VelocityWindowSec) p.Samples.RemoveAt(0);
             if (p.Ghost == null)
             {
                 if (Vector2.Distance(pos, p.Start) < T.DragThresholdPx) return;
@@ -93,11 +99,21 @@ namespace AdvDeck.Presentation
             if (p.Ghost == null) return;
 
             var g = p.Ghost;
+            g.Velocity = ReleaseVelocity(p);
             if (released && p.CanDrop(pos) && p.OnDrop(g)) return;
 
             // Released over the hand: fly back into it.
             g.El.AddToClassList("is-returning");
             _host.StartCoroutine(FlyHome(g, p));
+        }
+
+        // How fast the pointer was moving when it let go (px/s); zero if it had stopped.
+        static Vector2 ReleaseVelocity(Press p)
+        {
+            var s = p.Samples;
+            if (s.Count < 2 || Anim.Now - s[s.Count - 1].t > D.VelocityWindowSec) return Vector2.zero;
+            float dt = s[s.Count - 1].t - s[0].t;
+            return dt > 1e-4f ? (s[s.Count - 1].p - s[0].p) / dt : Vector2.zero;
         }
 
         IEnumerator FlyHome(Ghost g, Press p)

@@ -70,14 +70,14 @@ namespace AdvDeck.Core
 
             // main.js
             public const float SequenceBeatMs = 100f;  // pause after each card lands in a sequence
-            public const float SequenceRisePx = 60f;   // extra lift above the card's own height
+            // Sequence cards fly from their hand slot to a spot near the screen center
+            // (random offset within +/- spread so they don't stack exactly), then drop there.
+            public const float SequenceFlyMs = 220f;
+            public const float SequenceSpreadXPx = 40f;
+            public const float SequenceSpreadYPx = 24f;
 
             // board.js
-            public const float RiseMs = 220f;
-            public const float SettleMs = 190f;
-            public const float SettlePx = 16f;
-            public const float SettleBouncePx = 5f;
-            public const float HoldMs = 550f;
+            public const float HoldMs = 550f;          // rest after touchdown before going to the pile
             public const float SweepMs = 340f;
             public const float SweepStaggerMs = 70f;
             public const float SweepScale = 0.12f;
@@ -101,6 +101,22 @@ namespace AdvDeck.Core
 
             // scene.js
             public const float WalkMs = 1600f;
+        }
+
+        // ---------- Card drop physics (panel px and seconds of simulated time) ----------
+        // A played card falls onto the table under gravity, bounces with restitution and
+        // settles in about 0.2 s. Fast mode runs the simulation clock faster (Speed.Factor).
+        public static class Drop
+        {
+            public const float HeightPx = 16f;          // the table is this far below where the card is put down
+            public const float GravityPx = 3200f;       // px/s^2: a 16 px fall from rest takes 0.1 s
+            public const float Restitution = 0.35f;     // share of impact speed kept by each bounce
+            public const float AirDamping = 1.5f;       // 1/s, linear drag while airborne
+            public const float RestSpeedPx = 30f;       // impacts slower than this stop the card
+            public const float StepSec = 1f / 240f;     // fixed integration step
+            public const float MaxInheritDownPx = 600f; // cap on the drag release velocity a card keeps
+            public const float MaxInheritUpPx = 300f;
+            public const float VelocityWindowSec = 0.06f; // pointer velocity smoothing window
         }
 
         // ---------- 2.5D field layout (scene.js) ----------

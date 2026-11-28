@@ -90,7 +90,6 @@ namespace AdvDeck.Presentation
     {
         public static readonly CubicBezier Out = new CubicBezier(0.2f, 0.8f, 0.2f, 1f);   // --ease
         public static readonly CubicBezier In = new CubicBezier(0.5f, 0f, 0.75f, 0f);     // board EASE_IN
-        public static readonly CubicBezier Fall = new CubicBezier(0.55f, 0f, 1f, 0.45f);  // settle first leg
         public static readonly CubicBezier CssEase = new CubicBezier(0.25f, 0.1f, 0.25f, 1f);
         public static readonly CubicBezier CssEaseOut = new CubicBezier(0f, 0f, 0.58f, 1f);
         public static readonly CubicBezier CssEaseInOut = new CubicBezier(0.42f, 0f, 0.58f, 1f);

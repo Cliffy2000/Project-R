@@ -120,9 +120,12 @@ namespace AdvDeck.Presentation
 
         IEnumerator DropThenPlay(int uid, Ghost ghost, int cost)
         {
-            yield return _board.Place(ghost);
-            _view.LandingCost -= cost;
-            UpdateView(GameEngine.PlayCard(_state, uid));
+            // Damage resolves on touchdown; the card keeps bouncing and settling after.
+            yield return _board.Place(ghost, () =>
+            {
+                _view.LandingCost -= cost;
+                UpdateView(GameEngine.PlayCard(_state, uid));
+            });
         }
 
         public void OnToggleSelect(int uid)
@@ -154,25 +157,40 @@ namespace AdvDeck.Presentation
             _view.Busy = true;
             _ui.App.AddToClassList("is-busy");
             UpdateView();
-            var played = new List<Ghost>();
             foreach (int uid in new List<int>(_view.Selection))
             {
                 if (_state.Phase != Phase.Combat) break;
                 var card = CardIn(uid);
                 var el = _ui.Drag.FindInHand(uid);
                 if (card == null || el == null || !GameEngine.CanPlay(_state, card)) continue;
-                // Rise straight up out of the hand, keeping its order number, and play there.
+                // Fly from its hand slot to a spot near the screen center, keeping its order
+                // number, then drop there and play on touchdown. Each card then goes to the
+                // discard pile on its own timer.
                 var ghost = _ui.Drag.Lift(el, card);
-                played.Add(ghost);
-                yield return _board.Place(ghost, el.layout.height + T.SequenceRisePx, hold: false);
-                UpdateView(GameEngine.PlayCard(_state, uid));
+                yield return FlyToCenter(ghost);
+                yield return _board.Place(ghost, () => UpdateView(GameEngine.PlayCard(_state, uid)));
                 yield return Anim.Wait(T.SequenceBeatMs);
             }
-            _board.SweepLater(played); // the whole sequence goes to the pile together
             _view.Selection.Clear();
             _view.Busy = false;
             _ui.App.RemoveFromClassList("is-busy");
             UpdateView();
+        }
+
+        IEnumerator FlyToCenter(Ghost ghost)
+        {
+            var app = _ui.App.layout;
+            var size = ghost.El.layout.size;
+            if (float.IsNaN(size.x) || size.x <= 0f) size = new Vector2(ghost.El.style.width.value.value, ghost.El.style.height.value.value);
+            float tx = app.width / 2f - size.x / 2f + UnityEngine.Random.Range(-T.SequenceSpreadXPx, T.SequenceSpreadXPx);
+            // The card comes to rest Drop.HeightPx below where the flight ends.
+            float ty = app.height / 2f - size.y / 2f - GameConfig.Drop.HeightPx + UnityEngine.Random.Range(-T.SequenceSpreadYPx, T.SequenceSpreadYPx);
+            Vector2 from = ghost.Pos;
+            yield return Anim.Run(T.SequenceFlyMs, k =>
+            {
+                float e = Ease.Out.Evaluate(k);
+                ghost.Move(Mathf.LerpUnclamped(from.x, tx, e), Mathf.LerpUnclamped(from.y, ty, e));
+            });
         }
 
         public void OnEndRound()

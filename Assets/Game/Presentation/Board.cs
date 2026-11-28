@@ -1,10 +1,9 @@
-// Played cards rest on the screen where they were put down, then go into
-// the discard pile: dropped cards one by one, a sequence as one group (board.js).
+// Played cards rest on the screen where they were put down, then each goes into
+// the discard pile on its own timer (board.js; sequences no longer sweep as a group).
 
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UIElements;
 using T = AdvDeck.Core.GameConfig.Timing;
@@ -17,6 +16,7 @@ namespace AdvDeck.Presentation
         public VisualElement El;
         public int Uid;
         public Vector2 Pos;
+        public Vector2 Velocity; // px/s at release (drag), carried into the drop
 
         public void Move(float x, float y)
         {
@@ -25,7 +25,6 @@ namespace AdvDeck.Presentation
         }
     }
 
-    [NoAutoStaticsCleanup] // static readonly easing tables only
     public sealed class Board
     {
         readonly MonoBehaviour _host;
@@ -34,12 +33,9 @@ namespace AdvDeck.Presentation
         readonly Action _onArrive, _onIdle;
 
         readonly List<Ghost> _cards = new List<Ghost>(); // on the table (settling or resting)
-        int _resting;  // of those, how many have finished settling
+        int _resting;  // of those, how many have touched down (and been played)
         int _flying;   // on their way to the discard pile
         int _gen;      // bumps on reset so stale animations and timers do nothing
-
-        static readonly Func<float, float> Fall = Ease.Fall.Evaluate;
-        static readonly Func<float, float> CssEaseOut = Ease.CssEaseOut.Evaluate;
 
         public Board(MonoBehaviour host, VisualElement boardLayer, VisualElement discardEl, Action onArrive, Action onIdle)
         {
@@ -51,35 +47,35 @@ namespace AdvDeck.Presentation
         // Cards already counted in the engine's discard pile but not arrived on screen.
         public int Pending => _resting + _flying;
 
-        // Put a ghost down. rise > 0 first lifts it that many pixels straight up.
-        // hold: true gives the card its own timer into the discard pile; false leaves
-        // it resting until SweepLater() is called (a sequence sweeps as one group).
-        public IEnumerator Place(Ghost ghost, float rise = 0f, bool hold = true)
+        // Put a ghost down where it is: it falls onto the table under gravity (keeping any
+        // release velocity), bounces and settles. On touchdown it sits under the overlay,
+        // its shadow tightens, onTouchdown runs (the card is played) and its own timer to
+        // the discard pile starts.
+        public IEnumerator Place(Ghost ghost, Action onTouchdown = null)
         {
             int myGen = _gen;
             _cards.Add(ghost);
-            float x = ghost.Pos.x, y = ghost.Pos.y;
-
-            if (rise > 0f)
-            {
-                float y0 = y;
-                yield return Anim.Run(T.RiseMs, k => ghost.Move(x, Mathf.LerpUnclamped(y0, y0 - rise, Ease.Out.Evaluate(k))));
-                y -= rise;
-                if (myGen != _gen) yield break; // reset meanwhile: the ghost is gone
-            }
-
-            // Falls onto the table, slightly overshoots, and bounces back a touch.
-            // It now sits under the overlay, and its shadow tightens as it touches down.
+            float x = ghost.Pos.x, y0 = ghost.Pos.y;
             _boardLayer.Add(ghost.El);
-            ghost.El.AddToClassList("is-on-board");
-            float[] offsets = { 0f, 0.6f, 1f };
-            float[] ys = { y, y + T.SettlePx + T.SettleBouncePx, y + T.SettlePx };
-            var easings = new[] { Fall, CssEaseOut };
-            yield return Anim.Run(T.SettleMs, k => ghost.Move(x, Anim.Keys(k, offsets, ys, easings)));
 
-            if (myGen != _gen) yield break;
-            _resting += 1;
-            if (hold) SweepLater(new List<Ghost> { ghost });
+            var sim = new DropPhysics(ghost.Velocity.y);
+            float last = Anim.Now;
+            while (!sim.Settled)
+            {
+                yield return null;
+                if (myGen != _gen || !_cards.Contains(ghost)) yield break; // reset or swept meanwhile
+                float now = Anim.Now;
+                bool touchdown = sim.Advance((now - last) / Mathf.Max(Speed.Factor, 1e-4f));
+                last = now;
+                ghost.Move(x, y0 + sim.Y);
+                if (touchdown)
+                {
+                    ghost.El.AddToClassList("is-on-board"); // shadow tightens as it touches down
+                    _resting += 1;
+                    SweepLater(new List<Ghost> { ghost });
+                    onTouchdown?.Invoke();
+                }
+            }
         }
 
         // Sweep these cards into the discard pile after the hold time.
