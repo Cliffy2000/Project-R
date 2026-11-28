@@ -93,6 +93,9 @@ namespace AdvDeck.Presentation
             }
 
             App.RegisterCallback<GeometryChangedEvent>(_ => ApplyNarrow());
+            App.Query(className: "pill").ForEach(Pill.Attach);
+            foreach (var col in new[] { root.Q("topbarLeft"), _topbarRight, root.Q("hudLeft"), _hudRight })
+                KeepContentWidth(col);
         }
 
         // Interactive wiring (Play mode only).
@@ -106,6 +109,25 @@ namespace AdvDeck.Presentation
 
         ViewState _view;
         bool Blocked => _view != null && _view.Walking; // .app.is-walking .hud__side { pointer-events: none }
+
+        // A side column is at least as wide as its content, like a CSS grid track sized
+        // minmax(auto, 1fr): it grows with its share but never squeezes its panels.
+        static void KeepContentWidth(VisualElement col)
+        {
+            void Measure()
+            {
+                float w = 0f;
+                foreach (var child in col.Children())
+                {
+                    var s = child.resolvedStyle;
+                    if (s.display == DisplayStyle.None || s.position == Position.Absolute) continue;
+                    w += child.layout.width + s.marginLeft + s.marginRight;
+                }
+                if (float.IsNaN(w)) return;
+                if (Mathf.Abs(col.resolvedStyle.minWidth.value - w) > 0.5f) col.style.minWidth = w;
+            }
+            foreach (var child in col.Children()) child.RegisterCallback<GeometryChangedEvent>(_ => Measure());
+        }
 
         // ---------- Narrow screens (@media max-width: 900px) ----------
 
@@ -264,6 +286,8 @@ namespace AdvDeck.Presentation
             btn.AddToClassList("btn");
             btn.AddToClassList("btn--primary");
             btn.AddToClassList("w-600");
+            btn.AddToClassList("pill");
+            Pill.Attach(btn);
             panel.Add(btn);
             int n = 0;
             foreach (var child in panel.Children()) if (n++ > 0) child.AddToClassList("panel__row");
