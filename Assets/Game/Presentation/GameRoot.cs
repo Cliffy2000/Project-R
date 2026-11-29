@@ -115,6 +115,8 @@ namespace AdvDeck.Presentation
             if (_state.Ap - _view.LandingCost < cost) return false;
             _view.LandingCost += cost;
             _view.Zoom = -1;
+            // The card's previewed damage drains away with the health as its hits land.
+            FreezePreview(new List<int> { uid });
             CardView.RemoveOrderBadge(ghost.El); // played on its own, not as part of the queue
             StartCoroutine(DropThenPlay(uid, ghost, cost));
             return true;
@@ -145,8 +147,30 @@ namespace AdvDeck.Presentation
         public void OnToggleSelect(int uid)
         {
             if (_view.Busy || _state.Phase != Phase.Combat) return;
-            if (!_view.Selection.Remove(uid)) _view.Selection.Add(uid);
+            if (!_view.Selection.Remove(uid))
+            {
+                // The queue can't cost more than the actions left.
+                var card = CardIn(uid);
+                if (card == null || QueuedCost() + GameEngine.EffectiveCost(_state, card) > _state.Ap - _view.LandingCost) return;
+                _view.Selection.Add(uid);
+            }
             UpdateView();
+        }
+
+        int QueuedCost()
+        {
+            int sum = 0;
+            foreach (int u in _view.Selection) { var c = CardIn(u); if (c != null) sum += GameEngine.EffectiveCost(_state, c); }
+            return sum;
+        }
+
+        // Cards were just played: their previewed damage keeps its left edge and drains.
+        void FreezePreview(List<int> uids, bool hold = false)
+        {
+            var enemy = _state.CurrentEnemy;
+            if (enemy == null) return;
+            uids = uids.FindAll(u => CardIn(u) != null);
+            _ui.HpBar.Freeze(Mathf.Min(enemy.Hp, GameEngine.PreviewDamage(_state, uids)), hold);
         }
 
         public void OnDiscardSelected()
@@ -177,6 +201,7 @@ namespace AdvDeck.Presentation
         public void OnPlaySequence()
         {
             if (_view.Busy || _view.Selection.Count == 0) return;
+            FreezePreview(new List<int>(_view.Selection), hold: true);
             StartCoroutine(PlaySequence());
         }
 
@@ -203,6 +228,7 @@ namespace AdvDeck.Presentation
             _view.Selection.Clear();
             _view.Busy = false;
             _ui.App.RemoveFromClassList("is-busy");
+            _ui.HpBar.Release(); // the played preview clears once its last hits have landed
             UpdateView();
         }
 
@@ -342,6 +368,8 @@ namespace AdvDeck.Presentation
         void PruneSelection()
         {
             _view.Selection.RemoveAll(uid => CardIn(uid) == null);
+            // Trim the queue's tail if the actions left no longer cover it.
+            while (_view.Selection.Count > 0 && QueuedCost() > _state.Ap - _view.LandingCost) _view.Selection.RemoveAt(_view.Selection.Count - 1);
             if (_view.Zoom >= 0 && CardIn(_view.Zoom) == null) _view.Zoom = -1;
             if (_view.Hover >= 0 && CardIn(_view.Hover) == null) _view.Hover = -1;
         }
@@ -351,14 +379,15 @@ namespace AdvDeck.Presentation
             Shop.Ensure(_state);
             if (!_view.Busy) PruneSelection();
             RefreshView();
+            _field.Sync(_state);
+            // Actions play their effects; plain refreshes (new wave, new location) just match the Combo.
+            // Effects are scheduled before rendering, so the health bar knows hits are on the way.
+            if (events != null && events.Count > 0) _ui.Animate(events, _state, _field);
+            else _ui.SyncCombo(_state);
             // While a sequence fires, the hand keeps its layout (played cards leave empty
             // slots) so every queued card rises from where it sat.
             if (_view.Busy) _ui.RenderChrome(_state, _view);
             else _ui.Render(_state, _view);
-            _field.Sync(_state);
-            // Actions play their effects; plain refreshes (new wave, new location) just match the Combo.
-            if (events != null && events.Count > 0) _ui.Animate(events, _state, _field);
-            else _ui.SyncCombo(_state);
         }
     }
 }

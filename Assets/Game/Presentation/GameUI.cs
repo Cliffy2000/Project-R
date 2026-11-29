@@ -60,8 +60,7 @@ namespace AdvDeck.Presentation
         readonly VisualElement _topbar, _topbarRight, _enemyBar, _hud, _hudRight;
         readonly Label _waveLabel, _enemyName, _enemyHp, _tokens, _gems, _round, _drawCount, _discardCount, _discardsLeft;
         readonly VisualElement _enemyFill, _apPips, _settings, _settingsPanel, _relicBar, _deckMenu, _settingsFight;
-        readonly VisualElement _discardZone, _combo, _enemyPreview;
-        readonly Label _enemyLethal;
+        readonly VisualElement _discardZone, _combo;
         readonly DashedBox _discardDash;
         readonly Label _comboNum, _comboLabel;
         readonly Button _playSeq, _endRound, _giveUp, _discardSel;
@@ -69,6 +68,7 @@ namespace AdvDeck.Presentation
         public readonly FxView Fx;
         public readonly MapView Map;
         public Drag Drag { get; private set; }
+        public HpBar HpBar { get; private set; }
 
         string _overlayKey = "", _deckMenuKey = "", _relicKey = "";
         Coroutine _overlayFade, _bump;
@@ -100,8 +100,7 @@ namespace AdvDeck.Presentation
             _discardCount = root.Q<Label>("discardCount");
             _discardsLeft = root.Q<Label>("discardsLeft");
             _discardZone = root.Q("discardZone");
-            _enemyPreview = root.Q("enemyPreview");
-            _enemyLethal = root.Q<Label>("enemyLethal");
+            HpBar = new HpBar(root);
             _discardDash = root.Q<DashedBox>("discardDash");
             _discardSel = root.Q<Button>("discardSel");
             _playSeq = root.Q<Button>("playSeq");
@@ -278,20 +277,14 @@ namespace AdvDeck.Presentation
             {
                 _waveLabel.text = $"{state.Location.Name.ToUpperInvariant()} · WAVE {state.WaveIndex + 1} OF {state.Waves.Count}";
                 _enemyName.text = enemy.Name;
-                _enemyFill.style.width = Length.Percent(100f * enemy.Hp / enemy.MaxHp);
 
                 // Damage preview: the queued sequence plus the hovered card (if not queued).
-                // The segment's rounded right end sits on the current health; it grows leftward.
+                // The health bar draws it (and the hits as they land).
                 var uids = new List<int>(view.Selection);
                 if (view.Hover >= 0 && !uids.Contains(view.Hover)) uids.Add(view.Hover);
                 uids.RemoveAll(u => !state.Hand.Exists(c => c.Uid == u));
                 int dmg = view.Busy ? 0 : Math.Min(enemy.Hp, GameEngine.PreviewDamage(state, uids));
-                bool lethal = dmg > 0 && dmg >= enemy.Hp;
-                _enemyPreview.style.right = Length.Percent(100f - 100f * enemy.Hp / enemy.MaxHp);
-                _enemyPreview.style.width = Length.Percent(100f * dmg / enemy.MaxHp);
-                _enemyBar.EnableInClassList("is-lethal", lethal);
-                _enemyLethal.style.display = lethal ? DisplayStyle.Flex : DisplayStyle.None;
-                _enemyHp.text = (!lethal && dmg > 0 ? $"<b><color=#FFF4DC>−{dmg}</color></b>  " : "") + $"{enemy.Hp} / {enemy.MaxHp}";
+                HpBar.Sync(enemy.Hp, enemy.MaxHp, $"{state.Location.Id}:{state.WaveIndex}", dmg);
             }
             _tokens.text = state.Tokens.ToString();
             _gems.text = state.Gems.ToString();
@@ -971,8 +964,7 @@ namespace AdvDeck.Presentation
             }
 
             PlaceCombo();
-            // The damage preview breathes gently.
-            _enemyPreview.style.opacity = 0.85f + 0.15f * Mathf.Sin(now * Mathf.PI / 1.1f);
+            HpBar.Tick();
             Fx.Body = Body;
             Fx.Tick();
         }
@@ -1135,15 +1127,19 @@ namespace AdvDeck.Presentation
                 float travel = 0f;
                 Action visual;
                 if (Has("lightning")) { travel = 40f; visual = () => Fx.BoltAt(Body("enemy"), true); }
-                else if (Has("arrow")) { travel = 290f; visual = () => Fx.ArrowAt(Body("enemy")); }
+                else if (Has("arrow")) { travel = FxView.ArrowFlightMs; visual = () => Fx.ArrowAt(Body("enemy")); }
                 else visual = () => Fx.ImpactAt(Body("enemy"));
 
                 float at = delayMs * Speed.Factor, hitAt = (delayMs + travel) * Speed.Factor;
                 string amount = ev.Amount.ToString();
+                int dealt = ev.Amount;
+                string token = HpBar.ExpectHit();
                 _host.StartCoroutine(AfterMs(at, visual));
+                // The damage number and the health bar's drop land together.
                 _host.StartCoroutine(AfterMs(hitAt, () =>
                 {
                     FloatText(enemyUnit, amount, null);
+                    HpBar.Hit(dealt, token);
                     field.Flinch(wave); // restart the flinch animation
                 }));
                 lastImpactMs = Mathf.Max(lastImpactMs, hitAt);

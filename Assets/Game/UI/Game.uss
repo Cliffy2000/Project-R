@@ -144,12 +144,6 @@
     height: 100%;
     width: 100%;
     background-color: var(--accent);
-    transition-duration: 0.35s;
-    transition-timing-function: ease-out-circ;
-}
-
-.fast .enemy-bar__fill {
-    transition-duration: 0.175s;
 }
 
 .enemy-bar__hp {
@@ -173,6 +167,22 @@
     transition-property: width, right, background-color;
     transition-duration: 0.25s, 0.35s, 0.2s;
     transition-timing-function: ease-out-circ;
+}
+
+/* Played damage: drawn every frame with the health, so only its color eases. */
+.enemy-bar__preview.is-draining {
+    transition-property: background-color;
+    transition-duration: 0.2s;
+}
+
+/* A hit: the chunk it knocked off flashes white (HpBar.cs), with the bar's rounded end. */
+.enemy-bar__chip {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-top-right-radius: 4px;
+    border-bottom-right-radius: 4px;
+    background-color: #fffaf0;
 }
 
 .enemy-bar.is-lethal .enemy-bar__fill {

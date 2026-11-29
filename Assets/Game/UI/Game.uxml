@@ -16,6 +16,7 @@
                 <ui:VisualElement class="enemy-bar__track pill">
                     <ui:VisualElement name="enemyFill" class="enemy-bar__fill pill" />
                     <ui:VisualElement name="enemyPreview" class="enemy-bar__preview" picking-mode="Ignore" />
+                    <ui:VisualElement name="enemyDrain" class="enemy-bar__preview is-draining" picking-mode="Ignore" />
                 </ui:VisualElement>
                 <ui:Label name="enemyLethal" text="LETHAL" class="enemy-bar__lethal w-800 pill" />
                 <ui:Label name="enemyHp" class="enemy-bar__hp" />

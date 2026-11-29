@@ -25,7 +25,7 @@ namespace AdvDeck.Presentation
 
     public sealed class FxView : VisualElement
     {
-        const float ArrowFlightMs = 290f; // about 45% of the old speed (130 ms)
+        public const float ArrowFlightMs = 264f;
 
         static readonly Color Shaft = Pal.C("#6b5a45"), Fletch = Pal.C("#f0ece2"), Tip = Pal.C("#3a3f47");
         static readonly Color BoltCore = Pal.C("#eef4ff"), BoltGlow = Pal.C("#8fb8ff");
