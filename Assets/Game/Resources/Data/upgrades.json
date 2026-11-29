@@ -1,0 +1,53 @@
+{
+  "_about": "Permanent upgrades bought with gems at upgrade sites (data/world.json). Every upgrade starts at level 0; levels[i] is the step to level i + 1. scope: \"all\" (every combat) or a country id (combats in that country). startTokens: extra tokens when a combat begins.",
+  "upgrades": [
+    {
+      "id": "supply_lines",
+      "name": "Supply Lines",
+      "scope": "all",
+      "text": "Every combat, in any country, starts with 1 extra token.",
+      "levels": [
+        {
+          "cost": 2,
+          "startTokens": 1
+        }
+      ]
+    },
+    {
+      "id": "provisions_forest_realm",
+      "name": "Forest Provisions",
+      "scope": "forest_realm",
+      "text": "Combats in the Forest Realm start with 1 extra token.",
+      "levels": [
+        {
+          "cost": 1,
+          "startTokens": 1
+        }
+      ]
+    },
+    {
+      "id": "provisions_northern_kingdom",
+      "name": "Northern Provisions",
+      "scope": "northern_kingdom",
+      "text": "Combats in the Northern Kingdom start with 1 extra token.",
+      "levels": [
+        {
+          "cost": 1,
+          "startTokens": 1
+        }
+      ]
+    },
+    {
+      "id": "provisions_fire_nation",
+      "name": "Desert Provisions",
+      "scope": "fire_nation",
+      "text": "Combats in the Fire Nation start with 1 extra token.",
+      "levels": [
+        {
+          "cost": 1,
+          "startTokens": 1
+        }
+      ]
+    }
+  ]
+}

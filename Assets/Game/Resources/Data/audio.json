@@ -1,0 +1,85 @@
+{
+  "card_draw": [
+    "card_draw_1.wav",
+    "card_draw_2.wav",
+    "card_draw_3.wav"
+  ],
+  "card_land": [
+    "card_land_1.wav",
+    "card_land_2.wav",
+    "card_land_3.wav"
+  ],
+  "card_toss": [
+    "card_toss_1.wav",
+    "card_toss_2.wav"
+  ],
+  "select": [
+    "select.wav"
+  ],
+  "deselect": [
+    "deselect.wav"
+  ],
+  "zoom_in": [
+    "zoom_in.wav"
+  ],
+  "zoom_out": [
+    "zoom_out.wav"
+  ],
+  "click": [
+    "click.wav"
+  ],
+  "rune_cast": [
+    "rune_cast_1.wav",
+    "rune_cast_2.wav"
+  ],
+  "arrow_impact": [
+    "arrow_impact_1.wav",
+    "arrow_impact_2.wav",
+    "arrow_impact_3.wav"
+  ],
+  "arrow_pierce": [
+    "arrow_pierce_1.wav",
+    "arrow_pierce_2.wav"
+  ],
+  "arrow_volley": [
+    "arrow_volley_1.wav",
+    "arrow_volley_2.wav",
+    "arrow_volley_3.wav"
+  ],
+  "zap": [
+    "zap_1.wav",
+    "zap_2.wav",
+    "zap_3.wav"
+  ],
+  "thunder": [
+    "thunder_1.wav",
+    "thunder_2.wav"
+  ],
+  "impact": [
+    "impact_1.wav",
+    "impact_2.wav",
+    "impact_3.wav"
+  ],
+  "hp_chunk": [
+    "hp_chunk.wav"
+  ],
+  "replay": [
+    "replay.wav"
+  ],
+  "defeated": [
+    "defeated.wav"
+  ],
+  "reward": [
+    "reward.wav"
+  ],
+  "boss_defeated": [
+    "boss_defeated.wav"
+  ],
+  "coins": [
+    "coins_1.wav",
+    "coins_2.wav"
+  ],
+  "denied": [
+    "denied.wav"
+  ]
+}

@@ -1,6 +1,8 @@
-// World map locations (js/locations.js), from Resources/Data/locations.json: enemies with
-// their drops, terrain theme, tier and map position. Tier 1 is open from the start; a
-// higher tier opens once every location in the tiers below is cleared.
+// Combat locations (js/locations.js), from Resources/Data/locations.json: the country they
+// belong to and their pin on its map, enemies with their drops, the battle backdrop, the
+// terrain theme (fallback field palette and label ink) and tier. Tier 1 (the Forest Realm)
+// is open from the start; a higher tier opens once every location in the tiers below is
+// cleared (tier 2: the Northern Kingdom and the Fire Nation; tier 3: Old Fort, the finale).
 
 using System.Collections.Generic;
 using Unity.Scripting.LifecycleManagement;
@@ -19,9 +21,10 @@ namespace AdvDeck.Core
     public sealed class LocationDef
     {
         public string Id, Name, Blurb;
+        public string Country;   // data/world.json country id
+        public string Backdrop;  // battle background: Resources/Backdrops/<Backdrop>.png (null: the procedural field)
         public int Tier;
-        public float X, Y;       // the node, in the 1600 x 900 map space
-        public float ArtX, ArtY; // where its landmarks and region color sit (artPos, else the node)
+        public float X, Y;       // its pin, on the country's 1600 x 900 map
         public List<WaveDef> Waves = new List<WaveDef>();
         public Dictionary<string, object> Theme = new Dictionary<string, object>(); // raw theme keys (see FieldView)
     }
@@ -38,11 +41,12 @@ namespace AdvDeck.Core
         public static bool IsUnlocked(LocationDef loc, ICollection<string> cleared) =>
             All.TrueForAll(l => l.Tier >= loc.Tier || cleared.Contains(l.Id));
 
-        // What a locked location is waiting on, for the map's info card.
+        // What a locked location is waiting on, for the map's plates.
         public static string UnlockHint(LocationDef loc)
         {
-            int below = All.FindAll(l => l.Tier < loc.Tier).Count;
-            return $"Clear the {(below == 3 ? "first three" : $"other {below}")} locations to unlock";
+            if (loc.Tier <= 1) return "Open";
+            if (loc.Tier == 2) return "Clear the Forest Realm to unlock";
+            return "Clear every other location to unlock";
         }
 
         static List<LocationDef> Build()
@@ -57,11 +61,11 @@ namespace AdvDeck.Core
                     Id = MiniJson.S(d, "id"),
                     Name = MiniJson.S(d, "name"),
                     Blurb = MiniJson.S(d, "blurb"),
+                    Country = MiniJson.S(d, "country"),
+                    Backdrop = MiniJson.S(d, "backdrop") is string b ? System.IO.Path.GetFileNameWithoutExtension(b) : null,
                     Tier = MiniJson.I(d, "tier", 1),
                     X = MiniJson.F(pos, "x"),
                     Y = MiniJson.F(pos, "y"),
-                    ArtX = MiniJson.F(MiniJson.O(MiniJson.Get(d, "artPos") ?? pos), "x"),
-                    ArtY = MiniJson.F(MiniJson.O(MiniJson.Get(d, "artPos") ?? pos), "y"),
                     Theme = MiniJson.O(MiniJson.Get(d, "theme")),
                 };
                 foreach (var w in MiniJson.A(MiniJson.Get(d, "waves")))

@@ -84,7 +84,7 @@ namespace AdvDeck.Presentation
         public void SweepLater(List<Ghost> batch)
         {
             int myGen = _gen;
-            _host.StartCoroutine(After(T.HoldMs, () => { if (myGen == _gen) Sweep(batch); }));
+            _host.StartCoroutine(After(T.HoldMs, () => { if (myGen == _gen) Sweep(batch, 0.5f); }));
         }
 
         static IEnumerator After(float ms, Action fn)
@@ -103,7 +103,8 @@ namespace AdvDeck.Presentation
             Sweep(batch);
         }
 
-        void Sweep(List<Ghost> batch)
+        // volume: a played card drifting to the pile is quieter than a card thrown away.
+        void Sweep(List<Ghost> batch, float volume = 1f)
         {
             int myGen = _gen;
             _cards.RemoveAll(batch.Contains);
@@ -115,6 +116,7 @@ namespace AdvDeck.Presentation
             {
                 var g = batch[i];
                 _flying += 1;
+                Sfx.Play("card_toss", volume: volume, delayMs: i * T.SweepStaggerMs * Speed.Factor, vary: 0.05f);
                 _host.StartCoroutine(Fly(g, tx, ty, i, myGen));
             }
         }

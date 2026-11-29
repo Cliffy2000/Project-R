@@ -324,6 +324,147 @@
     background-color: var(--accent-ink);
 }
 
+/* Settings rows after the first sit 14px apart (settings.css .settings__item + .settings__item). */
+.settings__item {
+    margin-top: 14px;
+}
+
+#fastToggle {
+    margin-top: 0;
+}
+
+/* Dev-mode-only settings (the effects volume, while sound is in development). */
+.dev-only {
+    display: none;
+}
+
+.app.is-dev .dev-only {
+    display: flex;
+}
+
+/* Volume slider: the toggle's colors, the filled part of the track in the accent. */
+.slider {
+    flex-direction: column;
+}
+
+.slider__head {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 6px;
+}
+
+.slider__input {
+    height: 24px;
+    justify-content: center;
+}
+
+.slider__track {
+    height: 6px;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+}
+
+.slider__fill {
+    height: 100%;
+    width: 70%;
+    border-radius: 3px;
+    background-color: var(--accent);
+}
+
+.slider__thumb {
+    position: absolute;
+    top: 3px;
+    left: 0;
+    width: 18px;
+    height: 18px;
+    margin-left: -9px;
+    border-radius: 9px;
+    background-color: var(--text);
+    transition-property: scale;
+    transition-duration: 0.2s;
+    transition-timing-function: ease-out-circ;
+}
+
+.slider__input.is-dragging > .slider__thumb {
+    scale: 1.12 1.12;
+}
+
+/* Dev mode passkey: a small inline field under its toggle. */
+.devkey {
+    display: none;
+    flex-direction: row;
+    margin-top: 10px;
+}
+
+.devkey.is-open {
+    display: flex;
+}
+
+.devkey__input {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    margin: 0 8px 0 0;
+    padding: 0;
+}
+
+.devkey__input > .unity-base-text-field__input {
+    margin: 0;
+    padding: 7px 14px;
+    border-width: 1px;
+    border-radius: 99px;
+    border-color: rgba(255, 255, 255, 0.14);
+    background-color: rgba(255, 255, 255, 0.06);
+    font-size: 13px;
+    color: var(--text);
+    --unity-cursor-color: var(--text);
+    transition-property: border-color;
+    transition-duration: 0.2s;
+}
+
+.devkey__input:focus > .unity-base-text-field__input {
+    border-color: var(--accent);
+}
+
+.devkey__input.is-wrong > .unity-base-text-field__input {
+    border-color: #e5534b;
+}
+
+.devkey__input .unity-text-element--placeholder,
+.devkey__input > .unity-base-text-field__input > .unity-text-element--placeholder {
+    color: var(--muted);
+}
+
+.devkey__btn {
+    align-self: center;
+}
+
+.settings .devkey__btn {
+    margin: 0;
+}
+
+/* Dev mode on: a small badge on the settings gear. */
+.dev-badge {
+    position: absolute;
+    top: 29px;
+    left: 19px;
+    translate: -50% 0;
+    display: none;
+    padding: 1px 5px;
+    border-radius: 99px;
+    background-color: var(--accent);
+    color: var(--accent-ink);
+    font-size: 9px;
+    letter-spacing: 0.72px;
+    -unity-text-align: middle-center;
+}
+
+.app.is-dev .dev-badge {
+    display: flex;
+}
+
 /* ---------- HUD ---------- */
 
 .hud {
@@ -1536,4 +1677,226 @@
     font-size: 18px;
     letter-spacing: 2px;
     color: #ffffff;
+}
+
+/* ---------- Map scales: world → country (MapView.cs, map.js) ---------- */
+
+.map-layer {
+    background-color: #6f7f72;
+}
+
+.map__stage {
+    overflow: visible;
+}
+
+.map__image {
+    position: absolute;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.map__nodes {
+    overflow: visible;
+}
+
+/* Pin glyphs: stroked symbols drawn over the whole dot (MapView.Glyph). */
+.map-node__glyph-art,
+.map-node__lock {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    height: auto;
+    translate: 0 0;
+}
+
+.map-node.is-zoom-hidden {
+    opacity: 0;
+}
+
+/* Countries: a bigger pin; one that isn't open yet is grey but can still be visited. */
+.map-node--country .map-plate__name {
+    font-size: 20px;
+}
+
+.map-node--country.is-open:hover .map-node__dot,
+.map-node--country.is-cleared:hover .map-node__dot,
+.map-node--country.is-sealed:hover .map-node__dot {
+    scale: 1.08 1.08;
+}
+
+.map-node.is-sealed .map-node__dot {
+    background-color: #3a3e45;
+    border-color: #8b9099;
+}
+
+.map-node.is-sealed .map-plate__status {
+    color: #9aa0a8;
+}
+
+.map-node.is-sealed .map-plate__foot {
+    color: var(--muted);
+}
+
+.map-plate__wave.is-done > .map-plate__wave-name {
+    color: var(--muted);
+}
+
+.map-plate__wave.is-done > .map-plate__hp {
+    color: #9fd39a;
+}
+
+/* Upgrade sites: a cooler tone, glowing when an upgrade is affordable. */
+.map-node--site .map-node__dot {
+    background-color: #1f2228;
+    border-color: #c9b8f0;
+}
+
+.map-node--site .map-plate__status,
+.map-node--site .map-plate__foot {
+    color: #c9b8f0;
+}
+
+.map-node--site:hover .map-node__halo {
+    background-color: rgba(201, 184, 240, 0.3);
+}
+
+.map-node--site:hover .map-node__dot {
+    scale: 1.12 1.12;
+}
+
+.map-node--site.is-ready .map-node__dot {
+    background-color: #a879e6;
+    border-color: #f1e9ff;
+}
+
+/* Back to the world map: under the title, dark glass like the title card, so it reads on
+   any map, even the pale north. */
+.map__back {
+    position: absolute;
+    top: 96px;
+    left: 50%;
+    translate: -50% 0;
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 18px 8px 14px;
+    background-color: rgba(16, 18, 22, 0.82);
+    border-color: rgba(255, 255, 255, 0.14);
+}
+
+.map__back:hover:enabled {
+    background-color: rgba(16, 18, 22, 0.94);
+    border-color: rgba(255, 255, 255, 0.32);
+}
+
+.map__back > Label {
+    padding: 0;
+    margin: 0;
+    font-size: 14px;
+}
+
+.map__back-arrow {
+    color: var(--accent);
+    margin-right: 8px;
+}
+
+.map__back-text {
+    color: var(--text);
+}
+
+/* The upgrade window. */
+.map-modal {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background-color: rgba(8, 9, 11, 0.45);
+}
+
+.upgrade-list {
+}
+
+.upgrade {
+    flex-direction: row;
+    align-items: center;
+    padding: 14px 16px;
+    border-width: 1px;
+    border-color: var(--panel-line);
+    border-radius: 14px;
+    background-color: rgba(255, 255, 255, 0.04);
+}
+
+/* Rows after the first sit 10px apart (USS has no sibling or :last-child selectors). */
+.upgrade--gap {
+    margin-top: 10px;
+}
+
+.upgrade__body {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin-right: 16px;
+}
+
+.upgrade__head {
+    flex-direction: row;
+    align-items: flex-end;
+}
+
+.upgrade__name {
+    font-size: 16px;
+    padding: 0;
+}
+
+.upgrade__level {
+    font-size: 12px;
+    letter-spacing: 0.48px;
+    color: var(--muted);
+    margin-left: 10px;
+    padding: 0 0 1px 0;
+}
+
+.upgrade__text {
+    margin-top: 4px;
+    font-size: 14px;
+    color: var(--muted);
+    white-space: normal;
+    padding: 0;
+}
+
+.upgrade__buy {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.upgrade__buy-text {
+    padding: 0;
+    margin: 0;
+}
+
+.upgrade__gem {
+    width: 9px;
+    height: 9px;
+    margin: 0 8px;
+}
+
+.upgrade__max {
+    flex-shrink: 0;
+    font-size: 13px;
+    color: #9fd39a;
+    padding: 0;
+}
+
+.upgrade__soon {
+    font-size: 13px;
+    -unity-font-style: italic;
+    color: var(--muted);
+    padding: 0;
+}
+
+/* Thunder's sky flash: a brief pale wash over the screen (GameUI.SkyFlash). */
+.fx-flash {
+    background-color: #eef4ff;
+    opacity: 0;
 }

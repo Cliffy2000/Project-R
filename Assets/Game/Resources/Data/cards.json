@@ -1,5 +1,5 @@
 {
-  "_about": "Every card in the game. owner: elf | mage. tags: the card's direction (arrow, rune, lightning, wind); arrow and lightning also decide the combo color of its hits. art (optional): the card picture, else a placeholder emblem for its direction. type: attack (deals damage) or skill. rarity: common | uncommon | rare (shop odds in js/shop.js). text is a template filled from values ({d} -> values.d); a line break splits it into a first line (what the card does) and a second line (the rest); the word Combo is shown bold as a keyword. upgrade overrides values (and optionally cost or text); its name gets a +. What a card does lives in js/cards/effects.js under the same id.",
+  "_about": "Every card in the game. owner: elf | mage. tags: the card's direction (arrow, rune, lightning, wind); arrow and lightning also decide the combo color of its hits. art (optional): the card picture, else a placeholder emblem for its direction. type: attack (deals damage) or skill. rarity: common | uncommon | rare (shop odds in js/shop.js). text is a template filled from values ({d} -> values.d); a line break splits it into a first line (what the card does) and a second line (the rest); the word Combo is shown bold as a keyword. upgrade overrides values (and optionally cost or text); its name gets a +. What a card does lives in js/cards/effects.js under the same id. sfx (optional) overrides its sounds (assets/audio): play (when it lands; default: rune_cast for runes, card_land for other skills, none for attacks) and hit (each damage hit; default: zap for lightning, arrow_impact for arrows, else impact). strike: sky makes its lightning fall from above instead of leaving the mage.",
   "cards": [
     { "_section": "Mage · Lightning" },
     {
@@ -15,13 +15,13 @@
       "upgrade": { "values": { "d": 8 } }
     },
     {
-      "id": "thunderbolt", "art": "assets/cards/thunderbolt.svg",
+      "id": "thunderbolt", "art": "assets/cards/thunderbolt.svg", "sfx": { "hit": "thunder" }, "strike": "sky",
       "name": "Thunderbolt", "owner": "mage", "tags": ["lightning"], "type": "attack", "rarity": "common", "cost": 1,
       "text": "Deal {d}.\n+1 per {per} Combo.", "values": { "d": 12, "per": 2 },
       "upgrade": { "values": { "d": 16 } }
     },
     {
-      "id": "thunderclap", "art": "assets/cards/thunderclap.svg",
+      "id": "thunderclap", "art": "assets/cards/thunderclap.svg", "sfx": { "hit": "thunder" }, "strike": "sky",
       "name": "Thunderclap", "owner": "mage", "tags": ["lightning"], "type": "attack", "rarity": "common", "cost": 1,
       "text": "Deal {d}.\nOn arrow Combo: +{m} per Combo.", "values": { "d": 8, "m": 2 },
       "upgrade": { "values": { "d": 12 } }
@@ -59,7 +59,7 @@
       "upgrade": { "values": { "d": 26 } }
     },
     {
-      "id": "twin_shot", "art": "assets/cards/twin_shot.svg",
+      "id": "twin_shot", "art": "assets/cards/twin_shot.svg", "sfx": { "hit": "arrow_volley" },
       "name": "Twin Shot", "owner": "elf", "tags": ["arrow"], "type": "attack", "rarity": "common", "cost": 1,
       "text": "Deal {d} twice.", "values": { "d": 9 },
       "upgrade": { "values": { "d": 12 } }
@@ -77,13 +77,13 @@
       "upgrade": { "values": { "d": 16 } }
     },
     {
-      "id": "piercing_arrow", "art": "assets/cards/piercing_arrow.svg",
+      "id": "piercing_arrow", "art": "assets/cards/piercing_arrow.svg", "sfx": { "hit": "arrow_pierce" },
       "name": "Piercing Arrow", "owner": "elf", "tags": ["arrow"], "type": "attack", "rarity": "uncommon", "cost": 1,
       "text": "Deal {d} twice.", "values": { "d": 10 },
       "upgrade": { "values": { "d": 13 } }
     },
     {
-      "id": "volley", "art": "assets/cards/volley.svg",
+      "id": "volley", "art": "assets/cards/volley.svg", "sfx": { "hit": "arrow_volley" },
       "name": "Volley", "owner": "elf", "tags": ["arrow"], "type": "attack", "rarity": "uncommon", "cost": 2,
       "text": "Deal {d} five times.", "values": { "d": 8 },
       "upgrade": { "values": { "d": 10 } }
@@ -95,7 +95,7 @@
       "upgrade": { "values": { "d": 65 } }
     },
     {
-      "id": "arrowstorm", "art": "assets/cards/arrowstorm.svg",
+      "id": "arrowstorm", "art": "assets/cards/arrowstorm.svg", "sfx": { "hit": "arrow_volley" },
       "name": "Arrowstorm", "owner": "elf", "tags": ["arrow"], "type": "attack", "rarity": "rare", "cost": 2,
       "text": "Deal {d} three times.\nRepeat once per {per} Combo.", "values": { "d": 7, "per": 6 },
       "upgrade": { "values": { "d": 9 } }

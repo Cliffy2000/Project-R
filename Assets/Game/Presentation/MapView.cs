@@ -1,10 +1,15 @@
-// World map (map.js): a vector landmass with a small node per location and a label plate
-// beside it. Hovering shows details; clicking an open, uncleared node enters it. Drawn in
-// a 1600 x 900 map space scaled to cover the screen (SVG "xMidYMid slice").
+// The map at two scales (map.js). The world map (Resources/Maps/world) has a pin per
+// country; clicking one zooms into that country's map, a crop of the same land with its
+// upgrade sites and combat locations. Each pin has a label plate that expands on hover.
+// Combat locations: clicking an open one enters it (cleared ones can be replayed).
+// Upgrade sites: clicking opens the upgrade window (gem upgrades, kept for the game).
+// Everything sits in a 1600 x 900 map space scaled to cover the screen (SVG "xMidYMid slice").
+// Nothing on the map makes a sound except buying an upgrade.
 
 using System;
 using System.Collections.Generic;
 using AdvDeck.Core;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -13,53 +18,96 @@ namespace AdvDeck.Presentation
     public sealed class MapView
     {
         const float MapW = 1600f, MapH = 900f;
-        static readonly Color Sea = Pal.C("#8da7b3"), Land = Pal.C("#b8c4a1"), Coast = new Color(1f, 1f, 1f, 0.4f);
-        const string DefaultGround = "#86996f";
+        const float ZoomMs = 640f;    // world → country zoom
+        const float HideMs = 180f;    // pins and title stepping aside as the zoom starts
+        const float ArriveMs = 360f;  // the country's pins and title fading in after it
+        const float FlipX = 1150f;    // pins further right put their plate on the left
+        const float ReadyPulseMs = 1400f;
+        static readonly CubicBezier ZoomEase = new CubicBezier(0.65f, 0f, 0.35f, 1f);
 
-        // Main continent plus a few islands, as cubic bezier paths (map.js LAND).
-        static readonly float[][] LandPaths =
-        {
-            new float[] { 90,520, 60,380,150,230,300,190, 430,150,520,90,700,110, 860,128,960,70,1120,100, 1260,125,1380,170,1470,250,
-                1560,330,1540,450,1500,540, 1460,640,1530,760,1420,830, 1290,905,1100,860,960,850, 820,842,700,890,540,860,
-                380,830,260,860,170,770, 100,700,110,620,90,520 },
-            new float[] { 1430,110, 1480,70,1560,90,1570,140, 1580,190,1520,215,1475,195, 1430,175,1395,140,1430,110 },
-            new float[] { 60,180, 80,130,150,120,175,160, 195,195,160,240,115,236, 75,232,45,215,60,180 },
-            new float[] { 1240,880, 1260,850,1330,850,1345,880, 1355,900,1300,915,1265,905, 1240,880 },
-        };
+        static readonly Color Accent = Pal.C("#f2a65a"), Ink = Pal.C("#1f2228"), Grey = Pal.C("#c9ccd1");
+        static readonly Color Lilac = Pal.C("#c9b8f0");
 
-        readonly VisualElement _layer, _canvas, _nodes, _title;
-        readonly Label _sub;
+        readonly VisualElement _layer, _stage, _image, _nodes, _title, _modal;
+        readonly Label _eyebrow, _sub;
+        readonly Button _back;
         readonly IHandlers _handlers;
         GameState _state;
         string _key = "";
+        string _openSite;            // the upgrade site whose window is open
         float _scale = 1f;
         Vector2 _offset;
+        bool _zooming;
+        readonly List<VisualElement> _readyHalos = new List<VisualElement>();
 
         public MapView(VisualElement layer, IHandlers handlers)
         {
             _layer = layer;
             _handlers = handlers;
-            _canvas = new VisualElement { pickingMode = PickingMode.Ignore };
-            _canvas.AddToClassList("layer");
-            _canvas.generateVisualContent += DrawCanvas;
+
+            // The stage carries the picture and the pins; the zoom moves it as one.
+            _stage = new VisualElement { pickingMode = PickingMode.Ignore };
+            _stage.AddToClassList("layer");
+            _stage.AddToClassList("map__stage");
+            _image = new VisualElement { pickingMode = PickingMode.Ignore };
+            _image.AddToClassList("map__image");
             _nodes = new VisualElement { pickingMode = PickingMode.Ignore };
             _nodes.AddToClassList("layer");
+            _nodes.AddToClassList("map__nodes");
+            _stage.Add(_image);
+            _stage.Add(_nodes);
 
             _title = new VisualElement { pickingMode = PickingMode.Ignore };
             _title.AddToClassList("map__title");
             _title.AddToClassList("panel-glass");
-            var eyebrow = new Label("WORLD MAP") { pickingMode = PickingMode.Ignore };
-            eyebrow.AddToClassList("panel__eyebrow");
-            eyebrow.AddToClassList("w-600");
+            _eyebrow = new Label("WORLD MAP") { pickingMode = PickingMode.Ignore };
+            _eyebrow.AddToClassList("panel__eyebrow");
+            _eyebrow.AddToClassList("w-600");
             _sub = new Label { pickingMode = PickingMode.Ignore };
             _sub.AddToClassList("map__sub");
-            _title.Add(eyebrow);
+            _title.Add(_eyebrow);
             _title.Add(_sub);
 
-            _layer.Add(_canvas);
-            _layer.Add(_nodes);
+            // Back to the world map, under the title: dark glass, so it reads on any map.
+            _back = new Button(() => { _openSite = null; _handlers.OnShowCountry(null); });
+            _back.AddToClassList("btn");
+            _back.AddToClassList("map__back");
+            _back.AddToClassList("pill");
+            var arrow = new Label("←") { pickingMode = PickingMode.Ignore };
+            arrow.AddToClassList("map__back-arrow");
+            arrow.AddToClassList("w-700");
+            var backText = new Label("World map") { pickingMode = PickingMode.Ignore };
+            backText.AddToClassList("map__back-text");
+            backText.AddToClassList("w-600");
+            _back.Add(arrow);
+            _back.Add(backText);
+            Pill.Attach(_back);
+
+            _modal = new VisualElement();
+            _modal.AddToClassList("layer");
+            _modal.AddToClassList("map-modal");
+            _modal.RegisterCallback<ClickEvent>(e => { if (e.target == _modal) CloseSite(); });
+
+            _layer.Add(_stage);
             _layer.Add(_title);
+            _layer.Add(_back);
+            _layer.Add(_modal);
+            UiFonts.Apply(_layer);
             _layer.RegisterCallback<GeometryChangedEvent>(_ => Layout());
+            // Escape closes the upgrade window (hooked on the panel root once it exists).
+            _layer.RegisterCallback<AttachToPanelEvent>(_ => HookKeys());
+            HookKeys();
+            _layer.schedule.Execute(PulseReady).Every(0);
+        }
+
+        VisualElement _keyRoot;
+
+        void HookKeys()
+        {
+            var root = _layer.panel?.visualTree;
+            if (root == null || root == _keyRoot) return;
+            _keyRoot = root;
+            root.RegisterCallback<KeyDownEvent>(e => { if (e.keyCode == KeyCode.Escape && _openSite != null) CloseSite(); }, TrickleDown.TrickleDown);
         }
 
         // ---------- Coordinates ----------
@@ -70,322 +118,437 @@ namespace AdvDeck.Presentation
             if (float.IsNaN(r.width) || r.width <= 0f) return;
             _scale = Mathf.Max(r.width / MapW, r.height / MapH);
             _offset = new Vector2((r.width - MapW * _scale) / 2f, (r.height - MapH * _scale) / 2f);
-            _canvas.MarkDirtyRepaint();
+            _image.style.left = _offset.x;
+            _image.style.top = _offset.y;
+            _image.style.width = MapW * _scale;
+            _image.style.height = MapH * _scale;
             PlaceNodes();
         }
 
         Vector2 M(float x, float y) => _offset + new Vector2(x, y) * _scale;
 
-        // ---------- Painting ----------
-
-        void DrawCanvas(MeshGenerationContext ctx)
-        {
-            var p = ctx.painter2D;
-            var r = _layer.layout;
-            p.fillColor = Sea;
-            p.BeginPath();
-            p.MoveTo(Vector2.zero); p.LineTo(new Vector2(r.width, 0f)); p.LineTo(new Vector2(r.width, r.height)); p.LineTo(new Vector2(0f, r.height));
-            p.ClosePath();
-            p.Fill();
-
-            foreach (var path in LandPaths) { TraceLand(p, path); p.fillColor = Land; p.Fill(); }
-
-            // Each location's region: soft blobs in its ground color (stacked ellipses stand in for the SVG blur).
-            foreach (var loc in Locations.All)
-            {
-                var c = Pal.C(ThemeString(loc, "groundNear") ?? DefaultGround);
-                for (int i = 0; i < 20; i++)
-                {
-                    float f = 1.4f - i * 0.052f;
-                    p.fillColor = c.WithAlpha(0.055f);
-                    Ellipse(p, loc.ArtX, loc.ArtY, 260f * f, 180f * f);
-                    p.Fill();
-                }
-            }
-
-            // Repaint the sea over anything that spilled past the coast (the SVG clips instead).
-            p.fillColor = Sea;
-            p.BeginPath();
-            p.MoveTo(Vector2.zero); p.LineTo(new Vector2(r.width, 0f)); p.LineTo(new Vector2(r.width, r.height)); p.LineTo(new Vector2(0f, r.height));
-            p.ClosePath();
-            foreach (var path in LandPaths) TraceLand(p, path, begin: false);
-            p.Fill(FillRule.OddEven);
-
-            foreach (var path in LandPaths)
-            {
-                TraceLand(p, path);
-                p.strokeColor = Coast;
-                p.lineWidth = 6f * _scale;
-                p.Stroke();
-            }
-
-            foreach (var loc in Locations.All) DrawLandmarks(p, loc);
-        }
-
-        void TraceLand(Painter2D p, float[] d, bool begin = true)
-        {
-            if (begin) p.BeginPath();
-            p.MoveTo(M(d[0], d[1]));
-            for (int i = 2; i + 5 < d.Length; i += 6)
-                p.BezierCurveTo(M(d[i], d[i + 1]), M(d[i + 2], d[i + 3]), M(d[i + 4], d[i + 5]));
-            p.ClosePath();
-        }
-
-        void Ellipse(Painter2D p, float cx, float cy, float rx, float ry)
-        {
-            p.BeginPath();
-            for (int i = 0; i <= 40; i++)
-            {
-                float a = i / 40f * Mathf.PI * 2f;
-                var pt = M(cx + Mathf.Cos(a) * rx, cy + Mathf.Sin(a) * ry);
-                if (i == 0) p.MoveTo(pt); else p.LineTo(pt);
-            }
-            p.ClosePath();
-        }
-
-        // A quadratic curve as short line segments, from the current point a to b.
-        void Quad(Painter2D p, float ax, float ay, float cx, float cy, float bx, float by)
-        {
-            for (int i = 1; i <= 16; i++)
-            {
-                float t = i / 16f, u = 1f - t;
-                p.LineTo(M(u * u * ax + 2f * u * t * cx + t * t * bx, u * u * ay + 2f * u * t * cy + t * t * by));
-            }
-        }
-
-        static string ThemeString(LocationDef loc, string key) => loc.Theme.TryGetValue(key, out var v) ? v as string : null;
-
-        void Tri(Painter2D p, LocationDef loc, float dx, float dy, float w, float h, Color c)
-        {
-            p.fillColor = c;
-            p.BeginPath();
-            p.MoveTo(M(loc.ArtX + dx, loc.ArtY + dy - h));
-            p.LineTo(M(loc.ArtX + dx + w / 2f, loc.ArtY + dy));
-            p.LineTo(M(loc.ArtX + dx - w / 2f, loc.ArtY + dy));
-            p.ClosePath();
-            p.Fill();
-        }
-
-        // Small landmarks around each location, in its own colors (map.js landmarks).
-        void DrawLandmarks(Painter2D p, LocationDef loc)
-        {
-            Color T(string key, string fallback) => Pal.C(ThemeString(loc, key) ?? fallback);
-            switch (loc.Id)
-            {
-                case "meadow":
-                    p.strokeColor = Pal.C("#7f9568");
-                    p.lineWidth = 4f * _scale;
-                    p.lineCap = LineCap.Round;
-                    foreach (var (dx, dy) in new[] { (-120f, -40f), (60f, -80f), (-60f, 70f), (120f, 50f), (-170f, 30f), (10f, 110f) })
-                    {
-                        float x = loc.ArtX + dx, y = loc.ArtY + dy, w = 22f;
-                        p.BeginPath();
-                        p.MoveTo(M(x - w, y));
-                        Quad(p, x - w, y, x, y - w * 0.8f, x + w, y);
-                        p.Stroke();
-                    }
-                    break;
-                case "pinewood":
-                {
-                    var tree = T("treeColor", "#3b5545");
-                    var spots = new[] { (-130f, -40f), (-100f, -70f), (-70f, -30f), (70f, -80f), (100f, -50f), (130f, -75f), (60f, 70f), (-110f, 60f), (150f, 20f), (-150f, 10f) };
-                    for (int i = 0; i < spots.Length; i++) Tri(p, loc, spots[i].Item1, spots[i].Item2, 22f, 34f + (i % 3) * 6f, tree);
-                    break;
-                }
-                case "dunes":
-                {
-                    var c = T("hillNear", "#c6a06c");
-                    foreach (var (dx, dy) in new[] { (-130f, -40f), (90f, -60f), (-70f, 70f), (130f, 50f), (10f, 110f) })
-                    {
-                        float x = loc.ArtX + dx, y = loc.ArtY + dy;
-                        p.fillColor = c;
-                        p.BeginPath();
-                        p.MoveTo(M(x - 55f, y));
-                        Quad(p, x - 55f, y, x - 10f, y - 30f, x + 55f, y);
-                        p.ClosePath();
-                        p.Fill();
-                    }
-                    break;
-                }
-                case "frost":
-                case "keep":
-                {
-                    var hill = T("hillMid", "#8fa4b5");
-                    var snow = ThemeString(loc, "snow");
-                    foreach (var (dx, dy, w, h) in new[] { (-120f, -30f, 80f, 80f), (-20f, -80f, 100f, 100f), (100f, -40f, 70f, 70f), (150f, 40f, 60f, 60f) })
-                    {
-                        Tri(p, loc, dx, dy, w, h, hill);
-                        if (snow != null) Tri(p, loc, dx, dy - h * 0.62f, w * 0.38f, h * 0.38f, Pal.C(snow));
-                    }
-                    if (loc.Id == "keep")
-                    {
-                        var tree = T("treeColor", "#2f3040");
-                        Tri(p, loc, 40f, 70f, 26f, 40f, tree);
-                        Tri(p, loc, 70f, 75f, 22f, 34f, tree);
-                    }
-                    break;
-                }
-                case "ember":
-                {
-                    // Two dark peaks and a volcano: flat crater, lava glow, streaks down the slope, smoke.
-                    var rock = T("hillNear", "#4a3b3a");
-                    var lava = Pal.C("#e07a45");
-                    float x = loc.ArtX, y = loc.ArtY;
-                    Tri(p, loc, -110f, -25f, 70f, 70f, rock);
-                    Tri(p, loc, 110f, -10f, 60f, 60f, rock);
-                    p.fillColor = rock;
-                    p.BeginPath();
-                    p.MoveTo(M(x - 58f, y - 60f)); p.LineTo(M(x - 13f, y - 150f)); p.LineTo(M(x + 13f, y - 150f)); p.LineTo(M(x + 58f, y - 60f));
-                    p.ClosePath();
-                    p.Fill();
-                    p.fillColor = lava;
-                    Ellipse(p, x, y - 150f, 13f, 4f);
-                    p.Fill();
-                    p.strokeColor = lava;
-                    p.lineWidth = 3f * _scale;
-                    p.lineCap = LineCap.Round;
-                    p.BeginPath(); p.MoveTo(M(x - 5f, y - 148f)); p.LineTo(M(x - 15f, y - 112f)); p.Stroke();
-                    p.BeginPath(); p.MoveTo(M(x + 6f, y - 148f)); p.LineTo(M(x + 12f, y - 122f)); p.Stroke();
-                    p.fillColor = new Color(90f / 255f, 80f / 255f, 80f / 255f, 0.4f);
-                    foreach (var (dx, dy, rr) in new[] { (6f, -170f, 7f), (15f, -186f, 9f), (28f, -200f, 11f) })
-                    {
-                        Ellipse(p, x + dx, y + dy, rr, rr);
-                        p.Fill();
-                    }
-                    break;
-                }
-            }
-        }
-
-        // ---------- Nodes ----------
-
-        enum NodeKind { Open, Locked, Cleared }
-
-        NodeKind KindOf(LocationDef loc) =>
-            _state.Cleared.Contains(loc.Id) ? NodeKind.Cleared : !Locations.IsUnlocked(loc, _state.Cleared) ? NodeKind.Locked : NodeKind.Open;
+        // ---------- Render ----------
 
         public void Render(GameState state)
         {
             _state = state;
-            _sub.text = $"{state.Cleared.Count} of {Locations.All.Count} locations cleared";
-            string key = string.Join(",", state.Cleared) + "|" + state.ActiveDeck;
+            var country = state.MapCountry != null ? World.Country(state.MapCountry) : null;
+            string key = string.Join(",", state.Cleared) + "|" + state.ActiveDeck + "|" + state.MapCountry + "|" + state.Gems + "|" + _openSite
+                + "|" + string.Join(",", new List<string>(Keys(state.Upgrades)));
             if (key == _key) return;
             _key = key;
+
             _nodes.Clear();
-            foreach (var loc in Locations.All) _nodes.Add(BuildNode(loc));
+            _readyHalos.Clear();
+            _layer.EnableInClassList("is-country", country != null);
+            _image.style.backgroundImage = new StyleBackground(Resources.Load<Texture2D>("Maps/" + (country != null ? country.Map : World.WorldMap)));
+            if (country != null) BuildCountry(country, state);
+            else BuildWorld(state);
+            _back.style.display = country != null ? DisplayStyle.Flex : DisplayStyle.None;
+            RenderModal(country, state);
             UiFonts.Apply(_nodes);
+            UiFonts.Apply(_title);
             PlaceNodes();
         }
 
-        VisualElement BuildNode(LocationDef loc)
+        static IEnumerable<string> Keys(Dictionary<string, int> d) { foreach (var kv in d) yield return kv.Key + kv.Value; }
+
+        // ---------- World ----------
+
+        void BuildWorld(GameState state)
         {
-            var kind = KindOf(loc);
-            string status = kind == NodeKind.Cleared ? "CLEARED" : kind == NodeKind.Locked ? "LOCKED"
-                : $"TIER {loc.Tier} · BOSS: {loc.Waves[loc.Waves.Count - 1].Name.ToUpperInvariant()}";
+            _eyebrow.text = "WORLD MAP";
+            _sub.text = $"{state.Cleared.Count} of {Locations.All.Count} locations cleared";
+            foreach (var c in World.Countries)
+            {
+                var locs = World.LocationsIn(c.Id);
+                int done = locs.FindAll(l => state.Cleared.Contains(l.Id)).Count;
+                bool open = World.CountryOpen(state, c.Id);
+                string kind = done == locs.Count ? "is-cleared" : open ? "is-open" : "is-sealed";
+                string line = done == locs.Count ? "ALL CLEARED" : open ? $"{done} OF {locs.Count} CLEARED" : "NOT YET OPEN";
+                string foot = open ? "Click to travel" : $"{Locations.UnlockHint(locs[0])} · click to look around";
 
-            var node = new VisualElement { userData = loc };
+                var more = More(c.Blurb);
+                var list = new VisualElement { pickingMode = PickingMode.Ignore };
+                list.AddToClassList("map-plate__waves");
+                foreach (var l in locs)
+                {
+                    bool cleared = state.Cleared.Contains(l.Id);
+                    var row = Row(l.Name, cleared ? "Cleared" : $"Tier {l.Tier}", false);
+                    row.EnableInClassList("is-done", cleared);
+                    list.Add(row);
+                }
+                more.Add(list);
+                more.Add(L(foot, "map-plate__foot", "w-600"));
+
+                var flagColor = kind == "is-cleared" ? Ink : kind == "is-sealed" ? Grey : Accent;
+                var node = Pin(c.PinX, c.PinY, 26f, new Glyph(GlyphShape.Flag, flagColor, 2.8f), line, c.Name, more, "map-node--country", kind);
+                var id = c.Id;
+                node.RegisterCallback<ClickEvent>(e => { if (e.button == 0 && !_zooming) ZoomInto(World.Country(id), () => _handlers.OnShowCountry(id)); });
+                _nodes.Add(node);
+            }
+        }
+
+        // ---------- Country ----------
+
+        void BuildCountry(CountryDef country, GameState state)
+        {
+            var locs = World.LocationsIn(country.Id);
+            int done = locs.FindAll(l => state.Cleared.Contains(l.Id)).Count;
+            _eyebrow.text = country.Name.ToUpperInvariant();
+            _sub.text = $"{done} of {locs.Count} locations cleared";
+
+            foreach (var site in country.Sites)
+            {
+                bool ready = site.Upgrades.Exists(id => { var step = World.NextStep(state, id); return step != null && state.Gems >= step.Cost; });
+                string line = site.Upgrades.Count == 0 ? "UPGRADES SOON" : ready ? "UPGRADE READY" : "UPGRADES";
+                var more = More(site.Blurb);
+                more.Add(L("Click to see upgrades", "map-plate__foot", "w-600"));
+                var node = Pin(site.X, site.Y, 15f, new Glyph(GlyphShape.Roof, ready ? Color.white : Lilac, 2.4f), line, site.Name, more, "map-node--site", ready ? "is-ready" : null);
+                if (ready) _readyHalos.Add(node.Q(className: "map-node__halo"));
+                var id = site.Id;
+                node.RegisterCallback<ClickEvent>(e => { if (e.button == 0) { _openSite = id; Render(_state); } });
+                _nodes.Add(node);
+            }
+
+            foreach (var loc in locs)
+            {
+                bool cleared = state.Cleared.Contains(loc.Id);
+                bool locked = !cleared && !Locations.IsUnlocked(loc, state.Cleared);
+                string kind = cleared ? "is-cleared" : locked ? "is-locked" : "is-open";
+                string line = cleared ? "CLEARED" : locked ? "LOCKED" : $"TIER {loc.Tier} · BOSS: {loc.Waves[loc.Waves.Count - 1].Name.ToUpperInvariant()}";
+                string foot = locked ? Locations.UnlockHint(loc) : cleared ? "Cleared · click to play again" : "Click to enter";
+                var more = More(loc.Blurb);
+                var waves = new VisualElement { pickingMode = PickingMode.Ignore };
+                waves.AddToClassList("map-plate__waves");
+                foreach (var w in loc.Waves) waves.Add(Row((w.Boss ? "Boss · " : "") + w.Name, $"{w.Hp} HP", w.Boss));
+                more.Add(waves);
+                more.Add(L(foot, "map-plate__foot", "w-600"));
+
+                VisualElement glyph = cleared ? new Glyph(GlyphShape.Check, Ink, 2.6f)
+                    : locked ? MakeLock()
+                    : new Glyph(GlyphShape.Swords, Accent, 2.4f);
+                var node = Pin(loc.X, loc.Y, 15f, glyph, line, loc.Name, more, null, kind);
+                if (!locked)
+                {
+                    var id = loc.Id;
+                    node.RegisterCallback<ClickEvent>(e => { if (e.button == 0) _handlers.OnEnterLocation(id); });
+                }
+                _nodes.Add(node);
+            }
+        }
+
+        // ---------- Upgrade window ----------
+
+        void CloseSite()
+        {
+            _openSite = null;
+            if (_state != null) Render(_state);
+        }
+
+        // Each upgrade this site offers, its level and the next step's price.
+        void RenderModal(CountryDef country, GameState state)
+        {
+            _modal.Clear();
+            var site = country != null && _openSite != null ? country.Sites.Find(s => s.Id == _openSite) : null;
+            _modal.style.display = site != null ? DisplayStyle.Flex : DisplayStyle.None;
+            if (site == null) return;
+
+            var panel = new VisualElement();
+            panel.AddToClassList("panel");
+            panel.AddToClassList("panel--wide");
+            panel.AddToClassList("map-modal__panel");
+            string facility = char.ToUpperInvariant(site.Facility[0]) + site.Facility.Substring(1);
+            panel.Add(L($"{facility.ToUpperInvariant()} · UPGRADES", "panel__eyebrow", "w-600"));
+            panel.Add(L(site.Name, "panel__title", "w-700"));
+            panel.Add(L(site.Blurb, "panel__body", null));
+
+            if (site.Upgrades.Count > 0)
+            {
+                var list = new VisualElement();
+                list.AddToClassList("upgrade-list");
+                foreach (var id in site.Upgrades)
+                {
+                    var up = World.Upgrade(id);
+                    if (up == null) continue;
+                    int level = World.Level(state, id);
+                    var step = World.NextStep(state, id);
+                    var row = new VisualElement();
+                    row.AddToClassList("upgrade");
+                    if (list.childCount > 0) row.AddToClassList("upgrade--gap");
+                    var text = new VisualElement { pickingMode = PickingMode.Ignore };
+                    text.AddToClassList("upgrade__body");
+                    var head = new VisualElement { pickingMode = PickingMode.Ignore };
+                    head.AddToClassList("upgrade__head");
+                    head.Add(L(up.Name, "upgrade__name", "w-700"));
+                    head.Add(L($"Level {level} / {up.Levels.Count}", "upgrade__level", "w-600"));
+                    text.Add(head);
+                    text.Add(L(up.Text, "upgrade__text", null));
+                    row.Add(text);
+                    if (step != null)
+                    {
+                        var upId = id;
+                        var btn = new Button(() => _handlers.OnBuyUpgrade(upId));
+                        btn.AddToClassList("btn");
+                        btn.AddToClassList("upgrade__buy");
+                        btn.AddToClassList("w-600");
+                        btn.AddToClassList("pill");
+                        bool afford = state.Gems >= step.Cost;
+                        btn.EnableInClassList("btn--primary", afford);
+                        btn.SetEnabled(afford);
+                        btn.Add(L($"Level {level + 1} ·", "upgrade__buy-text", null));
+                        var dot = new VisualElement { pickingMode = PickingMode.Ignore };
+                        dot.AddToClassList("gem-dot");
+                        dot.AddToClassList("upgrade__gem");
+                        btn.Add(dot);
+                        btn.Add(L(step.Cost.ToString(), "upgrade__buy-text", null));
+                        Pill.Attach(btn);
+                        row.Add(btn);
+                    }
+                    else row.Add(L("Max level", "upgrade__max", "w-600"));
+                    list.Add(row);
+                }
+                panel.Add(list);
+            }
+
+            panel.Add(L("More upgrades are yet to come.", "upgrade__soon", null));
+            var close = new Button(CloseSite) { text = "Close" };
+            close.AddToClassList("btn");
+            close.AddToClassList("w-600");
+            close.AddToClassList("pill");
+            close.AddToClassList("map-modal__close");
+            Pill.Attach(close);
+            panel.Add(close);
+            int n = 0;
+            foreach (var child in panel.Children()) if (n++ > 0) child.AddToClassList("panel__row");
+            UiFonts.Apply(panel);
+            _modal.Add(panel);
+        }
+
+        // ---------- Zoom ----------
+
+        // The world map zooms into the country's crop before its map takes over. The country
+        // map is that exact crop, so the zoom ends on the same picture and the swap is
+        // seamless. Scaling about a fixed origin while translating makes the crop's center
+        // glide in a straight line; ease-in-out keeps both ends soft.
+        void ZoomInto(CountryDef country, Action done)
+        {
+            var r = _layer.layout;
+            if (country == null || float.IsNaN(r.width) || r.width <= 0f) { done(); return; }
+            _zooming = true;
+            _layer.AddToClassList("is-zooming");
+            var b = country.Bounds;
+            var c = M(b.x + b.width / 2f, b.y + b.height / 2f); // the crop's center on screen
+            float s = MapW / b.width;                             // the crop fills the view at this scale
+            var to = new Vector2(r.width / 2f - s * c.x, r.height / 2f - s * c.y);
+            _stage.style.transformOrigin = new TransformOrigin(0, 0);
+            Fade(_nodes, 0f, HideMs);
+            Fade(_title, 0f, HideMs);
+
+            float start = Anim.Now, dur = Speed.T(ZoomMs);
+            IVisualElementScheduledItem item = null;
+            item = _stage.schedule.Execute(() =>
+            {
+                float k = dur <= 0f ? 1f : Mathf.Clamp01((Anim.Now - start) / dur);
+                float e = ZoomEase.Evaluate(k);
+                float sc = Mathf.Lerp(1f, s, e);
+                _stage.style.translate = new Translate(to.x * e, to.y * e);
+                _stage.style.scale = new Scale(new Vector2(sc, sc));
+                if (k < 1f) return;
+                item.Pause();
+                _stage.style.translate = StyleKeyword.Null;
+                _stage.style.scale = StyleKeyword.Null;
+                _zooming = false;
+                _layer.RemoveFromClassList("is-zooming");
+                done();
+                // The country's pins, title and back button fade in.
+                foreach (var el in new[] { _nodes, _title, (VisualElement)_back })
+                {
+                    Fade(el, 0f, 0f);
+                    var target = el;
+                    el.schedule.Execute(() => Fade(target, 1f, ArriveMs)).ExecuteLater(16);
+                }
+            }).Every(0);
+        }
+
+        // Opacity eased over `ms` (0: at once), like the CSS opacity transitions.
+        static void Fade(VisualElement el, float to, float ms)
+        {
+            el.style.transitionProperty = new List<StylePropertyName> { new StylePropertyName("opacity") };
+            el.style.transitionDuration = new List<TimeValue> { new TimeValue(Speed.T(ms), TimeUnit.Second) };
+            el.style.transitionTimingFunction = new List<EasingFunction> { new EasingFunction(EasingMode.EaseOutCirc) };
+            el.style.opacity = to;
+        }
+
+        // An affordable site's halo breathes (site-ready keyframes, 1.4 s alternate).
+        void PulseReady()
+        {
+            if (_readyHalos.Count == 0) return;
+            float period = Speed.T(ReadyPulseMs);
+            float ph = period <= 0f ? 0f : Mathf.PingPong(Anim.Now / period, 1f);
+            float e = ph * ph * (3f - 2f * ph); // ease-in-out
+            var c = new Color(168f / 255f, 121f / 255f, 230f / 255f, Mathf.Lerp(0.35f, 0.08f, e));
+            foreach (var h in _readyHalos) h.style.backgroundColor = c;
+        }
+
+        // ---------- Pins and plates ----------
+
+        // A pin: a zero-size anchor at the map point carrying its halo, dot, glyph and label
+        // plate, so its visible parts take the pointer and their events reach the node.
+        // r is the dot's radius in map units (the dot's 3px ring sits on it, the halo is r + 11).
+        VisualElement Pin(float x, float y, float r, VisualElement glyph, string status, string name, VisualElement more, string extra, string kind)
+        {
+            var node = new VisualElement { userData = new Vector2(x, y) };
             node.AddToClassList("map-node");
-            node.AddToClassList(kind == NodeKind.Open ? "is-open" : kind == NodeKind.Locked ? "is-locked" : "is-cleared");
+            if (extra != null) node.AddToClassList(extra);
+            if (kind != null) node.AddToClassList(kind);
 
-            // The node itself is a zero-size anchor, so its visible parts take the pointer;
-            // their hover and click events reach the node.
             var halo = new VisualElement();
             halo.AddToClassList("map-node__halo");
+            float hr = r + 11f;
+            halo.style.left = halo.style.top = -hr;
+            halo.style.width = halo.style.height = hr * 2f;
+            halo.style.borderTopLeftRadius = halo.style.borderTopRightRadius = halo.style.borderBottomLeftRadius = halo.style.borderBottomRightRadius = hr;
             node.Add(halo);
+
             var dot = new VisualElement();
             dot.AddToClassList("map-node__dot");
-            var glyph = new Label(kind == NodeKind.Cleared ? "✓" : kind == NodeKind.Locked ? "" : loc.Name.Substring(0, 1)) { pickingMode = PickingMode.Ignore };
-            glyph.AddToClassList("map-node__glyph");
-            glyph.AddToClassList("w-700");
+            float dr = r + 1.5f;
+            dot.style.left = dot.style.top = -dr;
+            dot.style.width = dot.style.height = dr * 2f;
+            dot.style.borderTopLeftRadius = dot.style.borderTopRightRadius = dot.style.borderBottomLeftRadius = dot.style.borderBottomRightRadius = dr;
+            glyph.pickingMode = PickingMode.Ignore;
             dot.Add(glyph);
-            if (kind == NodeKind.Locked)
-            {
-                var lockEl = new VisualElement { pickingMode = PickingMode.Ignore };
-                lockEl.AddToClassList("map-node__lock");
-                lockEl.generateVisualContent += DrawLock;
-                dot.Add(lockEl);
-            }
             node.Add(dot);
 
             var plate = new VisualElement();
             plate.AddToClassList("map-plate");
-            var st = new Label(status) { pickingMode = PickingMode.Ignore };
-            st.AddToClassList("map-plate__status");
-            st.AddToClassList("w-700");
-            var nm = new Label(loc.Name) { pickingMode = PickingMode.Ignore };
-            nm.AddToClassList("map-plate__name");
-            nm.AddToClassList("w-600");
-            plate.Add(st);
-            plate.Add(nm);
-            plate.Add(BuildMore(loc, kind));
+            float gap = r + 9f;
+            if (x > FlipX) { plate.style.left = StyleKeyword.Auto; plate.style.right = gap; plate.AddToClassList("is-left"); }
+            else plate.style.left = gap;
+            plate.Add(L(status, "map-plate__status", "w-700"));
+            plate.Add(L(name, "map-plate__name", "w-600"));
+            plate.Add(more);
             node.Add(plate);
 
-            // Hover expands this plate in place; the node comes to the front so the
-            // expanded plate sits above the others.
+            // Hover expands this plate in place; the node comes to the front so the expanded
+            // plate sits above the others.
             node.RegisterCallback<PointerEnterEvent>(_ => { node.AddToClassList("is-hover"); node.BringToFront(); });
             node.RegisterCallback<PointerLeaveEvent>(_ => node.RemoveFromClassList("is-hover"));
-            if (kind != NodeKind.Locked)
-                node.RegisterCallback<ClickEvent>(e => { if (e.button == 0) _handlers.OnEnterLocation(loc.Id); });
             return node;
         }
 
-        static void DrawLock(MeshGenerationContext ctx)
-        {
-            var p = ctx.painter2D;
-            var c = Pal.C("#c9ccd1");
-            p.fillColor = c;
-            p.BeginPath();
-            SoftShadow.TraceRoundedRect(p, 4f, 9f, 12f, 9f, 2f);
-            p.Fill();
-            p.strokeColor = c;
-            p.lineWidth = 2f;
-            p.BeginPath();
-            p.MoveTo(new Vector2(6.5f, 9f));
-            p.LineTo(new Vector2(6.5f, 6f));
-            p.Arc(new Vector2(10f, 6f), 3.5f, 180f, 360f);
-            p.LineTo(new Vector2(13.5f, 9f));
-            p.Stroke();
-        }
-
-        // Nodes keep their map size, scaled like the rest of the map.
+        // Pins keep their map size, scaled like the rest of the map.
         void PlaceNodes()
         {
             foreach (var node in _nodes.Children())
             {
-                var loc = (LocationDef)node.userData;
-                var at = M(loc.X, loc.Y);
+                var p = (Vector2)node.userData;
+                var at = M(p.x, p.y);
                 node.style.left = at.x;
                 node.style.top = at.y;
                 node.style.scale = new Scale(new Vector2(_scale, _scale));
             }
         }
 
-        // The part of a plate shown on hover: description, enemies, and what clicking does.
-        static VisualElement BuildMore(LocationDef loc, NodeKind kind)
+        static VisualElement More(string blurb)
         {
-            Label L(string text, params string[] classes)
-            {
-                var l = new Label(text) { pickingMode = PickingMode.Ignore };
-                foreach (var c in classes) if (c != null) l.AddToClassList(c);
-                return l;
-            }
             var more = new VisualElement { pickingMode = PickingMode.Ignore };
             more.AddToClassList("map-plate__more");
-            more.Add(L(loc.Blurb, "map-plate__blurb"));
-            var waves = new VisualElement { pickingMode = PickingMode.Ignore };
-            waves.AddToClassList("map-plate__waves");
-            foreach (var w in loc.Waves)
-            {
-                var row = new VisualElement { pickingMode = PickingMode.Ignore };
-                row.AddToClassList("map-plate__wave");
-                row.Add(L((w.Boss ? "Boss · " : "") + w.Name, w.Boss ? "w-600" : null));
-                row.Add(L($"{w.Hp} HP", "map-plate__hp", "w-600"));
-                waves.Add(row);
-            }
-            more.Add(waves);
-            more.Add(L(kind == NodeKind.Locked ? Locations.UnlockHint(loc) : kind == NodeKind.Cleared ? "Cleared · click to play again" : "Click to enter",
-                "map-plate__foot", "w-600"));
+            more.Add(L(blurb, "map-plate__blurb", null));
             return more;
+        }
+
+        static VisualElement Row(string left, string right, bool strong)
+        {
+            var row = new VisualElement { pickingMode = PickingMode.Ignore };
+            row.AddToClassList("map-plate__wave");
+            row.Add(L(left, "map-plate__wave-name", strong ? "w-600" : null));
+            row.Add(L(right, "map-plate__hp", "w-600"));
+            return row;
+        }
+
+        static Label L(string text, string cls, string weight)
+        {
+            var l = new Label(text) { pickingMode = PickingMode.Ignore };
+            if (cls != null) l.AddToClassList(cls);
+            if (weight != null) l.AddToClassList(weight);
+            return l;
+        }
+
+        // ---------- Glyphs ----------
+
+        enum GlyphShape { Flag, Swords, Roof, Check }
+
+        // A pin's stroked symbol (map.js inline SVG paths), drawn centered on the dot.
+        [NoAutoStaticsCleanup] // read-only path table
+        sealed class Glyph : VisualElement
+        {
+            // Polylines in the pin's own units, centered on (0, 0).
+            static readonly Dictionary<GlyphShape, float[][]> Paths = new Dictionary<GlyphShape, float[][]>
+            {
+                [GlyphShape.Flag] = new[] { new float[] { -5, 8, -5, -9 }, new float[] { -5, -9, 7, -9, 4, -4.5f, 7, 0, -5, 0 } },
+                [GlyphShape.Swords] = new[] { new float[] { -6, -6, 6, 6 }, new float[] { 6, -6, -6, 6 }, new float[] { -7, 3, -3, 7 }, new float[] { 7, 3, 3, 7 } },
+                [GlyphShape.Roof] = new[] { new float[] { -8, 1, 0, -7, 8, 1 }, new float[] { -5.5f, -1, -5.5f, 7, 5.5f, 7, 5.5f, -1 } },
+                [GlyphShape.Check] = new[] { new float[] { -6, 0, -1.5f, 5, 7, -5 } },
+            };
+
+            readonly GlyphShape _shape;
+            readonly Color _color;
+            readonly float _width;
+
+            public Glyph(GlyphShape shape, Color color, float width)
+            {
+                _shape = shape; _color = color; _width = width;
+                AddToClassList("map-node__glyph-art");
+                pickingMode = PickingMode.Ignore;
+                generateVisualContent += Draw;
+            }
+
+            void Draw(MeshGenerationContext ctx)
+            {
+                var p = ctx.painter2D;
+                var c = new Vector2(layout.width / 2f, layout.height / 2f);
+                p.strokeColor = _color;
+                p.lineWidth = _width;
+                p.lineCap = LineCap.Round;
+                p.lineJoin = LineJoin.Round;
+                foreach (var line in Paths[_shape])
+                {
+                    p.BeginPath();
+                    p.MoveTo(c + new Vector2(line[0], line[1]));
+                    for (int i = 2; i + 1 < line.Length; i += 2) p.LineTo(c + new Vector2(line[i], line[i + 1]));
+                    p.Stroke();
+                }
+            }
+        }
+
+        static VisualElement MakeLock()
+        {
+            var lockEl = new VisualElement { pickingMode = PickingMode.Ignore };
+            lockEl.AddToClassList("map-node__lock");
+            lockEl.generateVisualContent += DrawLock;
+            return lockEl;
+        }
+
+        // Padlock: body 12 x 9 (r 2) and a 3.5 radius shackle, centered like map.js's.
+        static void DrawLock(MeshGenerationContext ctx)
+        {
+            var p = ctx.painter2D;
+            var el = ctx.visualElement;
+            var o = new Vector2(el.layout.width / 2f, el.layout.height / 2f);
+            p.fillColor = Grey;
+            p.BeginPath();
+            SoftShadow.TraceRoundedRect(p, o.x - 6f, o.y - 2f, 12f, 9f, 2f);
+            p.Fill();
+            p.strokeColor = Grey;
+            p.lineWidth = 2f;
+            p.BeginPath();
+            p.MoveTo(o + new Vector2(-3.5f, -2f));
+            p.LineTo(o + new Vector2(-3.5f, -5f));
+            p.Arc(o + new Vector2(0f, -5f), 3.5f, 180f, 360f);
+            p.LineTo(o + new Vector2(3.5f, -2f));
+            p.Stroke();
         }
     }
 }

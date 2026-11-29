@@ -36,8 +36,9 @@ namespace AdvDeck.Presentation
             if (fieldCamera == null) return;
             // Play mode opens on the world map; the Edit-mode preview shows a fight.
             _state = Application.isPlaying ? GameEngine.CreateRun() : GameEngine.CreateGame(seed: 1);
+            if (Application.isPlaying) Sfx.Init();
             _field = new FieldView(fieldCamera, transform);
-            if (_state.Location != null) _field.SetTheme(_state.Location.Theme);
+            if (_state.Location != null) _field.SetTheme(_state.Location.Theme, _state.Location.Backdrop);
             _field.Sync(_state);
             _field.Tick();
             EnsureUi();
@@ -56,6 +57,7 @@ namespace AdvDeck.Presentation
         {
             if (_field == null) return;
             EnsureUi();
+            Sfx.Tick();
             _field.Tick();
             if (_ui != null && _boundRoot.panel != null)
             {
@@ -110,9 +112,13 @@ namespace AdvDeck.Presentation
         public bool OnDrop(int uid, Ghost ghost)
         {
             var card = CardIn(uid);
-            if (_view.Busy || card == null || !GameEngine.CanPlay(_state, card)) return false;
+            if (_view.Busy || card == null) return false;
             int cost = GameEngine.EffectiveCost(_state, card);
-            if (_state.Ap - _view.LandingCost < cost) return false;
+            if (!GameEngine.CanPlay(_state, card) || _state.Ap - _view.LandingCost < cost)
+            {
+                Sfx.Play("denied"); // the card flies home: say why it bounced
+                return false;
+            }
             _view.LandingCost += cost;
             _view.Zoom = -1;
             // The card's previewed damage drains away with the health as its hits land.
@@ -147,12 +153,16 @@ namespace AdvDeck.Presentation
         public void OnToggleSelect(int uid)
         {
             if (_view.Busy || _state.Phase != Phase.Combat) return;
-            if (!_view.Selection.Remove(uid))
+            if (_view.Selection.Remove(uid)) Sfx.Play("deselect");
+            else
             {
                 // The queue can't cost more than the actions left.
                 var card = CardIn(uid);
-                if (card == null || QueuedCost() + GameEngine.EffectiveCost(_state, card) > _state.Ap - _view.LandingCost) return;
+                if (card == null) return;
+                if (QueuedCost() + GameEngine.EffectiveCost(_state, card) > _state.Ap - _view.LandingCost) { Sfx.Play("denied"); return; }
                 _view.Selection.Add(uid);
+                // Each queued card a step higher, so the order is heard as well as seen.
+                Sfx.Play("select", pitch: Mathf.Pow(2f, Mathf.Min(_view.Selection.Count - 1, 6) / 12f));
             }
             UpdateView();
         }
@@ -195,6 +205,7 @@ namespace AdvDeck.Presentation
         public void OnZoom(int uid)
         {
             _view.Zoom = _view.Zoom == uid ? -1 : uid;
+            Sfx.Play(_view.Zoom >= 0 ? "zoom_in" : "zoom_out");
             UpdateView();
         }
 
@@ -292,7 +303,20 @@ namespace AdvDeck.Presentation
             GameEngine.EnterLocation(_state, id);
             if (_state.Location == null) return;
             ResetField();
-            _field.SetTheme(_state.Location.Theme);
+            _field.SetTheme(_state.Location.Theme, _state.Location.Backdrop);
+            UpdateView();
+        }
+
+        // The map: a country's map, or the world map (null).
+        public void OnShowCountry(string id)
+        {
+            GameEngine.ShowCountry(_state, id);
+            UpdateView();
+        }
+
+        public void OnBuyUpgrade(string id)
+        {
+            Sfx.Play(GameEngine.BuyUpgrade(_state, id) ? "coins" : "denied");
             UpdateView();
         }
 
@@ -322,20 +346,23 @@ namespace AdvDeck.Presentation
             UpdateView();
         }
 
-        public void OnBuyCard(int i) { Shop.BuyCard(_state, i); UpdateView(); }
-        public void OnBuyRelic(int i) { Shop.BuyRelic(_state, i); UpdateView(); }
+        // Tokens spent: the coin sound, or the denied bump if the shop refused.
+        static void Purchased(bool ok) => Sfx.Play(ok ? "coins" : "denied");
+
+        public void OnBuyCard(int i) { Purchased(Shop.BuyCard(_state, i)); UpdateView(); }
+        public void OnBuyRelic(int i) { Purchased(Shop.BuyRelic(_state, i)); UpdateView(); }
 
         public void OnShopAction(string action)
         {
-            if (action == "reroll") Shop.Reroll(_state);
+            if (action == "reroll") Purchased(Shop.Reroll(_state));
             else _view.ShopMode = action == "cancel" ? null : action;
             UpdateView();
         }
 
         public void OnShopPickCard(int uid)
         {
-            if (_view.ShopMode == "upgrade") Shop.UpgradeCard(_state, uid);
-            if (_view.ShopMode == "remove") Shop.RemoveCard(_state, uid);
+            if (_view.ShopMode == "upgrade") Purchased(Shop.UpgradeCard(_state, uid));
+            if (_view.ShopMode == "remove") Purchased(Shop.RemoveCard(_state, uid));
             _view.ShopMode = null;
             UpdateView();
         }

@@ -34,11 +34,12 @@
                     <ui:Button name="settingsBtn" class="icon-btn panel-glass">
                         <ui:VisualElement class="icon-btn__glyph" picking-mode="Ignore" />
                     </ui:Button>
+                    <ui:Label name="devBadge" text="DEV" class="dev-badge w-700 pill" picking-mode="Ignore" />
                     <ui:VisualElement name="settingsPanel" class="settings__panel">
                         <adv:SoftShadow name="settingsShadow" class="settings__shadow" picking-mode="Ignore" />
                         <ui:VisualElement class="settings__face">
                             <ui:Label text="SETTINGS" class="settings__title caps w-600" />
-                            <ui:VisualElement name="fastToggle" class="toggle">
+                            <ui:VisualElement name="fastToggle" class="toggle settings__item">
                                 <ui:VisualElement class="toggle__text" picking-mode="Ignore">
                                     <ui:Label text="Fast mode" class="toggle__label w-600" picking-mode="Ignore" />
                                     <ui:Label text="Speeds up animations" class="toggle__hint" picking-mode="Ignore" />
@@ -46,6 +47,31 @@
                                 <ui:VisualElement class="toggle__switch pill" picking-mode="Ignore">
                                     <ui:VisualElement class="toggle__knob" picking-mode="Ignore" />
                                 </ui:VisualElement>
+                            </ui:VisualElement>
+                            <ui:VisualElement name="volumeSlider" class="slider settings__item dev-only">
+                                <ui:VisualElement class="slider__head" picking-mode="Ignore">
+                                    <ui:Label text="Effects volume" class="toggle__label w-600" picking-mode="Ignore" />
+                                    <ui:Label name="volumeValue" class="toggle__hint" picking-mode="Ignore" />
+                                </ui:VisualElement>
+                                <ui:VisualElement name="volumeInput" class="slider__input">
+                                    <ui:VisualElement class="slider__track pill" picking-mode="Ignore">
+                                        <ui:VisualElement name="volumeFill" class="slider__fill pill" picking-mode="Ignore" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement name="volumeThumb" class="slider__thumb" picking-mode="Ignore" />
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                            <ui:VisualElement name="devToggle" class="toggle settings__item">
+                                <ui:VisualElement class="toggle__text" picking-mode="Ignore">
+                                    <ui:Label text="Dev mode" class="toggle__label w-600" picking-mode="Ignore" />
+                                    <ui:Label text="Needs a passkey" class="toggle__hint" picking-mode="Ignore" />
+                                </ui:VisualElement>
+                                <ui:VisualElement class="toggle__switch pill" picking-mode="Ignore">
+                                    <ui:VisualElement class="toggle__knob" picking-mode="Ignore" />
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                            <ui:VisualElement name="devKey" class="devkey">
+                                <ui:TextField name="devKeyInput" password="true" class="devkey__input pill" />
+                                <ui:Button name="devKeyUnlock" text="Unlock" class="btn btn--small w-600 pill devkey__btn" />
                             </ui:VisualElement>
                             <ui:VisualElement name="settingsFight" class="settings__fight">
                                 <ui:Button name="giveUp" text="Give up and return to map" class="btn btn--danger w-600 pill" />

@@ -3,6 +3,9 @@
 // prototype's mapping exactly: sx = W/2 + fx*(x - camX)/depth, sy = horizon + f*(h - y)/depth.
 // Sky and hills are screen-space layers (as the canvas drew them), ground, path and
 // details are world geometry, and units are flat standees. Draw order comes from render queues.
+// A location with a painted backdrop (Resources/Backdrops) shows it instead of the procedural
+// sky, hills and ground: one screen-space quad, a little wider than the screen, that pans
+// from its left edge (first wave) to its right edge (last wave) as the party walks.
 
 using System.Collections;
 using System.Collections.Generic;
@@ -21,6 +24,8 @@ namespace AdvDeck.Presentation
         const int QUnits = 3000;
 
         const float SkyDepth = 2900f, HillFarDepth = 2800f, HillMidDepth = 2700f, HillNearDepth = 2600f;
+        const float BackdropOverscan = 1.12f; // scene.js BACKDROP_OVERSCAN
+        const float BackdropW = 1600f, BackdropH = 900f;
 
         // A location's look (scene.js THEME_KNOBS), read from its theme in locations.json.
         // Missing keys fall back to the default palette.
@@ -73,8 +78,9 @@ namespace AdvDeck.Presentation
         public Theme CurrentTheme => _th;
 
         // Swap the terrain to a location's theme.
-        public void SetTheme(Dictionary<string, object> raw)
+        public void SetTheme(Dictionary<string, object> raw, string backdrop = null)
         {
+            SetBackdrop(backdrop);
             _th = Theme.From(raw);
             _cam.backgroundColor = _th.SkyTop;
             _detailList.Clear();
@@ -121,6 +127,14 @@ namespace AdvDeck.Presentation
         int _walkGen;
 
         Mesh _sky, _hillFar, _hillMid, _hillNear, _ground, _path, _details;
+        readonly List<MeshRenderer> _procedural = new List<MeshRenderer>(); // hidden while a backdrop shows
+        Mesh _backdropMesh;
+        MeshRenderer _backdropMr;
+        Material _backdropMat;
+        Texture2D _backdropTex;
+        string _backdropName;
+        readonly Vector3[] _bdVerts = new Vector3[4];
+        readonly Vector2[] _bdUv = new Vector2[4];
         readonly MeshBuilder _mb = new MeshBuilder();
         readonly List<Object> _owned = new List<Object>(); // meshes, materials and objects to destroy on Dispose
 
@@ -152,6 +166,7 @@ namespace AdvDeck.Presentation
             _ground = MakeLayer("Ground", QGround, root);
             _path = MakeLayer("Path", QPath, root);
             _details = MakeLayer("Details", QDetails, root);
+            MakeBackdrop(cam.transform);
 
             BuildDetailList();
             BuildGround();
@@ -215,7 +230,66 @@ namespace AdvDeck.Presentation
             mr.sharedMaterial = MakeMaterial(queue, Color.white);
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             mr.receiveShadows = false;
+            _procedural.Add(mr);
             return mesh;
+        }
+
+        // The backdrop quad: four screen-space corners at the sky's depth, its UVs the visible
+        // window of the image (set every frame in DrawBackdrop).
+        void MakeBackdrop(Transform parent)
+        {
+            var go = NewObject("Backdrop", parent);
+            _backdropMesh = Own(new Mesh { name = "Backdrop" });
+            _backdropMesh.MarkDynamic();
+            _backdropMesh.vertices = _bdVerts;
+            _backdropMesh.uv = _bdUv;
+            _backdropMesh.triangles = new[] { 0, 1, 2, 0, 2, 3 };
+            go.AddComponent<MeshFilter>().sharedMesh = _backdropMesh;
+            _backdropMr = go.AddComponent<MeshRenderer>();
+            var shader = Resources.Load<Shader>("FieldBackdrop");
+            if (shader == null) Debug.LogError("[FieldView] FieldBackdrop shader not found in Resources.");
+            _backdropMat = Own(new Material(shader) { renderQueue = QSky });
+            _backdropMr.sharedMaterial = _backdropMat;
+            _backdropMr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            _backdropMr.receiveShadows = false;
+            _backdropMr.enabled = false;
+        }
+
+        // Show a location's backdrop (null: back to the procedural field).
+        void SetBackdrop(string name)
+        {
+            if (name == _backdropName) return;
+            _backdropName = name;
+            _backdropTex = string.IsNullOrEmpty(name) ? null : Resources.Load<Texture2D>("Backdrops/" + name);
+            if (!string.IsNullOrEmpty(name) && _backdropTex == null) Debug.LogWarning($"[FieldView] Backdrop \"{name}\" not found in Resources/Backdrops.");
+            bool on = _backdropTex != null;
+            _backdropMat.mainTexture = _backdropTex;
+            _backdropMr.enabled = on;
+            foreach (var mr in _procedural) mr.enabled = !on;
+        }
+
+        // The image covers the screen at 112%, centered vertically; horizontally it pans from
+        // its left edge at the first wave to its right edge at the last.
+        void DrawBackdrop()
+        {
+            float k = Mathf.Max(_w / BackdropW, _h / BackdropH) * BackdropOverscan;
+            float bw = BackdropW * k, bh = BackdropH * k;
+            float last = Mathf.Max(1, _enemies.Count - 1) * F.Spacing;
+            float p = Mathf.Clamp01((_camX - F.CamOffset) / last);
+            float x0 = -(bw - _w) * p, y0 = (_h - bh) / 2f;
+            float u0 = -x0 / bw, u1 = (_w - x0) / bw;
+            float vTop = 1f + y0 / bh, vBottom = 1f - (_h - y0) / bh;
+            _bdVerts[0] = ScreenToCamLocal(0f, 0f, SkyDepth);
+            _bdVerts[1] = ScreenToCamLocal(_w, 0f, SkyDepth);
+            _bdVerts[2] = ScreenToCamLocal(_w, _h, SkyDepth);
+            _bdVerts[3] = ScreenToCamLocal(0f, _h, SkyDepth);
+            _bdUv[0] = new Vector2(u0, vTop);
+            _bdUv[1] = new Vector2(u1, vTop);
+            _bdUv[2] = new Vector2(u1, vBottom);
+            _bdUv[3] = new Vector2(u0, vBottom);
+            _backdropMesh.vertices = _bdVerts;
+            _backdropMesh.uv = _bdUv;
+            _backdropMesh.RecalculateBounds();
         }
 
         MeshRenderer MakePart(string name, Transform parent, out Mesh mesh, out Material mat, Color color)
@@ -571,6 +645,7 @@ namespace AdvDeck.Presentation
 
             _cam.transform.position = new Vector3(_camX, F.CamHeight, 0f);
             _cam.projectionMatrix = Projection();
+            if (_backdropTex != null) DrawBackdrop();
 
             BuildHills(_hillFar, HillFarDepth, 0.06f, _horizon - _h * 0.06f, _h * 0.04f, 0.22f, _th.HillFar, snowLine: true);
             BuildHills(_hillMid, HillMidDepth, 0.18f, _horizon - _h * 0.025f, _h * 0.025f, 0.42f, _th.HillMid,

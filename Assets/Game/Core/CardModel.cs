@@ -44,6 +44,10 @@ namespace AdvDeck.Core
         public string Type = CardTypes.Attack;
         public string Rarity = "common";
         public string Art;            // card picture (Resources/CardFace/Art/<id>), or null for the direction emblem
+        // Sound overrides (cards.json sfx): "play" (as it lands) and "hit" (each damage hit). A key
+        // present with null means silent; a missing key uses the default (Sfx.CardSound).
+        public Dictionary<string, string> Sfx = new Dictionary<string, string>();
+        public string Strike;         // "sky": its lightning falls from above instead of leaving the mage
         public string[] Keywords = Array.Empty<string>();
         public int Cost;
         public string Text;
@@ -222,7 +226,7 @@ namespace AdvDeck.Core
             Enemy.Hp = Math.Max(0, Enemy.Hp - dealt);
             _s.Score += dealt;
             _s.HitsThisRound += 1;
-            _events.Add(new GameEvent { Type = GameEventType.Damage, Amount = dealt, Hit = true, Tags = Def?.Tags, Owner = Def?.Owner });
+            _events.Add(new GameEvent { Type = GameEventType.Damage, Amount = dealt, Hit = true, Tags = Def?.Tags, Owner = Def?.Owner, CardId = Def?.Id });
 
             if (type != null)
             {

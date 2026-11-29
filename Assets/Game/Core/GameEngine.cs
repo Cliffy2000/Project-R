@@ -57,6 +57,7 @@ namespace AdvDeck.Core
         public bool Hit;       // damage events: always hits for now
         public string[] Tags;  // damage events: the source card's tags
         public string Owner;   // damage events: the source card's owner
+        public string CardId;  // damage events: the source card's id (null for a relic's hit)
         public int From, To;   // combo events
         public string Color;   // combo events
         public Reward Reward;
@@ -67,6 +68,8 @@ namespace AdvDeck.Core
         public Phase Phase = Phase.Map;
         public LocationDef Location;                   // the location being fought
         public List<string> Cleared = new List<string>();
+        public string MapCountry;                      // the country map on show (null: the world map)
+        public Dictionary<string, int> Upgrades = new Dictionary<string, int>(); // gem upgrades owned: id -> level; kept for the game
         public Dictionary<string, List<Card>> Decks = new Dictionary<string, List<Card>>(); // owned decks' cards
         public string ActiveDeck;
         public DeckDef DeckDef;
@@ -151,13 +154,15 @@ namespace AdvDeck.Core
             state.Deck = state.Decks[deck.Id];
         }
 
-        // Start fighting a location's waves with the active deck. Tokens and relics start fresh.
+        // Start fighting a location's waves with the active deck. Relics start empty; tokens
+        // start at what the owned upgrades give this location.
         public static void EnterLocation(GameState state, string locationId)
         {
             var loc = Locations.Get(locationId);
             if (loc == null || !Locations.IsUnlocked(loc, state.Cleared)) return; // cleared locations can be replayed
             state.Location = loc;
-            state.Tokens = 0;
+            state.MapCountry = loc.Country;
+            state.Tokens = World.StartTokens(state, loc);
             state.Relics.Clear();
             ApplyRelicRules(state);
             state.Waves = loc.Waves.ConvertAll(w => new Wave
@@ -187,6 +192,22 @@ namespace AdvDeck.Core
             state.Mods = new List<Mod>();
             state.Combo = new ComboState();
             state.NextAttack = null;
+        }
+
+        // The map on show: a country's map, or the world map (null).
+        public static void ShowCountry(GameState state, string countryId)
+        {
+            if (state.Phase == Phase.Map) state.MapCountry = countryId;
+        }
+
+        // Buy the next level of a gem upgrade. Returns whether it was bought.
+        public static bool BuyUpgrade(GameState state, string id)
+        {
+            var step = World.NextStep(state, id);
+            if (state.Phase != Phase.Map || step == null || state.Gems < step.Cost) return false;
+            state.Gems -= step.Cost;
+            state.Upgrades[id] = World.Level(state, id) + 1;
+            return true;
         }
 
         // A game that goes straight into a location (simulations and tests).

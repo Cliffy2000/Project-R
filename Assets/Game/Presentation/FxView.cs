@@ -139,6 +139,17 @@ namespace AdvDeck.Presentation
 
         public void ImpactAt(BodyRect t) => Add(new Impact { At = t.At(0.42f), Dur = Speed.T(220f) });
 
+        // Thunder: a heavy bolt from the top of the screen onto the target, and a fainter
+        // branch beside it (the pale flash over everything is GameUI.SkyFlash).
+        public void SkyStrike(BodyRect target)
+        {
+            if (!target.Valid) return;
+            var to = target.At(0.42f);
+            var top = new Vector2(to.x + J(40f), -10f);
+            BoltBetween(top, to, 5f, 12, 0.06f, 260f);
+            BoltBetween(new Vector2(top.x + J(60f), -10f), new Vector2(to.x + J(30f), to.y - target.Size * 0.6f), 2f, 9, 0.08f, 180f);
+        }
+
         void Add(Effect e)
         {
             e.Start = Anim.Now;

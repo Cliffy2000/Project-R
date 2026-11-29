@@ -11,7 +11,7 @@ namespace AdvDeck.Core
     [NoAutoStaticsCleanup] // read-only data, loaded once
     public static class GameData
     {
-        static Dictionary<string, object> _cards, _decks, _keywords, _locations;
+        static Dictionary<string, object> _cards, _decks, _keywords, _locations, _world, _upgrades, _audio;
 
         static Dictionary<string, object> Load(string name)
         {
@@ -24,5 +24,8 @@ namespace AdvDeck.Core
         public static Dictionary<string, object> Decks => _decks ??= Load("decks");
         public static Dictionary<string, object> Keywords => _keywords ??= Load("keywords");
         public static Dictionary<string, object> Locations => _locations ??= Load("locations");
+        public static Dictionary<string, object> World => _world ??= Load("world");
+        public static Dictionary<string, object> Upgrades => _upgrades ??= Load("upgrades");
+        public static Dictionary<string, object> Audio => _audio ??= Load("audio"); // assets/audio/manifest.json: sound -> variant files
     }
 }

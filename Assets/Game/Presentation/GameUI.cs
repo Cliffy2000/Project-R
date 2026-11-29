@@ -48,6 +48,8 @@ namespace AdvDeck.Presentation
         void OnBuyRelic(int i);
         void OnShopAction(string action);
         void OnShopPickCard(int uid);
+        void OnShowCountry(string id);
+        void OnBuyUpgrade(string id);
     }
 
     [NoAutoStaticsCleanup] // static readonly easing tables only
@@ -151,6 +153,7 @@ namespace AdvDeck.Presentation
             _discardSel.clicked += () => { if (!Blocked) _handlers.OnDiscardSelected(); };
             _giveUp.clicked += () => _handlers.OnGiveUp();
             new SettingsMenu(App, _settings).Init();
+            WireClickSound();
             // Any click outside the deck menu closes it.
             App.RegisterCallback<ClickEvent>(e =>
             {
@@ -536,6 +539,49 @@ namespace AdvDeck.Presentation
             Place();
         }
 
+        // ---------- Sound ----------
+
+        // Buttons with this class make their own sound (or stay silent): no generic click.
+        public const string SfxOwn = "sfx-own";
+
+        // Every button clicks, except those that make their own sound or stay silent (End
+        // turn, the shop's Continue, the settings gear and anything on the map). Trickle-down,
+        // so a handler that stops the click can't hide it.
+        void WireClickSound()
+        {
+            var map = App.Q("mapLayer");
+            App.RegisterCallback<ClickEvent>(e =>
+            {
+                if (e.button != 0 || !(e.target is VisualElement ve)) return;
+                Button btn = ve as Button ?? ve.GetFirstAncestorOfType<Button>();
+                if (btn == null || !btn.enabledInHierarchy) return;
+                if (btn.ClassListContains(SfxOwn) || btn == _endRound || btn.name == "settingsBtn" || btn.name == "devKeyUnlock") return;
+                if (map != null && map.Contains(btn)) return;
+                Sfx.Play("click");
+            }, TrickleDown.TrickleDown);
+        }
+
+        // Thunder's sky flash: a brief pale wash over the whole screen (fx.js .fx-flash).
+        VisualElement _flash;
+        Coroutine _flashRun;
+
+        void SkyFlash()
+        {
+            if (_flash == null)
+            {
+                _flash = new VisualElement { pickingMode = PickingMode.Ignore };
+                _flash.AddToClassList("layer");
+                _flash.AddToClassList("fx-flash");
+            }
+            App.Add(_flash); // last child: over everything
+            if (_flashRun != null) _host.StopCoroutine(_flashRun);
+            _flashRun = _host.StartCoroutine(Anim.Run(240f, k =>
+            {
+                _flash.style.opacity = 0.22f * (1f - Ease.CssEaseOut.Evaluate(k));
+                if (k >= 1f) _flash.RemoveFromHierarchy();
+            }));
+        }
+
         // ---------- Draw animation ----------
 
         const float DrawMs = 360f, DrawStaggerMs = 70f;
@@ -551,6 +597,7 @@ namespace AdvDeck.Presentation
                 var from = DrawPile.worldBound;
                 if (float.IsNaN(r.width) || r.width <= 0f || from.width <= 0f) return;
                 started = true;
+                Sfx.Play("card_draw", delayMs: index * DrawStaggerMs * Speed.Factor, vary: 0.04f);
                 Vector2 d = from.center - r.center;
                 _host.StartCoroutine(DrawIn(el, d, index * DrawStaggerMs));
             }
@@ -594,6 +641,12 @@ namespace AdvDeck.Presentation
             if (key == _overlayKey) return;
             bool wasHidden = _overlayKey == "";
             _overlayKey = key;
+            // As a win panel first appears (not on every shop refresh).
+            if (wasHidden && key != "")
+            {
+                if (state.Phase == Phase.Between) Sfx.Play("coins");
+                else if (state.Phase == Phase.Cleared || state.Phase == Phase.Won) Sfx.Play("reward");
+            }
             _overlay.Clear();
             if (key == "")
             {
@@ -736,6 +789,7 @@ namespace AdvDeck.Presentation
                     int uid = card.Uid;
                     var b = new Button(() => _handlers.OnShopPickCard(uid));
                     b.AddToClassList("card-mini");
+                    b.AddToClassList(SfxOwn);
                     b.style.backgroundColor = Color.clear;
                     b.style.borderLeftWidth = b.style.borderRightWidth = b.style.borderTopWidth = b.style.borderBottomWidth = 0;
                     b.style.paddingLeft = b.style.paddingRight = b.style.paddingTop = b.style.paddingBottom = 0;
@@ -770,7 +824,7 @@ namespace AdvDeck.Presentation
                 holder.AddToClassList("card-mini");
                 holder.Add(Mini(Cards.Get(o.Id)));
                 item.Add(holder);
-                item.Add(SmallButton(o.Sold ? "Sold" : Price(o.Price), () => _handlers.OnBuyCard(idx), !o.Sold && state.Tokens >= o.Price));
+                item.Add(SmallButton(o.Sold ? "Sold" : Price(o.Price), () => _handlers.OnBuyCard(idx), !o.Sold && state.Tokens >= o.Price, SfxOwn));
                 cards.Add(item);
             }
             panel.Add(cards);
@@ -789,7 +843,7 @@ namespace AdvDeck.Presentation
                 tile.EnableInClassList("is-sold", o.Sold);
                 tile.Add(PanelLabel(def.Name, "relic-offer__name", "w-700"));
                 tile.Add(PanelLabel(def.Text, "relic-offer__text", null));
-                tile.Add(SmallButton(o.Sold ? "Sold" : Price(o.Price), () => _handlers.OnBuyRelic(idx), !o.Sold && !full && state.Tokens >= o.Price));
+                tile.Add(SmallButton(o.Sold ? "Sold" : Price(o.Price), () => _handlers.OnBuyRelic(idx), !o.Sold && !full && state.Tokens >= o.Price, SfxOwn));
                 relics.Add(tile);
             }
             if (state.Shop.Relics.Count == 0) relics.Add(PanelLabel("No relics left to offer.", "panel__body", null));
@@ -802,13 +856,14 @@ namespace AdvDeck.Presentation
             int removeAt = Shop.RemovePrice(state);
             services.Add(SmallButton($"Upgrade a card · {Price(Shop.UpgradePrice)}", () => _handlers.OnShopAction("upgrade"), state.Tokens >= Shop.UpgradePrice));
             services.Add(SmallButton($"Remove a card · {Price(removeAt)}", () => _handlers.OnShopAction("remove"), state.Tokens >= removeAt));
-            services.Add(SmallButton($"Reroll offers · {Price(Shop.RerollPrice)}", () => _handlers.OnShopAction("reroll"), state.Tokens >= Shop.RerollPrice));
+            services.Add(SmallButton($"Reroll offers · {Price(Shop.RerollPrice)}", () => _handlers.OnShopAction("reroll"), state.Tokens >= Shop.RerollPrice, SfxOwn));
             panel.Add(services);
 
             var footer = new VisualElement();
             footer.AddToClassList("shop__foot");
             var go = new Button(() => _handlers.OnContinue()) { text = "Continue" };
             StylePrimary(go);
+            go.AddToClassList(SfxOwn); // the shop's Continue is silent
             footer.Add(go);
             panel.Add(footer);
             return panel;
@@ -1113,9 +1168,23 @@ namespace AdvDeck.Presentation
                         _host.StartCoroutine(AfterMs(lastImpactMs, () => SetCombo(0, null, false)));
                         continue;
                     case GameEventType.Replay:
-                        _host.StartCoroutine(AfterMs(delayMs * Speed.Factor, () => FloatText(enemyUnit, "REPLAY", "floater--callout")));
+                        _host.StartCoroutine(AfterMs(delayMs * Speed.Factor, () => { FloatText(enemyUnit, "REPLAY", "floater--callout"); Sfx.Play("replay"); }));
                         delayMs += T.DamageStaggerMs;
                         continue;
+                    case GameEventType.Play:
+                    {
+                        // A card that doesn't hit makes its own sound as it lands (a rune's cast).
+                        string sound = Sfx.CardSound(ev.Card?.Id, "play");
+                        if (sound != null) _host.StartCoroutine(AfterMs(delayMs * Speed.Factor, () => Sfx.Play(sound, vary: 0.03f)));
+                        continue;
+                    }
+                    case GameEventType.Defeated:
+                    {
+                        // The kill sounds as its last hit lands (the boss is checked now, before the scene moves on).
+                        bool boss = wave < state.Waves.Count && state.Waves[wave].Boss;
+                        _host.StartCoroutine(AfterMs(lastImpactMs, () => Sfx.Play(boss ? "boss_defeated" : "defeated")));
+                        continue;
+                    }
                     case GameEventType.Damage:
                         break;
                     default:
@@ -1126,9 +1195,28 @@ namespace AdvDeck.Presentation
                 bool Has(string t) => Array.IndexOf(tags, t) >= 0;
                 float travel = 0f;
                 Action visual;
-                if (Has("lightning")) { travel = 40f; visual = () => Fx.BoltAt(Body("enemy"), true); }
-                else if (Has("arrow")) { travel = FxView.ArrowFlightMs; visual = () => Fx.ArrowAt(Body("enemy")); }
-                else visual = () => Fx.ImpactAt(Body("enemy"));
+                string landSound = null; // sounds with the damage number, not when the attack starts
+                string hitSound = Sfx.CardSound(ev.CardId, "hit", tags);
+                if (Has("lightning"))
+                {
+                    // The bolt is on screen 40 ms before it counts: its sound starts with the flash.
+                    travel = 40f;
+                    bool fromSky = ev.CardId != null && Cards.Get(ev.CardId)?.Strike == "sky";
+                    visual = fromSky
+                        ? () => { Fx.SkyStrike(Body("enemy")); SkyFlash(); Sfx.Play(hitSound, vary: 0.04f); }
+                        : () => { Fx.BoltAt(Body("enemy"), true); Sfx.Play(hitSound, vary: 0.05f); };
+                }
+                else if (Has("arrow"))
+                {
+                    travel = FxView.ArrowFlightMs;
+                    visual = () => Fx.ArrowAt(Body("enemy")); // no bow sound: the arrow is heard when it hits
+                    landSound = hitSound;
+                }
+                else
+                {
+                    visual = () => Fx.ImpactAt(Body("enemy"));
+                    landSound = hitSound;
+                }
 
                 float at = delayMs * Speed.Factor, hitAt = (delayMs + travel) * Speed.Factor;
                 string amount = ev.Amount.ToString();
@@ -1140,6 +1228,7 @@ namespace AdvDeck.Presentation
                 {
                     FloatText(enemyUnit, amount, null);
                     HpBar.Hit(dealt, token);
+                    if (landSound != null) Sfx.Play(landSound, vary: 0.05f);
                     field.Flinch(wave); // restart the flinch animation
                 }));
                 lastImpactMs = Mathf.Max(lastImpactMs, hitAt);

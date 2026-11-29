@@ -76,7 +76,9 @@ namespace AdvDeck.Core
                 Values = values,
                 Text = filled,
                 IsUpgraded = upgrade != null,
+                Strike = MiniJson.S(card, "strike"),
             };
+            foreach (var kv in MiniJson.O(MiniJson.Get(card, "sfx"))) def.Sfx[kv.Key] = kv.Value as string;
             if (effect.Cost != null) def.CostFn = q => effect.Cost(q, values, cost);
             def.Play = ctx => effect.Play(ctx, values);
             return def;

@@ -116,6 +116,7 @@ namespace AdvDeck.Presentation
         void Impact(float from, float to)
         {
             if (from <= to) return;
+            Sfx.Play("hp_chunk", vary: 0.06f);
             _kickStart = Anim.Now;
             var el = new VisualElement { pickingMode = PickingMode.Ignore };
             el.AddToClassList("enemy-bar__chip");
