@@ -90,4 +90,40 @@ public static class BuildCjkFont
         Debug.Log($"[BuildCjkFont] {msg}");
         return msg;
     }
+
+    // The Combo counter's heavy italics for the browser build, which can't load the system's
+    // Segoe UI Black Italic: Inter (SIL Open Font License, Assets/Game/Fonts/Inter-LICENSE.txt),
+    // dynamic, pre-filled with printable ASCII. Chinese falls back to PuHuiTi at runtime.
+    [MenuItem("Tools/Adventure Deck/Build Combo fonts")]
+    public static string BuildComboFonts()
+    {
+        var sb = new StringBuilder();
+        foreach (var name in new[] { "Inter-BlackItalic", "Inter-ExtraBoldItalic" })
+        {
+            var font = AssetDatabase.LoadAssetAtPath<Font>($"Assets/Game/Fonts/{name}.ttf");
+            if (font == null) { sb.Append($"missing {name}; "); continue; }
+            var fa = FontAsset.CreateFontAsset(font, 90, 9, GlyphRenderMode.SDFAA, 1024, 1024,
+                AtlasPopulationMode.Dynamic, enableMultiAtlasSupport: true);
+            fa.name = name;
+            var ascii = new StringBuilder();
+            for (char c = (char)0x20; c <= (char)0x7E; c++) ascii.Append(c);
+            fa.TryAddCharacters(ascii.ToString(), out string missing);
+            string target = $"Assets/Game/Resources/Fonts/{name}.asset";
+            AssetDatabase.DeleteAsset(target);
+            AssetDatabase.CreateAsset(fa, target);
+            for (int i = 0; i < fa.atlasTextures.Length; i++)
+            {
+                fa.atlasTextures[i].name = $"{name} Atlas {i}";
+                AssetDatabase.AddObjectToAsset(fa.atlasTextures[i], fa);
+            }
+            fa.material.name = $"{name} Material";
+            AssetDatabase.AddObjectToAsset(fa.material, fa);
+            EditorUtility.SetDirty(fa);
+            sb.Append($"{name}: missing '{missing}'; ");
+        }
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        Debug.Log($"[BuildComboFonts] {sb}");
+        return sb.ToString();
+    }
 }

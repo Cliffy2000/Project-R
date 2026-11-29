@@ -193,6 +193,22 @@ namespace AdvDeck.Presentation
         // fallback for every label, and each system font's own fallback too.
         public static FontAsset Cjk => _cjk != null ? _cjk : (_cjk = Resources.Load<FontAsset>("Fonts/PuHuiTi"));
 
+        // The Combo counter's bundled heavy italics (Tools > Build Combo fonts), for when the
+        // system has no Segoe UI (the browser build). PuHuiTi stays their fallback for Chinese.
+        static FontAsset Bundled(string name)
+        {
+            string key = "bundled|" + name;
+            if (Cache.TryGetValue(key, out var cached) && cached != null) return cached;
+            var fa = Resources.Load<FontAsset>("Fonts/" + name);
+            if (fa != null && Cjk != null)
+            {
+                fa.fallbackFontAssetTable ??= new List<FontAsset>();
+                if (!fa.fallbackFontAssetTable.Contains(Cjk)) fa.fallbackFontAssetTable.Add(Cjk);
+            }
+            Cache[key] = fa;
+            return fa;
+        }
+
         // Set true to preview the browser build's fonts in the Editor.
         public static bool ForceBundled;
 
@@ -265,8 +281,8 @@ namespace AdvDeck.Presentation
             tree.Query(className: "w-700").ForEach(e => Set(e, Get("Bold"), FontStyle.Bold));
             tree.Query(className: "w-800").ForEach(e => Set(e, Get("Black", "Bold"), FontStyle.Bold));
             // Italic heavies for the Combo counter (font-style: italic).
-            tree.Query(className: "w-900i").ForEach(e => Set(e, Get("Black Italic", "Bold Italic", "Black", "Bold"), FontStyle.BoldAndItalic));
-            tree.Query(className: "w-800i").ForEach(e => Set(e, Get("Bold Italic", "Bold"), FontStyle.BoldAndItalic));
+            tree.Query(className: "w-900i").ForEach(e => Set(e, Get("Black Italic") ?? Bundled("Inter-BlackItalic"), FontStyle.BoldAndItalic));
+            tree.Query(className: "w-800i").ForEach(e => Set(e, Get("Bold Italic") ?? Bundled("Inter-ExtraBoldItalic"), FontStyle.BoldAndItalic));
         }
     }
 }
