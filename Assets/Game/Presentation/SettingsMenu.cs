@@ -96,7 +96,6 @@ namespace AdvDeck.Presentation
                 _fast.EnableInClassList("is-checked", _data.fastMode);
                 Apply();
                 Save();
-                Sfx.Play("click");
             });
             // Any click outside the gear button and its panel closes it.
             _app.RegisterCallback<ClickEvent>(e =>
@@ -114,7 +113,7 @@ namespace AdvDeck.Presentation
 
         // ---------- Effects volume ----------
 
-        // Heard live while dragging; saved, with a click to judge the level, on release.
+        // Applied live while dragging; saved on release.
         void InitVolume()
         {
             ShowVolume();
@@ -146,7 +145,6 @@ namespace AdvDeck.Presentation
                 _volInput.ReleasePointer(e.pointerId);
                 _volInput.RemoveFromClassList("is-dragging");
                 Save();
-                Sfx.Play("click");
             });
             _volInput.RegisterCallback<GeometryChangedEvent>(_ => ShowVolume());
         }
@@ -185,11 +183,12 @@ namespace AdvDeck.Presentation
         {
             _keyInput.textEdition.placeholder = "Passkey";
             _keyInput.maskChar = '•';
+            // A pill: the radius follows half the field's height (USS would clamp 99px into an ellipse).
+            _keyInput.schedule.Execute(() => { var box = _keyInput.Q(className: "unity-base-text-field__input"); if (box != null) Pill.Attach(box); });
             _keyInput.textEdition.hidePlaceholderOnFocus = false;
 
             _dev.RegisterCallback<ClickEvent>(_ =>
             {
-                Sfx.Play("click");
                 if (_data.dev) { CloseKey(); SetDev(false); return; }
                 if (_devKey.ClassListContains("is-open")) { CloseKey(); return; } // a second click cancels the prompt
                 _devKey.AddToClassList("is-open");
@@ -210,12 +209,10 @@ namespace AdvDeck.Presentation
             try { ok = Sha256(_keyInput.value ?? "") == DevKeyHash; } catch { /* no hashing: stays off */ }
             if (!ok)
             {
-                Sfx.Play("denied");
                 _keyInput.SetValueWithoutNotify("");
                 Shake();
                 return;
             }
-            Sfx.Play("select");
             CloseKey();
             SetDev(true);
         }

@@ -153,7 +153,6 @@ namespace AdvDeck.Presentation
             _discardSel.clicked += () => { if (!Blocked) _handlers.OnDiscardSelected(); };
             _giveUp.clicked += () => _handlers.OnGiveUp();
             new SettingsMenu(App, _settings).Init();
-            WireClickSound();
             // Any click outside the deck menu closes it.
             App.RegisterCallback<ClickEvent>(e =>
             {
@@ -541,26 +540,6 @@ namespace AdvDeck.Presentation
 
         // ---------- Sound ----------
 
-        // Buttons with this class make their own sound (or stay silent): no generic click.
-        public const string SfxOwn = "sfx-own";
-
-        // Every button clicks, except those that make their own sound or stay silent (End
-        // turn, the shop's Continue, the settings gear and anything on the map). Trickle-down,
-        // so a handler that stops the click can't hide it.
-        void WireClickSound()
-        {
-            var map = App.Q("mapLayer");
-            App.RegisterCallback<ClickEvent>(e =>
-            {
-                if (e.button != 0 || !(e.target is VisualElement ve)) return;
-                Button btn = ve as Button ?? ve.GetFirstAncestorOfType<Button>();
-                if (btn == null || !btn.enabledInHierarchy) return;
-                if (btn.ClassListContains(SfxOwn) || btn == _endRound || btn.name == "settingsBtn" || btn.name == "devKeyUnlock") return;
-                if (map != null && map.Contains(btn)) return;
-                Sfx.Play("click");
-            }, TrickleDown.TrickleDown);
-        }
-
         // Thunder's sky flash: a brief pale wash over the whole screen (fx.js .fx-flash).
         VisualElement _flash;
         Coroutine _flashRun;
@@ -789,7 +768,6 @@ namespace AdvDeck.Presentation
                     int uid = card.Uid;
                     var b = new Button(() => _handlers.OnShopPickCard(uid));
                     b.AddToClassList("card-mini");
-                    b.AddToClassList(SfxOwn);
                     b.style.backgroundColor = Color.clear;
                     b.style.borderLeftWidth = b.style.borderRightWidth = b.style.borderTopWidth = b.style.borderBottomWidth = 0;
                     b.style.paddingLeft = b.style.paddingRight = b.style.paddingTop = b.style.paddingBottom = 0;
@@ -824,7 +802,7 @@ namespace AdvDeck.Presentation
                 holder.AddToClassList("card-mini");
                 holder.Add(Mini(Cards.Get(o.Id)));
                 item.Add(holder);
-                item.Add(SmallButton(o.Sold ? "Sold" : Price(o.Price), () => _handlers.OnBuyCard(idx), !o.Sold && state.Tokens >= o.Price, SfxOwn));
+                item.Add(SmallButton(o.Sold ? "Sold" : Price(o.Price), () => _handlers.OnBuyCard(idx), !o.Sold && state.Tokens >= o.Price));
                 cards.Add(item);
             }
             panel.Add(cards);
@@ -843,7 +821,7 @@ namespace AdvDeck.Presentation
                 tile.EnableInClassList("is-sold", o.Sold);
                 tile.Add(PanelLabel(def.Name, "relic-offer__name", "w-700"));
                 tile.Add(PanelLabel(def.Text, "relic-offer__text", null));
-                tile.Add(SmallButton(o.Sold ? "Sold" : Price(o.Price), () => _handlers.OnBuyRelic(idx), !o.Sold && !full && state.Tokens >= o.Price, SfxOwn));
+                tile.Add(SmallButton(o.Sold ? "Sold" : Price(o.Price), () => _handlers.OnBuyRelic(idx), !o.Sold && !full && state.Tokens >= o.Price));
                 relics.Add(tile);
             }
             if (state.Shop.Relics.Count == 0) relics.Add(PanelLabel("No relics left to offer.", "panel__body", null));
@@ -856,14 +834,13 @@ namespace AdvDeck.Presentation
             int removeAt = Shop.RemovePrice(state);
             services.Add(SmallButton($"Upgrade a card · {Price(Shop.UpgradePrice)}", () => _handlers.OnShopAction("upgrade"), state.Tokens >= Shop.UpgradePrice));
             services.Add(SmallButton($"Remove a card · {Price(removeAt)}", () => _handlers.OnShopAction("remove"), state.Tokens >= removeAt));
-            services.Add(SmallButton($"Reroll offers · {Price(Shop.RerollPrice)}", () => _handlers.OnShopAction("reroll"), state.Tokens >= Shop.RerollPrice, SfxOwn));
+            services.Add(SmallButton($"Reroll offers · {Price(Shop.RerollPrice)}", () => _handlers.OnShopAction("reroll"), state.Tokens >= Shop.RerollPrice));
             panel.Add(services);
 
             var footer = new VisualElement();
             footer.AddToClassList("shop__foot");
             var go = new Button(() => _handlers.OnContinue()) { text = "Continue" };
             StylePrimary(go);
-            go.AddToClassList(SfxOwn); // the shop's Continue is silent
             footer.Add(go);
             panel.Add(footer);
             return panel;

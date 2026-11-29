@@ -22,7 +22,7 @@ namespace AdvDeck.Presentation
         // Sounds that fire in quick bursts get fewer voices (audio.js VOICES).
         static readonly Dictionary<string, int> Voices = new Dictionary<string, int>
         {
-            ["hp_chunk"] = 2, ["card_draw"] = 3, ["card_toss"] = 3, ["click"] = 2, ["denied"] = 1,
+            ["hp_chunk"] = 2, ["card_draw"] = 3, ["card_toss"] = 3, ["denied"] = 1,
             ["arrow_volley"] = 4, ["thunder"] = 2, ["rune_cast"] = 2, ["coins"] = 2,
         };
         const float StealFadeSec = 0.03f; // a stolen or silenced voice fades this fast, so it doesn't click
