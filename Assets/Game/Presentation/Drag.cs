@@ -50,12 +50,16 @@ namespace AdvDeck.Presentation
         // Make a ghost of a hand card at its current spot on screen.
         public Ghost Lift(VisualElement el)
         {
+            // A normal-size card centered where this one is drawn (the slot may be drawn
+            // scaled, e.g. shrunk while another card is zoomed).
             var r = el.worldBound;
             var info = (CardInfo)el.userData;
             var ghost = new Ghost { El = CardView.Build(info, true), Uid = info.Uid };
-            ghost.El.style.width = r.width;
-            ghost.El.style.height = r.height;
-            ghost.Move(r.xMin, r.yMin);
+            float w = el.layout.width, h = el.layout.height;
+            if (float.IsNaN(w) || w <= 0f) { w = r.width; h = r.height; }
+            ghost.El.style.width = w;
+            ghost.El.style.height = h;
+            ghost.Move(r.center.x - w / 2f, r.center.y - h / 2f);
             _dragLayer.Add(ghost.El);
             el.AddToClassList("is-lifted");
             return ghost;
@@ -70,9 +74,16 @@ namespace AdvDeck.Presentation
             Func<Ghost, Vector2, bool> onDrop, Action onClick = null, Action<Vector2?> onMove = null, bool canDrag = true)
         {
             if (e.button != 0 || _press != null) return;
-            var rect = el.worldBound;
-            Vector2 off = (Vector2)e.position - rect.min;
-            off = new Vector2(Mathf.Clamp(off.x, 0f, rect.width), Mathf.Clamp(off.y, 0f, rect.height));
+            // The ghost is a normal-size card centered on the slot (its home if it flies back);
+            // the grab point is where the press fell on the pressed element (the slot, or the
+            // zoomed copy over it), scaled onto that card.
+            var slot = el.worldBound;
+            float w = el.layout.width, h = el.layout.height;
+            if (float.IsNaN(w) || w <= 0f) { w = slot.width; h = slot.height; }
+            var rect = new Rect(slot.center.x - w / 2f, slot.center.y - h / 2f, w, h);
+            var pressed = (e.currentTarget as VisualElement)?.worldBound ?? slot;
+            Vector2 f = new Vector2(Mathf.InverseLerp(pressed.xMin, pressed.xMax, e.position.x), Mathf.InverseLerp(pressed.yMin, pressed.yMax, e.position.y));
+            Vector2 off = new Vector2(f.x * w, f.y * h);
             _press = new Press
             {
                 PointerId = e.pointerId, El = el, Card = card,
