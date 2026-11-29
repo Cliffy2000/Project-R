@@ -1,15 +1,17 @@
 // Card and deck definitions (engine.js header). Cards and decks come from the shared
-// JSON data (Resources/Data); what each card does is in Core/Cards/Effects.cs.
+// JSON data (Resources/Data); a card is pure data: its Effects are steps run by the
+// calculator in Core/Cards/Effects.cs, its text comes from Data/text/cards.json.
 //
 // CARD: Id, Name, Owner ("elf" | "mage"), Tags (direction: "arrow", "rune", "lightning",
 //   "wind"; arrow and lightning also set the Combo color of its hits), Type ("attack" |
 //   "skill"), Rarity ("common" | "uncommon" | "rare"), Cost, Text (filled from Values),
-//   Keywords (keyword ids named in the text), optional CostFn, Play(ctx).
+//   Keywords (keyword ids named in the text), Effects (steps), optional CostFn, Play(ctx).
 //   Upgraded is the card's upgraded version (or null).
 // DECK: Id, Name, Pairing, Description, List (card ids), Pool (ids the shop offers).
 //
-// COMBO lives for one turn: Value, Color (null | "white" | "arrow" | "lightning"), Ramp.
-// Every hit reads Combo first (for its damage), then adds to it:
+// COMBO lives for one turn: Value, Color (null | "white" | <hit type>), Ramp.
+// Every hit reads Combo first (for its damage), then adds to it, by the rules in
+// data/keywords.json (Cards.HitTypes), which are currently:
 //   arrow hit on arrow (or white/empty) Combo: +2.
 //   lightning hit on lightning (or white/empty) Combo: +Ramp, then Ramp grows (1, 2, 3...).
 //   a hit of the other type: +0, and Combo takes its color (lightning's Ramp restarts at 1).
@@ -59,14 +61,15 @@ namespace AdvDeck.Core
         public Dictionary<string, int> Values = new Dictionary<string, int>();
         public bool IsUpgraded;
         public CardDef Upgraded; // the upgraded version, on a base card
+        public List<Step> Effects = new List<Step>(); // what it does (data/cards.json "effects")
         public Func<CostQuery, int> CostFn; // optional dynamic cost
         public Action<CardContext> Play;
 
         public bool HasTag(string tag) => Array.IndexOf(Tags, tag) >= 0;
         public bool IsAttack => Type == CardTypes.Attack;
 
-        // The Combo color this card's hits have (null for none).
-        public string HitType => HasTag("arrow") ? ComboColors.Arrow : HasTag("lightning") ? ComboColors.Lightning : null;
+        // The Combo color this card's hits have: its first tag that names a hit type (null for none).
+        public string HitType => Cards.HitTypeOf(this);
     }
 
     public sealed class KeywordDef
@@ -135,12 +138,12 @@ namespace AdvDeck.Core
         public ComboState Copy() => (ComboState)MemberwiseClone();
     }
 
-    // This turn's modifiers.
+    // This turn's stats, raised by cards (turnBonus; e.g. arrowBonus, lightningCombo, read by
+    // the Combo rules). Unset ones read as 0.
     public sealed class TurnMods
     {
-        public int ArrowBonus;      // damage per arrow hit
-        public int LightningCombo;  // extra Combo per adding lightning hit
-        public TurnMods Copy() => (TurnMods)MemberwiseClone();
+        public Dictionary<string, int> Stats = new Dictionary<string, int>();
+        public TurnMods Copy() => new TurnMods { Stats = new Dictionary<string, int>(Stats) };
     }
 
     // Pending buffs for the next Attack this turn.
@@ -199,6 +202,10 @@ namespace AdvDeck.Core
         public int Combo => _s.Combo.Value;
         public string ComboColor => _s.Combo.Color;
         public TurnMods Turn => _s.Turn;
+        public int Ramp => _s.Combo.Ramp;
+        public int Ap => _s.Ap;
+        public int HandSize => _s.Hand.Count;
+        public int DeckSize => _s.Deck.Count;
 
         // ---------- Combo ----------
 
@@ -225,14 +232,15 @@ namespace AdvDeck.Core
 
         // ---------- Damage ----------
 
-        // One hit: damage reads the current Combo, then the hit adds its own.
-        int Hit(Func<int, string, int> damage)
+        // One hit: damage reads the current Combo, then the hit adds its own (Combo rules).
+        int Hit(Func<double> damage)
         {
             if (Enemy == null) return 0;
             var combo = _s.Combo;
             string type = Def?.HitType;
-            int amount = damage(combo.Value, combo.Color);
-            if (type == ComboColors.Arrow) amount += _s.Turn.ArrowBonus;
+            HitRule rule = type != null ? Cards.HitTypes[type] : null;
+            double amount = damage();
+            if (rule?.BonusDamage != null) amount += rule.BonusDamage.Number(Effects.MakeEnv(this));
             foreach (var m in _s.Mods)
             {
                 if (m.Match != null && !m.Match(Def)) continue;
@@ -241,46 +249,42 @@ namespace AdvDeck.Core
             }
             _s.Mods.RemoveAll(m => m.Used);
 
-            // Overkill still counts toward the wave's score.
-            int dealt = Math.Max(0, amount);
+            // Overkill still counts toward the wave's score. Rounded like JavaScript's Math.round.
+            int dealt = Math.Max(0, (int)Math.Floor(amount + 0.5));
             Enemy.Hp = Math.Max(0, Enemy.Hp - dealt);
             _s.Score += dealt;
             _s.HitsThisRound += 1;
             _events.Add(new GameEvent { Type = GameEventType.Damage, Amount = dealt, Hit = true, Tags = Def?.Tags, Owner = Def?.Owner, CardId = Def?.Id });
 
-            if (type != null)
+            if (rule != null)
             {
                 bool fresh = combo.Color == null || combo.Color == ComboColors.White;
                 if (combo.Color == type || fresh)
                 {
-                    if (type == ComboColors.Arrow) SetComboRaw(combo.Value + 2, type);
-                    else
-                    {
-                        int add = combo.Ramp + _s.Turn.LightningCombo;
-                        combo.Ramp += 1;
-                        SetComboRaw(combo.Value + add, type);
-                    }
+                    int add = (int)Math.Floor(rule.Gain.Number(Effects.MakeEnv(this)));
+                    if (rule.Ramp) combo.Ramp += 1;
+                    SetComboRaw(combo.Value + add, type);
                 }
                 else
                 {
-                    if (type == ComboColors.Lightning) combo.Ramp = 1;
-                    SetComboRaw(combo.Value, type);
+                    if (rule.Ramp) combo.Ramp = 1;
+                    SetComboRaw(combo.Value + (int)Math.Floor(Cards.SwitchGain.Number(Effects.MakeEnv(this))), type);
                 }
             }
             GameEngine.Fire(_s, h => h.OnHit?.Invoke(this, new HitInfo(dealt, Def)));
             return dealt;
         }
 
-        // `times` hits (+ the pending "next Attack" extra hits). damage(combo, color) is read
-        // before each hit adds its own Combo.
-        public int Attack(int times, Func<int, string, int> damage)
+        // `times` hits (+ the pending "next Attack" extra hits). damage() is read before each
+        // hit adds its own Combo.
+        public int Attack(int times, Func<double> damage)
         {
             int sum = 0;
             for (int i = 0; i < times + _extraHits; i++) sum += Hit(damage);
             return sum;
         }
 
-        public int Attack(int times, int damage) => Attack(times, (c, col) => damage);
+        public int Attack(int times, int damage) => Attack(times, () => damage);
 
         // ---------- Buffs, draws ----------
 

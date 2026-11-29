@@ -1,13 +1,24 @@
 {
-  "_about": "Keywords: words shown bold on cards, with an explanation when a card is zoomed. Combo is the only one. Card types (Attack, Skill) are shown on the type line, not as keywords.",
+  "_about": "Keywords: the rules behind the words shown bold on cards (their names and explanations, in each language, are in data/text/keywords.json). Combo's rules decide what each hit adds (rules.hitTypes: per hit type, the Combo a hit adds when it matches the Combo's color (gain, a formula), whether that type ramps (each matching hit adds more; a switch resets the ramp to 1), and any damage bonus its hits get (bonusDamage); a hit of another type adds switchGain and takes the color). A card's hit type is its first tag named here. turnStats are this-turn stats the rules read (0 until a card raises them with turnBonus). A keyword may also carry its own effects (steps, like a card's) and default values; a card runs them with { op: 'keyword', id }. Card types (Attack, Skill) are shown on the type line, not as keywords.",
   "keywords": [
     {
       "id": "combo",
-      "name": "Combo",
-      "text": "Grows with each hit, resets each turn. Arrow hits +2. Lightning hits +1, +2, +3… in a row. Switching type adds 0.",
-      "zh": {
-        "name": "连击",
-        "text": "每次命中增长，每回合重置。箭矢命中+2。连续的闪电命中+1、+2、+3……切换类型时+0。"
+      "rules": {
+        "turnStats": [
+          "arrowBonus",
+          "lightningCombo"
+        ],
+        "switchGain": 0,
+        "hitTypes": {
+          "arrow": {
+            "gain": 2,
+            "bonusDamage": "arrowBonus"
+          },
+          "lightning": {
+            "gain": "ramp + lightningCombo",
+            "ramp": true
+          }
+        }
       }
     }
   ]

@@ -1,68 +1,33 @@
 {
-  "_about": "Relic names and text, English and Chinese (what each relic does is in js/relics.js and Core/Relics.cs under the same id).",
+  "_about": "Relics: passives bought in a location's shops, kept until you leave it. All data, like cards: values (shown in text as {name}), price in tokens, rules (added to the base rules in js/data.js while owned; each a formula over the relic's values) and triggers. A trigger has on (turnStart, turnEnd, play: after a card is played, hit: after each hit lands), an optional when (a formula: fire only if true) and steps, run by the card calculator (js/cards/effects.js lists the steps and the names a formula can read; a hit trigger can also read damage, that hit's damage). Names and text in each language are in data/text/relics.json (templates like a card's). tools/check-cards.mjs checks relics too.",
   "relics": [
     {
-      "id": "whetstone",
-      "name": "Whetstone",
-      "text": "Your first hit each turn deals +8.",
-      "zh": {
-        "name": "磨刀石",
-        "text": "每回合的第一次命中+8伤害。"
-      }
+      "id": "whetstone", "price": 5, "values": { "n": 8 },
+      "triggers": [{ "on": "turnStart", "steps": [{ "op": "hitBonus", "amount": "n", "duration": "turn", "once": true }] }]
     },
     {
-      "id": "second_wind",
-      "name": "Second Wind",
-      "text": "Gain 1 extra action on the first turn of each wave.",
-      "zh": {
-        "name": "重整旗鼓",
-        "text": "每波的第一回合额外获得1点行动点。"
-      }
+      "id": "second_wind", "price": 6, "values": { "n": 1 },
+      "triggers": [{ "on": "turnStart", "when": "round == 1", "steps": [{ "op": "gainAp", "amount": "n" }] }]
     },
     {
-      "id": "field_pack",
-      "name": "Field Pack",
-      "text": "+1 discard each wave.",
-      "zh": {
-        "name": "行军背包",
-        "text": "每波+1次弃牌。"
-      }
+      "id": "field_pack", "price": 5, "values": { "n": 1 },
+      "rules": { "discardsPerWave": "n" }
     },
     {
-      "id": "static_charm",
-      "name": "Static Charm",
-      "text": "Start each turn with 2 Combo.",
-      "zh": {
-        "name": "静电护符",
-        "text": "每回合开始时获得2点连击。"
-      }
+      "id": "static_charm", "price": 5, "values": { "n": 2 },
+      "triggers": [{ "on": "turnStart", "steps": [{ "op": "gainCombo", "amount": "n" }] }]
     },
     {
-      "id": "rhythm_charm",
-      "name": "Rhythm Charm",
-      "text": "Every 5th hit in a turn deals +12.",
-      "zh": {
-        "name": "节奏护符",
-        "text": "每回合每第5次命中+12伤害。"
-      }
+      "id": "rhythm_charm", "price": 5, "values": { "every": 5, "n": 12 },
+      "triggers": [{ "on": "hit", "when": "hits % every == every - 1", "steps": [{ "op": "hitBonus", "amount": "n", "duration": "turn", "once": true }] }]
     },
     {
-      "id": "fletchers_kit",
-      "name": "Fletcher's Kit",
-      "text": "Arrow hits deal +2.",
-      "zh": {
-        "name": "制箭工具",
-        "text": "箭矢命中+2伤害。"
-      }
+      "id": "fletchers_kit", "price": 4, "values": { "n": 2 },
+      "triggers": [{ "on": "turnStart", "steps": [{ "op": "hitBonus", "amount": "n", "match": "arrow", "duration": "turn" }] }]
     },
     {
-      "id": "copper_coil",
-      "name": "Copper Coil",
-      "text": "Lightning hits deal +2.",
-      "zh": {
-        "name": "铜线圈",
-        "text": "闪电命中+2伤害。"
-      }
+      "id": "copper_coil", "price": 4, "values": { "n": 2 },
+      "triggers": [{ "on": "turnStart", "steps": [{ "op": "hitBonus", "amount": "n", "match": "lightning", "duration": "turn" }] }]
     }
   ]
 }

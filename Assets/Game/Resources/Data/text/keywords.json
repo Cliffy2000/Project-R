@@ -1,0 +1,6 @@
+{
+  "_about": "Keyword names and explanations in each language (rules in data/keywords.json). A card whose English text contains a keyword's English name shows that keyword bold, with its explanation when zoomed.",
+  "keywords": {
+    "combo": {"name": {"en": "Combo", "zh": "连击"}, "text": {"en": ["Grows with each hit, resets each turn. Arrow hits +2. Lightning hits +1, +2, +3… in a row. Switching type adds 0."], "zh": ["每次命中增长，每回合重置。箭矢命中+2。连续的闪电命中+1、+2、+3……切换类型时+0。"]}}
+  }
+}

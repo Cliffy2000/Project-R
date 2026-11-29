@@ -36,7 +36,7 @@ public static class BuildCjkFont
     public static string Characters()
     {
         var set = new SortedSet<char>();
-        foreach (var file in Directory.GetFiles(DataDir, "*.json"))
+        foreach (var file in Directory.GetFiles(DataDir, "*.json", SearchOption.AllDirectories))
             foreach (char c in File.ReadAllText(file, Encoding.UTF8))
                 if (IsCjk(c)) set.Add(c);
         return new string(set.ToArray());

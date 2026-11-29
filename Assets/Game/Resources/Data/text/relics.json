@@ -1,0 +1,12 @@
+{
+  "_about": "Relic names and text in each language, apart from the gameplay data (data/relics.json). text is a list of lines; {name} is filled from the relic's values.",
+  "relics": {
+    "whetstone": {"name": {"en": "Whetstone", "zh": "磨刀石"}, "text": {"en": ["Your first hit each turn deals +{n}."], "zh": ["每回合的第一次命中+{n}伤害。"]}},
+    "second_wind": {"name": {"en": "Second Wind", "zh": "重整旗鼓"}, "text": {"en": ["Gain {n} extra action on the first turn of each wave."], "zh": ["每波的第一回合额外获得{n}点行动点。"]}},
+    "field_pack": {"name": {"en": "Field Pack", "zh": "行军背包"}, "text": {"en": ["+{n} discard each wave."], "zh": ["每波+{n}次弃牌。"]}},
+    "static_charm": {"name": {"en": "Static Charm", "zh": "静电护符"}, "text": {"en": ["Start each turn with {n} Combo."], "zh": ["每回合开始时获得{n}点连击。"]}},
+    "rhythm_charm": {"name": {"en": "Rhythm Charm", "zh": "节奏护符"}, "text": {"en": ["Every {every}th hit in a turn deals +{n}."], "zh": ["每回合每第{every}次命中+{n}伤害。"]}},
+    "fletchers_kit": {"name": {"en": "Fletcher's Kit", "zh": "制箭工具"}, "text": {"en": ["Arrow hits deal +{n}."], "zh": ["箭矢命中+{n}伤害。"]}},
+    "copper_coil": {"name": {"en": "Copper Coil", "zh": "铜线圈"}, "text": {"en": ["Lightning hits deal +{n}."], "zh": ["闪电命中+{n}伤害。"]}}
+  }
+}

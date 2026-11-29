@@ -23,9 +23,12 @@ public static class SyncData
         }
         Directory.CreateDirectory(Target);
         int n = 0;
-        foreach (var file in Directory.GetFiles(src, "*.json"))
+        // data/*.json and data/text/*.json (names and text in each language), same layout.
+        foreach (var file in Directory.GetFiles(src, "*.json", SearchOption.AllDirectories))
         {
-            File.Copy(file, Path.Combine(Target, Path.GetFileName(file)), overwrite: true);
+            string rel = Path.GetRelativePath(src, file);
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(Target, rel)));
+            File.Copy(file, Path.Combine(Target, rel), overwrite: true);
             n++;
         }
         // The Chinese font subset, cut by the web project for the same text.

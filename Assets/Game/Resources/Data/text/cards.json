@@ -1,0 +1,28 @@
+{
+  "_about": "Card names and text in each language, kept apart from the gameplay data (data/cards.json). text is a list of lines: the first says what the card does, the second completes it. {name} is filled from the card's values (upgraded values on an upgraded card); a keyword's name (data/text/keywords.json) in the text is shown bold. Add \"upgrade\": { text } to give the upgraded card different text. tools/check-cards.mjs checks that both languages show the same values.",
+  "cards": {
+    "spark": {"name": {"en": "Spark", "zh": "火花"}, "text": {"en": ["Deal {d} twice.", "Draw a card."], "zh": ["造成{d}点伤害，两次。", "抽一张牌。"]}},
+    "chain_lightning": {"name": {"en": "Chain Lightning", "zh": "连锁闪电"}, "text": {"en": ["Deal {d} three times.", "+{per} per other copy you own (max +{max})."], "zh": ["造成{d}点伤害，三次。", "你每拥有一张其他复制+{per}（最多+{max}）。"]}},
+    "thunderbolt": {"name": {"en": "Thunderbolt", "zh": "雷霆"}, "text": {"en": ["Deal {d}.", "+1 per {per} Combo."], "zh": ["造成{d}点伤害。", "每{per}点连击+1。"]}},
+    "thunderclap": {"name": {"en": "Thunderclap", "zh": "雷鸣"}, "text": {"en": ["Deal {d}.", "On arrow Combo: +{m} per Combo."], "zh": ["造成{d}点伤害。", "箭矢连击时：每点连击+{m}。"]}},
+    "discharge": {"name": {"en": "Discharge", "zh": "放电"}, "text": {"en": ["Deal {m} per Combo.", "Then reset Combo to 0."], "zh": ["每点连击造成{m}点伤害。", "然后连击归零。"]}},
+    "storm_call": {"name": {"en": "Storm Call", "zh": "唤雷"}, "text": {"en": ["Deal {d} six times."], "zh": ["造成{d}点伤害，六次。"]}},
+    "conductor": {"name": {"en": "Conductor", "zh": "导体"}, "text": {"en": ["Lightning hits add +{n} Combo.", "Lasts this turn."], "zh": ["闪电命中额外+{n}连击。", "持续本回合。"]}},
+    "heavens_wrath": {"name": {"en": "Heaven's Wrath", "zh": "天罚"}, "text": {"en": ["Deal {d}.", "+{m} per Combo."], "zh": ["造成{d}点伤害。", "每点连击+{m}。"]}},
+    "longshot": {"name": {"en": "Longshot", "zh": "远射"}, "text": {"en": ["Deal {d}."], "zh": ["造成{d}点伤害。"]}},
+    "twin_shot": {"name": {"en": "Twin Shot", "zh": "双射"}, "text": {"en": ["Deal {d} twice."], "zh": ["造成{d}点伤害，两次。"]}},
+    "steady_aim": {"name": {"en": "Steady Aim", "zh": "稳瞄"}, "text": {"en": ["Deal {d}.", "+1 per Combo."], "zh": ["造成{d}点伤害。", "每点连击+1。"]}},
+    "quick_shot": {"name": {"en": "Quick Shot", "zh": "快射"}, "text": {"en": ["Deal {d}.", "Draw a card."], "zh": ["造成{d}点伤害。", "抽一张牌。"]}},
+    "piercing_arrow": {"name": {"en": "Piercing Arrow", "zh": "穿刺箭"}, "text": {"en": ["Deal {d} twice."], "zh": ["造成{d}点伤害，两次。"]}},
+    "volley": {"name": {"en": "Volley", "zh": "齐射"}, "text": {"en": ["Deal {d} five times."], "zh": ["造成{d}点伤害，五次。"]}},
+    "heavy_shot": {"name": {"en": "Heavy Shot", "zh": "重射"}, "text": {"en": ["Deal {d}."], "zh": ["造成{d}点伤害。"]}},
+    "arrowstorm": {"name": {"en": "Arrowstorm", "zh": "箭雨"}, "text": {"en": ["Deal {d} three times.", "Repeat once per {per} Combo."], "zh": ["造成{d}点伤害，三次。", "每{per}点连击再重复一轮。"]}},
+    "gather_rune": {"name": {"en": "Gather Rune", "zh": "聚能符文"}, "text": {"en": ["Gain {n} Combo.", "Draw a Chain Lightning."], "zh": ["获得{n}点连击。", "抽一张连锁闪电。"]}},
+    "insight_rune": {"name": {"en": "Insight Rune", "zh": "洞察符文"}, "text": {"en": ["Gain {n} Combo.", "Draw a card."], "zh": ["获得{n}点连击。", "抽一张牌。"]}},
+    "rune_of_many": {"name": {"en": "Rune of Many", "zh": "繁增符文"}, "text": {"en": ["Gain {n} Combo.", "Next Attack: +1 hit per {per} Combo."], "zh": ["获得{n}点连击。", "下一次攻击：每{per}点连击+1次命中。"]}},
+    "tally_rune": {"name": {"en": "Tally Rune", "zh": "计数符文"}, "text": {"en": ["Gain {n} Combo per hit.", "Counts this turn's hits."], "zh": ["本回合每次命中获得{n}点连击。", "按已有命中次数计算。"]}},
+    "rune_of_echo": {"name": {"en": "Rune of Echo", "zh": "回响符文"}, "text": {"en": ["Replay your next Attack.", "Once per {per} Combo (max 2). Gain {n} Combo."], "zh": ["重放你的下一次攻击。", "每{per}点连击一次（最多2次）。获得{n}点连击。"]}},
+    "tailwind": {"name": {"en": "Tailwind", "zh": "顺风"}, "text": {"en": ["Arrow hits deal +{n}.", "Lasts this turn."], "zh": ["箭矢命中+{n}伤害。", "持续本回合。"]}},
+    "updraft": {"name": {"en": "Updraft", "zh": "上升气流"}, "text": {"en": ["Next Attack: +1 hit."], "zh": ["下一次攻击：+1次命中。"]}}
+  }
+}
