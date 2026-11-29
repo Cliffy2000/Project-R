@@ -47,7 +47,7 @@
 
 .caps {
     font-size: 12px;
-    letter-spacing: 0.96px;
+    letter-spacing: 8px; /* 0.08em: UI Toolkit letter-spacing is in hundredths of an em */
     color: var(--muted);
 }
 
@@ -75,7 +75,7 @@
     left: 0;
     translate: -50% 0;
     font-size: 11px;
-    letter-spacing: 0.88px;
+    letter-spacing: 8px; /* 0.08em: UI Toolkit letter-spacing is in hundredths of an em */
     color: var(--unit-label);
     white-space: nowrap;
     padding: 0;
@@ -200,7 +200,7 @@
     background-color: #e0524a;
     color: #ffffff;
     font-size: 11px;
-    letter-spacing: 0.9px;
+    letter-spacing: 8px; /* 0.08em: UI Toolkit letter-spacing is in hundredths of an em */
 }
 
 .topbar__tokens {
@@ -485,7 +485,7 @@
     background-color: var(--accent);
     color: var(--accent-ink);
     font-size: 9px;
-    letter-spacing: 0.72px;
+    letter-spacing: 8px; /* 0.08em: UI Toolkit letter-spacing is in hundredths of an em */
     -unity-text-align: middle-center;
 }
 
@@ -532,7 +532,7 @@
 
 .stat__label {
     font-size: 11px;
-    letter-spacing: 0.88px;
+    letter-spacing: 8px; /* 0.08em: UI Toolkit letter-spacing is in hundredths of an em */
     margin-bottom: 6px;
 }
 
@@ -601,7 +601,7 @@
 
 .discard-zone__title {
     font-size: 12px;
-    letter-spacing: 0.96px;
+    letter-spacing: 8px; /* 0.08em: UI Toolkit letter-spacing is in hundredths of an em */
 }
 
 .discard-zone__hint {
@@ -946,7 +946,7 @@
 
 .panel__eyebrow {
     font-size: 12px;
-    letter-spacing: 0.96px;
+    letter-spacing: 8px; /* 0.08em: UI Toolkit letter-spacing is in hundredths of an em */
     color: var(--accent);
     padding: 0;
 }
@@ -1207,7 +1207,7 @@
 
 .map-plate__status {
     font-size: 11px;
-    letter-spacing: 1px;
+    letter-spacing: 9.09px; /* 0.091em: UI Toolkit letter-spacing is in hundredths of an em */
     color: var(--accent);
     padding: 0;
     margin: 0;
@@ -1256,7 +1256,7 @@
 
 .deck-menu__eyebrow {
     font-size: 10px;
-    letter-spacing: 0.8px;
+    letter-spacing: 8px; /* 0.08em: UI Toolkit letter-spacing is in hundredths of an em */
     color: var(--accent);
     padding: 0;
     margin: 0;
@@ -1324,7 +1324,7 @@
     top: 10px;
     right: 12px;
     font-size: 10px;
-    letter-spacing: 0.8px;
+    letter-spacing: 8px; /* 0.08em: UI Toolkit letter-spacing is in hundredths of an em */
     color: var(--accent);
     padding: 0;
     margin: 0;
@@ -1399,12 +1399,46 @@
 
 .panel--shop {
     width: 820px;
+    max-height: 100%;
+}
+
+/* Rows keep their size; the panel scrolls instead. */
+.panel--shop .unity-scroll-view__content-container,
+.panel--shop .unity-scroll-view__content-container > * {
+    flex-shrink: 0;
+}
+
+/* The shop's scrollbar: a thin rail at the panel's right edge. */
+.panel--shop .unity-scroller--vertical {
+    width: 8px;
+    margin-left: 0;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.panel--shop .unity-scroller--vertical .unity-repeat-button {
+    display: none;
+}
+
+.panel--shop .unity-scroller--vertical .unity-base-slider__tracker {
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.panel--shop .unity-scroller--vertical .unity-base-slider__dragger {
+    border-width: 0;
+    border-radius: 4px;
+    background-color: rgba(255, 255, 255, 0.25);
 }
 
 .shop__head {
     flex-direction: row;
     justify-content: space-between;
     align-items: flex-start;
+}
+
+.shop__head .panel__title {
+    margin-top: 6px;
 }
 
 .shop__reward {
@@ -1423,9 +1457,9 @@
 
 .shop__label {
     margin-top: 18px;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
     font-size: 12px;
-    letter-spacing: 0.96px;
+    letter-spacing: 8px; /* 0.08em: UI Toolkit letter-spacing is in hundredths of an em */
     color: var(--muted);
     padding: 0;
 }
@@ -1483,7 +1517,7 @@
 }
 
 .relic-offer__name {
-    font-size: 15px;
+    font-size: 16px;
     padding: 0;
 }
 
@@ -1491,15 +1525,22 @@
     font-size: 13px;
     color: var(--muted);
     white-space: normal;
-    margin: 6px 0 10px 0;
+    margin: 6px 0 6px 0;
     padding: 0;
     flex-grow: 1;
+}
+
+.relic-offer .btn {
+    align-self: flex-start;
+}
+
+.panel .relic-offer .btn--small {
+    margin-top: 0;
 }
 
 .btn--small {
     padding: 7px 14px;
     font-size: 13px;
-    align-self: flex-start;
 }
 
 .panel .btn--small {
@@ -1513,15 +1554,44 @@
 .shop__foot {
     flex-direction: row;
     justify-content: flex-end;
+    margin-top: 18px;
 }
 
-.shop__foot .btn {
-    margin-top: 16px;
+.panel .shop__foot .btn {
+    margin-top: 0;
 }
 
 .price {
     flex-direction: row;
     align-items: center;
+}
+
+.price__num {
+    padding: 0;
+    margin: 0;
+}
+
+/* A button holding a label and a price (the web's inline-flex button, gap 8px). */
+.btn--price {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn__label {
+    padding: 0;
+    margin: 0 8px 0 0;
+}
+
+/* A label row ending in a price ("CHOOSE A CARD TO UPGRADE · • 2"). */
+.label-price {
+    flex-direction: row;
+    align-items: center;
+}
+
+.label-price__text {
+    padding: 0;
+    margin-right: 8px;
 }
 
 .price .token-dot {
@@ -1648,7 +1718,7 @@
     border-radius: 99px;
     background-color: rgba(255, 255, 255, 0.1);
     color: var(--text);
-    letter-spacing: 0.2px;
+    letter-spacing: 6px; /* 0.06em: UI Toolkit letter-spacing is in hundredths of an em */
 }
 
 .card__kw-name {
@@ -1689,6 +1759,7 @@
 .combo__num {
     bottom: 6px;
     font-size: 64px;
+    letter-spacing: -2px; /* -0.02em */
     -unity-text-outline-width: 2px;
     -unity-text-outline-color: rgba(10, 12, 16, 0.6);
     text-shadow: 0 4px 6px rgba(0, 0, 0, 0.45);
@@ -1697,13 +1768,13 @@
 .combo__label {
     bottom: 0;
     font-size: 13px;
-    letter-spacing: 3px;
+    letter-spacing: 24px; /* 0.24em: UI Toolkit letter-spacing is in hundredths of an em */
     text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
 }
 
 .floater--callout {
     font-size: 18px;
-    letter-spacing: 2px;
+    letter-spacing: 12px; /* 0.12em: UI Toolkit letter-spacing is in hundredths of an em */
     color: #ffffff;
 }
 
@@ -1878,7 +1949,7 @@
 
 .upgrade__level {
     font-size: 12px;
-    letter-spacing: 0.48px;
+    letter-spacing: 4px; /* 0.04em: UI Toolkit letter-spacing is in hundredths of an em */
     color: var(--muted);
     margin-left: 10px;
     padding: 0 0 1px 0;

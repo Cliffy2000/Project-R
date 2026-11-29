@@ -689,7 +689,7 @@ namespace AdvDeck.Presentation
                     if (r.Bonus > 0 && !final) Add(Lang.Tr("panel.unusedTurns", "n", r.UnusedRounds), $"+{r.Bonus}");
                     if (r.Gems > 0) Add(Lang.Tr("panel.gems"), $"+{r.Gems}");
                     if (final) Add(Lang.Tr("panel.score"), r.Score.ToString());
-                    lines.Add(final ? Line(Lang.Tr("panel.gems"), state.Gems.ToString(), "is-total") : Line(Lang.Tr("panel.tokens"), state.Tokens.ToString(), "is-total"));
+                    lines.Add(final ? Line(Lang.Tr("panel.gems"), GemTag(state.Gems), "is-total") : Line(Lang.Tr("panel.tokens"), state.Tokens.ToString(), "is-total"));
                     panel.Add(lines);
                     btn = won ? new Button(() => _handlers.OnRestart()) { text = Lang.Tr("panel.newGame") }
                         : cleared ? new Button(() => _handlers.OnReturnToMap()) { text = Lang.Tr("panel.returnToMap") }
@@ -743,12 +743,67 @@ namespace AdvDeck.Presentation
             return string.Join("|", parts);
         }
 
-        static string Price(int n) => Lang.Tr("price.tokens", "n", n);
+        // A price, like the web's tokenTag: the token dot and the number.
+        static VisualElement TokenTag(int n)
+        {
+            var tag = new VisualElement();
+            tag.AddToClassList("price");
+            tag.pickingMode = PickingMode.Ignore;
+            var dot = new VisualElement();
+            dot.AddToClassList("token-dot");
+            dot.pickingMode = PickingMode.Ignore;
+            tag.Add(dot);
+            var num = new Label(n.ToString());
+            num.AddToClassList("price__num");
+            num.AddToClassList("w-700");
+            num.pickingMode = PickingMode.Ignore;
+            tag.Add(num);
+            return tag;
+        }
+
+        // A button showing an optional label and a price ("Upgrade a card  • 2").
+        static Button PriceButton(string label, int price, Action onClick, bool enabled, bool small)
+        {
+            var b = new Button(onClick) { text = "" };
+            b.AddToClassList("btn");
+            b.AddToClassList("btn--price");
+            if (small) b.AddToClassList("btn--small");
+            b.AddToClassList("w-600");
+            b.AddToClassList("pill");
+            if (!string.IsNullOrEmpty(label))
+            {
+                var l = new Label(label);
+                l.AddToClassList("btn__label");
+                l.pickingMode = PickingMode.Ignore;
+                b.Add(l);
+            }
+            b.Add(TokenTag(price));
+            b.SetEnabled(enabled);
+            Pill.Attach(b);
+            return b;
+        }
+
+        // A label row ending in a price ("CHOOSE A CARD TO UPGRADE · • 2").
+        static VisualElement LabelWithPrice(string text, int price, string cls)
+        {
+            var row = new VisualElement();
+            row.AddToClassList(cls);
+            row.AddToClassList("label-price");
+            row.Add(PanelLabel(text + " ·", "label-price__text", "w-600"));
+            row.Add(TokenTag(price));
+            return row;
+        }
 
         VisualElement ShopPanel(GameState state, ViewState view)
         {
             var r = state.LastReward;
-            var panel = new VisualElement();
+            // Scrolls when taller than the screen (the web's overflow-y: auto), rather than
+            // squeezing its rows.
+            var panel = new ScrollView(ScrollViewMode.Vertical)
+            {
+                verticalScrollerVisibility = ScrollerVisibility.Auto,
+                horizontalScrollerVisibility = ScrollerVisibility.Hidden,
+            };
             panel.AddToClassList("panel");
             panel.AddToClassList("panel--shop");
 
@@ -780,7 +835,7 @@ namespace AdvDeck.Presentation
             {
                 bool upgrading = view.ShopMode == "upgrade";
                 int price = upgrading ? Shop.UpgradePrice : Shop.RemovePrice(state);
-                panel.Add(PanelLabel((upgrading ? Lang.Tr("shop.chooseUpgrade") : Lang.Tr("shop.chooseRemove")).ToUpperInvariant() + $" · {Price(price)}", "shop__label", "w-600"));
+                panel.Add(LabelWithPrice((upgrading ? Lang.Tr("shop.chooseUpgrade") : Lang.Tr("shop.chooseRemove")).ToUpperInvariant(), price, "shop__label"));
                 var grid = new VisualElement();
                 grid.AddToClassList("shop__row");
                 grid.AddToClassList("shop__deck");
@@ -825,7 +880,8 @@ namespace AdvDeck.Presentation
                 holder.AddToClassList("card-mini");
                 holder.Add(Mini(Cards.Get(o.Id)));
                 item.Add(holder);
-                item.Add(SmallButton(o.Sold ? Lang.Tr("shop.sold") : Price(o.Price), () => _handlers.OnBuyCard(idx), !o.Sold && state.Tokens >= o.Price));
+                item.Add(o.Sold ? SmallButton(Lang.Tr("shop.sold"), null, false)
+                    : PriceButton(null, o.Price, () => _handlers.OnBuyCard(idx), state.Tokens >= o.Price, true));
                 cards.Add(item);
             }
             panel.Add(cards);
@@ -844,7 +900,8 @@ namespace AdvDeck.Presentation
                 tile.EnableInClassList("is-sold", o.Sold);
                 tile.Add(PanelLabel(def.Name, "relic-offer__name", "w-700"));
                 tile.Add(PanelLabel(def.Text, "relic-offer__text", null));
-                tile.Add(SmallButton(o.Sold ? Lang.Tr("shop.sold") : Price(o.Price), () => _handlers.OnBuyRelic(idx), !o.Sold && !full && state.Tokens >= o.Price));
+                tile.Add(o.Sold ? SmallButton(Lang.Tr("shop.sold"), null, false)
+                    : PriceButton(null, o.Price, () => _handlers.OnBuyRelic(idx), !full && state.Tokens >= o.Price, true));
                 relics.Add(tile);
             }
             if (state.Shop.Relics.Count == 0) relics.Add(PanelLabel(Lang.Tr("shop.noRelics"), "panel__body", null));
@@ -855,9 +912,9 @@ namespace AdvDeck.Presentation
             services.AddToClassList("shop__row");
             services.AddToClassList("shop__services");
             int removeAt = Shop.RemovePrice(state);
-            services.Add(SmallButton($"{Lang.Tr("shop.upgrade")} · {Price(Shop.UpgradePrice)}", () => _handlers.OnShopAction("upgrade"), state.Tokens >= Shop.UpgradePrice));
-            services.Add(SmallButton($"{Lang.Tr("shop.remove")} · {Price(removeAt)}", () => _handlers.OnShopAction("remove"), state.Tokens >= removeAt));
-            services.Add(SmallButton($"{Lang.Tr("shop.reroll")} · {Price(Shop.RerollPrice)}", () => _handlers.OnShopAction("reroll"), state.Tokens >= Shop.RerollPrice));
+            services.Add(PriceButton(Lang.Tr("shop.upgrade"), Shop.UpgradePrice, () => _handlers.OnShopAction("upgrade"), state.Tokens >= Shop.UpgradePrice, false));
+            services.Add(PriceButton(Lang.Tr("shop.remove"), removeAt, () => _handlers.OnShopAction("remove"), state.Tokens >= removeAt, false));
+            services.Add(PriceButton(Lang.Tr("shop.reroll"), Shop.RerollPrice, () => _handlers.OnShopAction("reroll"), state.Tokens >= Shop.RerollPrice, false));
             panel.Add(services);
 
             var footer = new VisualElement();
@@ -885,15 +942,31 @@ namespace AdvDeck.Presentation
             return l;
         }
 
-        static VisualElement Line(string left, string right, string extra)
+        static VisualElement Line(string left, string right, string extra) => Line(left, new Label(right), extra);
+
+        static VisualElement Line(string left, VisualElement right, string extra)
         {
             var li = new VisualElement();
             li.AddToClassList("panel__line");
             if (extra != null) li.AddToClassList(extra);
             if (extra == "is-total") li.AddToClassList("w-600");
             li.Add(new Label(left));
-            li.Add(new Label(right));
+            li.Add(right);
             return li;
+        }
+
+        // The gem total, like the web's gemTag: the gem diamond and the number.
+        static VisualElement GemTag(int n)
+        {
+            var tag = new VisualElement();
+            tag.AddToClassList("price");
+            var dot = new VisualElement();
+            dot.AddToClassList("gem-dot");
+            tag.Add(dot);
+            var num = new Label(n.ToString());
+            num.AddToClassList("price__num");
+            tag.Add(num);
+            return tag;
         }
 
         // ---------- Discard counter bump ----------

@@ -286,8 +286,13 @@ namespace AdvDeck.Presentation
             panel.AddToClassList("card__kw");
             panel.style.width = f * 12f;
 
+            // Tags: padding 0.5em, chips 0.35em apart (their right/bottom margins, so the
+            // last row's margin comes off the bottom padding).
             var tags = KwBox(f);
             tags.AddToClassList("card__kw-tags");
+            tags.style.paddingLeft = tags.style.paddingTop = f * 0.5f;
+            tags.style.paddingRight = f * 0.5f;
+            tags.style.paddingBottom = f * 0.15f;
             var all = new List<string> { def.Owner };
             all.AddRange(def.Tags);
             all.Add(def.Type);
@@ -295,6 +300,7 @@ namespace AdvDeck.Presentation
             {
                 var chip = MakeLabel(Lang.Tr("tag." + t).ToUpperInvariant(), "card__kw-tag", "w-700");
                 chip.style.fontSize = f * 0.9f;
+                chip.style.marginRight = chip.style.marginBottom = f * 0.35f;
                 tags.Add(chip);
             }
             panel.Add(tags);
