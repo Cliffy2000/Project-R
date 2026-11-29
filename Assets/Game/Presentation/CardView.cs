@@ -124,6 +124,9 @@ namespace AdvDeck.Presentation
             cost.style.left = cost.style.top = orbInset;
             cost.style.width = cost.style.height = 85.5f * k;
             cost.style.fontSize = W * 0.1f;
+            // Text centers its line box, not the digit: move the digit's ink onto the gem's center.
+            var ink = InkOffset(UiFonts.Font("w-800"), info.Cost.ToString(), W * 0.1f);
+            cost.style.translate = new Translate(-ink.x, -ink.y);
             cost.style.color = info.Cost < def.Cost ? Pal.C("#7be08c") : info.Cost > def.Cost ? Pal.C("#ff8f86") : OrbInk(def);
             orb.Add(cost);
             el.Add(orb);
@@ -220,6 +223,27 @@ namespace AdvDeck.Presentation
                 g.style.rotate = new Rotate(angle);
                 banner.Add(g);
             }
+        }
+
+        // How far the ink of `s` sits from the center of its line box (x right, y down), in px.
+        static Vector2 InkOffset(FontAsset font, string s, float px)
+        {
+            if (font == null || string.IsNullOrEmpty(s)) return Vector2.zero;
+            var fi = font.faceInfo;
+            float u = px / fi.pointSize * fi.scale;
+            float pen = 0f, left = float.MaxValue, right = float.MinValue, top = float.MinValue, bottom = float.MaxValue;
+            foreach (char c in s)
+            {
+                if (!font.TryGetGlyphIndex(c, out uint index) || !font.TryGetGlyphMetrics(index, out var m)) return Vector2.zero;
+                left = Mathf.Min(left, pen + m.horizontalBearingX);
+                right = Mathf.Max(right, pen + m.horizontalBearingX + m.width);
+                top = Mathf.Max(top, m.horizontalBearingY);
+                bottom = Mathf.Min(bottom, m.horizontalBearingY - m.height);
+                pen += m.horizontalAdvance;
+            }
+            float dx = (left + right) / 2f - pen / 2f;
+            float dy = (fi.ascentLine + fi.descentLine) / 2f - (top + bottom) / 2f;
+            return new Vector2(dx, dy) * u;
         }
 
         static float Advance(FontAsset font, char c, float px)
