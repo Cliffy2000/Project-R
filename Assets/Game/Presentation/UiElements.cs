@@ -186,6 +186,11 @@ namespace AdvDeck.Presentation
     {
         static readonly string[] Families = { "Segoe UI", "SF Pro Text", "Helvetica Neue", "Roboto", "Arial" };
         static readonly Dictionary<string, FontAsset> Cache = new Dictionary<string, FontAsset>();
+        static FontAsset _cjk;
+
+        // The Chinese font (Alibaba PuHuiTi, baked by Tools > Build Chinese font): the panel's
+        // fallback for every label, and each system font's own fallback too.
+        public static FontAsset Cjk => _cjk != null ? _cjk : (_cjk = Resources.Load<FontAsset>("Fonts/PuHuiTi"));
 
         static FontAsset Get(params string[] styles)
         {
@@ -203,6 +208,11 @@ namespace AdvDeck.Presentation
             }
             if (found != null)
             {
+                if (Cjk != null)
+                {
+                    found.fallbackFontAssetTable ??= new List<FontAsset>();
+                    if (!found.fallbackFontAssetTable.Contains(Cjk)) found.fallbackFontAssetTable.Add(Cjk);
+                }
                 // Keep the font, its material and atlas alive across Edit/Play mode switches.
                 found.hideFlags = HideFlags.DontSave;
                 if (found.material != null) found.material.hideFlags = HideFlags.DontSave;

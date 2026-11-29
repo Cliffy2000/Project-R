@@ -6,6 +6,7 @@
       "name": "Arrow + Lightning",
       "pairing": "Arrow + Lightning",
       "description": "Steady. Arrows hit hard and build Combo; lightning cashes it in.",
+      "zh": { "name": "箭矢 + 闪电", "pairing": "箭矢 + 闪电", "description": "稳定。箭矢伤害高并积累连击，闪电将其兑现。" },
       "directions": ["arrow", "lightning"],
       "list": [
         "longshot", "longshot", "twin_shot", "twin_shot", "quick_shot",
@@ -18,6 +19,7 @@
       "name": "Rune + Lightning",
       "pairing": "Rune + Lightning",
       "description": "Risky. Runes turn a lightning chain into extra hits for one huge strike.",
+      "zh": { "name": "符文 + 闪电", "pairing": "符文 + 闪电", "description": "高风险。符文把一串闪电变成额外命中，打出一次巨大的爆发。" },
       "directions": ["rune", "lightning"],
       "list": [
         "longshot", "longshot", "twin_shot", "twin_shot", "quick_shot",

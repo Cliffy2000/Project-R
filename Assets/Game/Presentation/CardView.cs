@@ -174,7 +174,10 @@ namespace AdvDeck.Presentation
             string name = def.IsUpgraded && def.Name.EndsWith("+") ? def.Name.Substring(0, def.Name.Length - 1) : def.Name;
             string text = name + (def.IsUpgraded ? "+" : "");
             float unit = 2.25f * (W / Bake); // CSS px per SVG unit
-            float sizeSvg = name.Length > 17 ? 12.5f : name.Length > 13 ? 13.5f : 15f;
+            // CJK glyphs are about twice as wide as Latin ones, so they count double for the size.
+            int width = 0;
+            foreach (char ch in name) width += ch >= 0x2E80 ? 2 : 1;
+            float sizeSvg = width > 17 ? 12.5f : width > 13 ? 13.5f : 15f;
             float fontPx = sizeSvg * unit;
             var font = UiFonts.Font("w-800");
 
@@ -253,16 +256,24 @@ namespace AdvDeck.Presentation
                 if (font.TryGetGlyphIndex(c, out uint index) && font.TryGetGlyphMetrics(index, out var m))
                     return m.horizontalAdvance * px / font.faceInfo.pointSize * font.faceInfo.scale;
             }
-            return px * (c == ' ' ? 0.3f : 0.58f);
+            // Chinese comes from the fallback font (PuHuiTi), so measure it there.
+            var cjk = UiFonts.Cjk;
+            if (cjk != null && cjk.TryGetGlyphIndex(c, out uint ci) && cjk.TryGetGlyphMetrics(ci, out var cm))
+                return cm.horizontalAdvance * px / cjk.faceInfo.pointSize * cjk.faceInfo.scale;
+            return px * (c == ' ' ? 0.3f : c >= 0x2E80 ? 1f : 0.58f);
         }
 
         // ---------- Text ----------
 
-        // Keywords are bold, in the character's keyword color.
+        // Keywords are bold, in the character's keyword color. Chinese has no word boundaries,
+        // so there the name is matched as is.
         static string Highlight(string line, CardDef def)
         {
             foreach (var k in Cards.Keywords)
-                line = Regex.Replace(line, $@"\b{Regex.Escape(k.Name)}\b", $"<b><color={Kw(def)}>{k.Name}</color></b>");
+            {
+                string pattern = Lang.Zh ? Regex.Escape(k.Name) : $@"\b{Regex.Escape(k.Name)}\b";
+                line = Regex.Replace(line, pattern, $"<b><color={Kw(def)}>{k.Name}</color></b>");
+            }
             return line;
         }
 
@@ -282,7 +293,7 @@ namespace AdvDeck.Presentation
             all.Add(def.Type);
             foreach (var t in all)
             {
-                var chip = MakeLabel(t.ToUpperInvariant(), "card__kw-tag", "w-700");
+                var chip = MakeLabel(Lang.Tr("tag." + t).ToUpperInvariant(), "card__kw-tag", "w-700");
                 chip.style.fontSize = f * 0.9f;
                 tags.Add(chip);
             }

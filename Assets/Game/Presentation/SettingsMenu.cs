@@ -1,12 +1,15 @@
-// Settings menu (settings.js): fast mode, and a passkey-locked dev mode, which also turns on
-// the sound effects and shows their volume slider (both still in development).
+// Settings menu (settings.js): language (English or Chinese; switching saves it and restarts
+// the game), fast mode, and a passkey-locked dev mode, which also turns on the sound effects
+// and shows their volume slider (both still in development).
 // Remembered between sessions; works fine if storage is unavailable.
 
 using System;
 using System.Security.Cryptography;
 using System.Text;
 using Unity.Scripting.LifecycleManagement;
+using AdvDeck.Core;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 using T = AdvDeck.Core.GameConfig.Timing;
 
@@ -22,7 +25,7 @@ namespace AdvDeck.Presentation
         const float ShakeMs = 360f;
 
         [Serializable]
-        sealed class Data { public bool fastMode; public int sfxVolume = 70; public bool dev; }
+        sealed class Data { public string lang = "en"; public bool fastMode; public int sfxVolume = 70; public bool dev; }
 
         // Fires when dev mode flips, for dev features to hook into.
         public static event Action<bool> DevChanged;
@@ -58,6 +61,9 @@ namespace AdvDeck.Presentation
 
         public static bool LoadFastMode() => Read().fastMode;
 
+        // The saved language, set before anything builds text (GameRoot.OnEnable).
+        public static string LoadLanguage() => Read().lang;
+
         void Save()
         {
             try { PlayerPrefs.SetString(Key, JsonUtility.ToJson(_data)); PlayerPrefs.Save(); } catch { /* ignore */ }
@@ -84,6 +90,7 @@ namespace AdvDeck.Presentation
             _data.fastMode = d.fastMode;
             _data.sfxVolume = Mathf.Clamp(d.sfxVolume, 0, 100);
             _data.dev = d.dev;
+            _data.lang = d.lang == "zh" ? "zh" : "en";
             Apply();
             _fast.EnableInClassList("is-checked", _data.fastMode);
             _dev.EnableInClassList("is-checked", _data.dev);
@@ -105,8 +112,38 @@ namespace AdvDeck.Presentation
                 SetOpen(false);
             });
 
+            InitLanguage();
             InitVolume();
             InitDev();
+        }
+
+        // ---------- Language ----------
+
+        // Two options side by side, each naming itself in its own language. Picking the other
+        // one saves it and reloads the scene, so everything is rebuilt in that language.
+        void InitLanguage()
+        {
+            var box = _settings.Q("langOptions");
+            box.Clear();
+            for (int i = 0; i < Lang.Ids.Length; i++)
+            {
+                string id = Lang.Ids[i];
+                var opt = new Button { text = Lang.Labels[i] };
+                opt.AddToClassList("lang__option");
+                opt.AddToClassList("w-600");
+                opt.EnableInClassList("is-active", id == Lang.Current);
+                Pill.Attach(opt);
+                opt.clicked += () =>
+                {
+                    if (id == Lang.Current) return;
+                    _data.lang = id;
+                    Save();
+                    Lang.Set(id);
+                    SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+                };
+                box.Add(opt);
+            }
+            UiFonts.Apply(box);
         }
 
         void SetOpen(bool open) => _panel.EnableInClassList("is-open", open);
@@ -181,7 +218,7 @@ namespace AdvDeck.Presentation
         // switch only flips once the key checks out. Turning it off needs nothing.
         void InitDev()
         {
-            _keyInput.textEdition.placeholder = "Passkey";
+            _keyInput.textEdition.placeholder = Lang.Tr("settings.passkey");
             _keyInput.maskChar = '•';
             // A pill: the radius follows half the field's height (USS would clamp 99px into an ellipse).
             _keyInput.schedule.Execute(() => { var box = _keyInput.Q(className: "unity-base-text-field__input"); if (box != null) Pill.Attach(box); });

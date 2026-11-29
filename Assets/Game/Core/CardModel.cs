@@ -38,7 +38,10 @@ namespace AdvDeck.Core
     public sealed class CardDef
     {
         public string Id;
-        public string Name;
+        // Text fields read in the current language (Lang); *Zh holds the Chinese.
+        string _name, _nameZh;
+        public string Name { get => Lang.Pick(_name, _nameZh); set => _name = value; }
+        public string NameZh { get => _nameZh; set => _nameZh = value; }
         public string Owner = Owners.Elf;
         public string[] Tags = Array.Empty<string>();
         public string Type = CardTypes.Attack;
@@ -50,7 +53,9 @@ namespace AdvDeck.Core
         public string Strike;         // "sky": its lightning falls from above instead of leaving the mage
         public string[] Keywords = Array.Empty<string>();
         public int Cost;
-        public string Text;
+        string _text, _textZh;
+        public string Text { get => Lang.Pick(_text, _textZh); set => _text = value; }
+        public string TextZh { get => _textZh; set => _textZh = value; }
         public Dictionary<string, int> Values = new Dictionary<string, int>();
         public bool IsUpgraded;
         public CardDef Upgraded; // the upgraded version, on a base card
@@ -66,7 +71,14 @@ namespace AdvDeck.Core
 
     public sealed class KeywordDef
     {
-        public string Id, Name, Text;
+        public string Id;
+        public string NameEn => _name; // the English name, for finding the keyword in card text
+        string _name, _nameZh;
+        public string Name { get => Lang.Pick(_name, _nameZh); set => _name = value; }
+        public string NameZh { get => _nameZh; set => _nameZh = value; }
+        string _text, _textZh;
+        public string Text { get => Lang.Pick(_text, _textZh); set => _text = value; }
+        public string TextZh { get => _textZh; set => _textZh = value; }
     }
 
     public readonly struct HitInfo
@@ -88,9 +100,16 @@ namespace AdvDeck.Core
     public sealed class DeckDef
     {
         public string Id;
-        public string Name;
-        public string Pairing;
-        public string Description;
+        string _name, _nameZh;
+        public string Name { get => Lang.Pick(_name, _nameZh); set => _name = value; }
+        public string NameZh { get => _nameZh; set => _nameZh = value; }
+        string _pairing, _pairingZh;
+        public string Pairing { get => Lang.Pick(_pairing, _pairingZh); set => _pairing = value; }
+        public string PairingZh { get => _pairingZh; set => _pairingZh = value; }
+        string _description, _descriptionZh;
+        public string Description { get => Lang.Pick(_description, _descriptionZh); set => _description = value; }
+        public string DescriptionZh { get => _descriptionZh; set => _descriptionZh = value; }
+
         public string[] List;
         public string[] Pool = Array.Empty<string>();
     }

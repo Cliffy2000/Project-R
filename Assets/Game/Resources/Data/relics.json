@@ -1,0 +1,68 @@
+{
+  "_about": "Relic names and text, English and Chinese (what each relic does is in js/relics.js and Core/Relics.cs under the same id).",
+  "relics": [
+    {
+      "id": "whetstone",
+      "name": "Whetstone",
+      "text": "Your first hit each turn deals +8.",
+      "zh": {
+        "name": "磨刀石",
+        "text": "每回合的第一次命中+8伤害。"
+      }
+    },
+    {
+      "id": "second_wind",
+      "name": "Second Wind",
+      "text": "Gain 1 extra action on the first turn of each wave.",
+      "zh": {
+        "name": "重整旗鼓",
+        "text": "每波的第一回合额外获得1点行动点。"
+      }
+    },
+    {
+      "id": "field_pack",
+      "name": "Field Pack",
+      "text": "+1 discard each wave.",
+      "zh": {
+        "name": "行军背包",
+        "text": "每波+1次弃牌。"
+      }
+    },
+    {
+      "id": "static_charm",
+      "name": "Static Charm",
+      "text": "Start each turn with 2 Combo.",
+      "zh": {
+        "name": "静电护符",
+        "text": "每回合开始时获得2点连击。"
+      }
+    },
+    {
+      "id": "rhythm_charm",
+      "name": "Rhythm Charm",
+      "text": "Every 5th hit in a turn deals +12.",
+      "zh": {
+        "name": "节奏护符",
+        "text": "每回合每第5次命中+12伤害。"
+      }
+    },
+    {
+      "id": "fletchers_kit",
+      "name": "Fletcher's Kit",
+      "text": "Arrow hits deal +2.",
+      "zh": {
+        "name": "制箭工具",
+        "text": "箭矢命中+2伤害。"
+      }
+    },
+    {
+      "id": "copper_coil",
+      "name": "Copper Coil",
+      "text": "Lightning hits deal +2.",
+      "zh": {
+        "name": "铜线圈",
+        "text": "闪电命中+2伤害。"
+      }
+    }
+  ]
+}

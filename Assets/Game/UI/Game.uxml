@@ -18,7 +18,7 @@
                     <ui:VisualElement name="enemyPreview" class="enemy-bar__preview" picking-mode="Ignore" />
                     <ui:VisualElement name="enemyDrain" class="enemy-bar__preview is-draining" picking-mode="Ignore" />
                 </ui:VisualElement>
-                <ui:Label name="enemyLethal" text="LETHAL" class="enemy-bar__lethal w-800 pill" />
+                <ui:Label name="enemyLethal" text="" class="enemy-bar__lethal w-800 pill" />
                 <ui:Label name="enemyHp" class="enemy-bar__hp" />
             </ui:VisualElement>
             <ui:VisualElement name="topbarRight" class="topbar__col topbar__right" picking-mode="Ignore">
@@ -38,11 +38,18 @@
                     <ui:VisualElement name="settingsPanel" class="settings__panel">
                         <adv:SoftShadow name="settingsShadow" class="settings__shadow" picking-mode="Ignore" />
                         <ui:VisualElement class="settings__face">
-                            <ui:Label text="SETTINGS" class="settings__title caps w-600" />
+                            <ui:Label name="I18N:settings.title" class="settings__title caps w-600" />
+                            <ui:VisualElement name="langRow" class="toggle lang settings__item">
+                                <ui:VisualElement class="toggle__text" picking-mode="Ignore">
+                                    <ui:Label name="i18n:settings.language" class="toggle__label w-600" picking-mode="Ignore" />
+                                    <ui:Label name="i18n:settings.languageHint" class="toggle__hint" picking-mode="Ignore" />
+                                </ui:VisualElement>
+                                <ui:VisualElement name="langOptions" class="lang__options pill" />
+                            </ui:VisualElement>
                             <ui:VisualElement name="fastToggle" class="toggle settings__item">
                                 <ui:VisualElement class="toggle__text" picking-mode="Ignore">
-                                    <ui:Label text="Fast mode" class="toggle__label w-600" picking-mode="Ignore" />
-                                    <ui:Label text="Speeds up animations" class="toggle__hint" picking-mode="Ignore" />
+                                    <ui:Label name="i18n:settings.fast" class="toggle__label w-600" picking-mode="Ignore" />
+                                    <ui:Label name="i18n:settings.fastHint" class="toggle__hint" picking-mode="Ignore" />
                                 </ui:VisualElement>
                                 <ui:VisualElement class="toggle__switch pill" picking-mode="Ignore">
                                     <ui:VisualElement class="toggle__knob" picking-mode="Ignore" />
@@ -50,7 +57,7 @@
                             </ui:VisualElement>
                             <ui:VisualElement name="volumeSlider" class="slider settings__item dev-only">
                                 <ui:VisualElement class="slider__head" picking-mode="Ignore">
-                                    <ui:Label text="Effects volume" class="toggle__label w-600" picking-mode="Ignore" />
+                                    <ui:Label name="i18n:settings.volume" class="toggle__label w-600" picking-mode="Ignore" />
                                     <ui:Label name="volumeValue" class="toggle__hint" picking-mode="Ignore" />
                                 </ui:VisualElement>
                                 <ui:VisualElement name="volumeInput" class="slider__input">
@@ -62,8 +69,8 @@
                             </ui:VisualElement>
                             <ui:VisualElement name="devToggle" class="toggle settings__item">
                                 <ui:VisualElement class="toggle__text" picking-mode="Ignore">
-                                    <ui:Label text="Dev mode" class="toggle__label w-600" picking-mode="Ignore" />
-                                    <ui:Label text="Needs a passkey" class="toggle__hint" picking-mode="Ignore" />
+                                    <ui:Label name="i18n:settings.dev" class="toggle__label w-600" picking-mode="Ignore" />
+                                    <ui:Label name="i18n:settings.devHint" class="toggle__hint" picking-mode="Ignore" />
                                 </ui:VisualElement>
                                 <ui:VisualElement class="toggle__switch pill" picking-mode="Ignore">
                                     <ui:VisualElement class="toggle__knob" picking-mode="Ignore" />
@@ -71,11 +78,11 @@
                             </ui:VisualElement>
                             <ui:VisualElement name="devKey" class="devkey">
                                 <ui:TextField name="devKeyInput" password="true" class="devkey__input" />
-                                <ui:Button name="devKeyUnlock" text="Unlock" class="btn btn--small w-600 pill devkey__btn" />
+                                <ui:Button name="devKeyUnlock" text="" class="btn btn--small w-600 pill devkey__btn" />
                             </ui:VisualElement>
                             <ui:VisualElement name="settingsFight" class="settings__fight">
-                                <ui:Button name="giveUp" text="Give up and return to map" class="btn btn--danger w-600 pill" />
-                                <ui:Label text="The location stays uncleared. Your deck and gems are kept; this location's tokens and relics are lost." class="toggle__hint settings__fight-hint" />
+                                <ui:Button name="giveUp" text="" class="btn btn--danger w-600 pill" />
+                                <ui:Label name="i18n:settings.giveUpHint" class="toggle__hint settings__fight-hint" />
                             </ui:VisualElement>
                         </ui:VisualElement>
                     </ui:VisualElement>
@@ -89,18 +96,18 @@
                 <ui:VisualElement name="hudDiscard" class="hud__left panel-glass">
                     <ui:VisualElement name="discardZone" class="discard-zone">
                         <adv:DashedBox name="discardDash" class="layer" picking-mode="Ignore" />
-                        <ui:Label text="DISCARD" class="discard-zone__title w-700" picking-mode="Ignore" />
-                        <ui:Label text="Drag a card here" class="discard-zone__hint" picking-mode="Ignore" />
+                        <ui:Label name="I18N:hud.discard" class="discard-zone__title w-700" picking-mode="Ignore" />
+                        <ui:Label name="i18n:hud.discardHint" class="discard-zone__hint" picking-mode="Ignore" />
                         <ui:Label name="discardsLeft" class="discard-zone__left w-600" picking-mode="Ignore" />
                     </ui:VisualElement>
-                    <ui:Button name="discardSel" text="Discard selected" class="btn w-600 pill discard-sel" />
+                    <ui:Button name="discardSel" text="" class="btn w-600 pill discard-sel" />
                     <ui:VisualElement class="piles">
                         <ui:VisualElement name="drawPile" class="piles__item">
-                            <ui:Label text="Deck" class="piles__name" />
+                            <ui:Label name="i18n:hud.deck" class="piles__name" />
                             <ui:Label name="drawCount" class="piles__count w-600" />
                         </ui:VisualElement>
                         <ui:VisualElement name="discardPile" class="piles__item">
-                            <ui:Label text="Discard pile" class="piles__name" />
+                            <ui:Label name="i18n:hud.discardPile" class="piles__name" />
                             <ui:Label name="discardCount" class="piles__count w-600" />
                         </ui:VisualElement>
                     </ui:VisualElement>
@@ -111,17 +118,17 @@
                 <ui:VisualElement name="hudSide" class="hud__side panel-glass">
                     <ui:VisualElement class="stats__row">
                         <ui:VisualElement class="stat">
-                            <ui:Label text="TURN" class="stat__label caps w-600" />
+                            <ui:Label name="I18N:hud.turn" class="stat__label caps w-600" />
                             <ui:Label name="round" class="stat__value w-700" />
                         </ui:VisualElement>
                         <ui:VisualElement class="stat stat__gap">
-                            <ui:Label text="ACTIONS" class="stat__label caps w-600" />
+                            <ui:Label name="I18N:hud.actions" class="stat__label caps w-600" />
                             <ui:VisualElement name="apPips" class="pips" />
                         </ui:VisualElement>
                     </ui:VisualElement>
                     <ui:VisualElement class="actions">
-                        <ui:Button name="playSeq" text="Play sequence" class="btn w-600 pill" />
-                        <ui:Button name="endRound" text="End turn" class="btn btn--gap w-600 pill" />
+                        <ui:Button name="playSeq" text="" class="btn w-600 pill" />
+                        <ui:Button name="endRound" text="" class="btn btn--gap w-600 pill" />
                     </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>

@@ -29,7 +29,11 @@
           "blurb": "Cooks and quartermasters who keep a company fed on the road.",
           "upgrades": [
             "provisions_forest_realm"
-          ]
+          ],
+          "zh": {
+            "name": "森林酒馆",
+            "blurb": "厨师与军需官，让队伍在路上吃得饱饱的。"
+          }
         },
         {
           "id": "forest_realm_barracks",
@@ -40,7 +44,11 @@
           "blurb": "Drill yards and supply wagons for every campaign.",
           "upgrades": [
             "supply_lines"
-          ]
+          ],
+          "zh": {
+            "name": "森林兵营",
+            "blurb": "操练场与补给车队，为每一场征战做准备。"
+          }
         },
         {
           "id": "forest_realm_arena",
@@ -49,9 +57,17 @@
           "x": 427,
           "y": 747,
           "blurb": "Fighters train here between campaigns.",
-          "upgrades": []
+          "upgrades": [],
+          "zh": {
+            "name": "森林竞技场",
+            "blurb": "战士们在征战之间在这里训练。"
+          }
         }
-      ]
+      ],
+      "zh": {
+        "name": "森林王国",
+        "blurb": "古老的森林与翠绿的边境，旅程从这里开始。"
+      }
     },
     {
       "id": "northern_kingdom",
@@ -78,7 +94,11 @@
           "blurb": "Cooks and quartermasters who keep a company fed on the road.",
           "upgrades": [
             "provisions_northern_kingdom"
-          ]
+          ],
+          "zh": {
+            "name": "北方酒馆",
+            "blurb": "厨师与军需官，让队伍在路上吃得饱饱的。"
+          }
         },
         {
           "id": "northern_kingdom_barracks",
@@ -87,7 +107,11 @@
           "x": 909,
           "y": 387,
           "blurb": "Drill yards and supply wagons for every campaign.",
-          "upgrades": []
+          "upgrades": [],
+          "zh": {
+            "name": "北方兵营",
+            "blurb": "操练场与补给车队，为每一场征战做准备。"
+          }
         },
         {
           "id": "northern_kingdom_arena",
@@ -96,9 +120,17 @@
           "x": 1280,
           "y": 480,
           "blurb": "Fighters train here between campaigns.",
-          "upgrades": []
+          "upgrades": [],
+          "zh": {
+            "name": "北方斗技场",
+            "blurb": "战士们在征战之间在这里训练。"
+          }
         }
-      ]
+      ],
+      "zh": {
+        "name": "北方王国",
+        "blurb": "冰雪覆盖的隘口，寒空下的石砌要塞。"
+      }
     },
     {
       "id": "fire_nation",
@@ -125,7 +157,11 @@
           "blurb": "Cooks and quartermasters who keep a company fed on the road.",
           "upgrades": [
             "provisions_fire_nation"
-          ]
+          ],
+          "zh": {
+            "name": "沙漠酒馆",
+            "blurb": "厨师与军需官，让队伍在路上吃得饱饱的。"
+          }
         },
         {
           "id": "fire_nation_arena",
@@ -134,9 +170,17 @@
           "x": 876,
           "y": 699,
           "blurb": "Fighters train here between campaigns.",
-          "upgrades": []
+          "upgrades": [],
+          "zh": {
+            "name": "沙漠斗技场",
+            "blurb": "战士们在征战之间在这里训练。"
+          }
         }
-      ]
+      ],
+      "zh": {
+        "name": "火之国",
+        "blurb": "沙海、荒芜的高地与冒烟的峭壁。"
+      }
     }
   ]
 }

@@ -1,5 +1,6 @@
-// Copies the shared game data (cards, decks, keywords, locations) from the web demo's
-// data folder into Resources/Data, so both versions read the same JSON.
+// Copies the shared game data (cards, decks, keywords, locations, strings...) from the web
+// demo's data folder into Resources/Data, so both versions read the same JSON, then rebakes
+// the Chinese font for any new characters.
 // Menu: Tools > Adventure Deck > Sync data from web demo.
 
 using System.IO;
@@ -27,7 +28,11 @@ public static class SyncData
             File.Copy(file, Path.Combine(Target, Path.GetFileName(file)), overwrite: true);
             n++;
         }
+        // The Chinese font subset, cut by the web project for the same text.
+        string subset = Path.GetFullPath(Path.Combine(src, "..", "assets", "fonts", "PuHuiTi-subset.ttf"));
+        if (File.Exists(subset)) File.Copy(subset, "Assets/Game/Fonts/PuHuiTi-subset.ttf", overwrite: true);
         AssetDatabase.Refresh();
+        BuildCjkFont.Build(); // new Chinese text may need new glyphs
         Debug.Log($"[SyncData] Copied {n} data files from {src}. Enter Play mode to use them.");
     }
 }

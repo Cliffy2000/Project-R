@@ -30,7 +30,9 @@ namespace AdvDeck.Core
 
     public sealed class Wave
     {
-        public string Name;
+        string _name, _nameZh;
+        public string Name { get => Lang.Pick(_name, _nameZh); set => _name = value; }
+        public string NameZh { get => _nameZh; set => _nameZh = value; }
         public int Hp;
         public int MaxHp;
         public bool Boss;
@@ -167,7 +169,7 @@ namespace AdvDeck.Core
             ApplyRelicRules(state);
             state.Waves = loc.Waves.ConvertAll(w => new Wave
             {
-                Name = w.Name, Hp = w.Hp, MaxHp = w.Hp, Boss = w.Boss, DropTokens = w.DropTokens, DropGems = w.DropGems,
+                Name = w.Name, NameZh = w.NameZh, Hp = w.Hp, MaxHp = w.Hp, Boss = w.Boss, DropTokens = w.DropTokens, DropGems = w.DropGems,
             });
             state.WaveIndex = 0;
             state.Shop = null;

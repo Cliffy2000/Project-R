@@ -11,14 +11,26 @@ namespace AdvDeck.Core
 {
     public sealed class SiteDef
     {
-        public string Id, Name, Facility, Blurb, Country;
+        public string Id, Facility, Country;
+        string _name, _nameZh;
+        public string Name { get => Lang.Pick(_name, _nameZh); set => _name = value; }
+        public string NameZh { get => _nameZh; set => _nameZh = value; }
+        string _blurb, _blurbZh;
+        public string Blurb { get => Lang.Pick(_blurb, _blurbZh); set => _blurb = value; }
+        public string BlurbZh { get => _blurbZh; set => _blurbZh = value; }
         public float X, Y;                                     // on the country's 1600 x 900 map
         public List<string> Upgrades = new List<string>();     // upgrade ids offered here (none: more to come)
     }
 
     public sealed class CountryDef
     {
-        public string Id, Name, Blurb;
+        public string Id;
+        string _name, _nameZh;
+        public string Name { get => Lang.Pick(_name, _nameZh); set => _name = value; }
+        public string NameZh { get => _nameZh; set => _nameZh = value; }
+        string _blurb, _blurbZh;
+        public string Blurb { get => Lang.Pick(_blurb, _blurbZh); set => _blurb = value; }
+        public string BlurbZh { get => _blurbZh; set => _blurbZh = value; }
         public string Map;                                     // Resources/Maps/<Map>.png
         public float PinX, PinY;                               // on the world map
         public Rect Bounds;                                    // the crop, in world-map coordinates
@@ -33,7 +45,13 @@ namespace AdvDeck.Core
 
     public sealed class UpgradeDef
     {
-        public string Id, Name, Text;
+        public string Id;
+        string _name, _nameZh;
+        public string Name { get => Lang.Pick(_name, _nameZh); set => _name = value; }
+        public string NameZh { get => _nameZh; set => _nameZh = value; }
+        string _text, _textZh;
+        public string Text { get => Lang.Pick(_text, _textZh); set => _text = value; }
+        public string TextZh { get => _textZh; set => _textZh = value; }
         public string Scope;                                   // "all", or a country id
         public List<UpgradeStep> Levels = new List<UpgradeStep>(); // Levels[i]: the step to level i + 1
     }
@@ -104,7 +122,9 @@ namespace AdvDeck.Core
                 {
                     Id = id,
                     Name = MiniJson.S(d, "name"),
+                    NameZh = Lang.ZhOf(d, "name"),
                     Blurb = MiniJson.S(d, "blurb"),
+                    BlurbZh = Lang.ZhOf(d, "blurb"),
                     Map = System.IO.Path.GetFileNameWithoutExtension(MiniJson.S(d, "map", id)),
                     PinX = MiniJson.F(pin, "x"),
                     PinY = MiniJson.F(pin, "y"),
@@ -117,8 +137,10 @@ namespace AdvDeck.Core
                     {
                         Id = MiniJson.S(sd, "id"),
                         Name = MiniJson.S(sd, "name"),
+                        NameZh = Lang.ZhOf(sd, "name"),
                         Facility = MiniJson.S(sd, "facility"),
                         Blurb = MiniJson.S(sd, "blurb"),
+                        BlurbZh = Lang.ZhOf(sd, "blurb"),
                         Country = id,
                         X = MiniJson.F(sd, "x"),
                         Y = MiniJson.F(sd, "y"),
@@ -140,7 +162,9 @@ namespace AdvDeck.Core
                 {
                     Id = MiniJson.S(d, "id"),
                     Name = MiniJson.S(d, "name"),
+                    NameZh = Lang.ZhOf(d, "name"),
                     Text = MiniJson.S(d, "text"),
+                    TextZh = Lang.ZhOf(d, "text"),
                     Scope = MiniJson.S(d, "scope", "all"),
                 };
                 foreach (var lo in MiniJson.A(MiniJson.Get(d, "levels")))

@@ -30,14 +30,19 @@ namespace AdvDeck.Core
             foreach (var o in MiniJson.A(MiniJson.Get(GameData.Keywords, "keywords")))
             {
                 var k = MiniJson.O(o);
-                list.Add(new KeywordDef { Id = MiniJson.S(k, "id"), Name = MiniJson.S(k, "name"), Text = MiniJson.S(k, "text") });
+                list.Add(new KeywordDef
+                {
+                    Id = MiniJson.S(k, "id"),
+                    Name = MiniJson.S(k, "name"), NameZh = Lang.ZhOf(k, "name"),
+                    Text = MiniJson.S(k, "text"), TextZh = Lang.ZhOf(k, "text"),
+                });
             }
             return list;
         }
 
-        // Keywords a card uses: every keyword whose name appears in its text.
+        // Keywords a card uses: every keyword whose (English) name appears in its English text.
         static string[] KeywordsIn(string text) =>
-            Keywords.FindAll(k => Regex.IsMatch(text, $@"\b{Regex.Escape(k.Name)}\b")).ConvertAll(k => k.Id).ToArray();
+            Keywords.FindAll(k => Regex.IsMatch(text, $@"\b{Regex.Escape(k.NameEn)}\b")).ConvertAll(k => k.Id).ToArray();
 
         // Fill a text template like "Deal {damage}." from a card's values.
         static string Fill(string text, Dictionary<string, int> values) =>
@@ -66,6 +71,7 @@ namespace AdvDeck.Core
             {
                 Id = id,
                 Name = upgrade != null ? name + "+" : name,
+                NameZh = Lang.ZhOf(card, "name") is string zhName ? (upgrade != null ? zhName + "+" : zhName) : null,
                 Owner = MiniJson.S(card, "owner", Owners.Elf),
                 Tags = MiniJson.Strings(card, "tags"),
                 Type = MiniJson.S(card, "type", CardTypes.Attack),
@@ -75,6 +81,7 @@ namespace AdvDeck.Core
                 Cost = cost,
                 Values = values,
                 Text = filled,
+                TextZh = Lang.ZhOf(card, "text") is string zhText ? Fill(zhText, values) : null,
                 IsUpgraded = upgrade != null,
                 Strike = MiniJson.S(card, "strike"),
             };

@@ -126,7 +126,7 @@ namespace AdvDeck.Presentation
             _comboNum = new Label("0") { pickingMode = PickingMode.Ignore };
             _comboNum.AddToClassList("combo__num");
             _comboNum.AddToClassList("w-900i");
-            _comboLabel = new Label("COMBO") { pickingMode = PickingMode.Ignore };
+            _comboLabel = new Label(Lang.Tr("combo").ToUpperInvariant()) { pickingMode = PickingMode.Ignore };
             _comboLabel.AddToClassList("combo__label");
             _comboLabel.AddToClassList("w-800i");
             _combo.Add(_comboNum);
@@ -138,10 +138,33 @@ namespace AdvDeck.Presentation
             _overlay.style.display = DisplayStyle.None;
 
             App.RegisterCallback<GeometryChangedEvent>(_ => ApplyNarrow());
+            ApplyStaticText(root);
             App.Query(className: "pill").ForEach(Pill.Attach);
             foreach (var col in new[] { root.Q("topbarLeft"), _topbarRight, root.Q("hudLeft"), _hudRight })
                 KeepContentWidth(col);
             WatchHudPanels();
+        }
+
+        // The interface's fixed text in the current language: elements named "i18n:<key>"
+        // take strings.json's text ("I18N:<key>": upper-case, for the caps labels), and a few
+        // named controls are set here directly.
+        static void ApplyStaticText(VisualElement root)
+        {
+            root.Query<TextElement>().ForEach(te =>
+            {
+                if (te.name == null || te.name.Length < 6) return;
+                if (te.name.StartsWith("i18n:")) te.text = Lang.Tr(te.name.Substring(5));
+                else if (te.name.StartsWith("I18N:")) te.text = Lang.Tr(te.name.Substring(5)).ToUpperInvariant();
+            });
+            void Set(string name, string key) { if (root.Q<TextElement>(name) is TextElement te) te.text = Lang.Tr(key); }
+            Set("discardSel", "hud.discardSel");
+            Set("playSeq", "hud.playSeq");
+            Set("endRound", "hud.endTurn");
+            Set("giveUp", "settings.giveUp");
+            Set("devKeyUnlock", "settings.unlock");
+            if (root.Q<Label>("enemyLethal") is Label lethal) lethal.text = Lang.Tr("hp.lethal").ToUpperInvariant();
+            if (root.Q("tokensPill") is VisualElement tp) tp.tooltip = Lang.Tr("top.tokensTip");
+            if (root.Q("gemsPill") is VisualElement gp) gp.tooltip = Lang.Tr("top.gemsTip");
         }
 
         // Interactive wiring (Play mode only).
@@ -171,7 +194,7 @@ namespace AdvDeck.Presentation
         {
             if (_giveUp.ClassListContains("is-confirm")) return true;
             _giveUp.AddToClassList("is-confirm");
-            _giveUp.text = "Click again to give up";
+            _giveUp.text = Lang.Tr("settings.giveUpConfirm");
             return false;
         }
 
@@ -277,7 +300,7 @@ namespace AdvDeck.Presentation
             var enemy = state.CurrentEnemy;
             if (enemy != null && state.Location != null)
             {
-                _waveLabel.text = $"{state.Location.Name.ToUpperInvariant()} · WAVE {state.WaveIndex + 1} OF {state.Waves.Count}";
+                _waveLabel.text = Lang.Tr("top.wave", "location", state.Location.Name, "n", state.WaveIndex + 1, "total", state.Waves.Count).ToUpperInvariant();
                 _enemyName.text = enemy.Name;
 
                 // Damage preview: the queued sequence plus the hovered card (if not queued).
@@ -327,7 +350,7 @@ namespace AdvDeck.Presentation
 
             _drawCount.text = state.DrawPile.Count.ToString();
             _discardCount.text = Math.Max(0, state.Discard.Count - view.Pending).ToString();
-            _discardsLeft.text = $"{state.DiscardsLeft} left this wave";
+            _discardsLeft.text = Lang.Tr("hud.discardsLeft", "n", state.DiscardsLeft);
             _discardZone.EnableInClassList("is-empty", state.DiscardsLeft == 0);
 
             bool inCombat = state.Phase == Phase.Combat && !view.Busy;
@@ -340,7 +363,7 @@ namespace AdvDeck.Presentation
             int n = view.Selection.Count;
             _playSeq.SetEnabled(inCombat && n > 0 && selCost <= state.Ap - view.LandingCost);
             _discardSel.SetEnabled(inCombat && n > 0 && n <= state.DiscardsLeft);
-            _discardSel.text = n > 0 ? $"Discard selected ({n})" : "Discard selected";
+            _discardSel.text = n > 0 ? Lang.Tr("hud.discardSelN", "n", n) : Lang.Tr("hud.discardSel");
             _endRound.SetEnabled(inCombat);
             _endRound.EnableInClassList("is-ready", inCombat && state.Ap == 0);
         }
@@ -359,7 +382,7 @@ namespace AdvDeck.Presentation
             bool inFight = state.Phase == Phase.Combat || state.Phase == Phase.Between;
             _settingsFight.EnableInClassList("is-visible", inFight);
             _giveUp.RemoveFromClassList("is-confirm");
-            _giveUp.text = "Give up and return to map";
+            _giveUp.text = Lang.Tr("settings.giveUp");
         }
 
         // ---------- Deck menu (map, top left) ----------
@@ -382,11 +405,11 @@ namespace AdvDeck.Presentation
             var btn = new Button(() => panel.ToggleInClassList("is-open"));
             btn.AddToClassList("deck-menu__button");
             btn.AddToClassList("panel-glass");
-            btn.Add(Lbl("ACTIVE DECK", "deck-menu__eyebrow", "w-600"));
+            btn.Add(Lbl(Lang.Tr("deck.active").ToUpperInvariant(), "deck-menu__eyebrow", "w-600"));
             btn.Add(Lbl(active.Name, "deck-menu__name", "w-700"));
             _deckMenu.Add(btn);
 
-            panel.Add(Lbl("YOUR DECKS", "settings__title", "caps", "w-600"));
+            panel.Add(Lbl(Lang.Tr("deck.yours").ToUpperInvariant(), "settings__title", "caps", "w-600"));
             foreach (var d in Decks.All)
             {
                 string id = d.Id;
@@ -394,11 +417,11 @@ namespace AdvDeck.Presentation
                 row.AddToClassList("deck-row");
                 row.EnableInClassList("is-active", id == state.ActiveDeck);
                 row.Add(Lbl(d.Name, "deck-row__name", "w-700"));
-                row.Add(Lbl($"{d.Pairing} · {state.Decks[id].Count} cards", "deck-row__meta"));
-                if (id == state.ActiveDeck) row.Add(Lbl("ACTIVE", "deck-row__badge", "w-700"));
+                row.Add(Lbl(Lang.Tr("deck.meta", "pairing", d.Pairing, "n", state.Decks[id].Count), "deck-row__meta"));
+                if (id == state.ActiveDeck) row.Add(Lbl(Lang.Tr("deck.activeBadge").ToUpperInvariant(), "deck-row__badge", "w-700"));
                 panel.Add(row);
             }
-            var build = new Button { text = "Build a new deck", tooltip = "Coming next" };
+            var build = new Button { text = Lang.Tr("deck.build"), tooltip = Lang.Tr("deck.comingNext") };
             build.AddToClassList("btn");
             build.AddToClassList("pill");
             build.AddToClassList("w-600");
@@ -642,16 +665,16 @@ namespace AdvDeck.Presentation
                 Button btn;
                 if (state.Phase == Phase.Lost)
                 {
-                    panel.Add(PanelLabel("OUT OF TURNS", "panel__eyebrow", "w-600"));
-                    panel.Add(PanelLabel($"The {enemy.Name.ToLowerInvariant()} survived", "panel__title", "w-700"));
-                    panel.Add(PanelLabel($"It had {enemy.Hp} HP left. {state.Location?.Name} stays uncleared. Your deck and gems are kept; this location's tokens and relics are lost.", "panel__body", null));
-                    btn = new Button(() => _handlers.OnReturnToMap()) { text = "Return to map" };
+                    panel.Add(PanelLabel(Lang.Tr("panel.outOfTurns").ToUpperInvariant(), "panel__eyebrow", "w-600"));
+                    panel.Add(PanelLabel(Lang.Tr("panel.survived", "enemy", Lang.Zh ? enemy.Name : enemy.Name.ToLowerInvariant()), "panel__title", "w-700"));
+                    panel.Add(PanelLabel(Lang.Tr("panel.lostBody", "hp", enemy.Hp, "location", state.Location?.Name), "panel__body", null));
+                    btn = new Button(() => _handlers.OnReturnToMap()) { text = Lang.Tr("panel.returnToMap") };
                 }
                 else
                 {
                     bool won = state.Phase == Phase.Won, cleared = state.Phase == Phase.Cleared;
-                    panel.Add(PanelLabel(won ? "RUN COMPLETE · EVERY LOCATION CLEARED" : cleared ? $"{state.Location?.Name.ToUpperInvariant()} CLEARED" : "WAVE CLEARED", "panel__eyebrow", "w-600"));
-                    panel.Add(PanelLabel($"{enemy?.Name} defeated", "panel__title", "w-700"));
+                    panel.Add(PanelLabel((won ? Lang.Tr("panel.runComplete") : cleared ? Lang.Tr("panel.locCleared", "location", state.Location?.Name) : Lang.Tr("panel.waveCleared")).ToUpperInvariant(), "panel__eyebrow", "w-600"));
+                    panel.Add(PanelLabel(Lang.Tr("panel.defeated", "enemy", enemy?.Name), "panel__title", "w-700"));
                     var lines = new VisualElement();
                     lines.AddToClassList("panel__lines");
                     bool final = won || cleared;
@@ -662,15 +685,15 @@ namespace AdvDeck.Presentation
                         first = false;
                     }
                     // After the boss, tokens no longer matter (they reset with the location).
-                    if (r.Tokens > 0 && !final) Add("Tokens", $"+{r.Tokens}");
-                    if (r.Bonus > 0 && !final) Add($"Unused turns × {r.UnusedRounds}", $"+{r.Bonus}");
-                    if (r.Gems > 0) Add("Gems", $"+{r.Gems}");
-                    if (final) Add("Score", r.Score.ToString());
-                    lines.Add(final ? Line("Gems", state.Gems.ToString(), "is-total") : Line("Tokens", state.Tokens.ToString(), "is-total"));
+                    if (r.Tokens > 0 && !final) Add(Lang.Tr("panel.tokens"), $"+{r.Tokens}");
+                    if (r.Bonus > 0 && !final) Add(Lang.Tr("panel.unusedTurns", "n", r.UnusedRounds), $"+{r.Bonus}");
+                    if (r.Gems > 0) Add(Lang.Tr("panel.gems"), $"+{r.Gems}");
+                    if (final) Add(Lang.Tr("panel.score"), r.Score.ToString());
+                    lines.Add(final ? Line(Lang.Tr("panel.gems"), state.Gems.ToString(), "is-total") : Line(Lang.Tr("panel.tokens"), state.Tokens.ToString(), "is-total"));
                     panel.Add(lines);
-                    btn = won ? new Button(() => _handlers.OnRestart()) { text = "New game" }
-                        : cleared ? new Button(() => _handlers.OnReturnToMap()) { text = "Return to map" }
-                        : new Button(() => _handlers.OnContinue()) { text = "Continue" };
+                    btn = won ? new Button(() => _handlers.OnRestart()) { text = Lang.Tr("panel.newGame") }
+                        : cleared ? new Button(() => _handlers.OnReturnToMap()) { text = Lang.Tr("panel.returnToMap") }
+                        : new Button(() => _handlers.OnContinue()) { text = Lang.Tr("panel.continue") };
                 }
                 StylePrimary(btn);
                 panel.Add(btn);
@@ -720,7 +743,7 @@ namespace AdvDeck.Presentation
             return string.Join("|", parts);
         }
 
-        static string Price(int n) => $"{n} tokens";
+        static string Price(int n) => Lang.Tr("price.tokens", "n", n);
 
         VisualElement ShopPanel(GameState state, ViewState view)
         {
@@ -732,12 +755,12 @@ namespace AdvDeck.Presentation
             var head = new VisualElement();
             head.AddToClassList("shop__head");
             var left = new VisualElement();
-            left.Add(PanelLabel("WAVE CLEARED · SHOP", "panel__eyebrow", "w-600"));
-            left.Add(PanelLabel($"{state.CurrentEnemy?.Name} defeated", "panel__title", "w-700"));
+            left.Add(PanelLabel(Lang.Tr("shop.title").ToUpperInvariant(), "panel__eyebrow", "w-600"));
+            left.Add(PanelLabel(Lang.Tr("panel.defeated", "enemy", state.CurrentEnemy?.Name), "panel__title", "w-700"));
             var parts = new List<string>();
-            if (r.Tokens > 0) parts.Add($"Tokens +{r.Tokens}");
-            if (r.Bonus > 0) parts.Add($"Unused turns × {r.UnusedRounds} +{r.Bonus}");
-            if (r.Gems > 0) parts.Add($"Gems +{r.Gems}");
+            if (r.Tokens > 0) parts.Add($"{Lang.Tr("panel.tokens")} +{r.Tokens}");
+            if (r.Bonus > 0) parts.Add($"{Lang.Tr("panel.unusedTurns", "n", r.UnusedRounds)} +{r.Bonus}");
+            if (r.Gems > 0) parts.Add($"{Lang.Tr("panel.gems")} +{r.Gems}");
             left.Add(PanelLabel(string.Join(" · ", parts), "shop__reward", null));
             head.Add(left);
             var tokens = new VisualElement();
@@ -757,7 +780,7 @@ namespace AdvDeck.Presentation
             {
                 bool upgrading = view.ShopMode == "upgrade";
                 int price = upgrading ? Shop.UpgradePrice : Shop.RemovePrice(state);
-                panel.Add(PanelLabel((upgrading ? "CHOOSE A CARD TO UPGRADE (SHOWN UPGRADED)" : "CHOOSE A CARD TO REMOVE FROM YOUR DECK") + $" · {Price(price)}", "shop__label", "w-600"));
+                panel.Add(PanelLabel((upgrading ? Lang.Tr("shop.chooseUpgrade") : Lang.Tr("shop.chooseRemove")).ToUpperInvariant() + $" · {Price(price)}", "shop__label", "w-600"));
                 var grid = new VisualElement();
                 grid.AddToClassList("shop__row");
                 grid.AddToClassList("shop__deck");
@@ -778,7 +801,7 @@ namespace AdvDeck.Presentation
                 panel.Add(grid);
                 var foot = new VisualElement();
                 foot.AddToClassList("shop__foot");
-                var cancel = new Button(() => _handlers.OnShopAction("cancel")) { text = "Cancel" };
+                var cancel = new Button(() => _handlers.OnShopAction("cancel")) { text = Lang.Tr("shop.cancel") };
                 cancel.AddToClassList("btn");
                 cancel.AddToClassList("w-600");
                 cancel.AddToClassList("pill");
@@ -788,7 +811,7 @@ namespace AdvDeck.Presentation
                 return panel;
             }
 
-            panel.Add(PanelLabel("CARDS", "shop__label", "w-600"));
+            panel.Add(PanelLabel(Lang.Tr("shop.cards").ToUpperInvariant(), "shop__label", "w-600"));
             var cards = new VisualElement();
             cards.AddToClassList("shop__row");
             for (int i = 0; i < state.Shop.Cards.Count; i++)
@@ -802,12 +825,12 @@ namespace AdvDeck.Presentation
                 holder.AddToClassList("card-mini");
                 holder.Add(Mini(Cards.Get(o.Id)));
                 item.Add(holder);
-                item.Add(SmallButton(o.Sold ? "Sold" : Price(o.Price), () => _handlers.OnBuyCard(idx), !o.Sold && state.Tokens >= o.Price));
+                item.Add(SmallButton(o.Sold ? Lang.Tr("shop.sold") : Price(o.Price), () => _handlers.OnBuyCard(idx), !o.Sold && state.Tokens >= o.Price));
                 cards.Add(item);
             }
             panel.Add(cards);
 
-            panel.Add(PanelLabel($"RELICS · {state.Relics.Count} / {Shop.RelicSlots}", "shop__label", "w-600"));
+            panel.Add(PanelLabel(Lang.Tr("shop.relics", "n", state.Relics.Count, "max", Shop.RelicSlots).ToUpperInvariant(), "shop__label", "w-600"));
             var relics = new VisualElement();
             relics.AddToClassList("shop__row");
             bool full = state.Relics.Count >= Shop.RelicSlots;
@@ -821,25 +844,25 @@ namespace AdvDeck.Presentation
                 tile.EnableInClassList("is-sold", o.Sold);
                 tile.Add(PanelLabel(def.Name, "relic-offer__name", "w-700"));
                 tile.Add(PanelLabel(def.Text, "relic-offer__text", null));
-                tile.Add(SmallButton(o.Sold ? "Sold" : Price(o.Price), () => _handlers.OnBuyRelic(idx), !o.Sold && !full && state.Tokens >= o.Price));
+                tile.Add(SmallButton(o.Sold ? Lang.Tr("shop.sold") : Price(o.Price), () => _handlers.OnBuyRelic(idx), !o.Sold && !full && state.Tokens >= o.Price));
                 relics.Add(tile);
             }
-            if (state.Shop.Relics.Count == 0) relics.Add(PanelLabel("No relics left to offer.", "panel__body", null));
+            if (state.Shop.Relics.Count == 0) relics.Add(PanelLabel(Lang.Tr("shop.noRelics"), "panel__body", null));
             panel.Add(relics);
 
-            panel.Add(PanelLabel("SERVICES", "shop__label", "w-600"));
+            panel.Add(PanelLabel(Lang.Tr("shop.services").ToUpperInvariant(), "shop__label", "w-600"));
             var services = new VisualElement();
             services.AddToClassList("shop__row");
             services.AddToClassList("shop__services");
             int removeAt = Shop.RemovePrice(state);
-            services.Add(SmallButton($"Upgrade a card · {Price(Shop.UpgradePrice)}", () => _handlers.OnShopAction("upgrade"), state.Tokens >= Shop.UpgradePrice));
-            services.Add(SmallButton($"Remove a card · {Price(removeAt)}", () => _handlers.OnShopAction("remove"), state.Tokens >= removeAt));
-            services.Add(SmallButton($"Reroll offers · {Price(Shop.RerollPrice)}", () => _handlers.OnShopAction("reroll"), state.Tokens >= Shop.RerollPrice));
+            services.Add(SmallButton($"{Lang.Tr("shop.upgrade")} · {Price(Shop.UpgradePrice)}", () => _handlers.OnShopAction("upgrade"), state.Tokens >= Shop.UpgradePrice));
+            services.Add(SmallButton($"{Lang.Tr("shop.remove")} · {Price(removeAt)}", () => _handlers.OnShopAction("remove"), state.Tokens >= removeAt));
+            services.Add(SmallButton($"{Lang.Tr("shop.reroll")} · {Price(Shop.RerollPrice)}", () => _handlers.OnShopAction("reroll"), state.Tokens >= Shop.RerollPrice));
             panel.Add(services);
 
             var footer = new VisualElement();
             footer.AddToClassList("shop__foot");
-            var go = new Button(() => _handlers.OnContinue()) { text = "Continue" };
+            var go = new Button(() => _handlers.OnContinue()) { text = Lang.Tr("panel.continue") };
             StylePrimary(go);
             footer.Add(go);
             panel.Add(footer);
@@ -951,7 +974,7 @@ namespace AdvDeck.Presentation
                 ue.Glyph.AddToClassList("w-700");
                 ue.Root.Add(ue.Glyph);
             }
-            ue.Label = new Label(u.Label.ToUpperInvariant()) { pickingMode = PickingMode.Ignore };
+            ue.Label = new Label((u.IsEnemy ? u.Label : Lang.Tr("unit." + u.Label.ToLowerInvariant())).ToUpperInvariant()) { pickingMode = PickingMode.Ignore };
             ue.Label.AddToClassList("unit__label");
             ue.Label.AddToClassList("w-600");
             ue.Root.Add(ue.Label);
@@ -1145,7 +1168,7 @@ namespace AdvDeck.Presentation
                         _host.StartCoroutine(AfterMs(lastImpactMs, () => SetCombo(0, null, false)));
                         continue;
                     case GameEventType.Replay:
-                        _host.StartCoroutine(AfterMs(delayMs * Speed.Factor, () => { FloatText(enemyUnit, "REPLAY", "floater--callout"); Sfx.Play("replay"); }));
+                        _host.StartCoroutine(AfterMs(delayMs * Speed.Factor, () => { FloatText(enemyUnit, Lang.Tr("fx.replay").ToUpperInvariant(), "floater--callout"); Sfx.Play("replay"); }));
                         delayMs += T.DamageStaggerMs;
                         continue;
                     case GameEventType.Play:

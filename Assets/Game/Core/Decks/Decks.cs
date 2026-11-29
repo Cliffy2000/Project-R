@@ -29,8 +29,11 @@ namespace AdvDeck.Core
                 {
                     Id = MiniJson.S(d, "id"),
                     Name = MiniJson.S(d, "name"),
+                    NameZh = Lang.ZhOf(d, "name"),
                     Pairing = MiniJson.S(d, "pairing"),
+                    PairingZh = Lang.ZhOf(d, "pairing"),
                     Description = MiniJson.S(d, "description"),
+                    DescriptionZh = Lang.ZhOf(d, "description"),
                     List = MiniJson.Strings(d, "list"),
                 };
                 foreach (var id in deck.List)

@@ -1,7 +1,8 @@
 // Relics (js/relics.js): passives bought in a location's shops, lost when it ends.
 // Each may change the run's rules and/or hook into combat:
 // OnHit(ctx, hit), OnPlay(ctx, def), OnRoundStart(ctx), OnRoundEnd(ctx).
-// Hooks must not call ctx.Attack.
+// Hooks must not call ctx.Attack. Names and text (English and Chinese) come from
+// Resources/Data/relics.json.
 
 using System;
 using System.Collections.Generic;
@@ -11,7 +12,13 @@ namespace AdvDeck.Core
 {
     public sealed class RelicDef : Hooks
     {
-        public string Id, Name, Text;
+        public string Id;
+        string _name, _nameZh;
+        public string Name { get => Lang.Pick(_name, _nameZh); set => _name = value; }
+        public string NameZh { get => _nameZh; set => _nameZh = value; }
+        string _text, _textZh;
+        public string Text { get => Lang.Pick(_text, _textZh); set => _text = value; }
+        public string TextZh { get => _textZh; set => _textZh = value; }
         public int Price;
         public Action<RuleSet> Rules;
     }
@@ -25,48 +32,54 @@ namespace AdvDeck.Core
         {
             new RelicDef
             {
-                Id = "whetstone", Name = "Whetstone", Price = 5,
-                Text = "Your first hit each turn deals +8.",
+                Id = "whetstone", Price = 5,
                 OnRoundStart = c => c.BonusHits(8, null, ModDuration.Round, once: true),
             },
             new RelicDef
             {
-                Id = "second_wind", Name = "Second Wind", Price = 6,
-                Text = "Gain 1 extra action on the first turn of each wave.",
+                Id = "second_wind", Price = 6,
                 OnRoundStart = c => { if (c.Round == 1) c.GainAp(1); },
             },
             new RelicDef
             {
-                Id = "field_pack", Name = "Field Pack", Price = 5,
-                Text = "+1 discard each wave.",
+                Id = "field_pack", Price = 5,
                 Rules = r => r.DiscardsPerWave += 1,
             },
             new RelicDef
             {
-                Id = "static_charm", Name = "Static Charm", Price = 5,
-                Text = "Start each turn with 2 Combo.",
+                Id = "static_charm", Price = 5,
                 OnRoundStart = c => c.GainCombo(2),
             },
             new RelicDef
             {
-                Id = "rhythm_charm", Name = "Rhythm Charm", Price = 5,
-                Text = "Every 5th hit in a turn deals +12.",
+                Id = "rhythm_charm", Price = 5,
                 OnHit = (c, _) => { if (c.HitsThisRound % 5 == 4) c.BonusHits(12, null, ModDuration.Round, once: true); },
             },
             new RelicDef
             {
-                Id = "fletchers_kit", Name = "Fletcher's Kit", Price = 4,
-                Text = "Arrow hits deal +2.",
+                Id = "fletchers_kit", Price = 4,
                 OnRoundStart = c => c.BonusHits(2, Tagged("arrow"), ModDuration.Round),
             },
             new RelicDef
             {
-                Id = "copper_coil", Name = "Copper Coil", Price = 4,
-                Text = "Lightning hits deal +2.",
+                Id = "copper_coil", Price = 4,
                 OnRoundStart = c => c.BonusHits(2, Tagged("lightning"), ModDuration.Round),
             },
         };
 
         public static RelicDef Get(string id) => All.Find(r => r.Id == id);
+
+        // Names and text from data (English and Chinese), read once.
+        static Relics()
+        {
+            foreach (var o in MiniJson.A(MiniJson.Get(GameData.Relics, "relics")))
+            {
+                var d = MiniJson.O(o);
+                var r = All.Find(x => x.Id == MiniJson.S(d, "id"));
+                if (r == null) continue;
+                r.Name = MiniJson.S(d, "name"); r.NameZh = Lang.ZhOf(d, "name");
+                r.Text = MiniJson.S(d, "text"); r.TextZh = Lang.ZhOf(d, "text");
+            }
+        }
     }
 }

@@ -34,6 +34,7 @@ namespace AdvDeck.Presentation
         void OnEnable()
         {
             if (fieldCamera == null) return;
+            Lang.Set(SettingsMenu.LoadLanguage()); // before anything builds text
             // Play mode opens on the world map; the Edit-mode preview shows a fight.
             _state = Application.isPlaying ? GameEngine.CreateRun() : GameEngine.CreateGame(seed: 1);
             if (Application.isPlaying) Sfx.Init();

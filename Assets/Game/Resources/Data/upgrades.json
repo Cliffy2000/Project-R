@@ -11,7 +11,11 @@
           "cost": 2,
           "startTokens": 1
         }
-      ]
+      ],
+      "zh": {
+        "name": "补给线",
+        "text": "所有国家的每场战斗，开始时额外获得1枚代币。"
+      }
     },
     {
       "id": "provisions_forest_realm",
@@ -23,7 +27,11 @@
           "cost": 1,
           "startTokens": 1
         }
-      ]
+      ],
+      "zh": {
+        "name": "森林补给",
+        "text": "森林王国的战斗，开始时额外获得1枚代币。"
+      }
     },
     {
       "id": "provisions_northern_kingdom",
@@ -35,7 +43,11 @@
           "cost": 1,
           "startTokens": 1
         }
-      ]
+      ],
+      "zh": {
+        "name": "北方补给",
+        "text": "北方王国的战斗，开始时额外获得1枚代币。"
+      }
     },
     {
       "id": "provisions_fire_nation",
@@ -47,7 +59,11 @@
           "cost": 1,
           "startTokens": 1
         }
-      ]
+      ],
+      "zh": {
+        "name": "沙漠补给",
+        "text": "火之国的战斗，开始时额外获得1枚代币。"
+      }
     }
   ]
 }

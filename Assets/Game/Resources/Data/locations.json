@@ -1,5 +1,5 @@
 {
-  "_about": "Combat locations. Each belongs to a country (data/world.json); pos is its pin on that country's 1600 x 900 map. tier 1 (the Forest Realm) is open from the start; a higher tier opens once every location in the tiers below is cleared (tier 2: the Northern Kingdom and the Fire Nation; tier 3: Old Fort, the finale). Each location has two or three minion waves and a boss (100 / 175 / boss 400, or 100 / 150 / 200 / boss 500). Minions drop 5 tokens (4 for the first of four enemies), plus 1 per unused turn; bosses drop gems. backdrop is the battle background (locations with the same geography share one); theme is the procedural field palette, kept as a fallback, and its ink colors the unit labels. Tokens are spent in this location's shops and reset when it ends; gems are kept for the whole game.",
+  "_about": "Combat locations. Each belongs to a country (data/world.json); pos is its pin on that country's 1600 x 900 map. tier 1 (the Forest Realm) is open from the start; a higher tier opens once every location in the tiers below is cleared (tier 2: the Northern Kingdom and the Fire Nation; tier 3: Old Fort, the finale). Each location has two or three minion waves and a boss (100 / 175 / boss 400, or 100 / 150 / 200 / boss 500). Minions drop 5 tokens (4 for the first of four enemies), plus 1 per unused turn; bosses drop gems. backdrop is the battle background (locations with the same geography share one); theme is the procedural field palette, kept as a fallback, and its ink colors the unit labels. Tokens are spent in this location's shops and reset when it ends; gems are kept for the whole game. zh holds the Chinese name and blurb (and each enemy's name).",
   "locations": [
     {
       "id": "pinewood",
@@ -19,6 +19,9 @@
           "boss": false,
           "drops": {
             "tokens": 4
+          },
+          "zh": {
+            "name": "强盗"
           }
         },
         {
@@ -27,6 +30,9 @@
           "boss": false,
           "drops": {
             "tokens": 5
+          },
+          "zh": {
+            "name": "强盗"
           }
         },
         {
@@ -35,6 +41,9 @@
           "boss": false,
           "drops": {
             "tokens": 5
+          },
+          "zh": {
+            "name": "强盗"
           }
         },
         {
@@ -43,6 +52,9 @@
           "boss": true,
           "drops": {
             "gems": 1
+          },
+          "zh": {
+            "name": "强盗头目"
           }
         }
       ],
@@ -62,6 +74,10 @@
         "trees": 0.75,
         "treeColor": "#3b5545",
         "tuftRatio": 0.7
+      },
+      "zh": {
+        "name": "森林小径",
+        "blurb": "幽暗的松林挤满一条窄窄的小径。"
       }
     },
     {
@@ -82,6 +98,9 @@
           "boss": false,
           "drops": {
             "tokens": 5
+          },
+          "zh": {
+            "name": "狼"
           }
         },
         {
@@ -90,6 +109,9 @@
           "boss": false,
           "drops": {
             "tokens": 5
+          },
+          "zh": {
+            "name": "狼"
           }
         },
         {
@@ -98,10 +120,17 @@
           "boss": true,
           "drops": {
             "gems": 1
+          },
+          "zh": {
+            "name": "野猪王"
           }
         }
       ],
-      "theme": {}
+      "theme": {},
+      "zh": {
+        "name": "边境草原",
+        "blurb": "森林在这里让位给开阔的田野。"
+      }
     },
     {
       "id": "old_ruins",
@@ -121,6 +150,9 @@
           "boss": false,
           "drops": {
             "tokens": 5
+          },
+          "zh": {
+            "name": "骷髅"
           }
         },
         {
@@ -129,6 +161,9 @@
           "boss": false,
           "drops": {
             "tokens": 5
+          },
+          "zh": {
+            "name": "骷髅"
           }
         },
         {
@@ -137,6 +172,9 @@
           "boss": true,
           "drops": {
             "gems": 1
+          },
+          "zh": {
+            "name": "骸骨守卫"
           }
         }
       ],
@@ -158,6 +196,10 @@
         "treeColor": "#2f3040",
         "tuftRatio": 0.2,
         "ink": "rgba(232, 228, 240, 0.78)"
+      },
+      "zh": {
+        "name": "古老遗迹",
+        "blurb": "断壁残垣，正被森林慢慢吞没。"
       }
     },
     {
@@ -178,6 +220,9 @@
           "boss": false,
           "drops": {
             "tokens": 4
+          },
+          "zh": {
+            "name": "劫掠者"
           }
         },
         {
@@ -186,6 +231,9 @@
           "boss": false,
           "drops": {
             "tokens": 5
+          },
+          "zh": {
+            "name": "劫掠者"
           }
         },
         {
@@ -194,6 +242,9 @@
           "boss": false,
           "drops": {
             "tokens": 5
+          },
+          "zh": {
+            "name": "劫掠者"
           }
         },
         {
@@ -202,10 +253,17 @@
           "boss": true,
           "drops": {
             "gems": 2
+          },
+          "zh": {
+            "name": "劫掠军阀"
           }
         }
       ],
-      "theme": {}
+      "theme": {},
+      "zh": {
+        "name": "边境草原",
+        "blurb": "边境的另一侧，有劫掠者在巡逻。"
+      }
     },
     {
       "id": "frost",
@@ -225,6 +283,9 @@
           "boss": false,
           "drops": {
             "tokens": 4
+          },
+          "zh": {
+            "name": "冰魂"
           }
         },
         {
@@ -233,6 +294,9 @@
           "boss": false,
           "drops": {
             "tokens": 5
+          },
+          "zh": {
+            "name": "冰魂"
           }
         },
         {
@@ -241,6 +305,9 @@
           "boss": false,
           "drops": {
             "tokens": 5
+          },
+          "zh": {
+            "name": "冰魂"
           }
         },
         {
@@ -249,6 +316,9 @@
           "boss": true,
           "drops": {
             "gems": 2
+          },
+          "zh": {
+            "name": "霜巨人"
           }
         }
       ],
@@ -270,6 +340,10 @@
         "trees": 0.2,
         "treeColor": "#5d7468",
         "tuftRatio": 0.08
+      },
+      "zh": {
+        "name": "雪山隘口",
+        "blurb": "被风雪掩埋的高山隘口。"
       }
     },
     {
@@ -290,6 +364,9 @@
           "boss": false,
           "drops": {
             "tokens": 4
+          },
+          "zh": {
+            "name": "暗影骑士"
           }
         },
         {
@@ -298,6 +375,9 @@
           "boss": false,
           "drops": {
             "tokens": 5
+          },
+          "zh": {
+            "name": "暗影骑士"
           }
         },
         {
@@ -306,6 +386,9 @@
           "boss": false,
           "drops": {
             "tokens": 5
+          },
+          "zh": {
+            "name": "暗影骑士"
           }
         },
         {
@@ -314,6 +397,9 @@
           "boss": true,
           "drops": {
             "gems": 3
+          },
+          "zh": {
+            "name": "黄昏领主"
           }
         }
       ],
@@ -335,6 +421,10 @@
         "treeColor": "#2f3040",
         "tuftRatio": 0.2,
         "ink": "rgba(232, 228, 240, 0.78)"
+      },
+      "zh": {
+        "name": "旧要塞",
+        "blurb": "王国边缘一座陷落的要塞。它的领主仍在其中等待。"
       }
     },
     {
@@ -355,6 +445,9 @@
           "boss": false,
           "drops": {
             "tokens": 5
+          },
+          "zh": {
+            "name": "蝎子"
           }
         },
         {
@@ -363,6 +456,9 @@
           "boss": false,
           "drops": {
             "tokens": 5
+          },
+          "zh": {
+            "name": "蝎子"
           }
         },
         {
@@ -371,6 +467,9 @@
           "boss": true,
           "drops": {
             "gems": 2
+          },
+          "zh": {
+            "name": "沙虫"
           }
         }
       ],
@@ -389,6 +488,10 @@
         "hills": "dunes",
         "hillScale": 1.4,
         "tuftRatio": 0.12
+      },
+      "zh": {
+        "name": "沙丘",
+        "blurb": "无尽的黄沙，烈日从不停歇。"
       }
     },
     {
@@ -409,6 +512,9 @@
           "boss": false,
           "drops": {
             "tokens": 5
+          },
+          "zh": {
+            "name": "鹰身女妖"
           }
         },
         {
@@ -417,6 +523,9 @@
           "boss": false,
           "drops": {
             "tokens": 5
+          },
+          "zh": {
+            "name": "鹰身女妖"
           }
         },
         {
@@ -425,6 +534,9 @@
           "boss": true,
           "drops": {
             "gems": 2
+          },
+          "zh": {
+            "name": "大鹏"
           }
         }
       ],
@@ -443,6 +555,10 @@
         "hills": "dunes",
         "hillScale": 1.4,
         "tuftRatio": 0.12
+      },
+      "zh": {
+        "name": "岩石高地",
+        "blurb": "沙漠之上，岩石裸露，空气稀薄。"
       }
     },
     {
@@ -463,6 +579,9 @@
           "boss": false,
           "drops": {
             "tokens": 5
+          },
+          "zh": {
+            "name": "火焰小鬼"
           }
         },
         {
@@ -471,6 +590,9 @@
           "boss": false,
           "drops": {
             "tokens": 5
+          },
+          "zh": {
+            "name": "火焰小鬼"
           }
         },
         {
@@ -479,6 +601,9 @@
           "boss": true,
           "drops": {
             "gems": 2
+          },
+          "zh": {
+            "name": "熔岩魔像"
           }
         }
       ],
@@ -498,6 +623,10 @@
         "hillScale": 1.5,
         "tuftRatio": 0.1,
         "ink": "rgba(240, 228, 216, 0.75)"
+      },
+      "zh": {
+        "name": "余烬峭壁",
+        "blurb": "黑色的岩石与流淌的火河。"
       }
     }
   ]

@@ -60,7 +60,7 @@ namespace AdvDeck.Presentation
             _title = new VisualElement { pickingMode = PickingMode.Ignore };
             _title.AddToClassList("map__title");
             _title.AddToClassList("panel-glass");
-            _eyebrow = new Label("WORLD MAP") { pickingMode = PickingMode.Ignore };
+            _eyebrow = new Label(Lang.Tr("map.world").ToUpperInvariant()) { pickingMode = PickingMode.Ignore };
             _eyebrow.AddToClassList("panel__eyebrow");
             _eyebrow.AddToClassList("w-600");
             _sub = new Label { pickingMode = PickingMode.Ignore };
@@ -76,7 +76,7 @@ namespace AdvDeck.Presentation
             var arrow = new Label("←") { pickingMode = PickingMode.Ignore };
             arrow.AddToClassList("map__back-arrow");
             arrow.AddToClassList("w-700");
-            var backText = new Label("World map") { pickingMode = PickingMode.Ignore };
+            var backText = new Label(Lang.Tr("map.back")) { pickingMode = PickingMode.Ignore };
             backText.AddToClassList("map__back-text");
             backText.AddToClassList("w-600");
             _back.Add(arrow);
@@ -157,16 +157,16 @@ namespace AdvDeck.Presentation
 
         void BuildWorld(GameState state)
         {
-            _eyebrow.text = "WORLD MAP";
-            _sub.text = $"{state.Cleared.Count} of {Locations.All.Count} locations cleared";
+            _eyebrow.text = Lang.Tr("map.world").ToUpperInvariant();
+            _sub.text = Lang.Tr("map.locationsCleared", "n", state.Cleared.Count, "total", Locations.All.Count);
             foreach (var c in World.Countries)
             {
                 var locs = World.LocationsIn(c.Id);
                 int done = locs.FindAll(l => state.Cleared.Contains(l.Id)).Count;
                 bool open = World.CountryOpen(state, c.Id);
                 string kind = done == locs.Count ? "is-cleared" : open ? "is-open" : "is-sealed";
-                string line = done == locs.Count ? "ALL CLEARED" : open ? $"{done} OF {locs.Count} CLEARED" : "NOT YET OPEN";
-                string foot = open ? "Click to travel" : $"{Locations.UnlockHint(locs[0])} · click to look around";
+                string line = (done == locs.Count ? Lang.Tr("map.allCleared") : open ? Lang.Tr("map.countryCleared", "n", done, "total", locs.Count) : Lang.Tr("map.notOpen")).ToUpperInvariant();
+                string foot = open ? Lang.Tr("map.travel") : Lang.Tr("map.lookAround", "hint", Locations.UnlockHint(locs[0]));
 
                 var more = More(c.Blurb);
                 var list = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -174,7 +174,7 @@ namespace AdvDeck.Presentation
                 foreach (var l in locs)
                 {
                     bool cleared = state.Cleared.Contains(l.Id);
-                    var row = Row(l.Name, cleared ? "Cleared" : $"Tier {l.Tier}", false);
+                    var row = Row(l.Name, cleared ? Lang.Tr("map.cleared") : Lang.Tr("map.tier", "n", l.Tier), false);
                     row.EnableInClassList("is-done", cleared);
                     list.Add(row);
                 }
@@ -196,14 +196,14 @@ namespace AdvDeck.Presentation
             var locs = World.LocationsIn(country.Id);
             int done = locs.FindAll(l => state.Cleared.Contains(l.Id)).Count;
             _eyebrow.text = country.Name.ToUpperInvariant();
-            _sub.text = $"{done} of {locs.Count} locations cleared";
+            _sub.text = Lang.Tr("map.locationsCleared", "n", done, "total", locs.Count);
 
             foreach (var site in country.Sites)
             {
                 bool ready = site.Upgrades.Exists(id => { var step = World.NextStep(state, id); return step != null && state.Gems >= step.Cost; });
-                string line = site.Upgrades.Count == 0 ? "UPGRADES SOON" : ready ? "UPGRADE READY" : "UPGRADES";
+                string line = (site.Upgrades.Count == 0 ? Lang.Tr("map.upgradesSoon") : ready ? Lang.Tr("map.upgradeReady") : Lang.Tr("map.upgrades")).ToUpperInvariant();
                 var more = More(site.Blurb);
-                more.Add(L("Click to see upgrades", "map-plate__foot", "w-600"));
+                more.Add(L(Lang.Tr("map.seeUpgrades"), "map-plate__foot", "w-600"));
                 var node = Pin(site.X, site.Y, 15f, new Glyph(GlyphShape.Roof, ready ? Color.white : Lilac, 2.4f), line, site.Name, more, "map-node--site", ready ? "is-ready" : null);
                 if (ready) _readyHalos.Add(node.Q(className: "map-node__halo"));
                 var id = site.Id;
@@ -216,12 +216,12 @@ namespace AdvDeck.Presentation
                 bool cleared = state.Cleared.Contains(loc.Id);
                 bool locked = !cleared && !Locations.IsUnlocked(loc, state.Cleared);
                 string kind = cleared ? "is-cleared" : locked ? "is-locked" : "is-open";
-                string line = cleared ? "CLEARED" : locked ? "LOCKED" : $"TIER {loc.Tier} · BOSS: {loc.Waves[loc.Waves.Count - 1].Name.ToUpperInvariant()}";
-                string foot = locked ? Locations.UnlockHint(loc) : cleared ? "Cleared · click to play again" : "Click to enter";
+                string line = (cleared ? Lang.Tr("map.cleared") : locked ? Lang.Tr("map.locked") : Lang.Tr("map.tierBoss", "n", loc.Tier, "boss", loc.Waves[loc.Waves.Count - 1].Name)).ToUpperInvariant();
+                string foot = locked ? Locations.UnlockHint(loc) : cleared ? Lang.Tr("map.replay") : Lang.Tr("map.enter");
                 var more = More(loc.Blurb);
                 var waves = new VisualElement { pickingMode = PickingMode.Ignore };
                 waves.AddToClassList("map-plate__waves");
-                foreach (var w in loc.Waves) waves.Add(Row((w.Boss ? "Boss · " : "") + w.Name, $"{w.Hp} HP", w.Boss));
+                foreach (var w in loc.Waves) waves.Add(Row(w.Boss ? Lang.Tr("map.boss", "name", w.Name) : w.Name, Lang.Tr("map.hp", "n", w.Hp), w.Boss));
                 more.Add(waves);
                 more.Add(L(foot, "map-plate__foot", "w-600"));
 
@@ -258,8 +258,7 @@ namespace AdvDeck.Presentation
             panel.AddToClassList("panel");
             panel.AddToClassList("panel--wide");
             panel.AddToClassList("map-modal__panel");
-            string facility = char.ToUpperInvariant(site.Facility[0]) + site.Facility.Substring(1);
-            panel.Add(L($"{facility.ToUpperInvariant()} · UPGRADES", "panel__eyebrow", "w-600"));
+            panel.Add(L(Lang.Tr("site.eyebrow", "facility", Lang.Tr("facility." + site.Facility)).ToUpperInvariant(), "panel__eyebrow", "w-600"));
             panel.Add(L(site.Name, "panel__title", "w-700"));
             panel.Add(L(site.Blurb, "panel__body", null));
 
@@ -281,7 +280,7 @@ namespace AdvDeck.Presentation
                     var head = new VisualElement { pickingMode = PickingMode.Ignore };
                     head.AddToClassList("upgrade__head");
                     head.Add(L(up.Name, "upgrade__name", "w-700"));
-                    head.Add(L($"Level {level} / {up.Levels.Count}", "upgrade__level", "w-600"));
+                    head.Add(L(Lang.Tr("upgrade.level", "n", level, "max", up.Levels.Count), "upgrade__level", "w-600"));
                     text.Add(head);
                     text.Add(L(up.Text, "upgrade__text", null));
                     row.Add(text);
@@ -296,7 +295,7 @@ namespace AdvDeck.Presentation
                         bool afford = state.Gems >= step.Cost;
                         btn.EnableInClassList("btn--primary", afford);
                         btn.SetEnabled(afford);
-                        btn.Add(L($"Level {level + 1} ·", "upgrade__buy-text", null));
+                        btn.Add(L(Lang.Tr("upgrade.buy", "n", level + 1), "upgrade__buy-text", null));
                         var dot = new VisualElement { pickingMode = PickingMode.Ignore };
                         dot.AddToClassList("gem-dot");
                         dot.AddToClassList("upgrade__gem");
@@ -305,14 +304,14 @@ namespace AdvDeck.Presentation
                         Pill.Attach(btn);
                         row.Add(btn);
                     }
-                    else row.Add(L("Max level", "upgrade__max", "w-600"));
+                    else row.Add(L(Lang.Tr("upgrade.max"), "upgrade__max", "w-600"));
                     list.Add(row);
                 }
                 panel.Add(list);
             }
 
-            panel.Add(L("More upgrades are yet to come.", "upgrade__soon", null));
-            var close = new Button(CloseSite) { text = "Close" };
+            panel.Add(L(Lang.Tr("upgrade.soon"), "upgrade__soon", null));
+            var close = new Button(CloseSite) { text = Lang.Tr("common.close") };
             close.AddToClassList("btn");
             close.AddToClassList("w-600");
             close.AddToClassList("pill");

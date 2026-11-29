@@ -11,7 +11,9 @@ namespace AdvDeck.Core
 {
     public sealed class WaveDef
     {
-        public string Name;
+        string _name, _nameZh;
+        public string Name { get => Lang.Pick(_name, _nameZh); set => _name = value; }
+        public string NameZh { get => _nameZh; set => _nameZh = value; }
         public int Hp;
         public bool Boss;
         public int DropTokens; // spent in this location's shops
@@ -20,7 +22,13 @@ namespace AdvDeck.Core
 
     public sealed class LocationDef
     {
-        public string Id, Name, Blurb;
+        public string Id;
+        string _name, _nameZh;
+        public string Name { get => Lang.Pick(_name, _nameZh); set => _name = value; }
+        public string NameZh { get => _nameZh; set => _nameZh = value; }
+        string _blurb, _blurbZh;
+        public string Blurb { get => Lang.Pick(_blurb, _blurbZh); set => _blurb = value; }
+        public string BlurbZh { get => _blurbZh; set => _blurbZh = value; }
         public string Country;   // data/world.json country id
         public string Backdrop;  // battle background: Resources/Backdrops/<Backdrop>.png (null: the procedural field)
         public int Tier;
@@ -44,9 +52,7 @@ namespace AdvDeck.Core
         // What a locked location is waiting on, for the map's plates.
         public static string UnlockHint(LocationDef loc)
         {
-            if (loc.Tier <= 1) return "Open";
-            if (loc.Tier == 2) return "Clear the Forest Realm to unlock";
-            return "Clear every other location to unlock";
+            return Lang.Tr(loc.Tier <= 1 ? "map.unlockOpen" : loc.Tier == 2 ? "map.unlockTier2" : "map.unlockTier3");
         }
 
         static List<LocationDef> Build()
@@ -60,7 +66,9 @@ namespace AdvDeck.Core
                 {
                     Id = MiniJson.S(d, "id"),
                     Name = MiniJson.S(d, "name"),
+                    NameZh = Lang.ZhOf(d, "name"),
                     Blurb = MiniJson.S(d, "blurb"),
+                    BlurbZh = Lang.ZhOf(d, "blurb"),
                     Country = MiniJson.S(d, "country"),
                     Backdrop = MiniJson.S(d, "backdrop") is string b ? System.IO.Path.GetFileNameWithoutExtension(b) : null,
                     Tier = MiniJson.I(d, "tier", 1),
@@ -75,6 +83,7 @@ namespace AdvDeck.Core
                     loc.Waves.Add(new WaveDef
                     {
                         Name = MiniJson.S(wd, "name"),
+                        NameZh = Lang.ZhOf(wd, "name"),
                         Hp = MiniJson.I(wd, "hp"),
                         Boss = MiniJson.B(wd, "boss"),
                         DropTokens = MiniJson.I(drops, "tokens"),
