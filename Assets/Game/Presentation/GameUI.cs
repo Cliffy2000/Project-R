@@ -25,6 +25,7 @@ namespace AdvDeck.Presentation
         public bool Walking;      // the party walks to the next enemy
         public string ShopMode;   // "upgrade" | "remove" while choosing a deck card in the shop
         public int Zoom = -1;     // uid of the card shown enlarged, -1 for none
+        public int Hover = -1;    // uid of the hovered (or dragged) card, for the damage preview
     }
 
     public interface IHandlers
@@ -33,6 +34,7 @@ namespace AdvDeck.Presentation
         bool OnDiscardDrop(int uid, Ghost ghost);
         void OnDiscardSelected();
         void OnZoom(int uid);
+        void OnHover(int uid);
         void OnToggleSelect(int uid);
         void OnPlaySequence();
         void OnEndRound();
@@ -58,7 +60,8 @@ namespace AdvDeck.Presentation
         readonly VisualElement _topbar, _topbarRight, _enemyBar, _hud, _hudRight;
         readonly Label _waveLabel, _enemyName, _enemyHp, _tokens, _gems, _round, _drawCount, _discardCount, _discardsLeft;
         readonly VisualElement _enemyFill, _apPips, _settings, _settingsPanel, _relicBar, _deckMenu, _settingsFight;
-        readonly VisualElement _discardZone, _combo;
+        readonly VisualElement _discardZone, _combo, _enemyPreview;
+        readonly Label _enemyLethal;
         readonly DashedBox _discardDash;
         readonly Label _comboNum, _comboLabel;
         readonly Button _playSeq, _endRound, _giveUp, _discardSel;
@@ -97,6 +100,8 @@ namespace AdvDeck.Presentation
             _discardCount = root.Q<Label>("discardCount");
             _discardsLeft = root.Q<Label>("discardsLeft");
             _discardZone = root.Q("discardZone");
+            _enemyPreview = root.Q("enemyPreview");
+            _enemyLethal = root.Q<Label>("enemyLethal");
             _discardDash = root.Q<DashedBox>("discardDash");
             _discardSel = root.Q<Button>("discardSel");
             _playSeq = root.Q<Button>("playSeq");
@@ -221,7 +226,7 @@ namespace AdvDeck.Presentation
             var hs = _hud.resolvedStyle;
             // The side panels may eat into the 20 px gaps, as the prototype's grid lets them,
             // so the hand only wraps when the panels would touch it (or below 900 px).
-            float cardW = narrow ? 104f : 128f, gap = 12f, colGap = 10f;
+            float cardW = narrow ? 112f : CardView.W, gap = 8f, colGap = 10f;
             int cards = Mathf.Max(R.HandSize, Hand.childCount);
             float handW = cards * cardW + (cards - 1) * gap;
             var left = _hud.Q("hudLeft");
@@ -260,21 +265,33 @@ namespace AdvDeck.Presentation
             bool onMap = state.Phase == Phase.Map;
             App.EnableInClassList("is-map", onMap);
             if (onMap) { Map.Render(state); RenderDeckMenu(state); }
-            RenderTopbar(state);
+            RenderTopbar(state, view);
             RenderHud(state, view);
             RenderGiveUp(state);
             RenderOverlay(state, view);
         }
 
-        void RenderTopbar(GameState state)
+        void RenderTopbar(GameState state, ViewState view)
         {
             var enemy = state.CurrentEnemy;
             if (enemy != null && state.Location != null)
             {
                 _waveLabel.text = $"{state.Location.Name.ToUpperInvariant()} · WAVE {state.WaveIndex + 1} OF {state.Waves.Count}";
                 _enemyName.text = enemy.Name;
-                _enemyHp.text = $"{enemy.Hp} / {enemy.MaxHp}";
                 _enemyFill.style.width = Length.Percent(100f * enemy.Hp / enemy.MaxHp);
+
+                // Damage preview: the queued sequence plus the hovered card (if not queued).
+                // The segment's rounded right end sits on the current health; it grows leftward.
+                var uids = new List<int>(view.Selection);
+                if (view.Hover >= 0 && !uids.Contains(view.Hover)) uids.Add(view.Hover);
+                uids.RemoveAll(u => !state.Hand.Exists(c => c.Uid == u));
+                int dmg = view.Busy ? 0 : Math.Min(enemy.Hp, GameEngine.PreviewDamage(state, uids));
+                bool lethal = dmg > 0 && dmg >= enemy.Hp;
+                _enemyPreview.style.right = Length.Percent(100f - 100f * enemy.Hp / enemy.MaxHp);
+                _enemyPreview.style.width = Length.Percent(100f * dmg / enemy.MaxHp);
+                _enemyBar.EnableInClassList("is-lethal", lethal);
+                _enemyLethal.style.display = lethal ? DisplayStyle.Flex : DisplayStyle.None;
+                _enemyHp.text = (!lethal && dmg > 0 ? $"<b><color=#FFF4DC>−{dmg}</color></b>  " : "") + $"{enemy.Hp} / {enemy.MaxHp}";
             }
             _tokens.text = state.Tokens.ToString();
             _gems.text = state.Gems.ToString();
@@ -409,9 +426,10 @@ namespace AdvDeck.Presentation
 
         bool GhostOut(int uid)
         {
+            // Ghosts already played or thrown (is-released) don't count: that card may be back.
             foreach (var layer in new[] { _dragLayer, _boardLayer })
                 foreach (var child in layer.Children())
-                    if (CardView.UidOf(child) == uid) return true;
+                    if (CardView.UidOf(child) == uid && !child.ClassListContains("is-released")) return true;
             return false;
         }
 
@@ -451,7 +469,11 @@ namespace AdvDeck.Presentation
                     Drag.Begin(e, el, card, p => InZone(p) || OutsideHand(p),
                         (g, p) => InZone(p) ? _handlers.OnDiscardDrop(card.Uid, g) : _handlers.OnDrop(card.Uid, g),
                         onClick: () => _handlers.OnZoom(card.Uid),
-                        onMove: p => SetDiscardHover(p.HasValue && InZone(p.Value)),
+                        onMove: p =>
+                        {
+                            SetDiscardHover(p.HasValue && InZone(p.Value));
+                            _handlers.OnHover(p.HasValue ? card.Uid : -1); // a dragged card previews its damage
+                        },
                         canDrag: state.Phase == Phase.Combat);
                 }
                 el.RegisterCallback<PointerDownEvent>(Press);
@@ -461,6 +483,8 @@ namespace AdvDeck.Presentation
                     if (e.button != 1 || view.Busy || view.Walking || App.ClassListContains("is-dragging")) return;
                     _handlers.OnToggleSelect(card.Uid);
                 });
+                el.RegisterCallback<PointerEnterEvent>(_ => _handlers.OnHover(card.Uid));
+                el.RegisterCallback<PointerLeaveEvent>(_ => { if (!App.ClassListContains("is-dragging")) _handlers.OnHover(-1); });
                 Hand.Add(el);
                 if (!_shown.Contains(card.Uid)) added.Add(el);
 
@@ -482,11 +506,19 @@ namespace AdvDeck.Presentation
         void ShowZoom(VisualElement source, CardInfo info, EventCallback<PointerDownEvent> press)
         {
             source.AddToClassList("is-zoom-source");
-            var copy = CardView.Build(info, false);
+            var copy = CardView.Build(info, false, zoom: true);
             copy.AddToClassList("card--zoom");
             if (info.Order >= 0) copy.AddToClassList("is-selected");
+            // Side panel beside the card; it flips to the left if it would leave the screen.
             var kw = CardView.KeywordPanel(info.Def);
-            if (kw != null) copy.Add(kw);
+            float gap = CardView.W * 0.06f;
+            kw.style.left = CardView.W + gap;
+            copy.Add(kw);
+            kw.RegisterCallback<GeometryChangedEvent>(_ =>
+            {
+                if (kw.worldBound.xMax > App.layout.width - 8f && kw.style.left.value.value > 0f)
+                    kw.style.left = -kw.layout.width - gap;
+            });
             copy.RegisterCallback<PointerDownEvent>(press);
             copy.RegisterCallback<PointerUpEvent>(e =>
             {
@@ -939,6 +971,8 @@ namespace AdvDeck.Presentation
             }
 
             PlaceCombo();
+            // The damage preview breathes gently.
+            _enemyPreview.style.opacity = 0.85f + 0.15f * Mathf.Sin(now * Mathf.PI / 1.1f);
             Fx.Body = Body;
             Fx.Tick();
         }
@@ -1101,7 +1135,7 @@ namespace AdvDeck.Presentation
                 float travel = 0f;
                 Action visual;
                 if (Has("lightning")) { travel = 40f; visual = () => Fx.BoltAt(Body("enemy"), true); }
-                else if (Has("arrow")) { travel = 130f; visual = () => Fx.ArrowAt(Body("enemy")); }
+                else if (Has("arrow")) { travel = 290f; visual = () => Fx.ArrowAt(Body("enemy")); }
                 else visual = () => Fx.ImpactAt(Body("enemy"));
 
                 float at = delayMs * Speed.Factor, hitAt = (delayMs + travel) * Speed.Factor;

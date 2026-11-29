@@ -346,6 +346,23 @@ namespace AdvDeck.Core
             return events;
         }
 
+        // Damage these hand cards would deal if played now, in order (on a copy of the state,
+        // with its own random generator so previews never change the real draws). 0 if none.
+        public static int PreviewDamage(GameState state, IList<int> uids)
+        {
+            if (state.Phase != Phase.Combat || uids.Count == 0) return 0;
+            var copy = state.Clone();
+            copy.Rng = new Random(1);
+            copy.Cleared = new List<string>(state.Cleared);
+            int start = copy.Score;
+            foreach (int uid in uids)
+            {
+                if (copy.Phase != Phase.Combat) break;
+                PlayCard(copy, uid);
+            }
+            return copy.Score - start;
+        }
+
         // Throw cards from the hand (one discard each) and draw replacements.
         public static List<GameEvent> DiscardCards(GameState state, IEnumerable<int> uids)
         {

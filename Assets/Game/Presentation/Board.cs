@@ -17,6 +17,7 @@ namespace AdvDeck.Presentation
         public int Uid;
         public Vector2 Pos;
         public Vector2 Velocity; // px/s at release (drag), carried into the drop
+        public bool Released;    // played or thrown: no longer holds its hand slot open
 
         public void Move(float x, float y)
         {
@@ -71,6 +72,7 @@ namespace AdvDeck.Presentation
                 if (touchdown)
                 {
                     ghost.El.AddToClassList("is-on-board"); // shadow tightens as it touches down
+                    ghost.Released = true; ghost.El.AddToClassList("is-released"); // a later copy of this card in the hand (after a reshuffle) must show
                     _resting += 1;
                     SweepLater(new List<Ghost> { ghost });
                     onTouchdown?.Invoke();
@@ -95,7 +97,7 @@ namespace AdvDeck.Presentation
         public void Toss(List<Ghost> batch)
         {
             if (batch.Count == 0) return;
-            foreach (var g in batch) if (g.El.parent != _boardLayer) _boardLayer.Add(g.El);
+            foreach (var g in batch) { g.Released = true; g.El.AddToClassList("is-released"); if (g.El.parent != _boardLayer) _boardLayer.Add(g.El); }
             _cards.AddRange(batch);
             _resting += batch.Count;
             Sweep(batch);

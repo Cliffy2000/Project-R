@@ -3,7 +3,7 @@
   "keywords": [
     {
       "id": "combo", "name": "Combo",
-      "text": "Builds up during your turn and resets when it ends. Every hit adds to it: arrow hits +2 each, lightning hits ramp +1, +2, +3… while the lightning keeps going. A hit of the other type adds nothing and changes Combo's color."
+      "text": "Grows with each hit, resets each turn. Arrow hits +2. Lightning hits +1, +2, +3… in a row. Switching type adds 0."
     }
   ]
 }

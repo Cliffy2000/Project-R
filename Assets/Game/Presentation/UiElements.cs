@@ -225,6 +225,15 @@ namespace AdvDeck.Presentation
             Apply(root);
         }
 
+        // The font asset behind a weight class ("w-600", "w-700", "w-800", ...), for measuring text.
+        public static FontAsset Font(string weight) => weight switch
+        {
+            "w-600" => Get("Semibold", "Bold"),
+            "w-700" => Get("Bold"),
+            "w-800" => Get("Black", "Bold"),
+            _ => Get("Regular"),
+        };
+
         public static void Apply(VisualElement tree)
         {
             tree.Query(className: "w-600").ForEach(e => Set(e, Get("Semibold", "Bold")));

@@ -43,6 +43,7 @@ namespace AdvDeck.Core
         public string[] Tags = Array.Empty<string>();
         public string Type = CardTypes.Attack;
         public string Rarity = "common";
+        public string Art;            // card picture (Resources/CardFace/Art/<id>), or null for the direction emblem
         public string[] Keywords = Array.Empty<string>();
         public int Cost;
         public string Text;

@@ -155,8 +155,42 @@
 .enemy-bar__hp {
     font-size: 13px;
     color: var(--muted);
-    min-width: 52px;
+    min-width: 118px;
     -unity-text-align: middle-right;
+}
+
+/* Damage preview: the part of the bar the hovered card or queued sequence would take.
+   Its rounded right end sits on the current health; it grows and shrinks leftward. */
+.enemy-bar__preview {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 100%;
+    width: 0;
+    border-top-right-radius: 4px;
+    border-bottom-right-radius: 4px;
+    background-color: #fbe7c4;
+    transition-property: width, right, background-color;
+    transition-duration: 0.25s, 0.35s, 0.2s;
+    transition-timing-function: ease-out-circ;
+}
+
+.enemy-bar.is-lethal .enemy-bar__fill {
+    background-color: #e0524a;
+}
+
+.enemy-bar.is-lethal .enemy-bar__preview {
+    background-color: #ff8f84;
+}
+
+.enemy-bar__lethal {
+    display: none;
+    margin-right: 4px;
+    padding: 2px 8px;
+    background-color: #e0524a;
+    color: #ffffff;
+    font-size: 11px;
+    letter-spacing: 0.9px;
 }
 
 .topbar__tokens {
@@ -463,10 +497,8 @@
 }
 
 .card {
-    width: 128px;
-    height: 180px;
     flex-shrink: 0;
-    margin-left: 12px;
+    margin-left: 8px;
     transform-origin: 50% 100%;
     transition-duration: 0.18s;
     transition-timing-function: ease-out-circ;
@@ -563,11 +595,11 @@
 
 .card__ring {
     position: absolute;
-    left: -3px;
-    top: -3px;
-    right: -3px;
-    bottom: -3px;
-    border-radius: 17px;
+    left: -5px;
+    top: -5px;
+    right: -5px;
+    bottom: -5px;
+    border-radius: 18.5px;
     background-color: var(--accent);
     display: none;
 }
@@ -576,55 +608,65 @@
     display: flex;
 }
 
+/* The face: a frame image (fill, texture, ornament) with the pieces placed in code. */
 .card__face {
-    position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    padding: 14px 12px;
-    align-items: center;
-    border-radius: var(--radius);
-    background-color: var(--card);
+    -unity-background-scale-mode: stretch-to-fill;
 }
 
-.card__name {
-    margin-top: 38px;
-    font-size: 15px;
-    color: var(--card-text);
-    -unity-text-align: upper-center;
+.card__art {
+    overflow: hidden;
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+.card__banner {
+    overflow: visible;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.card__glyph {
     padding: 0;
+    margin: 0;
+    white-space: nowrap;
+    -unity-text-align: middle-center;
 }
 
 .card__text {
-    margin-top: auto;
-    font-size: 12px;
-    color: var(--card-muted);
-    white-space: normal;
-    -unity-text-align: lower-center;
+    justify-content: center;
+    align-items: stretch;
+}
+
+.card__line {
     padding: 0;
+    margin: 0;
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+.card__orb {
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.card__cost-num {
+    padding: 0;
+    margin: 0;
+    -unity-text-align: middle-center;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
 }
 
 .card__badge {
     position: absolute;
-    top: 10px;
-    width: 26px;
-    height: 26px;
-    border-radius: 13px;
-    font-size: 13px;
+    width: 25.5px;
+    height: 25.5px;
+    border-radius: 12.75px;
+    font-size: 13.5px;
     -unity-text-align: middle-center;
     padding: 0;
     margin: 0;
 }
 
-.card__cost {
-    left: 10px;
-    background-color: var(--card-text);
-    color: var(--card);
-}
-
 .card__order {
-    right: 10px;
+    top: -7px;
+    right: -7px;
     background-color: var(--accent);
     color: var(--accent-ink);
 }
@@ -793,31 +835,7 @@
     padding-top: 14px;
 }
 
-.narrow .card {
-    width: 104px;
-    height: 150px;
-}
 
-/* ---------- Deck cards: tags, cost changes ---------- */
-
-.card__tags {
-    margin-top: 8px;
-    font-size: 10px;
-    letter-spacing: 0.6px;
-    color: var(--card-muted);
-    opacity: 0.8;
-    white-space: normal;
-    -unity-text-align: upper-center;
-    padding: 0;
-}
-
-.card__cost.is-reduced {
-    background-color: #4f8a5b;
-}
-
-.card__cost.is-raised {
-    background-color: #a4483f;
-}
 
 /* ---------- Deck picker ---------- */
 
@@ -1244,14 +1262,14 @@
 }
 
 .card-mini {
-    width: 112px;
-    height: 158px;
+    width: 124px;
+    height: 173.6px;
     overflow: visible;
 }
 
 .card-mini > .card {
     margin-left: 0;
-    scale: 0.875 0.875;
+    scale: 0.9394 0.9394;
     transform-origin: left top;
 }
 
@@ -1399,28 +1417,6 @@
     color: #9fd39a;
 }
 
-/* ---------- Card rarity gem ---------- */
-
-.card__rarity {
-    position: absolute;
-    bottom: 7px;
-    left: 50%;
-    width: 7px;
-    height: 7px;
-    margin-left: -3.5px;
-    rotate: 45deg;
-    border-radius: 1px;
-    background-color: #9aa0a6;
-}
-
-.card__rarity.is-uncommon {
-    background-color: #5b9bd5;
-}
-
-.card__rarity.is-rare {
-    background-color: #e0b340;
-}
-
 /* ---------- Zoom: a clicked card grows, the rest of the hand shrinks a little ---------- */
 
 .hand.has-zoom > .card {
@@ -1440,37 +1436,45 @@
     position: absolute;
     margin: 0;
     translate: 0 -24px;
-    scale: 1.55 1.55;
+    scale: 1.85 1.85;
     transition-duration: 0s;
 }
 
-/* Keyword explanations beside the zoomed card (inside it, so sizes are pre-scale). */
+/* Beside the zoomed card (inside it, so sizes are pre-scale; set in CardView): a box of
+   tag chips, then one box per keyword. */
 .card__kw {
     position: absolute;
-    left: 100%;
     top: 0;
-    width: 150px;
-    margin-left: 8px;
-    padding: 8px 9px;
-    border-radius: 9px;
+    flex-direction: column;
+}
+
+.card__kw-box {
     border-width: 1px;
     border-color: var(--panel-line);
     background-color: rgba(16, 18, 22, 0.92);
 }
 
-.card__kw-item--gap {
-    margin-top: 6px;
+.card__kw-tags {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.card__kw-tag {
+    padding: 0.5px 3px;
+    margin: 0 2px 2px 0;
+    border-radius: 99px;
+    background-color: rgba(255, 255, 255, 0.1);
+    color: var(--text);
+    letter-spacing: 0.2px;
 }
 
 .card__kw-name {
-    font-size: 9px;
     color: var(--accent);
     padding: 0;
-    margin: 0 0 2px 0;
+    margin: 0 0 1.5px 0;
 }
 
 .card__kw-text {
-    font-size: 8px;
     color: var(--text);
     white-space: normal;
     padding: 0;

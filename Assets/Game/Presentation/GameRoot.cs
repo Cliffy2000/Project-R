@@ -159,6 +159,14 @@ namespace AdvDeck.Presentation
             UpdateView(GameEngine.DiscardCards(_state, uids));
         }
 
+        // The hovered card previews its damage on the enemy's health bar.
+        public void OnHover(int uid)
+        {
+            if (_view.Hover == uid) return;
+            _view.Hover = uid;
+            _ui.RenderChrome(_state, _view);
+        }
+
         // Left click (without dragging) enlarges a card; clicking it again shrinks it back.
         public void OnZoom(int uid)
         {
@@ -335,6 +343,7 @@ namespace AdvDeck.Presentation
         {
             _view.Selection.RemoveAll(uid => CardIn(uid) == null);
             if (_view.Zoom >= 0 && CardIn(_view.Zoom) == null) _view.Zoom = -1;
+            if (_view.Hover >= 0 && CardIn(_view.Hover) == null) _view.Hover = -1;
         }
 
         void UpdateView(List<GameEvent> events = null)

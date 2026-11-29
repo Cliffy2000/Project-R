@@ -1,5 +1,5 @@
 {
-  "_about": "World map locations. tier 1 is open from the start; each higher tier unlocks once every location in the tiers below is cleared. Each location has two minion waves and a boss. pos is the node's spot in the 1600 x 900 map space; artPos (optional) is where its landmarks and region color sit, if not at the node. theme sets the battle field's look (keys in js/scene.js; an empty theme uses the default palette). Each enemy's drops give tokens (spent in this location's shops, reset when it ends) and/or gems (kept for the whole game).",
+  "_about": "World map locations. tier 1 is open from the start; each higher tier unlocks once every location in the tiers below is cleared. Each location has two or three minion waves and a boss (100 / 175 / boss 400, or 100 / 150 / 200 / boss 500). Minions drop 5 tokens (4 for the first of three), plus 1 per unused turn; bosses drop gems. pos is the node's spot in the 1600 x 900 map space; artPos (optional) is where its landmarks and region color sit, if not at the node. theme sets the battle field's look (keys in js/scene.js; an empty theme uses the default palette). Each enemy's drops give tokens (spent in this location's shops, reset when it ends) and/or gems (kept for the whole game).",
   "locations": [
     {
       "id": "meadow",
@@ -13,23 +13,23 @@
       "waves": [
         {
           "name": "Wolf",
-          "hp": 180,
+          "hp": 100,
           "boss": false,
           "drops": {
-            "tokens": 3
+            "tokens": 5
           }
         },
         {
           "name": "Wolf",
-          "hp": 180,
+          "hp": 175,
           "boss": false,
           "drops": {
-            "tokens": 3
+            "tokens": 5
           }
         },
         {
           "name": "Boar King",
-          "hp": 360,
+          "hp": 400,
           "boss": true,
           "drops": {
             "gems": 1
@@ -50,10 +50,18 @@
       "waves": [
         {
           "name": "Bandit",
-          "hp": 200,
+          "hp": 100,
           "boss": false,
           "drops": {
-            "tokens": 3
+            "tokens": 4
+          }
+        },
+        {
+          "name": "Bandit",
+          "hp": 150,
+          "boss": false,
+          "drops": {
+            "tokens": 5
           }
         },
         {
@@ -61,12 +69,12 @@
           "hp": 200,
           "boss": false,
           "drops": {
-            "tokens": 3
+            "tokens": 5
           }
         },
         {
           "name": "Bandit Chief",
-          "hp": 390,
+          "hp": 500,
           "boss": true,
           "drops": {
             "gems": 1
@@ -103,23 +111,23 @@
       "waves": [
         {
           "name": "Scorpion",
-          "hp": 220,
+          "hp": 100,
           "boss": false,
           "drops": {
-            "tokens": 3
+            "tokens": 5
           }
         },
         {
           "name": "Scorpion",
-          "hp": 220,
+          "hp": 175,
           "boss": false,
           "drops": {
-            "tokens": 3
+            "tokens": 5
           }
         },
         {
           "name": "Sand Wyrm",
-          "hp": 420,
+          "hp": 400,
           "boss": true,
           "drops": {
             "gems": 1
@@ -159,23 +167,31 @@
       "waves": [
         {
           "name": "Ice Wraith",
-          "hp": 280,
+          "hp": 100,
           "boss": false,
           "drops": {
-            "tokens": 3
+            "tokens": 4
           }
         },
         {
           "name": "Ice Wraith",
-          "hp": 280,
+          "hp": 150,
           "boss": false,
           "drops": {
-            "tokens": 3
+            "tokens": 5
+          }
+        },
+        {
+          "name": "Ice Wraith",
+          "hp": 200,
+          "boss": false,
+          "drops": {
+            "tokens": 5
           }
         },
         {
           "name": "Frost Giant",
-          "hp": 540,
+          "hp": 500,
           "boss": true,
           "drops": {
             "gems": 2
@@ -214,23 +230,23 @@
       "waves": [
         {
           "name": "Fire Imp",
-          "hp": 300,
+          "hp": 100,
           "boss": false,
           "drops": {
-            "tokens": 3
+            "tokens": 5
           }
         },
         {
           "name": "Fire Imp",
-          "hp": 300,
+          "hp": 175,
           "boss": false,
           "drops": {
-            "tokens": 3
+            "tokens": 5
           }
         },
         {
           "name": "Magma Golem",
-          "hp": 580,
+          "hp": 400,
           "boss": true,
           "drops": {
             "gems": 2
@@ -271,23 +287,31 @@
       "waves": [
         {
           "name": "Shade Knight",
-          "hp": 380,
+          "hp": 100,
           "boss": false,
           "drops": {
-            "tokens": 3
+            "tokens": 4
           }
         },
         {
           "name": "Shade Knight",
-          "hp": 380,
+          "hp": 150,
           "boss": false,
           "drops": {
-            "tokens": 3
+            "tokens": 5
+          }
+        },
+        {
+          "name": "Shade Knight",
+          "hp": 200,
+          "boss": false,
+          "drops": {
+            "tokens": 5
           }
         },
         {
           "name": "The Dusk Lord",
-          "hp": 760,
+          "hp": 500,
           "boss": true,
           "drops": {
             "gems": 3

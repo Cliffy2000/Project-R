@@ -70,6 +70,7 @@ namespace AdvDeck.Core
                 Tags = MiniJson.Strings(card, "tags"),
                 Type = MiniJson.S(card, "type", CardTypes.Attack),
                 Rarity = MiniJson.S(card, "rarity", "common"),
+                Art = MiniJson.S(card, "art"),
                 Keywords = KeywordsIn(filled),
                 Cost = cost,
                 Values = values,

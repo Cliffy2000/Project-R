@@ -1,30 +1,32 @@
 {
-  "_about": "Every card in the game. owner: elf | mage. tags: the card's direction (arrow, rune, lightning, wind); arrow and lightning also decide the combo color of its hits. type: attack (deals damage) or skill. rarity: common | uncommon | rare (shop odds in js/shop.js). text is a template filled from values ({d} -> values.d); the word Combo is shown bold as a keyword. upgrade overrides values (and optionally cost or text); its name gets a +. What a card does lives in js/cards/effects.js under the same id.",
+  "_about": "Every card in the game. owner: elf | mage. tags: the card's direction (arrow, rune, lightning, wind); arrow and lightning also decide the combo color of its hits. art (optional): the card picture, else a placeholder emblem for its direction. type: attack (deals damage) or skill. rarity: common | uncommon | rare (shop odds in js/shop.js). text is a template filled from values ({d} -> values.d); a line break splits it into a first line (what the card does) and a second line (the rest); the word Combo is shown bold as a keyword. upgrade overrides values (and optionally cost or text); its name gets a +. What a card does lives in js/cards/effects.js under the same id.",
   "cards": [
     { "_section": "Mage · Lightning" },
     {
       "id": "spark", "name": "Spark", "owner": "mage", "tags": ["lightning"], "type": "attack", "rarity": "common", "cost": 1,
-      "text": "Deal {d} twice. Draw a card.", "values": { "d": 5 },
+      "text": "Deal {d} twice.\nDraw a card.", "values": { "d": 5 },
       "upgrade": { "values": { "d": 7 } }
     },
     {
-      "id": "chain_lightning", "name": "Chain Lightning", "owner": "mage", "tags": ["lightning"], "type": "attack", "rarity": "common", "cost": 1,
-      "text": "Deal {d} three times. +{per} for each other copy you own (max +{max}).", "values": { "d": 6, "per": 2, "max": 6 },
+      "id": "chain_lightning", "art": "assets/cards/chain_lightning.svg",
+      "name": "Chain Lightning", "owner": "mage", "tags": ["lightning"], "type": "attack", "rarity": "common", "cost": 1,
+      "text": "Deal {d} three times.\n+{per} per other copy you own (max +{max}).", "values": { "d": 6, "per": 2, "max": 6 },
       "upgrade": { "values": { "d": 8 } }
     },
     {
-      "id": "thunderbolt", "name": "Thunderbolt", "owner": "mage", "tags": ["lightning"], "type": "attack", "rarity": "common", "cost": 1,
-      "text": "Deal {d}, +1 per {per} Combo.", "values": { "d": 12, "per": 2 },
+      "id": "thunderbolt", "art": "assets/cards/thunderbolt.svg",
+      "name": "Thunderbolt", "owner": "mage", "tags": ["lightning"], "type": "attack", "rarity": "common", "cost": 1,
+      "text": "Deal {d}.\n+1 per {per} Combo.", "values": { "d": 12, "per": 2 },
       "upgrade": { "values": { "d": 16 } }
     },
     {
       "id": "thunderclap", "name": "Thunderclap", "owner": "mage", "tags": ["lightning"], "type": "attack", "rarity": "common", "cost": 1,
-      "text": "Deal {d}. If Combo is arrow-colored, +{m} per Combo.", "values": { "d": 8, "m": 2 },
+      "text": "Deal {d}.\nOn arrow Combo: +{m} per Combo.", "values": { "d": 8, "m": 2 },
       "upgrade": { "values": { "d": 12 } }
     },
     {
       "id": "discharge", "name": "Discharge", "owner": "mage", "tags": ["lightning"], "type": "attack", "rarity": "uncommon", "cost": 1,
-      "text": "Deal {m} per Combo. Then Combo resets to 0.", "values": { "m": 3 },
+      "text": "Deal {m} per Combo.\nThen reset Combo to 0.", "values": { "m": 3 },
       "upgrade": { "values": { "m": 4 } }
     },
     {
@@ -34,34 +36,36 @@
     },
     {
       "id": "conductor", "name": "Conductor", "owner": "mage", "tags": ["lightning"], "type": "skill", "rarity": "rare", "cost": 1,
-      "text": "This turn, lightning hits add +{n} Combo.", "values": { "n": 2 },
+      "text": "Lightning hits add +{n} Combo.\nLasts this turn.", "values": { "n": 2 },
       "upgrade": { "values": { "n": 3 } }
     },
     {
       "id": "heavens_wrath", "name": "Heaven's Wrath", "owner": "mage", "tags": ["lightning"], "type": "attack", "rarity": "rare", "cost": 2,
-      "text": "Deal {d}, +{m} per Combo.", "values": { "d": 30, "m": 4 },
+      "text": "Deal {d}.\n+{m} per Combo.", "values": { "d": 30, "m": 4 },
       "upgrade": { "values": { "d": 40 } }
     },
 
     { "_section": "Elf · Arrow" },
     {
-      "id": "longshot", "name": "Longshot", "owner": "elf", "tags": ["arrow"], "type": "attack", "rarity": "common", "cost": 1,
+      "id": "longshot", "art": "assets/cards/longshot.svg",
+      "name": "Longshot", "owner": "elf", "tags": ["arrow"], "type": "attack", "rarity": "common", "cost": 1,
       "text": "Deal {d}.", "values": { "d": 20 },
       "upgrade": { "values": { "d": 26 } }
     },
     {
-      "id": "twin_shot", "name": "Twin Shot", "owner": "elf", "tags": ["arrow"], "type": "attack", "rarity": "common", "cost": 1,
+      "id": "twin_shot", "art": "assets/cards/twin_shot.svg",
+      "name": "Twin Shot", "owner": "elf", "tags": ["arrow"], "type": "attack", "rarity": "common", "cost": 1,
       "text": "Deal {d} twice.", "values": { "d": 9 },
       "upgrade": { "values": { "d": 12 } }
     },
     {
       "id": "steady_aim", "name": "Steady Aim", "owner": "elf", "tags": ["arrow"], "type": "attack", "rarity": "common", "cost": 1,
-      "text": "Deal {d}, +1 per Combo.", "values": { "d": 12 },
+      "text": "Deal {d}.\n+1 per Combo.", "values": { "d": 12 },
       "upgrade": { "values": { "d": 16 } }
     },
     {
       "id": "quick_shot", "name": "Quick Shot", "owner": "elf", "tags": ["arrow"], "type": "attack", "rarity": "common", "cost": 1,
-      "text": "Deal {d}. Draw a card.", "values": { "d": 12 },
+      "text": "Deal {d}.\nDraw a card.", "values": { "d": 12 },
       "upgrade": { "values": { "d": 16 } }
     },
     {
@@ -81,46 +85,46 @@
     },
     {
       "id": "arrowstorm", "name": "Arrowstorm", "owner": "elf", "tags": ["arrow"], "type": "attack", "rarity": "rare", "cost": 2,
-      "text": "Deal {d} three times. Repeat once per {per} Combo.", "values": { "d": 7, "per": 6 },
+      "text": "Deal {d} three times.\nRepeat once per {per} Combo.", "values": { "d": 7, "per": 6 },
       "upgrade": { "values": { "d": 9 } }
     },
 
     { "_section": "Elf · Rune" },
     {
       "id": "gather_rune", "name": "Gather Rune", "owner": "elf", "tags": ["rune"], "type": "skill", "rarity": "common", "cost": 0,
-      "text": "Gain {n} Combo. Draw a Chain Lightning.", "values": { "n": 3 },
+      "text": "Gain {n} Combo.\nDraw a Chain Lightning.", "values": { "n": 3 },
       "upgrade": { "values": { "n": 5 } }
     },
     {
       "id": "insight_rune", "name": "Insight Rune", "owner": "elf", "tags": ["rune"], "type": "skill", "rarity": "common", "cost": 1,
-      "text": "Gain {n} Combo. Draw a card.", "values": { "n": 3 },
+      "text": "Gain {n} Combo.\nDraw a card.", "values": { "n": 3 },
       "upgrade": { "values": { "n": 5 } }
     },
     {
       "id": "rune_of_many", "name": "Rune of Many", "owner": "elf", "tags": ["rune"], "type": "skill", "rarity": "uncommon", "cost": 1,
-      "text": "Gain {n} Combo. Next Attack: +1 hit per {per} Combo.", "values": { "n": 3, "per": 5 },
+      "text": "Gain {n} Combo.\nNext Attack: +1 hit per {per} Combo.", "values": { "n": 3, "per": 5 },
       "upgrade": { "values": { "per": 4 } }
     },
     {
       "id": "tally_rune", "name": "Tally Rune", "owner": "elf", "tags": ["rune"], "type": "skill", "rarity": "uncommon", "cost": 1,
-      "text": "Gain {n} Combo for each hit this turn.", "values": { "n": 2 },
+      "text": "Gain {n} Combo per hit.\nCounts this turn's hits.", "values": { "n": 2 },
       "upgrade": { "values": { "n": 3 } }
     },
     {
       "id": "rune_of_echo", "name": "Rune of Echo", "owner": "elf", "tags": ["rune"], "type": "skill", "rarity": "rare", "cost": 0,
-      "text": "Gain 1 Combo. Replay your next Attack once per {per} Combo (max 2).", "values": { "per": 20 },
+      "text": "Replay your next Attack.\nOnce per {per} Combo (max 2). Gain 1 Combo.", "values": { "per": 20 },
       "upgrade": { "values": { "per": 15 } }
     },
 
     { "_section": "Mage · Wind (for Arrow + Wind, not in a deck yet)" },
     {
       "id": "tailwind", "name": "Tailwind", "owner": "mage", "tags": ["wind"], "type": "skill", "rarity": "common", "cost": 1,
-      "text": "This turn, arrow hits deal +{n}.", "values": { "n": 5 },
+      "text": "Arrow hits deal +{n}.\nLasts this turn.", "values": { "n": 5 },
       "upgrade": { "values": { "n": 8 } }
     },
     {
       "id": "updraft", "name": "Updraft", "owner": "mage", "tags": ["wind"], "type": "skill", "rarity": "uncommon", "cost": 1,
-      "text": "Your next Attack gets +1 hit.", "values": {},
+      "text": "Next Attack: +1 hit.", "values": {},
       "upgrade": { "cost": 0 }
     }
   ]
