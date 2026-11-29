@@ -180,7 +180,8 @@ namespace AdvDeck.Presentation
     }
 
     // CSS font: system-ui. Loaded from the OS at runtime in the four weights the prototype uses:
-    // 400, 600 (w-600), 650/700 (w-700), 800 (w-800). Falls back to the panel's default font.
+    // 400, 600 (w-600), 650/700 (w-700), 800 (w-800). Where no system font can be loaded (the
+    // browser build), everything uses the bundled PuHuiTi, bold for the heavier classes.
     [NoAutoStaticsCleanup] // OS font assets are reusable across play sessions
     public static class UiFonts
     {
@@ -192,10 +193,15 @@ namespace AdvDeck.Presentation
         // fallback for every label, and each system font's own fallback too.
         public static FontAsset Cjk => _cjk != null ? _cjk : (_cjk = Resources.Load<FontAsset>("Fonts/PuHuiTi"));
 
+        // Set true to preview the browser build's fonts in the Editor.
+        public static bool ForceBundled;
+
         static FontAsset Get(params string[] styles)
         {
+            if (ForceBundled) return null;
             string key = string.Join("|", styles);
-            if (Cache.TryGetValue(key, out var cached) && cached != null && cached.material != null) return cached;
+            // A miss is cached too (null), so the browser build doesn't search the OS per label.
+            if (Cache.TryGetValue(key, out var cached) && (cached == null || cached.material != null)) return cached;
             FontAsset found = null;
             foreach (var family in Families)
             {
@@ -228,30 +234,39 @@ namespace AdvDeck.Presentation
             if (font != null) ve.style.unityFontDefinition = FontDefinition.FromSDFFont(font);
         }
 
+        // A weight class: the system face if there is one, else PuHuiTi drawn bold (and italic).
+        static void Set(VisualElement ve, FontAsset font, FontStyle fallbackStyle)
+        {
+            if (font != null) { Set(ve, font); return; }
+            if (Cjk == null) return;
+            Set(ve, Cjk);
+            ve.style.unityFontStyleAndWeight = fallbackStyle;
+        }
+
         // Regular on the root (inherited), weight classes on the elements that carry them.
         public static void ApplyRoot(VisualElement root)
         {
-            Set(root, Get("Regular"));
+            Set(root, Get("Regular") ?? Cjk);
             Apply(root);
         }
 
         // The font asset behind a weight class ("w-600", "w-700", "w-800", ...), for measuring text.
-        public static FontAsset Font(string weight) => weight switch
+        public static FontAsset Font(string weight) => (weight switch
         {
             "w-600" => Get("Semibold", "Bold"),
             "w-700" => Get("Bold"),
             "w-800" => Get("Black", "Bold"),
             _ => Get("Regular"),
-        };
+        }) ?? Cjk;
 
         public static void Apply(VisualElement tree)
         {
-            tree.Query(className: "w-600").ForEach(e => Set(e, Get("Semibold", "Bold")));
-            tree.Query(className: "w-700").ForEach(e => Set(e, Get("Bold")));
-            tree.Query(className: "w-800").ForEach(e => Set(e, Get("Black", "Bold")));
+            tree.Query(className: "w-600").ForEach(e => Set(e, Get("Semibold", "Bold"), FontStyle.Bold));
+            tree.Query(className: "w-700").ForEach(e => Set(e, Get("Bold"), FontStyle.Bold));
+            tree.Query(className: "w-800").ForEach(e => Set(e, Get("Black", "Bold"), FontStyle.Bold));
             // Italic heavies for the Combo counter (font-style: italic).
-            tree.Query(className: "w-900i").ForEach(e => Set(e, Get("Black Italic", "Bold Italic", "Black", "Bold")));
-            tree.Query(className: "w-800i").ForEach(e => Set(e, Get("Bold Italic", "Bold")));
+            tree.Query(className: "w-900i").ForEach(e => Set(e, Get("Black Italic", "Bold Italic", "Black", "Bold"), FontStyle.BoldAndItalic));
+            tree.Query(className: "w-800i").ForEach(e => Set(e, Get("Bold Italic", "Bold"), FontStyle.BoldAndItalic));
         }
     }
 }

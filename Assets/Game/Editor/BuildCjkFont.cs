@@ -35,10 +35,12 @@ public static class BuildCjkFont
 
     public static string Characters()
     {
+        // Latin too: the browser build can't load system fonts, so English shows in this font.
         var set = new SortedSet<char>();
+        for (char c = (char)0x20; c <= (char)0x7E; c++) set.Add(c);
         foreach (var file in Directory.GetFiles(DataDir, "*.json", SearchOption.AllDirectories))
             foreach (char c in File.ReadAllText(file, Encoding.UTF8))
-                if (IsCjk(c)) set.Add(c);
+                if (IsCjk(c) || c > 0x7E) set.Add(c);
         return new string(set.ToArray());
     }
 
