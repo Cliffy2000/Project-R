@@ -120,6 +120,7 @@ namespace AdvDeck.Core
         public int HandSize = GameConfig.Rules.HandSize;
         public int ActionPoints = GameConfig.Rules.ActionPoints;
         public int RoundsPerWave = GameConfig.Rules.RoundsPerWave;
+        public int BossRoundsPerWave = GameConfig.Rules.BossRoundsPerWave;
         public int DiscardsPerWave = GameConfig.Rules.DiscardsPerWave;
         public int TokensPerUnusedRound = GameConfig.Rules.TokensPerUnusedRound;
         public int MaxReplays = GameConfig.Rules.MaxReplays;

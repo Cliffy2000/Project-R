@@ -264,7 +264,7 @@ namespace AdvDeck.Presentation
         {
             if (_view.Busy || _state.Phase != Phase.Combat) return;
             // Unplayed cards go to the discard pile (unless this was the last turn).
-            if (_state.Round < _state.Rules.RoundsPerWave)
+            if (_state.Round < _state.RoundsInWave)
             {
                 var ghosts = new List<Ghost>();
                 foreach (var c in _state.Hand)

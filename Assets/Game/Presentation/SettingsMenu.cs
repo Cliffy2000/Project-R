@@ -128,7 +128,7 @@ namespace AdvDeck.Presentation
             for (int i = 0; i < Lang.Ids.Length; i++)
             {
                 string id = Lang.Ids[i];
-                var opt = new Button { text = Lang.Labels[i] };
+                var opt = new Button { text = Lang.Label(id) };
                 opt.AddToClassList("lang__option");
                 opt.AddToClassList("w-600");
                 opt.EnableInClassList("is-active", id == Lang.Current);

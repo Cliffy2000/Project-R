@@ -335,7 +335,7 @@ namespace AdvDeck.Presentation
 
         void RenderHud(GameState state, ViewState view)
         {
-            _round.text = $"{state.Round} / {state.Rules.RoundsPerWave}";
+            _round.text = $"{state.Round} / {state.RoundsInWave}";
             int pips = Mathf.Max(state.Rules.ActionPoints, state.Ap);
             while (_apPips.childCount < pips)
             {

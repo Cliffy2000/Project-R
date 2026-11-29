@@ -18,9 +18,10 @@ namespace AdvDeck.Core
         {
             public const int HandSize = 6;          // cards drawn each turn, and the most a hand can hold
             public const int ActionPoints = 4;
-            public const int RoundsPerWave = 3;     // turns per wave
+            public const int RoundsPerWave = 3;     // turns per minion wave
+            public const int BossRoundsPerWave = 10; // turns against a boss
             public const int DiscardsPerWave = 3;   // each discard throws one card and draws a replacement
-            public const int TokensPerUnusedRound = 1;
+            public const int TokensPerUnusedRound = 2; // bonus tokens per turn left when a minion falls
             public const int MaxReplays = 2;        // most times one card can be replayed
         }
 

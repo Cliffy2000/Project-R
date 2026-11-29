@@ -2,7 +2,7 @@
 // Actions return a list of events the presentation layer can animate.
 // The card, deck and Combo rules are documented in CardModel.cs.
 //
-// TURNS: each wave gives Rules.RoundsPerWave turns. Each turn: draw Rules.HandSize cards,
+// TURNS: each wave gives Rules.RoundsPerWave turns (Rules.BossRoundsPerWave against a boss; RoundsInWave). Each turn: draw Rules.HandSize cards,
 // get Rules.ActionPoints. Unplayed cards are discarded at the end of the turn. The hand
 // never holds more than Rules.HandSize. Rules.DiscardsPerWave discards per wave: each
 // throws one card and draws a replacement (no AP).
@@ -101,6 +101,9 @@ namespace AdvDeck.Core
         public Random Rng;
 
         public Wave CurrentEnemy => WaveIndex < Waves.Count ? Waves[WaveIndex] : null;
+
+        // Turns this wave allows: more against a boss.
+        public int RoundsInWave => CurrentEnemy != null && CurrentEnemy.Boss ? Rules.BossRoundsPerWave : Rules.RoundsPerWave;
 
         // Deep copy for search-based simulations (shares the random generator).
         public GameState Clone()
@@ -413,7 +416,7 @@ namespace AdvDeck.Core
             // Drops are set per enemy in locations.json: tokens (spent in this location's
             // shops) and/or gems (kept for the whole game). Unused turns pay bonus tokens.
             var enemy = state.CurrentEnemy;
-            int unusedRounds = state.Rules.RoundsPerWave - state.Round;
+            int unusedRounds = state.RoundsInWave - state.Round;
             var reward = new Reward
             {
                 Tokens = enemy.DropTokens,
@@ -444,7 +447,7 @@ namespace AdvDeck.Core
         public static List<GameEvent> EndRound(GameState state)
         {
             if (state.Phase != Phase.Combat) return new List<GameEvent>();
-            if (state.Round >= state.Rules.RoundsPerWave)
+            if (state.Round >= state.RoundsInWave)
             {
                 state.Phase = Phase.Lost;
                 return new List<GameEvent> { new GameEvent { Type = GameEventType.Lost } };

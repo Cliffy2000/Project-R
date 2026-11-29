@@ -13,7 +13,9 @@ namespace AdvDeck.Core
     public static class Lang
     {
         public static readonly string[] Ids = { "en", "zh" };
-        public static readonly string[] Labels = { "English", "中文" }; // each names itself in its own language
+        // Each option names itself in its own language (lang.* in strings.json, so the Chinese
+        // font always has the glyph).
+        public static string Label(string id) => MiniJson.S(MiniJson.O(MiniJson.Get(GameData.Strings, "en")), "lang." + id) ?? id;
 
         public static string Current { get; private set; } = "en";
         public static bool Zh => Current == "zh";
