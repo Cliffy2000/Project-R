@@ -12,7 +12,7 @@
     {
       "id": "chain_lightning", "art": "assets/cards/chain_lightning.svg",
       "name": "Chain Lightning", "owner": "mage", "tags": ["lightning"], "type": "attack", "rarity": "common", "cost": 1,
-      "text": "Deal {d} three times.\n+{per} per other copy you own (max +{max}).", "values": { "d": 6, "per": 2, "max": 6 },
+      "text": "Deal {d} three times.\n+{per} per other copy you own (max +{max}).", "values": { "d": 6, "per": 3, "max": 9 },
       "zh": { "name": "连锁闪电", "text": "造成{d}点伤害，三次。\n你每拥有一张其他复制+{per}（最多+{max}）。" },
       "upgrade": { "values": { "d": 8 } }
     },
@@ -26,16 +26,16 @@
     {
       "id": "thunderclap", "art": "assets/cards/thunderclap.svg", "sfx": { "hit": "thunder" }, "strike": "sky",
       "name": "Thunderclap", "owner": "mage", "tags": ["lightning"], "type": "attack", "rarity": "common", "cost": 1,
-      "text": "Deal {d}.\nOn arrow Combo: +{m} per Combo.", "values": { "d": 8, "m": 2 },
+      "text": "Deal {d}.\nOn arrow Combo: +{m} per Combo.", "values": { "d": 8, "m": 3 },
       "zh": { "name": "雷鸣", "text": "造成{d}点伤害。\n箭矢连击时：每点连击+{m}。" },
       "upgrade": { "values": { "d": 12 } }
     },
     {
       "id": "discharge", "art": "assets/cards/discharge.svg",
       "name": "Discharge", "owner": "mage", "tags": ["lightning"], "type": "attack", "rarity": "uncommon", "cost": 1,
-      "text": "Deal {m} per Combo.\nThen reset Combo to 0.", "values": { "m": 3 },
+      "text": "Deal {m} per Combo.\nThen reset Combo to 0.", "values": { "m": 4 },
       "zh": { "name": "放电", "text": "每点连击造成{m}点伤害。\n然后连击归零。" },
-      "upgrade": { "values": { "m": 4 } }
+      "upgrade": { "values": { "m": 5 } }
     },
     {
       "id": "storm_call", "art": "assets/cards/storm_call.svg",
@@ -47,111 +47,111 @@
     {
       "id": "conductor", "art": "assets/cards/conductor.svg",
       "name": "Conductor", "owner": "mage", "tags": ["lightning"], "type": "skill", "rarity": "rare", "cost": 1,
-      "text": "Lightning hits add +{n} Combo.\nLasts this turn.", "values": { "n": 2 },
+      "text": "Lightning hits add +{n} Combo.\nLasts this turn.", "values": { "n": 3 },
       "zh": { "name": "导体", "text": "闪电命中额外+{n}连击。\n持续本回合。" },
-      "upgrade": { "values": { "n": 3 } }
+      "upgrade": { "values": { "n": 4 } }
     },
     {
       "id": "heavens_wrath", "art": "assets/cards/heavens_wrath.svg",
       "name": "Heaven's Wrath", "owner": "mage", "tags": ["lightning"], "type": "attack", "rarity": "rare", "cost": 2,
-      "text": "Deal {d}.\n+{m} per Combo.", "values": { "d": 30, "m": 4 },
+      "text": "Deal {d}.\n+{m} per Combo.", "values": { "d": 40, "m": 6 },
       "zh": { "name": "天罚", "text": "造成{d}点伤害。\n每点连击+{m}。" },
-      "upgrade": { "values": { "d": 40 } }
+      "upgrade": { "values": { "d": 55 } }
     },
 
     { "_section": "Elf · Arrow" },
     {
       "id": "longshot", "art": "assets/cards/longshot.svg",
       "name": "Longshot", "owner": "elf", "tags": ["arrow"], "type": "attack", "rarity": "common", "cost": 1,
-      "text": "Deal {d}.", "values": { "d": 20 },
+      "text": "Deal {d}.", "values": { "d": 32 },
       "zh": { "name": "远射", "text": "造成{d}点伤害。" },
-      "upgrade": { "values": { "d": 26 } }
+      "upgrade": { "values": { "d": 42 } }
     },
     {
       "id": "twin_shot", "art": "assets/cards/twin_shot.svg", "sfx": { "hit": "arrow_volley" },
       "name": "Twin Shot", "owner": "elf", "tags": ["arrow"], "type": "attack", "rarity": "common", "cost": 1,
-      "text": "Deal {d} twice.", "values": { "d": 9 },
+      "text": "Deal {d} twice.", "values": { "d": 15 },
       "zh": { "name": "双射", "text": "造成{d}点伤害，两次。" },
-      "upgrade": { "values": { "d": 12 } }
+      "upgrade": { "values": { "d": 20 } }
     },
     {
       "id": "steady_aim", "art": "assets/cards/steady_aim.svg",
       "name": "Steady Aim", "owner": "elf", "tags": ["arrow"], "type": "attack", "rarity": "common", "cost": 1,
-      "text": "Deal {d}.\n+1 per Combo.", "values": { "d": 12 },
+      "text": "Deal {d}.\n+1 per Combo.", "values": { "d": 19 },
       "zh": { "name": "稳瞄", "text": "造成{d}点伤害。\n每点连击+1。" },
-      "upgrade": { "values": { "d": 16 } }
+      "upgrade": { "values": { "d": 25 } }
     },
     {
       "id": "quick_shot", "art": "assets/cards/quick_shot.svg",
       "name": "Quick Shot", "owner": "elf", "tags": ["arrow"], "type": "attack", "rarity": "common", "cost": 1,
-      "text": "Deal {d}.\nDraw a card.", "values": { "d": 12 },
+      "text": "Deal {d}.\nDraw a card.", "values": { "d": 19 },
       "zh": { "name": "快射", "text": "造成{d}点伤害。\n抽一张牌。" },
-      "upgrade": { "values": { "d": 16 } }
+      "upgrade": { "values": { "d": 25 } }
     },
     {
       "id": "piercing_arrow", "art": "assets/cards/piercing_arrow.svg", "sfx": { "hit": "arrow_pierce" },
       "name": "Piercing Arrow", "owner": "elf", "tags": ["arrow"], "type": "attack", "rarity": "uncommon", "cost": 1,
-      "text": "Deal {d} twice.", "values": { "d": 10 },
+      "text": "Deal {d} twice.", "values": { "d": 16 },
       "zh": { "name": "穿刺箭", "text": "造成{d}点伤害，两次。" },
-      "upgrade": { "values": { "d": 13 } }
+      "upgrade": { "values": { "d": 21 } }
     },
     {
       "id": "volley", "art": "assets/cards/volley.svg", "sfx": { "hit": "arrow_volley" },
       "name": "Volley", "owner": "elf", "tags": ["arrow"], "type": "attack", "rarity": "uncommon", "cost": 2,
-      "text": "Deal {d} five times.", "values": { "d": 8 },
+      "text": "Deal {d} five times.", "values": { "d": 12 },
       "zh": { "name": "齐射", "text": "造成{d}点伤害，五次。" },
-      "upgrade": { "values": { "d": 10 } }
+      "upgrade": { "values": { "d": 16 } }
     },
     {
       "id": "heavy_shot", "art": "assets/cards/heavy_shot.svg",
       "name": "Heavy Shot", "owner": "elf", "tags": ["arrow"], "type": "attack", "rarity": "uncommon", "cost": 2,
-      "text": "Deal {d}.", "values": { "d": 50 },
+      "text": "Deal {d}.", "values": { "d": 80 },
       "zh": { "name": "重射", "text": "造成{d}点伤害。" },
-      "upgrade": { "values": { "d": 65 } }
+      "upgrade": { "values": { "d": 105 } }
     },
     {
       "id": "arrowstorm", "art": "assets/cards/arrowstorm.svg", "sfx": { "hit": "arrow_volley" },
       "name": "Arrowstorm", "owner": "elf", "tags": ["arrow"], "type": "attack", "rarity": "rare", "cost": 2,
-      "text": "Deal {d} three times.\nRepeat once per {per} Combo.", "values": { "d": 7, "per": 6 },
+      "text": "Deal {d} three times.\nRepeat once per {per} Combo.", "values": { "d": 12, "per": 5 },
       "zh": { "name": "箭雨", "text": "造成{d}点伤害，三次。\n每{per}点连击再重复一轮。" },
-      "upgrade": { "values": { "d": 9 } }
+      "upgrade": { "values": { "d": 16 } }
     },
 
     { "_section": "Elf · Rune" },
     {
       "id": "gather_rune", "art": "assets/cards/gather_rune.svg",
       "name": "Gather Rune", "owner": "elf", "tags": ["rune"], "type": "skill", "rarity": "common", "cost": 0,
-      "text": "Gain {n} Combo.\nDraw a Chain Lightning.", "values": { "n": 3 },
+      "text": "Gain {n} Combo.\nDraw a Chain Lightning.", "values": { "n": 5 },
       "zh": { "name": "聚能符文", "text": "获得{n}点连击。\n抽一张连锁闪电。" },
-      "upgrade": { "values": { "n": 5 } }
+      "upgrade": { "values": { "n": 7 } }
     },
     {
       "id": "insight_rune", "art": "assets/cards/insight_rune.svg",
       "name": "Insight Rune", "owner": "elf", "tags": ["rune"], "type": "skill", "rarity": "common", "cost": 1,
-      "text": "Gain {n} Combo.\nDraw a card.", "values": { "n": 3 },
+      "text": "Gain {n} Combo.\nDraw a card.", "values": { "n": 5 },
       "zh": { "name": "洞察符文", "text": "获得{n}点连击。\n抽一张牌。" },
-      "upgrade": { "values": { "n": 5 } }
+      "upgrade": { "values": { "n": 7 } }
     },
     {
       "id": "rune_of_many", "art": "assets/cards/rune_of_many.svg",
       "name": "Rune of Many", "owner": "elf", "tags": ["rune"], "type": "skill", "rarity": "uncommon", "cost": 1,
-      "text": "Gain {n} Combo.\nNext Attack: +1 hit per {per} Combo.", "values": { "n": 3, "per": 5 },
+      "text": "Gain {n} Combo.\nNext Attack: +1 hit per {per} Combo.", "values": { "n": 5, "per": 5 },
       "zh": { "name": "繁增符文", "text": "获得{n}点连击。\n下一次攻击：每{per}点连击+1次命中。" },
       "upgrade": { "values": { "per": 4 } }
     },
     {
       "id": "tally_rune", "art": "assets/cards/tally_rune.svg",
       "name": "Tally Rune", "owner": "elf", "tags": ["rune"], "type": "skill", "rarity": "uncommon", "cost": 1,
-      "text": "Gain {n} Combo per hit.\nCounts this turn's hits.", "values": { "n": 2 },
+      "text": "Gain {n} Combo per hit.\nCounts this turn's hits.", "values": { "n": 3 },
       "zh": { "name": "计数符文", "text": "本回合每次命中获得{n}点连击。\n按已有命中次数计算。" },
-      "upgrade": { "values": { "n": 3 } }
+      "upgrade": { "values": { "n": 4 } }
     },
     {
       "id": "rune_of_echo", "art": "assets/cards/rune_of_echo.svg",
       "name": "Rune of Echo", "owner": "elf", "tags": ["rune"], "type": "skill", "rarity": "rare", "cost": 0,
-      "text": "Replay your next Attack.\nOnce per {per} Combo (max 2). Gain 1 Combo.", "values": { "per": 20 },
-      "zh": { "name": "回响符文", "text": "重放你的下一次攻击。\n每{per}点连击一次（最多2次）。获得1点连击。" },
-      "upgrade": { "values": { "per": 15 } }
+      "text": "Replay your next Attack.\nOnce per {per} Combo (max 2). Gain {n} Combo.", "values": { "per": 15, "n": 3 },
+      "zh": { "name": "回响符文", "text": "重放你的下一次攻击。\n每{per}点连击一次（最多2次）。获得{n}点连击。" },
+      "upgrade": { "values": { "per": 10 } }
     },
 
     { "_section": "Mage · Wind (for Arrow + Wind, not in a deck yet)" },

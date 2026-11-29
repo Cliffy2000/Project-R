@@ -57,7 +57,7 @@ namespace AdvDeck.Core
             ["insight_rune"] = P((c, v) => { c.GainCombo(v["n"]); c.Draw(1); }),
             ["rune_of_many"] = P((c, v) => { c.GainCombo(v["n"]); c.BuffNextAttack(hitsPer: v["per"]); }),
             ["tally_rune"] = P((c, v) => c.GainCombo(v["n"] * c.HitsThisRound)),
-            ["rune_of_echo"] = P((c, v) => { c.GainCombo(1); c.BuffNextAttack(replayPer: v["per"]); }),
+            ["rune_of_echo"] = P((c, v) => { c.GainCombo(v["n"]); c.BuffNextAttack(replayPer: v["per"]); }),
 
             // Mage · Wind
             ["tailwind"] = P((c, v) => c.Turn.ArrowBonus += v["n"]),
