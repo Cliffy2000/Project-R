@@ -3,15 +3,21 @@
 // language. Switching changes every LocalizedText on screen at once, and the choice is
 // remembered between sessions. A key missing in a language shows the first language's
 // text (English), and a key missing everywhere shows the key itself.
-// Adding a language (e.g. Japanese): a Data/Text/ja folder with the same files, an entry
-// here, and an option in the settings panel.
+// Each language also picks the fonts behind the UI fonts (Segoe UI): Segoe UI always draws
+// digits, Latin letters and punctuation, and only the characters it lacks come from the
+// language's own font (PuHuiTi for Chinese, Zen Kaku Gothic New for Japanese), so numbers
+// look the same in every language.
+// Adding a language: a Data/Text/<code> folder with the same files, an entry here, and an
+// option in the settings panel.
 
 using System;
 using System.Collections.Generic;
 using System.Text;
+using TMPro;
 using UnityEngine;
 
 [DefaultExecutionOrder(-1000)] // loaded before any text asks for it
+[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] // Awake sets everything again each session
 public sealed class Language : MonoBehaviour
 {
     [Serializable]
@@ -19,6 +25,15 @@ public sealed class Language : MonoBehaviour
     {
         public string code;       // "en", "zh", "ja"
         public TextAsset[] files; // this language's text files
+        [Tooltip("For each UI font, the fonts that draw the characters it lacks in this language (Chinese or Japanese), in order. The UI font itself always draws digits, Latin letters and punctuation.")]
+        public FontFallback[] fonts;
+    }
+
+    [Serializable]
+    public sealed class FontFallback
+    {
+        public TMP_FontAsset font;
+        public TMP_FontAsset[] fallbacks;
     }
 
     [Tooltip("The first one is the default and the fallback for missing text.")]
@@ -43,6 +58,8 @@ public sealed class Language : MonoBehaviour
 
     void OnDestroy()
     {
+        // Font assets keep the first language's fallbacks when not playing.
+        UseFonts(languages[0]);
         if (_instance == this) _instance = null;
     }
 
@@ -55,6 +72,8 @@ public sealed class Language : MonoBehaviour
         PlayerPrefs.SetString(SavedKey, code);
         PlayerPrefs.Save();
         Changed?.Invoke();
+        // Texts whose words didn't change (like the 日 and 中 labels) still redraw in the new fonts.
+        foreach (var t in FindObjectsByType<TMP_Text>(FindObjectsInactive.Include)) t.SetAllDirty();
     }
 
     public static string Get(string key)
@@ -70,6 +89,20 @@ public sealed class Language : MonoBehaviour
     {
         Current = entry.code;
         _current = entry == languages[0] ? _fallback : Table(entry);
+        UseFonts(entry);
+    }
+
+    static void UseFonts(Entry entry)
+    {
+        if (entry.fonts == null) return;
+        foreach (var f in entry.fonts)
+        {
+            if (f.font == null) continue;
+            f.font.fallbackFontAssetTable = new List<TMP_FontAsset>(f.fallbacks ?? Array.Empty<TMP_FontAsset>());
+            // A font remembers which fallback drew each character; forget that, so the
+            // shared characters (森, 中, ...) come from this language's font.
+            f.font.ReadFontAssetDefinition();
+        }
     }
 
     static Dictionary<string, string> Table(Entry entry)
