@@ -19,6 +19,8 @@ public sealed class UIShape : MaskableGraphic
     [Tooltip("Border width in pixels, inside the edge. 0 for none.")]
     [SerializeField, Min(0)] float borderWidth = 0f;
     [SerializeField] Color borderColor = new Color(1f, 1f, 1f, 0f);
+    [Tooltip("Edge blur in pixels, for shadows and glows (CSS box-shadow blur). 0 for a sharp edge; a soft shape has no border.")]
+    [SerializeField, Min(0)] float softness = 0f;
 
     // The shader reads the shape from these vertex channels.
     const AdditionalCanvasShaderChannels Channels =
@@ -29,6 +31,7 @@ public sealed class UIShape : MaskableGraphic
     public Color FillColor { get => fillColor; set { fillColor = value; SetVerticesDirty(); } }
     public float BorderWidth { get => borderWidth; set { borderWidth = value; SetVerticesDirty(); } }
     public Color BorderColor { get => borderColor; set { borderColor = value; SetVerticesDirty(); } }
+    public float Softness { get => softness; set { softness = value; SetVerticesDirty(); } }
 
     protected override void OnEnable()
     {
@@ -70,10 +73,10 @@ public sealed class UIShape : MaskableGraphic
         Rect r = GetPixelAdjustedRect();
         Vector2 half = r.size * 0.5f;
         Vector2 center = r.center;
-        const float pad = 1f; // room for the anti-aliased edge
+        float pad = 1f + softness; // room for the anti-aliased (or blurred) edge
         var fill = Linear(fillColor);
         var border = Linear(borderColor);
-        var info = new Vector4(radius, borderWidth, (float)shape, 0f);
+        var info = new Vector4(radius, borderWidth, (float)shape, softness);
         Color32 tint = color;
 
         void Corner(float sx, float sy)

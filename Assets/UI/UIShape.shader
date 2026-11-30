@@ -3,6 +3,7 @@
 // the default UI shader.
 //   uv0.xy  pixel offset from the shape's center      uv0.zw  half size
 //   uv1.x   corner radius   uv1.y  border width        uv1.z   shape (0 Box, 1 Circle, 2 Diamond)
+//   uv1.w   softness (edge blur width; 0 = sharp)
 //   uv2     fill color (linear rgb, alpha)            uv3     border color
 //   color   overall tint (Graphic color x CanvasRenderer color)
 Shader "UI/UIShape"
@@ -113,10 +114,14 @@ Shader "UI/UIShape"
                 }
 
                 float aa = max(fwidth(d), 1e-4);
+                float soft = i.info.w;
                 float outer = saturate(0.5 - d / aa);          // inside the shape
                 float inner = saturate(0.5 - (d + bw) / aa);   // inside the border's inner edge
                 float ring = bw > 0 ? outer - inner : 0;
                 float core = bw > 0 ? inner : outer;
+                // A soft shape (shadow, glow): like CSS box-shadow blur B (a Gaussian of sigma B/2),
+                // the edge fades from B inside to B outside, half strength on the edge itself.
+                if (soft > aa) { core = 1 - smoothstep(-soft, soft, d); ring = 0; }
 
                 // Premultiplied: border over fill in the ring, fill alone inside.
                 float3 F = i.fill.rgb * i.fill.a;

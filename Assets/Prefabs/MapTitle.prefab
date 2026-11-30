@@ -71,10 +71,11 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   shape: 0
-  radius: 27
+  radius: 20.246046
   fillColor: {r: 0.0627451, g: 0.07058824, b: 0.08627451, a: 0.72}
-  borderWidth: 1.5
+  borderWidth: 1.1247803
   borderColor: {r: 1, g: 1, b: 1, a: 0.08}
+  softness: 0
 --- !u!114 &1289317090056912463
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -88,12 +89,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.VerticalLayoutGroup
   m_Padding:
-    m_Left: 33
-    m_Right: 33
-    m_Top: 18
-    m_Bottom: 18
+    m_Left: 26
+    m_Right: 26
+    m_Top: 15
+    m_Bottom: 15
   m_ChildAlignment: 1
-  m_Spacing: 6
+  m_Spacing: 4.499121
   m_ChildForceExpandWidth: 0
   m_ChildForceExpandHeight: 0
   m_ChildControlWidth: 1
@@ -208,8 +209,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 18
-  m_fontSizeBase: 18
+  m_fontSize: 13.497364
+  m_fontSizeBase: 13.497364
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -347,8 +348,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 19.5
-  m_fontSizeBase: 19.5
+  m_fontSize: 14.622144
+  m_fontSizeBase: 14.622144
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
