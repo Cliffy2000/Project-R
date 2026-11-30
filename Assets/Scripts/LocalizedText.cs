@@ -2,6 +2,7 @@
 // Data/Text (e.g. "settings.fast"). It updates when the language changes. {name}
 // placeholders in the text are filled from Values; a value starting with @ is itself a
 // key (e.g. "@decks.arrow-lightning.pairing"). Game code changes values with SetValue.
+// The text's size is its own size plus the language's text size offset (see Language).
 // In Edit mode the text object keeps whatever it was typed with, as a preview.
 
 using System;
@@ -22,6 +23,7 @@ public sealed class LocalizedText : MonoBehaviour
     [SerializeField] Value[] values = Array.Empty<Value>();
 
     TMP_Text _text;
+    float _baseSize = -1f; // the size set on the text object, before the language's offset
 
     public string Key { get => key; set { key = value; Apply(); } }
 
@@ -46,6 +48,8 @@ public sealed class LocalizedText : MonoBehaviour
     {
         if (!Language.Ready) return;
         if (_text == null) _text = GetComponent<TMP_Text>();
+        if (_baseSize < 0f) _baseSize = _text.fontSize;
+        _text.fontSize = _baseSize + Language.TextSizeOffset;
         string s = Language.Get(key);
         foreach (var v in values)
         {

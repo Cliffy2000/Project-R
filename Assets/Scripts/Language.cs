@@ -27,6 +27,8 @@ public sealed class Language : MonoBehaviour
         public TextAsset[] files; // this language's text files
         [Tooltip("For each UI font, the fonts that draw the characters it lacks in this language (Chinese or Japanese), in order. The UI font itself always draws digits, Latin letters and punctuation.")]
         public FontFallback[] fonts;
+        [Tooltip("Points added to every localized text's size in this language (Chinese and Japanese characters read smaller than Latin at the same size).")]
+        public float textSizeOffset;
     }
 
     [Serializable]
@@ -45,6 +47,7 @@ public sealed class Language : MonoBehaviour
     static Dictionary<string, string> _fallback = new Dictionary<string, string>();
 
     public static string Current { get; private set; }
+    public static float TextSizeOffset { get; private set; }
     public static bool Ready => _instance != null;
     public static event Action Changed;
 
@@ -88,6 +91,7 @@ public sealed class Language : MonoBehaviour
     void Use(Entry entry)
     {
         Current = entry.code;
+        TextSizeOffset = entry.textSizeOffset;
         _current = entry == languages[0] ? _fallback : Table(entry);
         UseFonts(entry);
     }

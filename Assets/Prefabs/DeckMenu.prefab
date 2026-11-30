@@ -253,8 +253,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 11.247803
-  m_fontSizeBase: 11.247803
+  m_fontSize: 13.247803
+  m_fontSizeBase: 13.247803
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -357,7 +357,7 @@ RectTransform:
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 100, y: 100}
-  m_Pivot: {x: 0, y: 1}
+  m_Pivot: {x: 0, y: 0.5}
 --- !u!222 &6675349287605318528
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -1184,8 +1184,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 13.497364
-  m_fontSizeBase: 13.497364
+  m_fontSize: 15.497364
+  m_fontSizeBase: 15.497364
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -1398,6 +1398,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DeckMenu
   button: {fileID: 6876248871783250434}
   dropdown: {fileID: 1888205432882842768}
+  gap: 11.25
 --- !u!223 &4444255017788055826
 Canvas:
   m_ObjectHideFlags: 0
@@ -1533,8 +1534,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 13.497364
-  m_fontSizeBase: 13.497364
+  m_fontSize: 15.497364
+  m_fontSizeBase: 15.497364
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -1691,8 +1692,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 15.746924
-  m_fontSizeBase: 15.746924
+  m_fontSize: 17.746925
+  m_fontSizeBase: 17.746925
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -1845,8 +1846,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 13.497364
-  m_fontSizeBase: 13.497364
+  m_fontSize: 15.497364
+  m_fontSizeBase: 15.497364
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -1999,8 +2000,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 15.746924
-  m_fontSizeBase: 15.746924
+  m_fontSize: 17.746925
+  m_fontSizeBase: 17.746925
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -2154,8 +2155,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 11.247803
-  m_fontSizeBase: 11.247803
+  m_fontSize: 13.247803
+  m_fontSizeBase: 13.247803
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -2571,8 +2572,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 15.746924
-  m_fontSizeBase: 15.746924
+  m_fontSize: 17.746925
+  m_fontSizeBase: 17.746925
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -2809,8 +2810,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 16.871704
-  m_fontSizeBase: 16.871704
+  m_fontSize: 18.871704
+  m_fontSizeBase: 18.871704
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18

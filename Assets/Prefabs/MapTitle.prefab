@@ -210,8 +210,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 13.497364
-  m_fontSizeBase: 13.497364
+  m_fontSize: 15.497364
+  m_fontSizeBase: 15.497364
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -364,8 +364,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14.622144
-  m_fontSizeBase: 14.622144
+  m_fontSize: 16.622143
+  m_fontSizeBase: 16.622143
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
