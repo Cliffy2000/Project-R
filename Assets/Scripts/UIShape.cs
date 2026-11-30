@@ -1,0 +1,97 @@
+// A UI shape drawn by its shader at the exact pixel size: crisp at any size, no image.
+// Pick the shape, then set its fill, border and (for Box and Diamond) corner radius, all
+// in canvas pixels. The border sits inside the shape's edge, over the fill (CSS border-box).
+// The standard Color field tints the whole shape (white = as set), which is what a
+// Button's color tint changes on hover.
+
+using UnityEngine;
+using UnityEngine.UI;
+
+[RequireComponent(typeof(CanvasRenderer))]
+public sealed class UIShape : MaskableGraphic
+{
+    public enum Shape { Box, Circle, Diamond }
+
+    [SerializeField] Shape shape = Shape.Box;
+    [Tooltip("Corner radius in pixels (Box, Diamond). Larger than half the short side makes a pill.")]
+    [SerializeField, Min(0)] float radius = 12f;
+    [SerializeField] Color fillColor = Color.white;
+    [Tooltip("Border width in pixels, inside the edge. 0 for none.")]
+    [SerializeField, Min(0)] float borderWidth = 0f;
+    [SerializeField] Color borderColor = new Color(1f, 1f, 1f, 0f);
+
+    // The shader reads the shape from these vertex channels.
+    const AdditionalCanvasShaderChannels Channels =
+        AdditionalCanvasShaderChannels.TexCoord1 | AdditionalCanvasShaderChannels.TexCoord2 | AdditionalCanvasShaderChannels.TexCoord3;
+
+    public Shape ShapeType { get => shape; set { shape = value; SetVerticesDirty(); } }
+    public float Radius { get => radius; set { radius = value; SetVerticesDirty(); } }
+    public Color FillColor { get => fillColor; set { fillColor = value; SetVerticesDirty(); } }
+    public float BorderWidth { get => borderWidth; set { borderWidth = value; SetVerticesDirty(); } }
+    public Color BorderColor { get => borderColor; set { borderColor = value; SetVerticesDirty(); } }
+
+    protected override void OnEnable()
+    {
+        base.OnEnable();
+        if (canvas != null) canvas.additionalShaderChannels |= Channels;
+    }
+
+    protected override void OnCanvasHierarchyChanged()
+    {
+        base.OnCanvasHierarchyChanged();
+        if (canvas != null) canvas.additionalShaderChannels |= Channels;
+    }
+
+#if UNITY_EDITOR
+    // Adding the component in the Inspector picks up the shape material.
+    protected override void Reset()
+    {
+        base.Reset();
+        material = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>("Assets/UI/UIShape.mat");
+    }
+
+    protected override void OnValidate()
+    {
+        base.OnValidate();
+        SetVerticesDirty();
+    }
+#endif
+
+    static Vector4 Linear(Color c)
+    {
+        // Vertex colors reach UI shaders in linear space; these custom channels must match.
+        var l = QualitySettings.activeColorSpace == ColorSpace.Linear ? c.linear : c;
+        return new Vector4(l.r, l.g, l.b, c.a);
+    }
+
+    protected override void OnPopulateMesh(VertexHelper vh)
+    {
+        vh.Clear();
+        Rect r = GetPixelAdjustedRect();
+        Vector2 half = r.size * 0.5f;
+        Vector2 center = r.center;
+        const float pad = 1f; // room for the anti-aliased edge
+        var fill = Linear(fillColor);
+        var border = Linear(borderColor);
+        var info = new Vector4(radius, borderWidth, (float)shape, 0f);
+        Color32 tint = color;
+
+        void Corner(float sx, float sy)
+        {
+            var local = new Vector2(sx * (half.x + pad), sy * (half.y + pad));
+            vh.AddVert(new UIVertex
+            {
+                position = center + local,
+                color = tint,
+                uv0 = new Vector4(local.x, local.y, half.x, half.y),
+                uv1 = info,
+                uv2 = fill,
+                uv3 = border,
+            });
+        }
+
+        Corner(-1, -1); Corner(-1, 1); Corner(1, 1); Corner(1, -1);
+        vh.AddTriangle(0, 1, 2);
+        vh.AddTriangle(2, 3, 0);
+    }
+}

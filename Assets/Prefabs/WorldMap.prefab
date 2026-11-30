@@ -31,8 +31,8 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 4188274396813703345}
   - {fileID: 5192457240049123364}
+  - {fileID: 4076432159694310463}
   - {fileID: 7423922151302773450}
   m_Father: {fileID: 3733043296204571069}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -60,7 +60,7 @@ Canvas:
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
   m_UseReflectionProbes: 0
-  m_AdditionalShaderChannelsFlag: 0
+  m_AdditionalShaderChannelsFlag: 7
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
   m_SortingOrder: 0
@@ -144,7 +144,7 @@ Canvas:
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
   m_UseReflectionProbes: 0
-  m_AdditionalShaderChannelsFlag: 0
+  m_AdditionalShaderChannelsFlag: 7
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
   m_SortingOrder: 0
@@ -375,21 +375,9 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 8338423232503390996}
     m_Modifications:
-    - target: {fileID: 4937735796923738275, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
-      propertyPath: m_Color.b
-      value: 0.27058825
-      objectReference: {fileID: 0}
-    - target: {fileID: 4937735796923738275, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
-      propertyPath: m_Color.g
-      value: 0.24313726
-      objectReference: {fileID: 0}
-    - target: {fileID: 4937735796923738275, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
-      propertyPath: m_Color.r
-      value: 0.22745098
-      objectReference: {fileID: 0}
     - target: {fileID: 5005542977924497818, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
       propertyPath: m_Name
-      value: northern_kingdom
+      value: forest_realm
       objectReference: {fileID: 0}
     - target: {fileID: 6016074154134589803, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
       propertyPath: m_Pivot.x
@@ -453,11 +441,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6016074154134589803, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 1332
+      value: 462.00003
       objectReference: {fileID: 0}
     - target: {fileID: 6016074154134589803, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -294
+      value: -516
       objectReference: {fileID: 0}
     - target: {fileID: 6016074154134589803, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -471,49 +459,9 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 6877798677237570531, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
-      propertyPath: m_text
-      value: NOT YET OPEN
-      objectReference: {fileID: 0}
-    - target: {fileID: 6877798677237570531, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
-      propertyPath: m_fontColor.b
-      value: 0.65882355
-      objectReference: {fileID: 0}
-    - target: {fileID: 6877798677237570531, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
-      propertyPath: m_fontColor.g
-      value: 0.627451
-      objectReference: {fileID: 0}
-    - target: {fileID: 6877798677237570531, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
-      propertyPath: m_fontColor.r
-      value: 0.6039216
-      objectReference: {fileID: 0}
-    - target: {fileID: 7582706899138500625, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
-      propertyPath: m_Color.b
-      value: 0.6
-      objectReference: {fileID: 0}
-    - target: {fileID: 7582706899138500625, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
-      propertyPath: m_Color.g
-      value: 0.5647059
-      objectReference: {fileID: 0}
-    - target: {fileID: 7582706899138500625, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
-      propertyPath: m_Color.r
-      value: 0.54509807
-      objectReference: {fileID: 0}
-    - target: {fileID: 8976376277050804042, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
-      propertyPath: m_Color.b
-      value: 0.81960785
-      objectReference: {fileID: 0}
-    - target: {fileID: 8976376277050804042, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
-      propertyPath: m_Color.g
-      value: 0.8
-      objectReference: {fileID: 0}
-    - target: {fileID: 8976376277050804042, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
-      propertyPath: m_Color.r
-      value: 0.7882353
-      objectReference: {fileID: 0}
     - target: {fileID: 9016460688841603460, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
       propertyPath: m_text
-      value: Northern Kingdom
+      value: Forest Realm
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -533,21 +481,33 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 8338423232503390996}
     m_Modifications:
-    - target: {fileID: 4937735796923738275, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
-      propertyPath: m_Color.b
-      value: 0.27058825
-      objectReference: {fileID: 0}
-    - target: {fileID: 4937735796923738275, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
-      propertyPath: m_Color.g
-      value: 0.24313726
-      objectReference: {fileID: 0}
-    - target: {fileID: 4937735796923738275, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
-      propertyPath: m_Color.r
-      value: 0.22745098
-      objectReference: {fileID: 0}
     - target: {fileID: 5005542977924497818, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
       propertyPath: m_Name
       value: fire_nation
+      objectReference: {fileID: 0}
+    - target: {fileID: 5478126472887745993, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
+      propertyPath: fillColor.b
+      value: 0.27058825
+      objectReference: {fileID: 0}
+    - target: {fileID: 5478126472887745993, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
+      propertyPath: fillColor.g
+      value: 0.24313726
+      objectReference: {fileID: 0}
+    - target: {fileID: 5478126472887745993, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
+      propertyPath: fillColor.r
+      value: 0.22745098
+      objectReference: {fileID: 0}
+    - target: {fileID: 5478126472887745993, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
+      propertyPath: borderColor.b
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 5478126472887745993, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
+      propertyPath: borderColor.g
+      value: 0.5647059
+      objectReference: {fileID: 0}
+    - target: {fileID: 5478126472887745993, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
+      propertyPath: borderColor.r
+      value: 0.54509807
       objectReference: {fileID: 0}
     - target: {fileID: 6016074154134589803, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
       propertyPath: m_Pivot.x
@@ -645,18 +605,6 @@ PrefabInstance:
       propertyPath: m_fontColor.r
       value: 0.6039216
       objectReference: {fileID: 0}
-    - target: {fileID: 7582706899138500625, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
-      propertyPath: m_Color.b
-      value: 0.6
-      objectReference: {fileID: 0}
-    - target: {fileID: 7582706899138500625, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
-      propertyPath: m_Color.g
-      value: 0.5647059
-      objectReference: {fileID: 0}
-    - target: {fileID: 7582706899138500625, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
-      propertyPath: m_Color.r
-      value: 0.54509807
-      objectReference: {fileID: 0}
     - target: {fileID: 8976376277050804042, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
       propertyPath: m_Color.b
       value: 0.81960785
@@ -683,7 +631,7 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 6016074154134589803, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
   m_PrefabInstance: {fileID: 3781460514301275041}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &7593876898185767386
+--- !u!1001 &4076432159694310462
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -693,7 +641,31 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 5005542977924497818, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
       propertyPath: m_Name
-      value: forest_realm
+      value: northern_kingdom
+      objectReference: {fileID: 0}
+    - target: {fileID: 5478126472887745993, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
+      propertyPath: fillColor.b
+      value: 0.27058825
+      objectReference: {fileID: 0}
+    - target: {fileID: 5478126472887745993, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
+      propertyPath: fillColor.g
+      value: 0.24313726
+      objectReference: {fileID: 0}
+    - target: {fileID: 5478126472887745993, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
+      propertyPath: fillColor.r
+      value: 0.22745098
+      objectReference: {fileID: 0}
+    - target: {fileID: 5478126472887745993, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
+      propertyPath: borderColor.b
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 5478126472887745993, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
+      propertyPath: borderColor.g
+      value: 0.5647059
+      objectReference: {fileID: 0}
+    - target: {fileID: 5478126472887745993, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
+      propertyPath: borderColor.r
+      value: 0.54509807
       objectReference: {fileID: 0}
     - target: {fileID: 6016074154134589803, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
       propertyPath: m_Pivot.x
@@ -757,11 +729,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6016074154134589803, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 462.00003
+      value: 1332
       objectReference: {fileID: 0}
     - target: {fileID: 6016074154134589803, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -516
+      value: -294
       objectReference: {fileID: 0}
     - target: {fileID: 6016074154134589803, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -775,19 +747,47 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6877798677237570531, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
+      propertyPath: m_text
+      value: NOT YET OPEN
+      objectReference: {fileID: 0}
+    - target: {fileID: 6877798677237570531, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
+      propertyPath: m_fontColor.b
+      value: 0.65882355
+      objectReference: {fileID: 0}
+    - target: {fileID: 6877798677237570531, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
+      propertyPath: m_fontColor.g
+      value: 0.627451
+      objectReference: {fileID: 0}
+    - target: {fileID: 6877798677237570531, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
+      propertyPath: m_fontColor.r
+      value: 0.6039216
+      objectReference: {fileID: 0}
+    - target: {fileID: 8976376277050804042, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
+      propertyPath: m_Color.b
+      value: 0.81960785
+      objectReference: {fileID: 0}
+    - target: {fileID: 8976376277050804042, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
+      propertyPath: m_Color.g
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 8976376277050804042, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
+      propertyPath: m_Color.r
+      value: 0.7882353
+      objectReference: {fileID: 0}
     - target: {fileID: 9016460688841603460, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
       propertyPath: m_text
-      value: Forest Realm
+      value: Northern Kingdom
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
---- !u!224 &4188274396813703345 stripped
+--- !u!224 &4076432159694310463 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6016074154134589803, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
-  m_PrefabInstance: {fileID: 7593876898185767386}
+  m_PrefabInstance: {fileID: 4076432159694310462}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &8421641263949713989
 PrefabInstance:
