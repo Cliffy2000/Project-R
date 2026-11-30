@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 8388267876766296089}
   - component: {fileID: 205906444003760288}
   - component: {fileID: 6877798677237570531}
+  - component: {fileID: 1767851106867451715}
   m_Layer: 5
   m_Name: Status
   m_TagString: Untagged
@@ -99,7 +100,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 0
+  m_fontStyle: 16
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 256
   m_textAlignment: 65535
@@ -139,6 +140,24 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &1767851106867451715
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1102750612478536320}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aab852a8e20c3444aaa667db1997f20a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  key: map.countryCleared
+  values:
+  - name: n
+    value: 0
+  - name: total
+    value: 3
 --- !u!1 &1287370241025207918
 GameObject:
   m_ObjectHideFlags: 0
@@ -266,6 +285,7 @@ GameObject:
   - component: {fileID: 8302500082656166097}
   - component: {fileID: 3649540691749912474}
   - component: {fileID: 9016460688841603460}
+  - component: {fileID: 6462842438786157840}
   m_Layer: 5
   m_Name: Name
   m_TagString: Untagged
@@ -394,6 +414,20 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &6462842438786157840
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3411025989818953858}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aab852a8e20c3444aaa667db1997f20a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  key: 
+  values: []
 --- !u!1 &4695349700327576556
 GameObject:
   m_ObjectHideFlags: 0

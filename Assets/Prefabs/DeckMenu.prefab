@@ -170,6 +170,7 @@ GameObject:
   - component: {fileID: 5140025735324861114}
   - component: {fileID: 4432014234210048318}
   - component: {fileID: 4214223329725237869}
+  - component: {fileID: 4978457274059615975}
   m_Layer: 5
   m_Name: Eyebrow
   m_TagString: Untagged
@@ -258,7 +259,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 0
+  m_fontStyle: 16
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 256
   m_textAlignment: 65535
@@ -298,6 +299,20 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &4978457274059615975
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 534817458241686178}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aab852a8e20c3444aaa667db1997f20a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  key: deck.active
+  values: []
 --- !u!1 &1165913128982289782
 GameObject:
   m_ObjectHideFlags: 0
@@ -1086,6 +1101,7 @@ GameObject:
   - component: {fileID: 2080124248409194068}
   - component: {fileID: 2201526130511278883}
   - component: {fileID: 1171165213212517708}
+  - component: {fileID: 3543257572787061036}
   m_Layer: 5
   m_Name: Meta
   m_TagString: Untagged
@@ -1214,6 +1230,24 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &3543257572787061036
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2649028127384325645}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aab852a8e20c3444aaa667db1997f20a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  key: deck.meta
+  values:
+  - name: pairing
+    value: '@decks.rune-lightning.pairing'
+  - name: n
+    value: 15
 --- !u!1 &2664941491016265156
 GameObject:
   m_ObjectHideFlags: 0
@@ -1416,6 +1450,7 @@ GameObject:
   - component: {fileID: 6781602161521861939}
   - component: {fileID: 184448549957627903}
   - component: {fileID: 3250806482278033000}
+  - component: {fileID: 3389872645902871578}
   m_Layer: 5
   m_Name: Meta
   m_TagString: Untagged
@@ -1544,6 +1579,24 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &3389872645902871578
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3836609347412749432}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aab852a8e20c3444aaa667db1997f20a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  key: deck.meta
+  values:
+  - name: pairing
+    value: '@decks.arrow-lightning.pairing'
+  - name: n
+    value: 15
 --- !u!1 &4034327949279484346
 GameObject:
   m_ObjectHideFlags: 0
@@ -1555,6 +1608,7 @@ GameObject:
   - component: {fileID: 7604361112185402836}
   - component: {fileID: 200581318416036943}
   - component: {fileID: 5878389718611417086}
+  - component: {fileID: 2321345792538568674}
   m_Layer: 5
   m_Name: DeckName
   m_TagString: Untagged
@@ -1683,6 +1737,20 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &2321345792538568674
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4034327949279484346}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aab852a8e20c3444aaa667db1997f20a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  key: decks.arrow-lightning.name
+  values: []
 --- !u!1 &4594528162651428535
 GameObject:
   m_ObjectHideFlags: 0
@@ -1694,6 +1762,7 @@ GameObject:
   - component: {fileID: 6082087855458480933}
   - component: {fileID: 174883547957352765}
   - component: {fileID: 7122284654030585740}
+  - component: {fileID: 9001228997779209273}
   m_Layer: 5
   m_Name: Title
   m_TagString: Untagged
@@ -1782,7 +1851,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 0
+  m_fontStyle: 16
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 256
   m_textAlignment: 65535
@@ -1822,6 +1891,20 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &9001228997779209273
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4594528162651428535}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aab852a8e20c3444aaa667db1997f20a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  key: deck.yours
+  values: []
 --- !u!1 &5474134910985321364
 GameObject:
   m_ObjectHideFlags: 0
@@ -1833,6 +1916,7 @@ GameObject:
   - component: {fileID: 6503878087440485755}
   - component: {fileID: 6043939943898740264}
   - component: {fileID: 2215429480672485990}
+  - component: {fileID: 4040354807329974318}
   m_Layer: 5
   m_Name: DeckName
   m_TagString: Untagged
@@ -1961,6 +2045,20 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &4040354807329974318
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5474134910985321364}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aab852a8e20c3444aaa667db1997f20a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  key: decks.rune-lightning.name
+  values: []
 --- !u!1 &5879573831907548260
 GameObject:
   m_ObjectHideFlags: 0
@@ -1973,6 +2071,7 @@ GameObject:
   - component: {fileID: 1138023895116366866}
   - component: {fileID: 5765858894124942408}
   - component: {fileID: 6796425907827670870}
+  - component: {fileID: 1506608802862353713}
   m_Layer: 5
   m_Name: Badge
   m_TagString: Untagged
@@ -2061,7 +2160,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 0
+  m_fontStyle: 16
   m_HorizontalAlignment: 4
   m_VerticalAlignment: 256
   m_textAlignment: 65535
@@ -2123,6 +2222,20 @@ MonoBehaviour:
   m_LayoutPriority: 1
   m_MaxWidth: -1
   m_MaxHeight: -1
+--- !u!114 &1506608802862353713
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5879573831907548260}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aab852a8e20c3444aaa667db1997f20a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  key: deck.activeBadge
+  values: []
 --- !u!1 &6194831176167707274
 GameObject:
   m_ObjectHideFlags: 0
@@ -2375,6 +2488,7 @@ GameObject:
   - component: {fileID: 2366353497238542602}
   - component: {fileID: 54323597500815007}
   - component: {fileID: 4358159902045386139}
+  - component: {fileID: 7232281524953980295}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -2503,6 +2617,20 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &7232281524953980295
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6440379442637653878}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aab852a8e20c3444aaa667db1997f20a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  key: deck.gallery
+  values: []
 --- !u!1 &6697317990147201635
 GameObject:
   m_ObjectHideFlags: 0
@@ -2598,6 +2726,7 @@ GameObject:
   - component: {fileID: 7705682382397059788}
   - component: {fileID: 5417224394142341642}
   - component: {fileID: 7737013864653488107}
+  - component: {fileID: 9046858974183590318}
   m_Layer: 5
   m_Name: DeckName
   m_TagString: Untagged
@@ -2726,3 +2855,17 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &9046858974183590318
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7280501762175562638}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aab852a8e20c3444aaa667db1997f20a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  key: decks.arrow-lightning.name
+  values: []

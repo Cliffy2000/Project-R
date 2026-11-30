@@ -459,6 +459,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6462842438786157840, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
+      propertyPath: key
+      value: regions.forest_realm.name
+      objectReference: {fileID: 0}
     - target: {fileID: 9016460688841603460, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
       propertyPath: m_text
       value: Forest Realm
@@ -481,6 +485,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 8338423232503390996}
     m_Modifications:
+    - target: {fileID: 1767851106867451715, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
+      propertyPath: key
+      value: map.notOpen
+      objectReference: {fileID: 0}
+    - target: {fileID: 1767851106867451715, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
+      propertyPath: values.Array.size
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5005542977924497818, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
       propertyPath: m_Name
       value: fire_nation
@@ -589,6 +601,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6462842438786157840, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
+      propertyPath: key
+      value: regions.fire_nation.name
+      objectReference: {fileID: 0}
     - target: {fileID: 6877798677237570531, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
       propertyPath: m_text
       value: NOT YET OPEN
@@ -639,6 +655,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 8338423232503390996}
     m_Modifications:
+    - target: {fileID: 1767851106867451715, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
+      propertyPath: key
+      value: map.notOpen
+      objectReference: {fileID: 0}
+    - target: {fileID: 1767851106867451715, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
+      propertyPath: values.Array.size
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5005542977924497818, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
       propertyPath: m_Name
       value: northern_kingdom
@@ -746,6 +770,10 @@ PrefabInstance:
     - target: {fileID: 6016074154134589803, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6462842438786157840, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
+      propertyPath: key
+      value: regions.northern_kingdom.name
       objectReference: {fileID: 0}
     - target: {fileID: 6877798677237570531, guid: 9d8fea7c27eedff478b0dbb6936deb25, type: 3}
       propertyPath: m_text

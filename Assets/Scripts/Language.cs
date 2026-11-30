@@ -1,0 +1,150 @@
+// The game's languages and the current one. Each language is a set of text files
+// (Data/Text/<code>/*.json): flat lists of "key": "text", merged into one table per
+// language. Switching changes every LocalizedText on screen at once, and the choice is
+// remembered between sessions. A key missing in a language shows the first language's
+// text (English), and a key missing everywhere shows the key itself.
+// Adding a language (e.g. Japanese): a Data/Text/ja folder with the same files, an entry
+// here, and an option in the settings panel.
+
+using System;
+using System.Collections.Generic;
+using System.Text;
+using UnityEngine;
+
+[DefaultExecutionOrder(-1000)] // loaded before any text asks for it
+public sealed class Language : MonoBehaviour
+{
+    [Serializable]
+    public sealed class Entry
+    {
+        public string code;       // "en", "zh", "ja"
+        public TextAsset[] files; // this language's text files
+    }
+
+    [Tooltip("The first one is the default and the fallback for missing text.")]
+    [SerializeField] Entry[] languages;
+
+    const string SavedKey = "language";
+    static Language _instance;
+    static Dictionary<string, string> _current = new Dictionary<string, string>();
+    static Dictionary<string, string> _fallback = new Dictionary<string, string>();
+
+    public static string Current { get; private set; }
+    public static bool Ready => _instance != null;
+    public static event Action Changed;
+
+    void Awake()
+    {
+        _instance = this;
+        _fallback = Table(languages[0]);
+        string saved = PlayerPrefs.GetString(SavedKey, languages[0].code);
+        Use(Find(saved) ?? languages[0]);
+    }
+
+    void OnDestroy()
+    {
+        if (_instance == this) _instance = null;
+    }
+
+    public static void Set(string code)
+    {
+        if (_instance == null || code == Current) return;
+        var entry = _instance.Find(code);
+        if (entry == null) { Debug.LogWarning($"[Language] No language '{code}'"); return; }
+        _instance.Use(entry);
+        PlayerPrefs.SetString(SavedKey, code);
+        PlayerPrefs.Save();
+        Changed?.Invoke();
+    }
+
+    public static string Get(string key)
+    {
+        if (string.IsNullOrEmpty(key)) return "";
+        if (_current.TryGetValue(key, out var text) || _fallback.TryGetValue(key, out text)) return text;
+        return key;
+    }
+
+    Entry Find(string code) => Array.Find(languages, l => l.code == code);
+
+    void Use(Entry entry)
+    {
+        Current = entry.code;
+        _current = entry == languages[0] ? _fallback : Table(entry);
+    }
+
+    static Dictionary<string, string> Table(Entry entry)
+    {
+        var table = new Dictionary<string, string>();
+        foreach (var file in entry.files)
+        {
+            if (file == null) continue;
+            foreach (var kv in FlatJson.Parse(file.text, file.name))
+                if (!kv.Key.StartsWith("_")) table[kv.Key] = kv.Value; // "_about" notes are skipped
+        }
+        return table;
+    }
+
+    // Reads a flat JSON object of string values ({"key": "text", ...}).
+    static class FlatJson
+    {
+        public static List<KeyValuePair<string, string>> Parse(string s, string name)
+        {
+            var list = new List<KeyValuePair<string, string>>();
+            int i = 0;
+            try
+            {
+                Skip(s, ref i); Expect(s, ref i, '{');
+                Skip(s, ref i);
+                if (s[i] == '}') return list;
+                while (true)
+                {
+                    Skip(s, ref i); string key = Str(s, ref i);
+                    Skip(s, ref i); Expect(s, ref i, ':');
+                    Skip(s, ref i); string value = Str(s, ref i);
+                    list.Add(new KeyValuePair<string, string>(key, value));
+                    Skip(s, ref i);
+                    if (s[i] == ',') { i++; continue; }
+                    Expect(s, ref i, '}');
+                    return list;
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"[Language] {name}: not a flat list of texts near character {i} ({e.Message})");
+                return list;
+            }
+        }
+
+        static void Skip(string s, ref int i) { while (i < s.Length && char.IsWhiteSpace(s[i])) i++; }
+
+        static void Expect(string s, ref int i, char c)
+        {
+            if (i >= s.Length || s[i] != c) throw new FormatException($"expected '{c}'");
+            i++;
+        }
+
+        static string Str(string s, ref int i)
+        {
+            Expect(s, ref i, '"');
+            var sb = new StringBuilder();
+            while (s[i] != '"')
+            {
+                char c = s[i++];
+                if (c != '\\') { sb.Append(c); continue; }
+                char e = s[i++];
+                switch (e)
+                {
+                    case 'n': sb.Append('\n'); break;
+                    case 't': sb.Append('\t'); break;
+                    case 'r': sb.Append('\r'); break;
+                    case 'b': sb.Append('\b'); break;
+                    case 'f': sb.Append('\f'); break;
+                    case 'u': sb.Append((char)Convert.ToInt32(s.Substring(i, 4), 16)); i += 4; break;
+                    default: sb.Append(e); break; // \" \\ \/
+                }
+            }
+            i++;
+            return sb.ToString();
+        }
+    }
+}

@@ -1,0 +1,9 @@
+{
+  "_about": "Starting deck names, pairings and descriptions, by deck id (the gameplay data lives in Data/decks.json).",
+  "decks.arrow-lightning.name": "箭矢 + 闪电",
+  "decks.arrow-lightning.pairing": "箭矢 + 闪电",
+  "decks.arrow-lightning.description": "稳定。箭矢伤害高并积累连击，闪电将其兑现。",
+  "decks.rune-lightning.name": "符文 + 闪电",
+  "decks.rune-lightning.pairing": "符文 + 闪电",
+  "decks.rune-lightning.description": "高风险。符文把一串闪电变成额外命中，打出一次巨大的爆发。"
+}
