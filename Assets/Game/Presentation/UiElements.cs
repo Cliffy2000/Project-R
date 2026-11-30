@@ -179,70 +179,31 @@ namespace AdvDeck.Presentation
         }
     }
 
-    // CSS font: system-ui. Loaded from the OS at runtime in the four weights the prototype uses:
-    // 400, 600 (w-600), 650/700 (w-700), 800 (w-800). Where no system font can be loaded (the
-    // browser build), everything uses the bundled PuHuiTi, bold for the heavier classes.
-    [NoAutoStaticsCleanup] // OS font assets are reusable across play sessions
+    // The UI font: Inter (bundled, the same as the web version), in the weights the prototype
+    // uses: 400, 600 (w-600), 650/700 (w-700), 800 (w-800) and the Combo counter's heavy
+    // italics. No system fonts, so the Editor and the browser build look the same. PuHuiTi
+    // is every weight's fallback for Chinese. Font assets: Tools > Build Inter fonts.
+    [NoAutoStaticsCleanup] // read-only font assets
     public static class UiFonts
     {
-        static readonly string[] Families = { "Segoe UI", "SF Pro Text", "Helvetica Neue", "Roboto", "Arial" };
         static readonly Dictionary<string, FontAsset> Cache = new Dictionary<string, FontAsset>();
         static FontAsset _cjk;
 
-        // The Chinese font (Alibaba PuHuiTi, baked by Tools > Build Chinese font): the panel's
-        // fallback for every label, and each system font's own fallback too.
+        // The Chinese font (Alibaba PuHuiTi, baked by Tools > Build Chinese font).
         public static FontAsset Cjk => _cjk != null ? _cjk : (_cjk = Resources.Load<FontAsset>("Fonts/PuHuiTi"));
 
-        // The Combo counter's bundled heavy italics (Tools > Build Combo fonts), for when the
-        // system has no Segoe UI (the browser build). PuHuiTi stays their fallback for Chinese.
-        static FontAsset Bundled(string name)
+        static FontAsset Inter(string style)
         {
-            string key = "bundled|" + name;
-            if (Cache.TryGetValue(key, out var cached) && cached != null) return cached;
-            var fa = Resources.Load<FontAsset>("Fonts/" + name);
-            if (fa != null && Cjk != null)
+            if (Cache.TryGetValue(style, out var cached) && cached != null) return cached;
+            var fa = Resources.Load<FontAsset>("Fonts/Inter-" + style);
+            if (fa == null) { Debug.LogError($"[UiFonts] Missing Resources/Fonts/Inter-{style}"); return Cjk; }
+            if (Cjk != null)
             {
                 fa.fallbackFontAssetTable ??= new List<FontAsset>();
                 if (!fa.fallbackFontAssetTable.Contains(Cjk)) fa.fallbackFontAssetTable.Add(Cjk);
             }
-            Cache[key] = fa;
+            Cache[style] = fa;
             return fa;
-        }
-
-        // Set true to preview the browser build's fonts in the Editor.
-        public static bool ForceBundled;
-
-        static FontAsset Get(params string[] styles)
-        {
-            if (ForceBundled) return null;
-            string key = string.Join("|", styles);
-            // A miss is cached too (null), so the browser build doesn't search the OS per label.
-            if (Cache.TryGetValue(key, out var cached) && (cached == null || cached.material != null)) return cached;
-            FontAsset found = null;
-            foreach (var family in Families)
-            {
-                foreach (var style in styles)
-                {
-                    found = FontAsset.CreateFontAsset(family, style);
-                    if (found != null) break;
-                }
-                if (found != null) break;
-            }
-            if (found != null)
-            {
-                if (Cjk != null)
-                {
-                    found.fallbackFontAssetTable ??= new List<FontAsset>();
-                    if (!found.fallbackFontAssetTable.Contains(Cjk)) found.fallbackFontAssetTable.Add(Cjk);
-                }
-                // Keep the font, its material and atlas alive across Edit/Play mode switches.
-                found.hideFlags = HideFlags.DontSave;
-                if (found.material != null) found.material.hideFlags = HideFlags.DontSave;
-                if (found.atlasTextures != null)
-                    foreach (var tex in found.atlasTextures) if (tex != null) tex.hideFlags = HideFlags.DontSave;
-            }
-            Cache[key] = found;
-            return found;
         }
 
         static void Set(VisualElement ve, FontAsset font)
@@ -250,39 +211,28 @@ namespace AdvDeck.Presentation
             if (font != null) ve.style.unityFontDefinition = FontDefinition.FromSDFFont(font);
         }
 
-        // A weight class: the system face if there is one, else PuHuiTi drawn bold (and italic).
-        static void Set(VisualElement ve, FontAsset font, FontStyle fallbackStyle)
-        {
-            if (font != null) { Set(ve, font); return; }
-            if (Cjk == null) return;
-            Set(ve, Cjk);
-            ve.style.unityFontStyleAndWeight = fallbackStyle;
-        }
-
         // Regular on the root (inherited), weight classes on the elements that carry them.
         public static void ApplyRoot(VisualElement root)
         {
-            Set(root, Get("Regular") ?? Cjk);
+            Set(root, Inter("Regular"));
             Apply(root);
         }
 
         // The font asset behind a weight class ("w-600", "w-700", "w-800", ...), for measuring text.
-        public static FontAsset Font(string weight) => (weight switch
+        public static FontAsset Font(string weight) => Inter(weight switch
         {
-            "w-600" => Get("Semibold", "Bold"),
-            "w-700" => Get("Bold"),
-            "w-800" => Get("Black", "Bold"),
-            _ => Get("Regular"),
-        }) ?? Cjk;
+            "w-600" => "SemiBold",
+            "w-700" => "Bold",
+            "w-800" => "ExtraBold",
+            "w-800i" => "ExtraBoldItalic",
+            "w-900i" => "BlackItalic",
+            _ => "Regular",
+        });
 
         public static void Apply(VisualElement tree)
         {
-            tree.Query(className: "w-600").ForEach(e => Set(e, Get("Semibold", "Bold"), FontStyle.Bold));
-            tree.Query(className: "w-700").ForEach(e => Set(e, Get("Bold"), FontStyle.Bold));
-            tree.Query(className: "w-800").ForEach(e => Set(e, Get("Black", "Bold"), FontStyle.Bold));
-            // Italic heavies for the Combo counter (font-style: italic).
-            tree.Query(className: "w-900i").ForEach(e => Set(e, Get("Black Italic") ?? Bundled("Inter-BlackItalic"), FontStyle.BoldAndItalic));
-            tree.Query(className: "w-800i").ForEach(e => Set(e, Get("Bold Italic") ?? Bundled("Inter-ExtraBoldItalic"), FontStyle.BoldAndItalic));
+            foreach (var weight in new[] { "w-600", "w-700", "w-800", "w-800i", "w-900i" })
+                tree.Query(className: weight).ForEach(e => Set(e, Font(weight)));
         }
     }
 }

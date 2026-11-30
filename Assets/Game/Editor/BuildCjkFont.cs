@@ -91,14 +91,14 @@ public static class BuildCjkFont
         return msg;
     }
 
-    // The Combo counter's heavy italics for the browser build, which can't load the system's
-    // Segoe UI Black Italic: Inter (SIL Open Font License, Assets/Game/Fonts/Inter-LICENSE.txt),
-    // dynamic, pre-filled with printable ASCII. Chinese falls back to PuHuiTi at runtime.
-    [MenuItem("Tools/Adventure Deck/Build Combo fonts")]
-    public static string BuildComboFonts()
+    // The UI font for the Editor and the browser build alike: Inter (SIL Open Font License,
+    // Assets/Game/Fonts/Inter-LICENSE.txt) in the weights UiFonts uses, dynamic, pre-filled
+    // with printable ASCII. Chinese falls back to PuHuiTi at runtime.
+    [MenuItem("Tools/Adventure Deck/Build Inter fonts")]
+    public static string BuildInterFonts()
     {
         var sb = new StringBuilder();
-        foreach (var name in new[] { "Inter-BlackItalic", "Inter-ExtraBoldItalic" })
+        foreach (var name in new[] { "Inter-Regular", "Inter-SemiBold", "Inter-Bold", "Inter-ExtraBold", "Inter-ExtraBoldItalic", "Inter-BlackItalic" })
         {
             var font = AssetDatabase.LoadAssetAtPath<Font>($"Assets/Game/Fonts/{name}.ttf");
             if (font == null) { sb.Append($"missing {name}; "); continue; }
@@ -123,7 +123,7 @@ public static class BuildCjkFont
         }
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
-        Debug.Log($"[BuildComboFonts] {sb}");
+        Debug.Log($"[BuildInterFonts] {sb}");
         return sb.ToString();
     }
 }
