@@ -1,0 +1,9 @@
+{
+  "_about": "Starting deck names, pairings and descriptions, by deck id (the gameplay data lives in Data/decks.json).",
+  "decks.arrow-lightning.name": "矢 + 雷",
+  "decks.arrow-lightning.pairing": "矢 + 雷",
+  "decks.arrow-lightning.description": "安定型。矢は強く当たってコンボを溜め、雷がそれを一気に放つ。",
+  "decks.rune-lightning.name": "ルーン + 雷",
+  "decks.rune-lightning.pairing": "ルーン + 雷",
+  "decks.rune-lightning.description": "ハイリスク型。ルーンが雷の連鎖を追加ヒットに変え、一撃の大技にする。"
+}

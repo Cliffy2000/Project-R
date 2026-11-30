@@ -1,0 +1,9 @@
+{
+  "_about": "Region names and descriptions, by region id (the gameplay data lives in Data/world.json).",
+  "regions.forest_realm.name": "森の王国",
+  "regions.forest_realm.blurb": "古い森と緑の国境地帯。旅はここから始まる。",
+  "regions.northern_kingdom.name": "北の王国",
+  "regions.northern_kingdom.blurb": "雪に閉ざされた峠と、寒空の下の石の砦。",
+  "regions.fire_nation.name": "火の国",
+  "regions.fire_nation.blurb": "砂の海、荒れた高地、煙を上げる岩山。"
+}

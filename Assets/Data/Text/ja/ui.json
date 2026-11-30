@@ -1,0 +1,22 @@
+{
+  "_about": "Interface text. Keys are grouped by screen (settings., map., deck., ...); {name} placeholders are filled in by the game. Only the text on screen so far is translated; anything missing shows in English.",
+  "settings.title": "設定",
+  "settings.language": "言語",
+  "lang.en": "EN",
+  "lang.ja": "日",
+  "lang.zh": "中",
+  "settings.fast": "高速モード",
+  "settings.fastHint": "アニメーションを速くする",
+  "settings.volume": "効果音の音量",
+  "settings.dev": "開発者モード",
+  "settings.devHint": "パスキーが必要",
+  "map.world": "ワールドマップ",
+  "map.locationsCleared": "{n} / {total} か所クリア",
+  "map.countryCleared": "{n} / {total} クリア",
+  "map.notOpen": "未開放",
+  "deck.active": "使用中のデッキ",
+  "deck.yours": "デッキ一覧",
+  "deck.meta": "{pairing} · {n}枚",
+  "deck.activeBadge": "使用中",
+  "deck.gallery": "カード図鑑を見る"
+}
