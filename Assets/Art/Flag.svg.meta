@@ -29,12 +29,12 @@ ScriptedImporter:
   maxTangentAngleEnabled: 0
   maxTangentAngle: 5
   keepTextureAspectRatio: 0
-  textureSize: 96
-  textureWidth: 96
-  textureHeight: 96
+  textureSize: 64
+  textureWidth: 64
+  textureHeight: 64
   wrapMode: 0
   filterMode: 1
-  sampleCount: 4
+  sampleCount: 8
   preserveSVGImageAspect: 0
   useSVGPixelsPerUnit: 0
   spriteData:
@@ -47,7 +47,7 @@ ScriptedImporter:
       serializedVersion: 2
       x: 0
       y: 0
-      width: 96
-      height: 96
+      width: 64
+      height: 64
     SpriteID: f5b743efdf083904ebbe3715b4ee349e
     PhysicsOutlines: []
