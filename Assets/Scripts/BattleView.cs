@@ -121,6 +121,8 @@ public sealed class BattleView : MonoBehaviour
     [Tooltip("A drop this close around the hand still counts as the hand.")]
     [SerializeField] float handMargin = 9f;
     [SerializeField] float sequenceBeat = 0.1f;
+    [Tooltip("After a discard, the replacement is drawn this long after the throw starts.")]
+    [SerializeField] float discardDrawDelay = 0.12f;
     [Tooltip("A sequence card's spot: the screen's centre, this high (fraction from the top), jittered up to this much.")]
     [SerializeField] float sequenceHeight = 0.45f;
     [SerializeField] Vector2 sequenceSpread = new Vector2(78.75f, 45f);
@@ -330,19 +332,35 @@ public sealed class BattleView : MonoBehaviour
         board.Toss(uids.Select(u => Lift(SlotOf(u))).ToList());
         _selection.Clear();
         _zoom = 0;
-        Redraw(_combat.Discard(uids));
+        StartCoroutine(RedrawAfter(discardDrawDelay, _combat.Discard(uids)));
+    }
+
+    // Shows an action's result once the thrown cards have had their moment: the new cards
+    // fly in after the old ones are on their way (a discard) or in the pile (a turn's end).
+    IEnumerator RedrawAfter(float delay, List<Combat.Event> events)
+    {
+        _busy = true;
+        Chrome();
+        yield return new WaitForSecondsRealtime(delay);
+        _busy = false;
+        Redraw(events);
     }
 
     public void EndTurn()
     {
         var c = _combat;
         if (_busy || c.State != Combat.Phase.Fighting) return;
-        // Unplayed cards go to the discard pile (unless this was the last turn).
-        if (c.Turn < c.TurnsInWave)
-            board.Toss(c.Hand.Select(card => SlotOf(card.Uid)).Where(s => s != null).Select(Lift).ToList());
+        // Unplayed cards go to the discard pile (unless this was the last turn); the next hand
+        // is drawn once they've landed there.
+        var thrown = c.Turn < c.TurnsInWave
+            ? c.Hand.Select(card => SlotOf(card.Uid)).Where(s => s != null).Select(Lift).ToList()
+            : new List<CardView>();
+        board.Toss(thrown);
         _selection.Clear();
         _zoom = 0;
-        Redraw(c.EndTurn());
+        var events = c.EndTurn();
+        if (thrown.Count > 0) StartCoroutine(RedrawAfter(board.TossTime(thrown.Count), events));
+        else Redraw(events);
     }
 
     // The result panel's button: the next wave (the party walks there), or back to the map.
@@ -477,8 +495,8 @@ public sealed class BattleView : MonoBehaviour
         _hover = 0;
         DrawZone();
         bool taken = InZone(screen) ? DiscardDrop(uid, ghost) : OutsideHand(screen) && Drop(uid, ghost);
-        if (!taken) StartCoroutine(FlyHome(ghost, uid));
-        Redraw();
+        if (!taken) { StartCoroutine(FlyHome(ghost, uid)); Redraw(); }
+        else Chrome(); // the hand redraws when the play lands or the discard's draw comes
     }
 
     // Released over the hand (or refused): the copy flies back into its slot.
@@ -529,7 +547,7 @@ public sealed class BattleView : MonoBehaviour
         _selection.Remove(uid);
         if (_zoom == uid) _zoom = 0;
         board.Toss(new List<CardView> { ghost });
-        Redraw(_combat.Discard(new[] { uid }));
+        StartCoroutine(RedrawAfter(discardDrawDelay, _combat.Discard(new[] { uid })));
         return true;
     }
 

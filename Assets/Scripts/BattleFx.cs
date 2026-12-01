@@ -38,8 +38,8 @@ public sealed class BattleFx : MonoBehaviour
     [SerializeField] float popTime = 0.22f;
     [SerializeField] float popScale = 1.45f;
     [Tooltip("The number's border: thickness (0-1 of the font's outline range) and color. The label gets a thinner one.")]
-    [SerializeField] float outline = 0.32f;
-    [SerializeField] float labelOutline = 0.22f;
+    [SerializeField] float outline = 0.16f;
+    [SerializeField] float labelOutline = 0.1f;
     [SerializeField] Color outlineColor = new Color(0.04f, 0.047f, 0.063f, 0.85f);
 
     [Header("Replay")]
