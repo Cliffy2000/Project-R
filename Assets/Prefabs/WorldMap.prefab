@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 8338423232503390996}
   - component: {fileID: 1676853298884266132}
   - component: {fileID: 6324696398125788722}
+  - component: {fileID: 1168231512848343516}
   m_Layer: 5
   m_Name: Pins
   m_TagString: Untagged
@@ -82,6 +83,18 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!225 &1168231512848343516
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3062073675041465761}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &3871763040469598266
 GameObject:
   m_ObjectHideFlags: 0
@@ -94,6 +107,7 @@ GameObject:
   - component: {fileID: 2172539229805561733}
   - component: {fileID: 9034029120436340513}
   - component: {fileID: 5469844116093974953}
+  - component: {fileID: 4845316953982788978}
   m_Layer: 5
   m_Name: WorldMap
   m_TagString: Untagged
@@ -189,6 +203,26 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!114 &4845316953982788978
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3871763040469598266}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 48e3e41d22a08d549b8d1128fdee76e3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WorldMap
+  map: {fileID: 8373816745153752360}
+  overlays:
+  - {fileID: 1168231512848343516}
+  - {fileID: 2415023812303350763}
+  - {fileID: 812044477649098323}
+  zoomTime: 0.64
+  fadeOutTime: 0.18
+  fadeInTime: 0.36
 --- !u!1 &4278081030671391170
 GameObject:
   m_ObjectHideFlags: 0
@@ -360,8 +394,28 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3384894872038091374, guid: 14cca6de4ad70324fb6fce926449ec63, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 812044477649098323}
   m_SourcePrefab: {fileID: 100100000, guid: 14cca6de4ad70324fb6fce926449ec63, type: 3}
+--- !u!1 &3366697606567006013 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3384894872038091374, guid: 14cca6de4ad70324fb6fce926449ec63, type: 3}
+  m_PrefabInstance: {fileID: 18408373582734675}
+  m_PrefabAsset: {fileID: 0}
+--- !u!225 &812044477649098323
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3366697606567006013}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!224 &8984005529470358087 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 9001850403342743316, guid: 14cca6de4ad70324fb6fce926449ec63, type: 3}
@@ -912,10 +966,30 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 501166974089218185, guid: 00d4d9fb2d6bf194baaeab7d0cf0dcc7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2415023812303350763}
   m_SourcePrefab: {fileID: 100100000, guid: 00d4d9fb2d6bf194baaeab7d0cf0dcc7, type: 3}
 --- !u!224 &1045113178364689813 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 4625969870808021173, guid: 00d4d9fb2d6bf194baaeab7d0cf0dcc7, type: 3}
   m_PrefabInstance: {fileID: 5670669581193725216}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &5208064723141299625 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 501166974089218185, guid: 00d4d9fb2d6bf194baaeab7d0cf0dcc7, type: 3}
+  m_PrefabInstance: {fileID: 5670669581193725216}
+  m_PrefabAsset: {fileID: 0}
+--- !u!225 &2415023812303350763
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5208064723141299625}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
