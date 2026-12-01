@@ -1466,6 +1466,8 @@ MonoBehaviour:
   dearer: {r: 0.6431373, g: 0.28235295, b: 0.24705882, a: 1}
   keywords:
   - combo
+  - arrow
+  - lightning
   lineGap: 4.22
 --- !u!1 &8377644937910585144
 GameObject:

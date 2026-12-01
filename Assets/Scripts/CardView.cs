@@ -213,9 +213,10 @@ public sealed class CardView : MonoBehaviour
         foreach (var k in keywords)
         {
             string word = Language.Get($"keywords.{k}.name");
-            // Whole words where words have spaces; anywhere in Japanese and Chinese.
-            string pattern = Regex.IsMatch(word, @"^[\x00-\x7F]+$") ? $@"\b{Regex.Escape(word)}\b" : Regex.Escape(word);
-            s = Regex.Replace(s, pattern, $"<b><color=#{ink}>$0</color></b>");
+            // Whole words, in any case, where words have spaces; anywhere in Japanese and Chinese.
+            bool latin = Regex.IsMatch(word, @"^[\x00-\x7F]+$");
+            string pattern = latin ? $@"\b{Regex.Escape(word)}\b" : Regex.Escape(word);
+            s = Regex.Replace(s, pattern, $"<b><color=#{ink}>$0</color></b>", latin ? RegexOptions.IgnoreCase : RegexOptions.None);
         }
         return s;
     }

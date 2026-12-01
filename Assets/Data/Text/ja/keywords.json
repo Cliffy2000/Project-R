@@ -1,5 +1,9 @@
 {
-  "_about": "Keyword names and explanations, by keyword id (the rules live in Data/keywords.json). A card's text shows a keyword's name in bold.",
+  "_about": "Keyword names and explanations, by keyword id (the rules live in Data/keywords.json). A card's text shows a keyword's name in bold, in the keyword color.",
   "keywords.combo.name": "コンボ",
-  "keywords.combo.text": "命中ごとに増え、ターンごとにリセット。矢の命中は+2。雷の命中は連続で+1、+2、+3…。種類を切り替えると+0。"
+  "keywords.combo.text": "命中ごとに増え、ターンごとにリセット。矢ダメージと雷ダメージを切り替えると+0。",
+  "keywords.arrow.name": "矢ダメージ",
+  "keywords.arrow.text": "物理。命中ごとにコンボ+2。",
+  "keywords.lightning.name": "雷ダメージ",
+  "keywords.lightning.text": "魔法。連続した命中でコンボ+1、+2、+3…。"
 }

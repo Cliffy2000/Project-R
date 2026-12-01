@@ -1,25 +1,8 @@
 {
-  "_about": "Keywords: the rules behind the words shown bold on cards (their names and explanations, in each language, are in data/text/keywords.json). Combo's rules decide what each hit adds (rules.hitTypes: per hit type, the Combo a hit adds when it matches the Combo's color (gain, a formula), whether that type ramps (each matching hit adds more; a switch resets the ramp to 1), and any damage bonus its hits get (bonusDamage); a hit of another type adds switchGain and takes the color). A card's hit type is its first tag named here. turnStats are this-turn stats the rules read (0 until a card raises them with turnBonus). A keyword may also carry its own effects (steps, like a card's) and default values; a card runs them with { op: 'keyword', id }. Card types (Attack, Skill) are shown on the type line, not as keywords.",
-  "keywords": [
-    {
-      "id": "combo",
-      "rules": {
-        "turnStats": [
-          "arrowBonus",
-          "lightningCombo"
-        ],
-        "switchGain": 0,
-        "hitTypes": {
-          "arrow": {
-            "gain": 2,
-            "bonusDamage": "arrowBonus"
-          },
-          "lightning": {
-            "gain": "ramp + lightningCombo",
-            "ramp": true
-          }
-        }
-      }
-    }
+  "_about": "Keywords: the rules behind the words shown bold and coloured on cards (their names and explanations, in each language, are in Data/Text/<language>/keywords.json). combo: what a hit adds to it is set by the hit's keyword; resets: turn (Combo starts at 0 each turn) or combat (it lasts the whole fight); switchGain: what a hit adds when its keyword differs from the last hit's (it also restarts the streak). A damage keyword (an attack's keyword: arrow, lightning) has a category (physical or magical, which buffs can pick) and comboGain: what each hit adds to Combo, a formula that can read streak (same-keyword hits in a row, this one included: 1, 2, 3...) and the game names in Data/combat_settings.json. A damage keyword without comboGain leaves Combo as it is. A new keyword needs an entry here and its name and explanation in each language.",
+  "combo": { "resets": "turn", "switchGain": 0 },
+  "damage": [
+    { "id": "arrow", "category": "physical", "comboGain": 2 },
+    { "id": "lightning", "category": "magical", "comboGain": "streak" }
   ]
 }

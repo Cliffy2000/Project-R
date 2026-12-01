@@ -1,0 +1,276 @@
+// Everything the fights are made of, read from the data files once and checked as a whole:
+// cards (Data/cards.json), keywords (Data/keywords.json), how a fight runs
+// (Data/combat_settings.json), relics (Data/relics.json), the starting decks
+// (Data/decks.json) and the locations' waves (Data/locations.json). A mistake in any of
+// them fails here, when the game loads, saying where it is.
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Newtonsoft.Json.Linq;
+
+public sealed class CardDef
+{
+    public string Id;
+    public CardView.Owner Owner;
+    public CardView.Rarity Rarity;
+    public int Cost;
+    public bool Upgraded;
+    public IReadOnlyDictionary<string, double> Values;
+    public Step[] Effects;
+    public HashSet<string> Tags;  // its own tags, plus keywords, categories, damage/support and its id
+    public string[] OwnTags;      // only the ones written on the card (per-hit buffs check these)
+    public CardDef Upgrade;       // the upgraded card (null on an upgraded one)
+
+    // The card's numbers, for its face.
+    public CardView.Number[] Numbers() =>
+        Values.Select(v => new CardView.Number { name = v.Key, value = (int)Math.Round(v.Value) }).ToArray();
+}
+
+public sealed class DamageKeyword
+{
+    public string Id;
+    public string Category; // physical | magical
+    public Formula ComboGain; // null: its hits leave Combo alone
+}
+
+public sealed class RelicDef
+{
+    public string Id;
+    public int Price;
+    public IReadOnlyDictionary<string, double> Values;
+    public BuffDef[] Buffs;
+    public Trigger[] Triggers;
+}
+
+public sealed class Trigger
+{
+    public const string CombatStart = "combatStart", TurnStart = "turnStart", TurnEnd = "turnEnd",
+        CardPlayed = "cardPlayed", Hit = "hit", EnemyDefeated = "enemyDefeated";
+    public static readonly string[] Events = { CombatStart, TurnStart, TurnEnd, CardPlayed, Hit, EnemyDefeated };
+
+    public string When;
+    public Formula If; // null: always
+    public Step[] Do;
+}
+
+public sealed class WaveDef
+{
+    public int Hp;
+    public bool Boss;
+    public int Tokens;
+    public int Gems;
+}
+
+public sealed class GameData
+{
+    public readonly Dictionary<string, CardDef> Cards = new();
+    public readonly List<CardDef> CardList = new(); // in file order
+    public readonly Dictionary<string, DamageKeyword> DamageKeywords = new();
+    public readonly Dictionary<string, double> Settings = new();
+    public readonly Dictionary<string, RelicDef> Relics = new();
+    public readonly Dictionary<string, string[]> Decks = new();
+    public readonly List<string> DeckOrder = new();
+    public readonly Dictionary<string, WaveDef[]> Waves = new(); // by location id
+    public string ComboResets;   // turn | combat
+    public Formula SwitchGain;
+
+    public static GameData Load(string cards, string keywords, string settings, string relics, string decks, string locations)
+    {
+        var data = new GameData();
+        data.ReadSettings(JObject.Parse(settings));
+        data.ReadKeywords(JObject.Parse(keywords));
+        data.ReadCards(JObject.Parse(cards));
+        data.ReadRelics(JObject.Parse(relics));
+        data.ReadDecks(JObject.Parse(decks));
+        data.ReadLocations(JObject.Parse(locations));
+        return data;
+    }
+
+    public int Setting(string name) => (int)Settings[name];
+
+    // ---------- Reading ----------
+
+    void ReadSettings(JObject o)
+    {
+        foreach (var p in o.Properties())
+        {
+            if (p.Name.StartsWith("_")) continue;
+            if (p.Value.Type is not (JTokenType.Integer or JTokenType.Float)) throw new FormatException($"combat_settings: \"{p.Name}\" should be a number");
+            Settings[p.Name] = (double)p.Value;
+        }
+        foreach (var need in new[] { "handSize", "actionsPerTurn", "turnsPerWave", "turnsPerBossWave", "discardsPerWave", "tokensPerUnusedTurn", "maxReplays" })
+            if (!Settings.ContainsKey(need)) throw new FormatException($"combat_settings: missing \"{need}\"");
+
+        // The documented names and the ones the game provides must match.
+        var documented = (o["_names"] as JObject)?.Properties().Select(p => p.Name).Where(n => !n.StartsWith("_")).ToHashSet() ?? new HashSet<string>();
+        var provided = CardEffects.GameNames.ToHashSet();
+        if (!documented.SetEquals(provided))
+            throw new FormatException($"combat_settings: _names should list exactly {string.Join(", ", provided)}");
+    }
+
+    CardEffects.Context Context(string where, IReadOnlyDictionary<string, double> values, List<(string, string)> drawn, params string[] extra) => new()
+    {
+        Where = where,
+        CanRead = n => (values != null && values.ContainsKey(n)) || Array.IndexOf(extra, n) >= 0,
+        HasValue = n => values != null && values.ContainsKey(n),
+        IsKeyword = DamageKeywords.ContainsKey,
+        IsSetting = Settings.ContainsKey,
+        DrawnCards = drawn,
+    };
+
+    void ReadKeywords(JObject o)
+    {
+        var combo = o["combo"] as JObject ?? throw new FormatException("keywords: missing \"combo\"");
+        ComboResets = (string)combo["resets"] ?? "turn";
+        if (ComboResets is not ("turn" or "combat")) throw new FormatException("keywords: combo resets is turn or combat");
+        SwitchGain = CardEffects.CompileFormula(combo["switchGain"] ?? new JValue(0), Context("keyword combo switchGain", null, null), "keyword combo switchGain");
+
+        foreach (JObject k in o["damage"] ?? new JArray())
+        {
+            string id = (string)k["id"];
+            string where = $"keyword {id}";
+            string category = (string)k["category"];
+            if (category is not ("physical" or "magical")) throw new FormatException($"{where}: category is physical or magical");
+            DamageKeywords[id] = new DamageKeyword
+            {
+                Id = id,
+                Category = category,
+                ComboGain = k["comboGain"] == null ? null : CardEffects.CompileFormula(k["comboGain"], Context(where, null, null), $"{where} comboGain"),
+            };
+        }
+    }
+
+    void ReadCards(JObject o)
+    {
+        var drawn = new List<(string card, string where)>();
+        foreach (JObject c in o["cards"])
+        {
+            string id = (string)c["id"];
+            if (id == null) continue; // a section heading
+            if (Cards.ContainsKey(id)) throw new FormatException($"card {id}: listed twice");
+            var values = ReadValues(c["values"]);
+            var card = ReadCard(id, c, values, (int)c["cost"], c["effects"], drawn, upgraded: false);
+
+            var up = c["upgrade"] as JObject ?? new JObject();
+            var upValues = new Dictionary<string, double>(values);
+            foreach (var v in ReadValues(up["values"]))
+            {
+                if (!values.ContainsKey(v.Key)) throw new FormatException($"card {id}: the upgrade changes \"{v.Key}\", which isn't one of its values");
+                upValues[v.Key] = v.Value;
+            }
+            card.Upgrade = ReadCard(id, c, upValues, up["cost"] != null ? (int)up["cost"] : card.Cost, up["effects"] ?? c["effects"], drawn, upgraded: true);
+
+            Cards[id] = card;
+            CardList.Add(card);
+        }
+        foreach (var (card, where) in drawn)
+            if (!Cards.ContainsKey(card)) throw new FormatException($"{where}: draws \"{card}\", which isn't a card");
+    }
+
+    CardDef ReadCard(string id, JObject c, Dictionary<string, double> values, int cost, JToken effects, List<(string, string)> drawn, bool upgraded)
+    {
+        string where = upgraded ? $"card {id} (upgraded)" : $"card {id}";
+        var steps = CardEffects.Compile(effects, Context(where, values, drawn));
+        var own = (c["tags"] as JArray)?.Select(t => (string)t).ToArray() ?? Array.Empty<string>();
+        var tags = new HashSet<string>(own) { id };
+        foreach (var s in CardEffects.All(steps))
+        {
+            if (s is AttackStep a)
+            {
+                tags.Add("damage");
+                if (a.Keyword != null) { tags.Add(a.Keyword); tags.Add(DamageKeywords[a.Keyword].Category); }
+            }
+            else if (s is not (RepeatStep or IfStep)) tags.Add("support");
+        }
+        return new CardDef
+        {
+            Id = id,
+            Owner = (string)c["owner"] switch
+            {
+                "elf" => CardView.Owner.Elf,
+                "mage" => CardView.Owner.Mage,
+                var x => throw new FormatException($"{where}: owner \"{x}\" is elf or mage"),
+            },
+            Rarity = (string)c["rarity"] switch
+            {
+                "common" => CardView.Rarity.Common,
+                "uncommon" => CardView.Rarity.Uncommon,
+                "rare" => CardView.Rarity.Rare,
+                var x => throw new FormatException($"{where}: rarity \"{x}\" is common, uncommon or rare"),
+            },
+            Cost = cost,
+            Upgraded = upgraded,
+            Values = values,
+            Effects = steps,
+            Tags = tags,
+            OwnTags = own.Append(id).ToArray(),
+        };
+    }
+
+    void ReadRelics(JObject o)
+    {
+        foreach (JObject r in o["relics"])
+        {
+            string id = (string)r["id"];
+            string where = $"relic {id}";
+            var values = ReadValues(r["values"]);
+            var buffs = new List<BuffDef>();
+            int i = 0;
+            foreach (JObject b in r["buffs"] ?? new JArray())
+                buffs.Add(CardEffects.CompileBuff(b, Context(where, values, null), $"{where}, buff {++i}", needsLasts: false));
+
+            var triggers = new List<Trigger>();
+            i = 0;
+            foreach (JObject t in r["triggers"] ?? new JArray())
+            {
+                string at = $"{where}, trigger {++i}";
+                string when = (string)t["when"];
+                if (Array.IndexOf(Trigger.Events, when) < 0) throw new FormatException($"{at}: when \"{when}\" isn't one of {string.Join(", ", Trigger.Events)}");
+                var extra = when == Trigger.Hit ? new[] { "damage" } : Array.Empty<string>();
+                var ctx = Context(at, values, null, extra);
+                triggers.Add(new Trigger
+                {
+                    When = when,
+                    If = t["if"] == null ? null : CardEffects.CompileFormula(t["if"], ctx, $"{at} if"),
+                    Do = CardEffects.Compile(t["do"], ctx, at),
+                });
+            }
+            Relics[id] = new RelicDef { Id = id, Price = (int)(r["price"] ?? 0), Values = values, Buffs = buffs.ToArray(), Triggers = triggers.ToArray() };
+        }
+    }
+
+    void ReadDecks(JObject o)
+    {
+        foreach (JObject d in o["decks"])
+        {
+            string id = (string)d["id"];
+            var list = d["list"].Select(t => (string)t).ToArray();
+            foreach (var card in list)
+                if (!Cards.ContainsKey(card)) throw new FormatException($"deck {id}: \"{card}\" isn't a card");
+            Decks[id] = list;
+            DeckOrder.Add(id);
+        }
+    }
+
+    void ReadLocations(JObject o)
+    {
+        foreach (JObject l in o["locations"])
+        {
+            Waves[(string)l["id"]] = l["waves"].Select(w => new WaveDef
+            {
+                Hp = (int)w["hp"],
+                Boss = (bool?)w["boss"] ?? false,
+                Tokens = (int?)w["drops"]?["tokens"] ?? 0,
+                Gems = (int?)w["drops"]?["gems"] ?? 0,
+            }).ToArray();
+        }
+    }
+
+    static Dictionary<string, double> ReadValues(JToken t)
+    {
+        var values = new Dictionary<string, double>();
+        if (t is JObject o) foreach (var p in o.Properties()) values[p.Name] = (double)p.Value;
+        return values;
+    }
+}

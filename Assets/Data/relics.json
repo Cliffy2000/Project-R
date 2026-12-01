@@ -1,33 +1,33 @@
 {
-  "_about": "Relics: passives bought in a location's shops, kept until you leave it. All data, like cards: values (shown in text as {name}), price in tokens, rules (added to the base rules in js/data.js while owned; each a formula over the relic's values) and triggers. A trigger has on (turnStart, turnEnd, play: after a card is played, hit: after each hit lands), an optional when (a formula: fire only if true) and steps, run by the card calculator (js/cards/effects.js lists the steps and the names a formula can read; a hit trigger can also read damage, that hit's damage). Names and text in each language are in data/text/relics.json (templates like a card's). tools/check-cards.mjs checks relics too.",
+  "_about": "Relics: passives bought in a location's shops, kept until you leave it (they last the campaign). All data, like cards: values (shown in text as {name}), price in tokens, buffs (in effect while owned; lasts is left out) and triggers (see _triggers in Data/combat_settings.json). Names and text in each language go in Data/Text/<language>/relics.json.",
   "relics": [
     {
-      "id": "whetstone", "price": 5, "values": { "n": 8 },
-      "triggers": [{ "on": "turnStart", "steps": [{ "op": "hitBonus", "amount": "n", "duration": "turn", "once": true }] }]
+      "id": "whetstone", "price": 5, "values": {"n": 8},
+      "triggers": [{"when": "turnStart", "do": [{"op": "buff", "changes": "damage", "amount": "n", "lasts": "thisTurn", "uses": 1}]}]
     },
     {
-      "id": "second_wind", "price": 6, "values": { "n": 1 },
-      "triggers": [{ "on": "turnStart", "when": "round == 1", "steps": [{ "op": "gainAp", "amount": "n" }] }]
+      "id": "second_wind", "price": 6, "values": {"n": 1},
+      "triggers": [{"when": "turnStart", "if": "turn == 1", "do": [{"op": "gainActions", "amount": "n"}]}]
     },
     {
-      "id": "field_pack", "price": 5, "values": { "n": 1 },
-      "rules": { "discardsPerWave": "n" }
+      "id": "field_pack", "price": 5, "values": {"n": 1},
+      "buffs": [{"changes": "discardsPerWave", "amount": "n"}]
     },
     {
-      "id": "static_charm", "price": 5, "values": { "n": 2 },
-      "triggers": [{ "on": "turnStart", "steps": [{ "op": "gainCombo", "amount": "n" }] }]
+      "id": "static_charm", "price": 5, "values": {"n": 2},
+      "triggers": [{"when": "turnStart", "do": [{"op": "gainCombo", "amount": "n"}]}]
     },
     {
-      "id": "rhythm_charm", "price": 5, "values": { "every": 5, "n": 12 },
-      "triggers": [{ "on": "hit", "when": "hits % every == every - 1", "steps": [{ "op": "hitBonus", "amount": "n", "duration": "turn", "once": true }] }]
+      "id": "rhythm_charm", "price": 5, "values": {"every": 5, "n": 12},
+      "triggers": [{"when": "hit", "if": "hits % every == every - 1", "do": [{"op": "buff", "changes": "damage", "amount": "n", "lasts": "thisTurn", "uses": 1}]}]
     },
     {
-      "id": "fletchers_kit", "price": 4, "values": { "n": 2 },
-      "triggers": [{ "on": "turnStart", "steps": [{ "op": "hitBonus", "amount": "n", "match": "arrow", "duration": "turn" }] }]
+      "id": "fletchers_kit", "price": 4, "values": {"n": 2},
+      "buffs": [{"changes": "damage", "amount": "n", "appliesTo": "arrow"}]
     },
     {
-      "id": "copper_coil", "price": 4, "values": { "n": 2 },
-      "triggers": [{ "on": "turnStart", "steps": [{ "op": "hitBonus", "amount": "n", "match": "lightning", "duration": "turn" }] }]
+      "id": "copper_coil", "price": 4, "values": {"n": 2},
+      "buffs": [{"changes": "damage", "amount": "n", "appliesTo": "lightning"}]
     }
   ]
 }

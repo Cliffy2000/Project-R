@@ -1,166 +1,198 @@
 {
-  "_about": "Every card in the game. owner: elf | mage. tags: the card's direction (arrow, rune, lightning, wind); arrow and lightning also decide the combo color of its hits. art (optional): the card picture, else a placeholder emblem for its direction. type: attack (deals damage) or skill. rarity: common | uncommon | rare (shop odds in js/shop.js). Its name and text, in each language, are in data/text/cards.json (templates filled from values: {d} -> values.d). upgrade overrides values (and optionally cost or effects); its name gets a +. effects is what the card does: a list of steps run by the calculator (js/cards/effects.js lists the steps and the names a formula can read; formulas are explained in js/cards/formula.js), so a new card needs only an entry here (plus art, optional) and its name and text in data/text/cards.json. sfx (optional) overrides its sounds (assets/audio): play (when it lands; default: rune_cast for runes, card_land for other skills, none for attacks) and hit (each damage hit; default: zap for lightning, arrow_impact for arrows, else impact). strike: sky makes its lightning fall from above instead of leaving the mage.",
+  "_about": "Every card in the game; a new card needs only an entry here, its picture (Art/CardFace/Art/<id>.png) and its text in Data/Text/<language>/cards.json. owner: elf | mage. rarity: common | uncommon | rare. cost: actions to play it. tags: extra tags (rune, wind...). The game adds the rest itself: the keyword of each attack (arrow, lightning) and its category (physical, magical), damage when the card attacks, support when it does anything else, and the card's id. Buffs pick what they apply to by tag. values: the card's numbers, used by its formulas and shown in its text as {name}. effects: what playing it does, a list of actions run in order (Data/combat_settings.json explains each action, buff and formula name). upgrade: replaces values (and optionally cost or effects) on the upgraded card, whose name gets a +. sfx, strike: sounds and the lightning's path (not used yet).",
   "cards": [
-    { "_section": "Mage · Lightning" },
+    {"_section": "Mage · Lightning"},
     {
-      "id": "spark", "art": "assets/cards/spark.svg",
-      "owner": "mage", "tags": ["lightning"], "type": "attack", "rarity": "common", "cost": 1,
-      "values": { "d": 5 },
-      "effects": [{"op": "attack", "hits": 2, "damage": "d"}, {"op": "draw"}],
-      "upgrade": { "values": { "d": 7 } }
+      "id": "spark", "owner": "mage", "rarity": "common", "cost": 1, "tags": [],
+      "values": {"d": 5},
+      "effects": [
+        {"op": "attack", "hits": 2, "damage": "d", "keyword": "lightning", "shows": "d"},
+        {"op": "draw"}
+      ],
+      "upgrade": {"values": {"d": 7}}
     },
     {
-      "id": "chain_lightning", "art": "assets/cards/chain_lightning.svg",
-      "owner": "mage", "tags": ["lightning"], "type": "attack", "rarity": "common", "cost": 1,
-      "values": { "d": 6, "per": 3, "max": 9 },
-      "effects": [{"op": "attack", "hits": 3, "damage": "d + min(max, per * max(0, copies - 1))"}],
-      "upgrade": { "values": { "d": 8 } }
+      "id": "chain_lightning", "owner": "mage", "rarity": "common", "cost": 1, "tags": [],
+      "values": {"d": 6, "per": 3, "max": 9},
+      "effects": [
+        {"op": "attack", "hits": 3, "damage": "d + min(max, per * max(0, copies - 1))", "keyword": "lightning", "shows": "d"}
+      ],
+      "upgrade": {"values": {"d": 8}}
     },
     {
-      "id": "thunderbolt", "art": "assets/cards/thunderbolt.svg", "sfx": { "hit": "thunder" }, "strike": "sky",
-      "owner": "mage", "tags": ["lightning"], "type": "attack", "rarity": "common", "cost": 1,
-      "values": { "d": 12, "per": 2 },
-      "effects": [{"op": "attack", "damage": "d + floor(combo / per)"}],
-      "upgrade": { "values": { "d": 16 } }
+      "id": "thunderbolt", "owner": "mage", "rarity": "common", "cost": 1, "tags": [],
+      "sfx": {"hit": "thunder"},
+      "strike": "sky",
+      "values": {"d": 12, "per": 2},
+      "effects": [
+        {"op": "attack", "damage": "d + floor(combo / per)", "keyword": "lightning", "shows": "d"}
+      ],
+      "upgrade": {"values": {"d": 16}}
     },
     {
-      "id": "discharge", "art": "assets/cards/discharge.svg",
-      "owner": "mage", "tags": ["lightning"], "type": "attack", "rarity": "uncommon", "cost": 1,
-      "values": { "m": 4 },
-      "effects": [{"op": "attack", "damage": "m * combo"}, {"op": "setCombo", "value": 0}],
-      "upgrade": { "values": { "m": 5 } }
+      "id": "discharge", "owner": "mage", "rarity": "uncommon", "cost": 1, "tags": [],
+      "values": {"m": 4},
+      "effects": [
+        {"op": "attack", "damage": "m * combo", "keyword": "lightning"},
+        {"op": "setCombo", "value": 0}
+      ],
+      "upgrade": {"values": {"m": 5}}
     },
     {
-      "id": "storm_call", "art": "assets/cards/storm_call.svg",
-      "owner": "mage", "tags": ["lightning"], "type": "attack", "rarity": "uncommon", "cost": 2,
-      "values": { "d": 7 },
-      "effects": [{"op": "attack", "hits": 6, "damage": "d"}],
-      "upgrade": { "values": { "d": 9 } }
+      "id": "storm_call", "owner": "mage", "rarity": "uncommon", "cost": 2, "tags": [],
+      "values": {"d": 7},
+      "effects": [
+        {"op": "attack", "hits": 6, "damage": "d", "keyword": "lightning", "shows": "d"}
+      ],
+      "upgrade": {"values": {"d": 9}}
     },
     {
-      "id": "conductor", "art": "assets/cards/conductor.svg",
-      "owner": "mage", "tags": ["lightning"], "type": "skill", "rarity": "rare", "cost": 1,
-      "values": { "n": 3 },
-      "effects": [{"op": "turnBonus", "stat": "lightningCombo", "amount": "n"}],
-      "upgrade": { "values": { "n": 4 } }
+      "id": "conductor", "owner": "mage", "rarity": "rare", "cost": 1, "tags": [],
+      "values": {"n": 3},
+      "effects": [
+        {"op": "buff", "changes": "comboGain", "amount": "n", "appliesTo": "lightning", "lasts": "thisTurn"}
+      ],
+      "upgrade": {"values": {"n": 4}}
     },
     {
-      "id": "heavens_wrath", "art": "assets/cards/heavens_wrath.svg",
-      "owner": "mage", "tags": ["lightning"], "type": "attack", "rarity": "rare", "cost": 2,
-      "values": { "d": 40, "m": 6 },
-      "effects": [{"op": "attack", "damage": "d + m * combo"}],
-      "upgrade": { "values": { "d": 55 } }
+      "id": "heavens_wrath", "owner": "mage", "rarity": "rare", "cost": 2, "tags": [],
+      "values": {"d": 40, "m": 6},
+      "effects": [
+        {"op": "attack", "damage": "d + m * combo", "keyword": "lightning", "shows": "d"}
+      ],
+      "upgrade": {"values": {"d": 55}}
     },
-
-    { "_section": "Elf · Arrow" },
+    {"_section": "Elf · Arrow"},
     {
-      "id": "longshot", "art": "assets/cards/longshot.svg",
-      "owner": "elf", "tags": ["arrow"], "type": "attack", "rarity": "common", "cost": 1,
-      "values": { "d": 32 },
-      "effects": [{"op": "attack", "damage": "d"}],
-      "upgrade": { "values": { "d": 42 } }
-    },
-    {
-      "id": "twin_shot", "art": "assets/cards/twin_shot.svg", "sfx": { "hit": "arrow_volley" },
-      "owner": "elf", "tags": ["arrow"], "type": "attack", "rarity": "common", "cost": 1,
-      "values": { "d": 15 },
-      "effects": [{"op": "attack", "hits": 2, "damage": "d"}],
-      "upgrade": { "values": { "d": 20 } }
+      "id": "longshot", "owner": "elf", "rarity": "common", "cost": 1, "tags": [],
+      "values": {"d": 32},
+      "effects": [
+        {"op": "attack", "damage": "d", "keyword": "arrow", "shows": "d"}
+      ],
+      "upgrade": {"values": {"d": 42}}
     },
     {
-      "id": "steady_aim", "art": "assets/cards/steady_aim.svg",
-      "owner": "elf", "tags": ["arrow"], "type": "attack", "rarity": "common", "cost": 1,
-      "values": { "d": 19 },
-      "effects": [{"op": "attack", "damage": "d + combo"}],
-      "upgrade": { "values": { "d": 25 } }
+      "id": "twin_shot", "owner": "elf", "rarity": "common", "cost": 1, "tags": [],
+      "sfx": {"hit": "arrow_volley"},
+      "values": {"d": 15},
+      "effects": [
+        {"op": "attack", "hits": 2, "damage": "d", "keyword": "arrow", "shows": "d"}
+      ],
+      "upgrade": {"values": {"d": 20}}
     },
     {
-      "id": "quick_shot", "art": "assets/cards/quick_shot.svg",
-      "owner": "elf", "tags": ["arrow"], "type": "attack", "rarity": "common", "cost": 1,
-      "values": { "d": 19 },
-      "effects": [{"op": "attack", "damage": "d"}, {"op": "draw"}],
-      "upgrade": { "values": { "d": 25 } }
+      "id": "steady_aim", "owner": "elf", "rarity": "common", "cost": 1, "tags": [],
+      "values": {"d": 19},
+      "effects": [
+        {"op": "attack", "damage": "d + combo", "keyword": "arrow", "shows": "d"}
+      ],
+      "upgrade": {"values": {"d": 25}}
     },
     {
-      "id": "piercing_arrow", "art": "assets/cards/piercing_arrow.svg", "sfx": { "hit": "arrow_pierce" },
-      "owner": "elf", "tags": ["arrow"], "type": "attack", "rarity": "uncommon", "cost": 1,
-      "values": { "d": 16 },
-      "effects": [{"op": "attack", "hits": 2, "damage": "d"}],
-      "upgrade": { "values": { "d": 21 } }
+      "id": "quick_shot", "owner": "elf", "rarity": "common", "cost": 1, "tags": [],
+      "values": {"d": 19},
+      "effects": [
+        {"op": "attack", "damage": "d", "keyword": "arrow", "shows": "d"},
+        {"op": "draw"}
+      ],
+      "upgrade": {"values": {"d": 25}}
     },
     {
-      "id": "volley", "art": "assets/cards/volley.svg", "sfx": { "hit": "arrow_volley" },
-      "owner": "elf", "tags": ["arrow"], "type": "attack", "rarity": "uncommon", "cost": 2,
-      "values": { "d": 12 },
-      "effects": [{"op": "attack", "hits": 5, "damage": "d"}],
-      "upgrade": { "values": { "d": 16 } }
+      "id": "piercing_arrow", "owner": "elf", "rarity": "uncommon", "cost": 1, "tags": [],
+      "sfx": {"hit": "arrow_pierce"},
+      "values": {"d": 16},
+      "effects": [
+        {"op": "attack", "hits": 2, "damage": "d", "keyword": "arrow", "shows": "d"}
+      ],
+      "upgrade": {"values": {"d": 21}}
     },
     {
-      "id": "heavy_shot", "art": "assets/cards/heavy_shot.svg",
-      "owner": "elf", "tags": ["arrow"], "type": "attack", "rarity": "uncommon", "cost": 2,
-      "values": { "d": 80 },
-      "effects": [{"op": "attack", "damage": "d"}],
-      "upgrade": { "values": { "d": 105 } }
+      "id": "volley", "owner": "elf", "rarity": "uncommon", "cost": 2, "tags": [],
+      "sfx": {"hit": "arrow_volley"},
+      "values": {"d": 12},
+      "effects": [
+        {"op": "attack", "hits": 5, "damage": "d", "keyword": "arrow", "shows": "d"}
+      ],
+      "upgrade": {"values": {"d": 16}}
     },
     {
-      "id": "arrowstorm", "art": "assets/cards/arrowstorm.svg", "sfx": { "hit": "arrow_volley" },
-      "owner": "elf", "tags": ["arrow"], "type": "attack", "rarity": "rare", "cost": 2,
-      "values": { "d": 12, "per": 5 },
-      "effects": [{"op": "repeat", "times": "1 + floor(combo / per)", "steps": [{"op": "attack", "hits": 3, "damage": "d"}]}],
-      "upgrade": { "values": { "d": 16 } }
-    },
-
-    { "_section": "Elf · Rune" },
-    {
-      "id": "gather_rune", "art": "assets/cards/gather_rune.svg",
-      "owner": "elf", "tags": ["rune"], "type": "skill", "rarity": "common", "cost": 0,
-      "values": { "n": 5 },
-      "effects": [{"op": "gainCombo", "amount": "n"}, {"op": "draw", "card": "chain_lightning"}],
-      "upgrade": { "values": { "n": 7 } }
+      "id": "heavy_shot", "owner": "elf", "rarity": "uncommon", "cost": 2, "tags": [],
+      "values": {"d": 80},
+      "effects": [
+        {"op": "attack", "damage": "d", "keyword": "arrow", "shows": "d"}
+      ],
+      "upgrade": {"values": {"d": 105}}
     },
     {
-      "id": "insight_rune", "art": "assets/cards/insight_rune.svg",
-      "owner": "elf", "tags": ["rune"], "type": "skill", "rarity": "common", "cost": 1,
-      "values": { "n": 5 },
-      "effects": [{"op": "gainCombo", "amount": "n"}, {"op": "draw"}],
-      "upgrade": { "values": { "n": 7 } }
+      "id": "arrowstorm", "owner": "elf", "rarity": "rare", "cost": 2, "tags": [],
+      "sfx": {"hit": "arrow_volley"},
+      "values": {"d": 12, "per": 5},
+      "effects": [
+        {"op": "repeat", "times": "1 + floor(combo / per)", "steps": [{"op": "attack", "hits": 3, "damage": "d", "keyword": "arrow", "shows": "d"}]}
+      ],
+      "upgrade": {"values": {"d": 16}}
+    },
+    {"_section": "Elf · Rune"},
+    {
+      "id": "gather_rune", "owner": "elf", "rarity": "common", "cost": 0, "tags": ["rune"],
+      "values": {"n": 5},
+      "effects": [
+        {"op": "gainCombo", "amount": "n"},
+        {"op": "draw", "card": "chain_lightning"}
+      ],
+      "upgrade": {"values": {"n": 7}}
     },
     {
-      "id": "rune_of_many", "art": "assets/cards/rune_of_many.svg",
-      "owner": "elf", "tags": ["rune"], "type": "skill", "rarity": "uncommon", "cost": 1,
-      "values": { "n": 5, "per": 5 },
-      "effects": [{"op": "gainCombo", "amount": "n"}, {"op": "nextAttack", "hitsPer": "per"}],
-      "upgrade": { "values": { "per": 4 } }
+      "id": "insight_rune", "owner": "elf", "rarity": "common", "cost": 1, "tags": ["rune"],
+      "values": {"n": 5},
+      "effects": [
+        {"op": "gainCombo", "amount": "n"},
+        {"op": "draw"}
+      ],
+      "upgrade": {"values": {"n": 7}}
     },
     {
-      "id": "tally_rune", "art": "assets/cards/tally_rune.svg",
-      "owner": "elf", "tags": ["rune"], "type": "skill", "rarity": "uncommon", "cost": 1,
-      "values": { "n": 3 },
-      "effects": [{"op": "gainCombo", "amount": "n * hits"}],
-      "upgrade": { "values": { "n": 4 } }
+      "id": "rune_of_many", "owner": "elf", "rarity": "uncommon", "cost": 1, "tags": ["rune"],
+      "values": {"n": 5, "per": 5},
+      "effects": [
+        {"op": "gainCombo", "amount": "n"},
+        {"op": "buff", "changes": "hits", "amount": "floor(combo / per)", "appliesTo": "damage", "lasts": "thisTurn", "uses": 1}
+      ],
+      "upgrade": {"values": {"per": 4}}
     },
     {
-      "id": "rune_of_echo", "art": "assets/cards/rune_of_echo.svg",
-      "owner": "elf", "tags": ["rune"], "type": "skill", "rarity": "rare", "cost": 0,
-      "values": { "per": 15, "n": 3 },
-      "effects": [{"op": "gainCombo", "amount": "n"}, {"op": "nextAttack", "replayPer": "per"}],
-      "upgrade": { "values": { "per": 10 } }
-    },
-
-    { "_section": "Mage · Wind (for Arrow + Wind, not in a deck yet)" },
-    {
-      "id": "tailwind", "art": "assets/cards/tailwind.svg",
-      "owner": "mage", "tags": ["wind"], "type": "skill", "rarity": "common", "cost": 1,
-      "values": { "n": 5 },
-      "effects": [{"op": "turnBonus", "stat": "arrowBonus", "amount": "n"}],
-      "upgrade": { "values": { "n": 8 } }
+      "id": "tally_rune", "owner": "elf", "rarity": "uncommon", "cost": 1, "tags": ["rune"],
+      "values": {"n": 3},
+      "effects": [
+        {"op": "gainCombo", "amount": "n * hits"}
+      ],
+      "upgrade": {"values": {"n": 4}}
     },
     {
-      "id": "updraft", "art": "assets/cards/updraft.svg",
-      "owner": "mage", "tags": ["wind"], "type": "skill", "rarity": "uncommon", "cost": 1,
+      "id": "rune_of_echo", "owner": "elf", "rarity": "rare", "cost": 0, "tags": ["rune"],
+      "values": {"per": 15, "n": 3},
+      "effects": [
+        {"op": "gainCombo", "amount": "n"},
+        {"op": "buff", "changes": "replays", "amount": "floor(combo / per)", "appliesTo": "damage", "lasts": "thisTurn", "uses": 1}
+      ],
+      "upgrade": {"values": {"per": 10}}
+    },
+    {"_section": "Mage · Wind (for Arrow + Wind, not in a deck yet)"},
+    {
+      "id": "tailwind", "owner": "mage", "rarity": "common", "cost": 1, "tags": ["wind"],
+      "values": {"n": 5},
+      "effects": [
+        {"op": "buff", "changes": "damage", "amount": "n", "appliesTo": "arrow", "lasts": "thisTurn"}
+      ],
+      "upgrade": {"values": {"n": 8}}
+    },
+    {
+      "id": "updraft", "owner": "mage", "rarity": "uncommon", "cost": 1, "tags": ["wind"],
       "values": {},
-      "effects": [{"op": "nextAttack", "hits": 1}],
-      "upgrade": { "cost": 0 }
+      "effects": [
+        {"op": "buff", "changes": "hits", "amount": 1, "appliesTo": "damage", "lasts": "thisTurn", "uses": 1}
+      ],
+      "upgrade": {"cost": 0}
     }
   ]
 }
