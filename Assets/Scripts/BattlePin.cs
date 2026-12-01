@@ -79,7 +79,7 @@ public sealed class BattlePin : MonoBehaviour
 
 #if UNITY_EDITOR
     // A preview while editing (after the inspector change, since OnValidate can't switch objects).
-    void OnValidate() => UnityEditor.EditorApplication.delayCall += () => { if (this != null && dot != null) Show(); };
+    void OnValidate() => UnityEditor.EditorApplication.delayCall += () => { if (this != null && dot != null && foot != null) Show(); };
 #endif
 
     // The colors and the icon for the state.
