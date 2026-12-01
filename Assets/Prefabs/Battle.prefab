@@ -278,15 +278,16 @@ MonoBehaviour:
   discardPile: {fileID: 1212882651868341568}
   discardCount: {fileID: 6335523928099328106}
   flyTime: 0.26
-  settleTime: 0.19
-  settle: 18
-  bounce: 5.625
+  liftScale: 1.04
+  settleTime: 0.18
+  settle: 6.75
   holdTime: 0.55
   sweepTime: 0.34
   sweepStagger: 0.07
   bumpTime: 0.3
   bumpColor: {r: 0.949, g: 0.651, b: 0.353, a: 1}
-  onTable: {x: 3.375, y: 9, z: 0.28}
+  lifted: {x: 12.4, y: 22.5, z: 0.34}
+  onTable: {x: 2.25, y: 6.75, z: 0.26}
 --- !u!1 &740461167702303775
 GameObject:
   m_ObjectHideFlags: 0
@@ -9889,10 +9890,9 @@ MonoBehaviour:
   sequenceBeat: 0.1
   sequenceHeight: 0.45
   sequenceSpread: {x: 78.75, y: 45}
-  restShadow: {x: 9, y: 24.75, z: 0.32}
-  hoverShadow: {x: 20.25, y: 36, z: 0.4}
-  zoomShadow: {x: 27, y: 49.5, z: 0.5}
-  dragShadow: {x: 29.25, y: 49.5, z: 0.45}
+  restShadow: {x: 4.5, y: 12.4, z: 0.28}
+  hoverShadow: {x: 9, y: 18, z: 0.32}
+  zoomShadow: {x: 13.5, y: 24.75, z: 0.38}
   fadeInTime: 0.36
   fadeOutTime: 0.18
   overlayFadeTime: 0.25

@@ -20,10 +20,11 @@ public sealed class Board : MonoBehaviour
     [Header("Timing (seconds) and distances (pixels)")]
     [Tooltip("A sequence card's flight from the hand to its spot.")]
     [SerializeField] float flyTime = 0.26f;
-    [Tooltip("The drop onto the table: it falls settle pixels, overshooting by bounce.")]
-    [SerializeField] float settleTime = 0.19f;
-    [SerializeField] float settle = 18f;
-    [SerializeField] float bounce = 5.625f;
+    [Tooltip("A lifted card (dragged, or flying to its spot) is this much bigger, with a deeper shadow.")]
+    [SerializeField] float liftScale = 1.04f;
+    [Tooltip("Laying it down: over settleTime it shrinks back to its size, sinks settle pixels and its shadow tightens, in one eased motion.")]
+    [SerializeField] float settleTime = 0.18f;
+    [SerializeField] float settle = 6.75f;
     [Tooltip("How long a played card rests before going to the pile.")]
     [SerializeField] float holdTime = 0.55f;
     [SerializeField] float sweepTime = 0.34f;
@@ -32,7 +33,8 @@ public sealed class Board : MonoBehaviour
     [SerializeField] Color bumpColor = new Color(0.949f, 0.651f, 0.353f);
 
     [Header("Card shadows (y, blur, alpha)")]
-    [SerializeField] Vector3 onTable = new Vector3(3.375f, 9f, 0.28f);
+    [SerializeField] Vector3 lifted = new Vector3(12.4f, 22.5f, 0.34f);
+    [SerializeField] Vector3 onTable = new Vector3(2.25f, 6.75f, 0.26f);
 
     readonly List<CardView> _cards = new(); // on the table (settling or resting)
     int _resting, _flying, _gen;
@@ -49,6 +51,13 @@ public sealed class Board : MonoBehaviour
 
     void Awake() => _countColor = discardCount.color;
 
+    // A card picked up: a little bigger, its shadow deeper (dragging, or before it flies).
+    public void LiftCard(CardView ghost)
+    {
+        ghost.transform.localScale = Vector3.one * liftScale;
+        ghost.SetShadow(lifted.x, lifted.y, lifted.z);
+    }
+
     // Put a ghost down. With `to` it first flies there from where it is. onLand runs the
     // moment it reaches the table (the card is played then); the coroutine ends once it
     // has settled. hold: false leaves it resting until SweepLater.
@@ -61,25 +70,33 @@ public sealed class Board : MonoBehaviour
         Vector2 at = r.anchoredPosition;
         if (to is { } spot)
         {
+            // Picked up as it leaves the hand, carried to its spot.
             Vector2 from = at;
-            yield return WorldMap.Animate(flyTime, WorldMap.FadeEase, k => r.anchoredPosition = Vector2.LerpUnclamped(from, spot, k));
+            yield return WorldMap.Animate(flyTime, WorldMap.FadeEase, k =>
+            {
+                r.anchoredPosition = Vector2.LerpUnclamped(from, spot, k);
+                r.localScale = Vector3.one * Mathf.Lerp(1f, liftScale, k);
+            });
+            ghost.SetShadow(lifted.x, lifted.y, lifted.z);
             at = spot;
         }
         if (gen != _gen) yield break;
 
-        // Falls onto the table, slightly overshoots, and bounces back a touch.
-        ghost.SetShadow(onTable.x, onTable.y, onTable.z);
+        // Laid down: it shrinks to its size, sinks a little and its shadow tightens, no bounce.
         onLand?.Invoke();
+        float startScale = r.localScale.x;
         for (float t = 0f; t < settleTime; t += Time.unscaledDeltaTime)
         {
-            float k = t / settleTime;
-            float y = k < 0.6f
-                ? Mathf.Lerp(0f, settle + bounce, WorldMap.Bezier(0.55f, 0f, 1f, 0.45f, k / 0.6f))
-                : Mathf.Lerp(settle + bounce, settle, WorldMap.Bezier(0f, 0f, 0.58f, 1f, (k - 0.6f) / 0.4f));
-            r.anchoredPosition = at - new Vector2(0f, y);
+            float k = WorldMap.FadeEase(t / settleTime);
+            r.anchoredPosition = at - new Vector2(0f, settle * k);
+            r.localScale = Vector3.one * Mathf.Lerp(startScale, 1f, k);
+            var sh = Vector3.Lerp(lifted, onTable, k);
+            ghost.SetShadow(sh.x, sh.y, sh.z);
             yield return null;
         }
         r.anchoredPosition = at - new Vector2(0f, settle);
+        r.localScale = Vector3.one;
+        ghost.SetShadow(onTable.x, onTable.y, onTable.z);
         if (gen != _gen) yield break;
         _resting++;
         if (hold) SweepLater(new List<CardView> { ghost });

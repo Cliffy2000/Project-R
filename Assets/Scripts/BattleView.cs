@@ -126,10 +126,10 @@ public sealed class BattleView : MonoBehaviour
     [SerializeField] Vector2 sequenceSpread = new Vector2(78.75f, 45f);
 
     [Header("Card shadows (y, blur, alpha)")]
-    [SerializeField] Vector3 restShadow = new Vector3(9f, 24.75f, 0.32f);
-    [SerializeField] Vector3 hoverShadow = new Vector3(20.25f, 36f, 0.4f);
-    [SerializeField] Vector3 zoomShadow = new Vector3(27f, 49.5f, 0.5f);
-    [SerializeField] Vector3 dragShadow = new Vector3(29.25f, 49.5f, 0.45f);
+    [SerializeField] Vector3 restShadow = new Vector3(4.5f, 12.4f, 0.28f);
+    [SerializeField] Vector3 hoverShadow = new Vector3(9f, 18f, 0.32f);
+    [SerializeField] Vector3 zoomShadow = new Vector3(13.5f, 24.75f, 0.38f);
+    // A dragged or flying card's shadow is the Board's (lifted).
 
     [Header("Screen (seconds)")]
     [SerializeField] float fadeInTime = 0.36f;
@@ -450,7 +450,7 @@ public sealed class BattleView : MonoBehaviour
         _dragGhost = Lift(slot);
         _dragGhost.transform.SetParent(dragLayer, true);
         _dragHome = ((RectTransform)_dragGhost.transform).anchoredPosition;
-        _dragGhost.SetShadow(dragShadow.x, dragShadow.y, dragShadow.z);
+        board.LiftCard(_dragGhost);
         _dragUid = uid;
         _hover = uid;
         handGroup.blocksRaycasts = false;
@@ -488,7 +488,12 @@ public sealed class BattleView : MonoBehaviour
         Vector2 from = r.anchoredPosition;
         var slot = SlotOf(uid);
         Vector2 home = slot != null ? SlotCenter(slot) : _dragHome;
-        yield return WorldMap.Animate(returnTime, WorldMap.FadeEase, k => r.anchoredPosition = Vector2.LerpUnclamped(from, home, k));
+        float scale = r.localScale.x;
+        yield return WorldMap.Animate(returnTime, WorldMap.FadeEase, k =>
+        {
+            r.anchoredPosition = Vector2.LerpUnclamped(from, home, k);
+            r.localScale = Vector3.one * Mathf.Lerp(scale, 1f, k); // set back down in the hand
+        });
         yield return new WaitForSecondsRealtime(0.02f);
         ReleaseGhost(ghost);
         _lifted.Remove(uid);
