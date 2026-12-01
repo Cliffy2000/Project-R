@@ -25,5 +25,16 @@
   "map.upgrades": "強化",
   "map.upgradeReady": "強化できます",
   "map.upgradesSoon": "強化は近日追加",
-  "map.back": "ワールドマップ"
+  "map.back": "ワールドマップ",
+  "map.travel": "クリックして移動",
+  "map.lookAround": "{hint} · クリックで見て回る",
+  "map.tier": "ティア{n}",
+  "map.enter": "クリックして挑む",
+  "map.replay": "クリア済み · クリックで再挑戦",
+  "map.boss": "ボス · {name}",
+  "map.hp": "HP {n}",
+  "map.seeUpgrades": "クリックして強化を見る",
+  "map.unlockOpen": "開放中",
+  "map.unlockTier2": "森の王国をクリアで解放",
+  "map.unlockTier3": "他のすべての場所をクリアで解放"
 }

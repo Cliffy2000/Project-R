@@ -1,7 +1,8 @@
 // A battle location's pin on a region map: crossed swords when open, a lock when locked,
 // a check when cleared. Its plate shows the status line and the location's name, from
-// Data/Text/<language>/locations.json. There's no save data yet, so the state is set by
-// hand on each pin. Clicking does nothing yet; hovering lights the halo.
+// Data/Text/<language>/locations.json; on hover (PinHover) it opens the description, the
+// waves and a line about clicking. There's no save data yet, so the state is set by hand
+// on each pin. Clicking does nothing yet; hovering lights the halo.
 
 using System;
 using TMPro;
@@ -15,7 +16,7 @@ public sealed class BattlePin : MonoBehaviour
     [Serializable]
     public struct Look
     {
-        public Color dotFill, dotBorder, icon, status, name, halo;
+        public Color dotFill, dotBorder, icon, status, name, halo, foot;
     }
 
     [Tooltip("The location's id (Data/locations.json).")]
@@ -31,37 +32,48 @@ public sealed class BattlePin : MonoBehaviour
     [SerializeField] Graphic check;
     [SerializeField] LocalizedText status;
     [SerializeField] LocalizedText locationName;
+    [SerializeField] LocalizedText blurb;
+    [Tooltip("The last line of the details: what clicking does, or how to unlock.")]
+    [SerializeField] LocalizedText foot;
 
     [Header("Colors")]
     [SerializeField] Look open = new Look
     {
         dotFill = Hex("#1f2228"), dotBorder = Hex("#f2a65a"), icon = Hex("#f2a65a"),
-        status = Hex("#f2a65a"), name = Hex("#ecebe8"), halo = Hex("#f2a65a4d"),
+        status = Hex("#f2a65a"), name = Hex("#ecebe8"), halo = Hex("#f2a65a4d"), foot = Hex("#f2a65a"),
     };
     [SerializeField] Look locked = new Look
     {
         dotFill = Hex("#3a3e45"), dotBorder = Hex("#8b9099"), icon = Hex("#c9ccd1"),
-        status = Hex("#9aa0a8"), name = Hex("#b9bdc4"), halo = Hex("#ffffff1f"),
+        status = Hex("#9aa0a8"), name = Hex("#b9bdc4"), halo = Hex("#ffffff1f"), foot = Hex("#a3a8b0"),
     };
     [SerializeField] Look cleared = new Look
     {
         dotFill = Hex("#f2a65a"), dotBorder = Hex("#1f2228"), icon = Hex("#1f2228"),
-        status = Hex("#9fd39a"), name = Hex("#ecebe8"), halo = Hex("#f2a65a4d"),
+        status = Hex("#9fd39a"), name = Hex("#ecebe8"), halo = Hex("#f2a65a4d"), foot = Hex("#9fd39a"),
     };
 
     void OnEnable()
     {
         Show();
         locationName.Key = $"locations.{location}.name";
+        blurb.Key = $"locations.{location}.blurb";
         switch (state)
         {
             case State.Open:
                 status.SetValue("n", tier.ToString());
                 status.SetValue("boss", $"@locations.{location}.boss");
                 status.Key = "map.tierBoss";
+                foot.Key = "map.enter";
                 break;
-            case State.Locked: status.Key = "map.locked"; break;
-            case State.Cleared: status.Key = "map.cleared"; break;
+            case State.Locked:
+                status.Key = "map.locked";
+                foot.Key = tier <= 1 ? "map.unlockOpen" : tier == 2 ? "map.unlockTier2" : "map.unlockTier3";
+                break;
+            case State.Cleared:
+                status.Key = "map.cleared";
+                foot.Key = "map.replay";
+                break;
         }
     }
 
@@ -83,6 +95,7 @@ public sealed class BattlePin : MonoBehaviour
         swords.color = lockIcon.color = check.color = look.icon;
         status.GetComponent<TMP_Text>().color = look.status;
         locationName.GetComponent<TMP_Text>().color = look.name;
+        foot.GetComponent<TMP_Text>().color = look.foot;
     }
 
     static Color Hex(string s) => ColorUtility.TryParseHtmlString(s, out var c) ? c : Color.magenta;
