@@ -238,8 +238,12 @@ public sealed class CardView : MonoBehaviour
     static float LineHeight(TMP_Text t, float width)
     {
         float full = t.GetPreferredValues(t.text, width, 0f).y;
-        float two = t.GetPreferredValues("A\nA", width, 0f).y;
-        return Mathf.Min(full, two);
+        // Two lines' height in the text's own script (CJK fallback fonts have taller lines).
+        char sample = 'A';
+        foreach (char c in t.text) if (c >= '　') { sample = c; break; }
+        float two = t.GetPreferredValues($"{sample}\n{sample}", width, 0f).y;
+        // A little room: mixed scripts measure a fraction taller than the sample.
+        return Mathf.Min(full, two + 2f);
     }
 
     static void Place(TMP_Text t, float top, float height)
