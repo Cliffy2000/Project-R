@@ -18,5 +18,12 @@
   "deck.yours": "デッキ一覧",
   "deck.meta": "{pairing} · {n}枚",
   "deck.activeBadge": "使用中",
-  "deck.gallery": "カード図鑑を見る"
+  "deck.gallery": "カード図鑑を見る",
+  "map.tierBoss": "ティア{n} · ボス：{boss}",
+  "map.locked": "ロック中",
+  "map.cleared": "クリア済み",
+  "map.upgrades": "強化",
+  "map.upgradeReady": "強化できます",
+  "map.upgradesSoon": "強化は近日追加",
+  "map.back": "ワールドマップ"
 }
