@@ -1,0 +1,5 @@
+{
+  "_about": "Keyword names and explanations, by keyword id (the rules live in Data/keywords.json). A card's text shows a keyword's name in bold.",
+  "keywords.combo.name": "连击",
+  "keywords.combo.text": "每次命中增长，每回合重置。箭矢命中+2。连续的闪电命中+1、+2、+3……切换类型时+0。"
+}

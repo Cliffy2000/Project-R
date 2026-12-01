@@ -1,0 +1,5 @@
+{
+  "_about": "Keyword names and explanations, by keyword id (the rules live in Data/keywords.json). A card's text shows a keyword's name in bold.",
+  "keywords.combo.name": "コンボ",
+  "keywords.combo.text": "命中ごとに増え、ターンごとにリセット。矢の命中は+2。雷の命中は連続で+1、+2、+3…。種類を切り替えると+0。"
+}
