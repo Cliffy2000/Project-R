@@ -55,5 +55,6 @@
   "unit.elf": "エルフ",
   "unit.mage": "魔術師",
   "unit.elfGlyph": "E",
-  "unit.mageGlyph": "M"
+  "unit.mageGlyph": "M",
+  "unit.dummy": "訓練人形"
 }

@@ -114,5 +114,6 @@
   "deck.comingNext": "Coming next",
   "deck.gallery": "View card gallery",
   "gallery.title": "Card gallery",
-  "gallery.count": "{n} cards"
+  "gallery.count": "{n} cards",
+  "unit.dummy": "Dummy"
 }
