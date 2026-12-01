@@ -7,8 +7,10 @@
 //
 // The figures are the placeholder standees (Elf, Mage, Dummy prefabs): sized from their
 // projected height like the web's CSS (body 0.54 x 1 of the size, round top, nearly square
-// bottom; label 0.1 of the size under the feet). groundOffset lifts the whole scene onto
-// the path of the new backdrops, which sits higher than the web art's.
+// bottom; label 0.1 of the size under the feet). groundOffset moves the whole scene up or
+// down onto a backdrop's path (0: the web's placement, feet about halfway down).
+// The backdrop can be any width: it fills the screen's height (times overscan) and the
+// rest runs off the sides, so a longer picture pans further from wave to wave.
 
 using System.Collections;
 using System.Collections.Generic;
@@ -32,7 +34,7 @@ public sealed class BattleScene : MonoBehaviour
     [Tooltip("The camera's place relative to the current enemy.")]
     [SerializeField] float camOffset = -3.5f;
     [Tooltip("Pixels the whole scene moves down (negative: up), onto the backdrop's path.")]
-    [SerializeField] float groundOffset = -152f;
+    [SerializeField] float groundOffset = 0f;
     [SerializeField] float walkTime = 1.6f;
     [Tooltip("The walking bob: its period, and its height as a fraction of a figure's size.")]
     [SerializeField] float bobTime = 0.4f;
@@ -62,8 +64,7 @@ public sealed class BattleScene : MonoBehaviour
     [SerializeField] float flinchTilt = 3f;
 
     [Header("Backdrop")]
-    [SerializeField] RectTransform backdrop;
-    [SerializeField] Vector2 backdropArt = new Vector2(1600f, 900f);
+    [SerializeField] UnityEngine.UI.Image backdrop;
     [SerializeField] float overscan = 1.12f;
 
     [Header("Combo")]
@@ -247,11 +248,13 @@ public sealed class BattleScene : MonoBehaviour
         // The backdrop pans across the waves.
         int last = Mathf.Max(1, _enemies.Count - 1);
         float progress = Mathf.Clamp01((_camX - camOffset) / (last * spacing));
-        float scale = Mathf.Max(W / backdropArt.x, H / backdropArt.y) * overscan;
-        var size = backdropArt * scale;
-        backdrop.anchorMin = backdrop.anchorMax = backdrop.pivot = new Vector2(0f, 1f);
-        backdrop.sizeDelta = size;
-        backdrop.anchoredPosition = new Vector2(-(size.x - W) * progress, -(H - size.y) / 2f);
+        var art = backdrop.sprite != null ? backdrop.sprite.rect.size : new Vector2(W, H);
+        float scale = Mathf.Max(W / art.x, H / art.y) * overscan;
+        var size = art * scale;
+        var r = backdrop.rectTransform;
+        r.anchorMin = r.anchorMax = r.pivot = new Vector2(0f, 1f);
+        r.sizeDelta = size;
+        r.anchoredPosition = new Vector2(-(size.x - W) * progress, -(H - size.y) / 2f);
     }
 
     // A standee at its feet, sized like the web's CSS from its projected height.

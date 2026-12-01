@@ -32,6 +32,10 @@ public sealed class BattleFx : MonoBehaviour
     [SerializeField] float comboFadeTime = 0.25f;
     [SerializeField] float popTime = 0.22f;
     [SerializeField] float popScale = 1.45f;
+    [Tooltip("The number's border (CSS -webkit-text-stroke 2px): thickness (0-1 of the font's outline range) and color. The label gets a thinner one.")]
+    [SerializeField] float outline = 0.32f;
+    [SerializeField] float labelOutline = 0.22f;
+    [SerializeField] Color outlineColor = new Color(0.04f, 0.047f, 0.063f, 0.85f);
 
     [Header("Damage numbers")]
     [Tooltip("A damage number (copied for each hit; hidden itself). The callout is the Replay word.")]
@@ -42,6 +46,20 @@ public sealed class BattleFx : MonoBehaviour
     [SerializeField] float floaterTime = 0.8f;
 
     readonly List<TMP_Text> _floaters = new();
+
+    void Awake()
+    {
+        // Each text gets its own copy of the font material, with the border on.
+        foreach (var (t, w) in new[] { (comboNumber, outline), (comboLabel, labelOutline) })
+        {
+            var m = t.fontMaterial;
+            m.EnableKeyword(ShaderUtilities.Keyword_Outline); // the mobile SDF shader draws it only with this on
+            m.SetFloat(ShaderUtilities.ID_OutlineWidth, w);
+            m.SetColor(ShaderUtilities.ID_OutlineColor, outlineColor);
+            t.outlineWidth = w;
+            t.outlineColor = outlineColor;
+        }
+    }
     int _comboShown = -1;
     Coroutine _pop, _fade;
 

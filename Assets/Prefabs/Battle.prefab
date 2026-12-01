@@ -140,7 +140,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 3286163911610860551, guid: 1671cbf2145ef9f45af6150331d9d503, type: 3}
+  m_Sprite: {fileID: 21300000, guid: e78218b724089f64095566e5e68738eb, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -2376,7 +2376,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3129607593575126678}
-  - component: {fileID: 678161903901663556}
+  - component: {fileID: 6735918041305176301}
   m_Layer: 5
   m_Name: Buttons
   m_TagString: Untagged
@@ -2406,7 +2406,7 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &678161903901663556
+--- !u!114 &6735918041305176301
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2415,17 +2415,17 @@ MonoBehaviour:
   m_GameObject: {fileID: 2313036791920340165}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 30649d3a9faa99c48a7b1166b86bf2a0, type: 3}
+  m_Script: {fileID: 11500000, guid: 59f8146938fff824cb5fd77236b75775, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.HorizontalLayoutGroup
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.VerticalLayoutGroup
   m_Padding:
     m_Left: 0
     m_Right: 0
     m_Top: 0
     m_Bottom: 0
-  m_ChildAlignment: 5
+  m_ChildAlignment: 1
   m_Spacing: 8.998242
-  m_ChildForceExpandWidth: 0
+  m_ChildForceExpandWidth: 1
   m_ChildForceExpandHeight: 0
   m_ChildControlWidth: 1
   m_ChildControlHeight: 1
@@ -3344,6 +3344,9 @@ MonoBehaviour:
   comboFadeTime: 0.25
   popTime: 0.22
   popScale: 1.45
+  outline: 0.32
+  labelOutline: 0.22
+  outlineColor: {r: 0.04, g: 0.047, b: 0.063, a: 0.85}
   floater: {fileID: 273351516130812487}
   callout: {fileID: 5472270822022467387}
   floaterGap: 11.25
@@ -3708,7 +3711,7 @@ MonoBehaviour:
   spacing: 7
   partyOffset: -7
   camOffset: -3.5
-  groundOffset: -152
+  groundOffset: 0
   walkTime: 1.6
   bobTime: 0.4
   bobHeight: 0.06
@@ -3727,8 +3730,7 @@ MonoBehaviour:
   flinchTime: 0.28
   flinchShove: 0.08
   flinchTilt: 3
-  backdrop: {fileID: 6664061954862590686}
-  backdropArt: {x: 1600, y: 900}
+  backdrop: {fileID: 7503621115688972582}
   overscan: 1.12
   combo: {fileID: 3440718480558017692}
   comboGap: 15.75
@@ -8706,15 +8708,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 60dc173e1453f284d8b247217676936f, type: 3}
   - {fileID: 21300000, guid: 04f49fc9d207968448dc525249b0d393, type: 3}
   - {fileID: 21300000, guid: 699551501a1737e408857a165cc8b4fc, type: 3}
-  backdrops:
-  - {fileID: 3286163911610860551, guid: 64e90265ef28851449fdd77a37f8ceb7, type: 3}
-  - {fileID: 3286163911610860551, guid: fe1179cec6ed53b4fb0c2783c329d365, type: 3}
-  - {fileID: 3286163911610860551, guid: 04f78d8edceecdb45b6361e9608e1cea, type: 3}
-  - {fileID: 3286163911610860551, guid: be48a5d6bebcc9244b1fdfba0b5aa7c4, type: 3}
-  - {fileID: 3286163911610860551, guid: 2a570d89d94ba4a4e826ec305980e857, type: 3}
-  - {fileID: 3286163911610860551, guid: f9ebdca32c205a448aa5e201333467e3, type: 3}
-  - {fileID: 3286163911610860551, guid: 304c1fb965672fb41b9fe29ada43406d, type: 3}
-  - {fileID: 3286163911610860551, guid: 1671cbf2145ef9f45af6150331d9d503, type: 3}
+  backdrops: []
   cardPrefab: {fileID: 467284537524103943, guid: 5ff7f9d499a40364d95be08d64b803a8, type: 3}
   startLocation: 
   deck: 
