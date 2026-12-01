@@ -24,13 +24,6 @@
       "upgrade": { "values": { "d": 16 } }
     },
     {
-      "id": "thunderclap", "art": "assets/cards/thunderclap.svg", "sfx": { "hit": "thunder" }, "strike": "sky",
-      "owner": "mage", "tags": ["lightning"], "type": "attack", "rarity": "common", "cost": 1,
-      "values": { "d": 8, "m": 3 },
-      "effects": [{"op": "attack", "damage": "d + if(color == 'arrow', m * combo, 0)"}],
-      "upgrade": { "values": { "d": 12 } }
-    },
-    {
       "id": "discharge", "art": "assets/cards/discharge.svg",
       "owner": "mage", "tags": ["lightning"], "type": "attack", "rarity": "uncommon", "cost": 1,
       "values": { "m": 4 },

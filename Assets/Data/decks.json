@@ -1,5 +1,5 @@
 {
-  "_about": "Starting decks. list is the deck's cards (ids from data/cards.json, repeats allowed). directions decides which cards the shop offers (every card tagged with one of them). Both starters share 12 cards and differ in 3.",
+  "_about": "Starting decks. list is the deck's cards (ids from data/cards.json, repeats allowed). directions decides which cards the shop offers (every card tagged with one of them). Both starters share 11 cards and differ in 3.",
   "decks": [
     {
       "id": "arrow-lightning",
@@ -10,7 +10,7 @@
       "directions": ["arrow", "lightning"],
       "list": [
         "longshot", "longshot", "twin_shot", "twin_shot", "quick_shot",
-        "chain_lightning", "chain_lightning", "chain_lightning", "thunderbolt", "thunderbolt", "thunderclap", "spark",
+        "chain_lightning", "chain_lightning", "chain_lightning", "thunderbolt", "thunderbolt", "spark",
         "steady_aim", "piercing_arrow", "discharge"
       ]
     },
@@ -23,7 +23,7 @@
       "directions": ["rune", "lightning"],
       "list": [
         "longshot", "longshot", "twin_shot", "twin_shot", "quick_shot",
-        "chain_lightning", "chain_lightning", "chain_lightning", "thunderbolt", "thunderbolt", "thunderclap", "spark",
+        "chain_lightning", "chain_lightning", "chain_lightning", "thunderbolt", "thunderbolt", "spark",
         "gather_rune", "rune_of_many", "rune_of_many"
       ]
     }
