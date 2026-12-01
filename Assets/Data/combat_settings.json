@@ -9,7 +9,7 @@
   "maxReplays": 2,
   "_actions": {
     "_about": "What cards, relics and keywords do: lists of actions, run in order. Fields marked (f) take a number or a formula.",
-    "attack": "hits (f, default 1) hits for damage (f) each; keyword: the damage keyword (arrow, lightning) or none; shows: the value in the card's text that shows one hit's real damage. Damage is worked out again before every hit, so it sees the Combo the hit before built.",
+    "attack": "hits (f, default 1) hits for damage (f) each; keyword: the damage keyword (arrow, lightning) or none; shows: the value in the card's text that shows one hit's real damage. Damage is worked out again before every hit, so it sees the Combo the hit before built. fx (optional): the visual effect of its hits, by name; left out, its keyword's.",
     "gainCombo": "adds amount (f) to Combo.",
     "setCombo": "sets Combo to value (f); 0 also ends the streak.",
     "draw": "draws count (f, default 1) cards from the top, or card: the first copy of that card in the draw pile.",

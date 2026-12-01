@@ -71,6 +71,8 @@ MonoBehaviour:
       m_Calls: []
   shape: 1
   radius: 0
+  perCorner: 0
+  corners: {x: 12, y: 12, z: 12, w: 12}
   fillColor: {r: 1, g: 1, b: 1, a: 0.06}
   borderWidth: 0
   borderColor: {r: 0, g: 0, b: 0, a: 0}
@@ -199,6 +201,8 @@ MonoBehaviour:
       m_Calls: []
   shape: 0
   radius: 17.996485
+  perCorner: 0
+  corners: {x: 12, y: 12, z: 12, w: 12}
   fillColor: {r: 0.07058824, g: 0.078431375, b: 0.09411765, a: 0.9411765}
   borderWidth: 1.1247803
   borderColor: {r: 1, g: 1, b: 1, a: 0.078431375}
@@ -271,6 +275,8 @@ MonoBehaviour:
       m_Calls: []
   shape: 1
   radius: 0
+  perCorner: 0
+  corners: {x: 12, y: 12, z: 12, w: 12}
   fillColor: {r: 1, g: 1, b: 1, a: 0}
   borderWidth: 1.1247803
   borderColor: {r: 1, g: 1, b: 1, a: 1}
@@ -585,6 +591,8 @@ MonoBehaviour:
       m_Calls: []
   shape: 0
   radius: 999
+  perCorner: 0
+  corners: {x: 12, y: 12, z: 12, w: 12}
   fillColor: {r: 1, g: 1, b: 1, a: 0.06}
   borderWidth: 0
   borderColor: {r: 0, g: 0, b: 0, a: 0}
@@ -657,6 +665,8 @@ MonoBehaviour:
       m_Calls: []
   shape: 0
   radius: 17.996485
+  perCorner: 0
+  corners: {x: 12, y: 12, z: 12, w: 12}
   fillColor: {r: 0, g: 0, b: 0, a: 0.35}
   borderWidth: 0
   borderColor: {r: 0, g: 0, b: 0, a: 0}
@@ -901,6 +911,8 @@ MonoBehaviour:
       m_Calls: []
   shape: 0
   radius: 0
+  perCorner: 0
+  corners: {x: 12, y: 12, z: 12, w: 12}
   fillColor: {r: 0, g: 0, b: 0, a: 0}
   borderWidth: 0
   borderColor: {r: 0, g: 0, b: 0, a: 0}
@@ -1015,6 +1027,8 @@ MonoBehaviour:
       m_Calls: []
   shape: 0
   radius: 999
+  perCorner: 0
+  corners: {x: 12, y: 12, z: 12, w: 12}
   fillColor: {r: 1, g: 1, b: 1, a: 0.28}
   borderWidth: 0
   borderColor: {r: 0, g: 0, b: 0, a: 0}
@@ -1088,6 +1102,8 @@ MonoBehaviour:
       m_Calls: []
   shape: 0
   radius: 0
+  perCorner: 0
+  corners: {x: 12, y: 12, z: 12, w: 12}
   fillColor: {r: 0, g: 0, b: 0, a: 0.55}
   borderWidth: 0
   borderColor: {r: 0, g: 0, b: 0, a: 0}
@@ -1412,6 +1428,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CardGallery
   cardData: {fileID: 4900000, guid: b27488cc972bf664c83fea6882beea79, type: 3}
+  keywords: {fileID: 4900000, guid: 80927ea8d130290439e9a53f42bcb9ad, type: 3}
+  combatSettings: {fileID: 4900000, guid: 1a948f0e99fe5824088c52c279365df0, type: 3}
   pictures:
   - {fileID: 21300000, guid: 1347ba5006ff0ed429996892d4edf65a, type: 3}
   - {fileID: 21300000, guid: 493fa5e04915584469f6ad9e2a0ec604, type: 3}

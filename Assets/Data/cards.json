@@ -1,5 +1,5 @@
 {
-  "_about": "Every card in the game; a new card needs only an entry here, its picture (Art/CardFace/Art/<id>.png) and its text in Data/Text/<language>/cards.json. owner: elf | mage. rarity: common | uncommon | rare. cost: actions to play it. tags: extra tags (rune, wind...). The game adds the rest itself: the keyword of each attack (arrow, lightning) and its category (physical, magical), damage when the card attacks, support when it does anything else, and the card's id. Buffs pick what they apply to by tag. values: the card's numbers, used by its formulas and shown in its text as {name}. effects: what playing it does, a list of actions run in order (Data/combat_settings.json explains each action, buff and formula name). upgrade: replaces values (and optionally cost or effects) on the upgraded card, whose name gets a +. sfx, strike: sounds and the lightning's path (not used yet).",
+  "_about": "Every card in the game; a new card needs only an entry here, its picture (Art/CardFace/Art/<id>.png) and its text in Data/Text/<language>/cards.json. owner: elf | mage. rarity: common | uncommon | rare. cost: actions to play it. tags: extra tags (rune, wind...). The game adds the rest itself: the keyword of each attack (arrow, lightning) and its category (physical, magical), damage when the card attacks, support when it does anything else, and the card's id. Buffs pick what they apply to by tag. values: the card's numbers, used by its formulas and shown in its text as {name}. effects: what playing it does, a list of actions run in order (Data/combat_settings.json explains each action, buff and formula name). upgrade: replaces values (and optionally cost or effects) on the upgraded card, whose name gets a +. sfx: sounds (not used yet). An attack's fx names the visual effect of its hits (Assets/Prefabs/HitEffects); left out, its keyword's effect is used.",
   "cards": [
     {"_section": "Mage · Lightning"},
     {
@@ -22,10 +22,9 @@
     {
       "id": "thunderbolt", "owner": "mage", "rarity": "common", "cost": 1, "tags": [],
       "sfx": {"hit": "thunder"},
-      "strike": "sky",
       "values": {"d": 12, "per": 2},
       "effects": [
-        {"op": "attack", "damage": "d + floor(combo / per)", "keyword": "lightning", "shows": "d"}
+        {"op": "attack", "damage": "d + floor(combo / per)", "keyword": "lightning", "shows": "d", "fx": "thunder"}
       ],
       "upgrade": {"values": {"d": 16}}
     },

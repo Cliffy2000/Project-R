@@ -176,6 +176,25 @@ public sealed class BattleScene : MonoBehaviour
         Place();
     }
 
+    // Where a hit starts (the attacking party member's chest; the party's middle for a hit with
+    // no card) and where it lands (the enemy's body), in the given space.
+    public Vector2 AttackerPoint(CardView.Owner? owner, RectTransform space)
+    {
+        Vector3 world = owner == CardView.Owner.Elf ? Chest(elf, 0.35f) : owner == CardView.Owner.Mage ? Chest(mage, 0.3f)
+            : (Chest(elf, 0.35f) + Chest(mage, 0.3f)) / 2f;
+        return space.InverseTransformPoint(world);
+    }
+
+    public Vector2 TargetPoint(int wave, RectTransform space) =>
+        wave < _enemies.Count ? (Vector2)space.InverseTransformPoint(Chest(_enemies[wave].Root, 0.42f)) : Vector2.zero;
+
+    // A point down a standee's body: fromTop 0 is its head, 1 its feet.
+    static Vector3 Chest(RectTransform unit, float fromTop)
+    {
+        var body = (RectTransform)unit.Find("Body");
+        return body.TransformPoint(new Vector3(0f, body.rect.height * (1f - fromTop), 0f));
+    }
+
     // The current enemy: its standee, and the point the damage numbers rise from.
     public RectTransform EnemyAt(int wave) => wave < _enemies.Count ? _enemies[wave].Root : null;
     public float EnemySize(int wave) => wave < _enemies.Count ? _enemies[wave].Body.rect.height : 0f;

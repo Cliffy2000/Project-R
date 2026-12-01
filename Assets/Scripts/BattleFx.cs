@@ -1,10 +1,10 @@
-// What a fight's events look like as they happen (the web version's fx.js, without the
-// arrow and lightning visuals, which will be made another way). Plays a Combat action's
-// events as a short timeline: hits come hitGap apart, each landing after its keyword's
-// travel time (an arrow flies, lightning is almost instant); as a hit lands its damage
-// number rises from the enemy, the enemy flinches and the health bar drops. The Combo
-// counter above the party updates as each hit lands, colored by the last hit's keyword,
-// hidden at 0, and pops when it changes. A replay says so over the enemy.
+// What a fight's events look like as they happen. Plays a Combat action's events as a short
+// timeline: hits start hitGap apart, each with its visual effect (a HitEffect, picked by the
+// attack's fx or the hit's keyword; none yet) and lands after that effect's travel time. As
+// a hit lands its damage number rises from the enemy, the enemy flinches and the health bar
+// drops. The Combo counter above the party updates as each hit lands, in the color of the
+// last hit's keyword (Data/keywords.json), hidden at 0, and pops when it changes. A replay
+// says so over the enemy.
 
 using System.Collections;
 using System.Collections.Generic;
@@ -18,17 +18,13 @@ public sealed class BattleFx : MonoBehaviour
 
     [Header("Timeline (seconds)")]
     [SerializeField] float hitGap = 0.09f;
-    [Tooltip("Travel time before a hit lands, by damage keyword (none: 0).")]
-    [SerializeField] float arrowTravel = 0.264f;
-    [SerializeField] float lightningTravel = 0.04f;
+    [Tooltip("The hits' visual effects (see HitEffect), found by name.")]
+    [SerializeField] HitEffect[] effects = System.Array.Empty<HitEffect>();
 
     [Header("Combo counter")]
     [SerializeField] CanvasGroup combo;
     [SerializeField] TMP_Text comboNumber;
     [SerializeField] TMP_Text comboLabel;
-    [SerializeField] Color comboWhite = Color.white;
-    [SerializeField] Color comboArrow = Hex("#a6ec7a");
-    [SerializeField] Color comboLightning = Hex("#7fdcff");
     [SerializeField] float comboFadeTime = 0.25f;
     [SerializeField] float popTime = 0.22f;
     [SerializeField] float popScale = 1.45f;
@@ -46,6 +42,11 @@ public sealed class BattleFx : MonoBehaviour
     [SerializeField] float floaterTime = 0.8f;
 
     readonly List<TMP_Text> _floaters = new();
+    readonly Dictionary<string, HitEffect> _effects = new();
+    GameData _data;
+
+    // The game's data: the keywords' colors. Called by BattleView once it has loaded it.
+    public void Bind(GameData data) => _data = data;
 
     void Awake()
     {
@@ -59,6 +60,13 @@ public sealed class BattleFx : MonoBehaviour
             t.outlineWidth = w;
             t.outlineColor = outlineColor;
         }
+        foreach (var e in effects) if (e != null) _effects[e.Id] = e;
+    }
+
+    HitEffect EffectFor(Combat.Event hit)
+    {
+        if (hit.Fx != null && _effects.TryGetValue(hit.Fx, out var named)) return named;
+        return hit.Keyword != null && _effects.TryGetValue(hit.Keyword, out var byKeyword) ? byKeyword : null;
     }
     int _comboShown = -1;
     Coroutine _pop, _fade;
@@ -87,10 +95,19 @@ public sealed class BattleFx : MonoBehaviour
                     break;
                 case Combat.EventKind.Hit:
                 {
-                    float travel = e.Keyword == "arrow" ? arrowTravel : e.Keyword == "lightning" ? lightningTravel : 0f;
-                    float hitAt = delay + travel;
+                    var effect = EffectFor(e);
+                    float hitAt = delay + (effect != null ? effect.Travel : 0f);
                     string token = hpBar.ExpectHit();
                     int amount = e.Amount;
+                    if (effect != null)
+                    {
+                        var hit = e;
+                        After(delay, () =>
+                        {
+                            var space = (RectTransform)effect.transform.parent;
+                            effect.Play(scene.AttackerPoint(hit.Card?.Def.Owner, space), scene.TargetPoint(wave, space), hit);
+                        });
+                    }
                     After(hitAt, () =>
                     {
                         Floater(wave, amount);
@@ -110,7 +127,7 @@ public sealed class BattleFx : MonoBehaviour
     {
         bool changed = value != _comboShown;
         _comboShown = value;
-        var c = keyword == "arrow" ? comboArrow : keyword == "lightning" ? comboLightning : comboWhite;
+        var c = _data != null && keyword != null && _data.DamageKeywords.TryGetValue(keyword, out var k) ? k.Color : _data?.ComboColor ?? Color.white;
         comboNumber.color = c;
         comboLabel.color = c;
         comboNumber.text = value.ToString();
@@ -147,7 +164,8 @@ public sealed class BattleFx : MonoBehaviour
     {
         var t = Instantiate(callout, callout.transform.parent);
         t.name = "Replay";
-        t.text = Language.Get("fx.replay").ToUpperInvariant();
+        t.text = Language.Get("fx.replay");
+        t.fontStyle |= FontStyles.UpperCase;
         StartCoroutine(Rise(t, wave, destroy: true));
     }
 

@@ -3,7 +3,8 @@
 // SetNumber and SetCost change just the numbers (after a buff, a relic, Combo...) without
 // touching the rest. A number or cost that differs from the card's own is colored: green
 // when higher, red when lower (for the cost: green when cheaper). The text comes from
-// Data/Text/<language>/cards.json and follows the language; keyword names are bold.
+// Data/Text/<language>/cards.json and follows the language; keyword names are bold (every
+// keyword in Data/keywords.json: whoever loads the game data sets Keywords).
 // The card is a fixed size with fixed parts (no layout groups); the only layout is the two
 // text lines, centred together under the ribbon, each cut to two lines with "...".
 
@@ -14,8 +15,14 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] // Keywords is set again whenever the data loads
 public sealed class CardView : MonoBehaviour
 {
+    // Keyword ids whose names show bold in card text (GameData.KeywordIds).
+    public static IReadOnlyList<string> Keywords = new[] { "combo" };
+    // A keyword's name -> its pattern, built once.
+    static readonly Dictionary<string, Regex> Patterns = new();
+
     public enum Owner { Elf, Mage }
     public enum Rarity { Common, Uncommon, Rare }
 
@@ -83,8 +90,6 @@ public sealed class CardView : MonoBehaviour
     [SerializeField] Color mageLower = Hex("#ff8f8f");
     [SerializeField] Color cheaper = Hex("#4f8a5b");
     [SerializeField] Color dearer = Hex("#a4483f");
-    [Tooltip("Keyword ids (Data/keywords.json) whose names show bold in card text.")]
-    [SerializeField] string[] keywords = { "combo" };
     [Tooltip("Space between the two text lines, in pixels.")]
     [SerializeField] float lineGap = 4.22f;
 
@@ -225,22 +230,33 @@ public sealed class CardView : MonoBehaviour
             s = s.Replace("{" + n.name + "}", shown);
         }
         string ink = ColorUtility.ToHtmlStringRGB(elf ? elfKeyword : mageKeyword);
-        foreach (var k in keywords)
+        string bold = $"<b><color=#{ink}>$0</color></b>";
+        foreach (var k in Keywords)
         {
             string word = Language.Get($"keywords.{k}.name");
-            // Whole words, in any case, where words have spaces; anywhere in Japanese and Chinese.
-            bool latin = Regex.IsMatch(word, @"^[\x00-\x7F]+$");
-            string pattern = latin ? $@"\b{Regex.Escape(word)}\b" : Regex.Escape(word);
-            s = Regex.Replace(s, pattern, $"<b><color=#{ink}>$0</color></b>", latin ? RegexOptions.IgnoreCase : RegexOptions.None);
+            if (!Patterns.TryGetValue(word, out var pattern))
+            {
+                // Whole words, in any case, where words have spaces; anywhere in Japanese and Chinese.
+                bool latin = Regex.IsMatch(word, @"^[\x00-\x7F]+$");
+                pattern = new Regex(latin ? $@"\b{Regex.Escape(word)}\b" : Regex.Escape(word), latin ? RegexOptions.IgnoreCase : RegexOptions.None);
+                Patterns[word] = pattern;
+            }
+            s = pattern.Replace(s, bold);
         }
         return s;
     }
 
     // The two lines sit centred together in the text area, the gap between them; each is at
     // most two lines tall, cut with "..." beyond that.
+    string _laid1, _laid2;
+    float _laidWidth;
+
     void LayoutLines()
     {
         float width = textArea.rect.width;
+        // Measuring is the slow part: skip it when the lines and the room are as they were.
+        if (line1.text == _laid1 && line2.text == _laid2 && Mathf.Approximately(width, _laidWidth)) return;
+        _laid1 = line1.text; _laid2 = line2.text; _laidWidth = width;
         float h1 = LineHeight(line1, width);
         bool second = line2.text.Length > 0;
         line2.gameObject.SetActive(second);

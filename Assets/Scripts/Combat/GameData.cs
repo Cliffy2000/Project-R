@@ -30,8 +30,9 @@ public sealed class CardDef
 public sealed class DamageKeyword
 {
     public string Id;
-    public string Category; // physical | magical
+    public string Category;   // physical | magical
     public Formula ComboGain; // null: its hits leave Combo alone
+    public UnityEngine.Color Color; // the Combo counter after its hits
 }
 
 public sealed class RelicDef
@@ -72,22 +73,55 @@ public sealed class GameData
     public readonly Dictionary<string, string[]> Decks = new();
     public readonly List<string> DeckOrder = new();
     public readonly Dictionary<string, WaveDef[]> Waves = new(); // by location id
+    public readonly Dictionary<string, string> Backdrops = new(); // by location id: the picture's name
+    public readonly List<string> KeywordIds = new(); // every keyword (combo, then the damage keywords), in file order
     public string ComboResets;   // turn | combat
     public Formula SwitchGain;
+    public UnityEngine.Color ComboColor; // the Combo counter before any hit
 
-    public static GameData Load(string cards, string keywords, string settings, string relics, string decks, string locations)
+    // Relics, decks and locations may be null when a screen only needs the cards (the gallery).
+    public static GameData Load(string cards, string keywords, string settings, string relics = null, string decks = null, string locations = null)
     {
         var data = new GameData();
         data.ReadSettings(JObject.Parse(settings));
         data.ReadKeywords(JObject.Parse(keywords));
         data.ReadCards(JObject.Parse(cards));
-        data.ReadRelics(JObject.Parse(relics));
-        data.ReadDecks(JObject.Parse(decks));
-        data.ReadLocations(JObject.Parse(locations));
+        if (relics != null) data.ReadRelics(JObject.Parse(relics));
+        if (decks != null) data.ReadDecks(JObject.Parse(decks));
+        if (locations != null) data.ReadLocations(JObject.Parse(locations));
         return data;
     }
 
+    static UnityEngine.Color ReadColor(JToken t, string where)
+    {
+        if (t == null) return UnityEngine.Color.white;
+        if (UnityEngine.ColorUtility.TryParseHtmlString((string)t, out var c)) return c;
+        throw new FormatException($"{where}: color \"{t}\" isn't a #rrggbb color");
+    }
+
     public int Setting(string name) => (int)Settings[name];
+
+    // The cards' text in every language: each card has its name and first line, every {name}
+    // in its text is one of its values, and a card that deals keyword damage says so.
+    // text(language, key) returns the key itself when there's no such text.
+    public List<string> CheckText(IEnumerable<string> languages, Func<string, string, string> text)
+    {
+        var problems = new List<string>();
+        foreach (var lang in languages)
+        foreach (var card in CardList)
+        {
+            string Key(string part) => $"cards.{card.Id}.{part}";
+            foreach (var part in new[] { "name", "line1" })
+                if (text(lang, Key(part)) == Key(part)) problems.Add($"{lang}: card {card.Id} has no {part}");
+            string lines = text(lang, Key("line1")) + " " + text(lang, Key("line2"));
+            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(lines, @"\{(\w+)\}"))
+                if (!card.Values.ContainsKey(m.Groups[1].Value)) problems.Add($"{lang}: card {card.Id} shows {{{m.Groups[1].Value}}}, which isn't one of its values");
+            foreach (var step in CardEffects.All(card.Effects))
+                if (step is AttackStep a && a.Keyword != null && lines.IndexOf(text(lang, $"keywords.{a.Keyword}.name"), StringComparison.OrdinalIgnoreCase) < 0)
+                    problems.Add($"{lang}: card {card.Id} deals {a.Keyword} damage, but its text doesn't say so");
+        }
+        return problems.Distinct().ToList();
+    }
 
     // ---------- Reading ----------
 
@@ -125,6 +159,8 @@ public sealed class GameData
         ComboResets = (string)combo["resets"] ?? "turn";
         if (ComboResets is not ("turn" or "combat")) throw new FormatException("keywords: combo resets is turn or combat");
         SwitchGain = CardEffects.CompileFormula(combo["switchGain"] ?? new JValue(0), Context("keyword combo switchGain", null, null), "keyword combo switchGain");
+        ComboColor = ReadColor(combo["color"], "keyword combo");
+        KeywordIds.Add("combo");
 
         foreach (JObject k in o["damage"] ?? new JArray())
         {
@@ -137,7 +173,9 @@ public sealed class GameData
                 Id = id,
                 Category = category,
                 ComboGain = k["comboGain"] == null ? null : CardEffects.CompileFormula(k["comboGain"], Context(where, null, null), $"{where} comboGain"),
+                Color = ReadColor(k["color"], where),
             };
+            KeywordIds.Add(id);
         }
     }
 
@@ -257,6 +295,7 @@ public sealed class GameData
     {
         foreach (JObject l in o["locations"])
         {
+            Backdrops[(string)l["id"]] = System.IO.Path.GetFileNameWithoutExtension((string)l["backdrop"] ?? "");
             Waves[(string)l["id"]] = l["waves"].Select(w => new WaveDef
             {
                 Hp = (int)w["hp"],

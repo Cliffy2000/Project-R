@@ -156,6 +156,7 @@ public sealed class BattleView : MonoBehaviour
         public Ease Lift, Scale, Alpha;
         public float DrawStart = -1f; // a card flying in from the deck
         public Vector2 DrawFrom;
+        public int FaceVersion = -1, FaceOrder = -1; // what its numbers were worked out for
     }
 
     struct Ease
@@ -196,10 +197,14 @@ public sealed class BattleView : MonoBehaviour
     void Awake()
     {
         _data = GameData.Load(cards.text, keywords.text, combatSettings.text, relics.text, decks.text, locations.text);
+        CardView.Keywords = _data.KeywordIds;
+        fx.Bind(_data);
         foreach (var v in hand.GetComponentsInChildren<CardView>(true)) AddSlot(v);
         board.Arrived += Chrome;
+        board.Released += ReleaseGhost;
         board.Idle += Chrome;
         _leftColor = discardsLeft.GetComponent<TMP_Text>().color;
+        eyebrow.fontStyle |= FontStyles.UpperCase;
         lineTemplate.gameObject.SetActive(false);
         totalTemplate.gameObject.SetActive(false);
         overlay.gameObject.SetActive(false);
@@ -250,7 +255,7 @@ public sealed class BattleView : MonoBehaviour
         _zoom = _hover = 0;
         _overlayShown = "";
         overlay.gameObject.SetActive(false);
-        string scenery = BackdropName(location);
+        _data.Backdrops.TryGetValue(location, out var scenery);
         var art = backdrops.FirstOrDefault(b => b != null && b.name == scenery);
         if (art != null) backdrop.sprite = art;
         waveLabel.SetValue("location", $"@locations.{location}.name");
@@ -440,7 +445,7 @@ public sealed class BattleView : MonoBehaviour
         Vector2 home = slot != null ? SlotCenter(slot) : _dragHome;
         yield return WorldMap.Animate(returnTime, WorldMap.FadeEase, k => r.anchoredPosition = Vector2.LerpUnclamped(from, home, k));
         yield return new WaitForSecondsRealtime(0.02f);
-        Destroy(ghost.gameObject);
+        ReleaseGhost(ghost);
         _lifted.Remove(uid);
         AimSlots();
     }
@@ -565,7 +570,7 @@ public sealed class BattleView : MonoBehaviour
 
     // ---------- Drawing: the hand ----------
 
-    void AddSlot(CardView view)
+    Slot AddSlot(CardView view)
     {
         var r = (RectTransform)view.transform;
         r.anchorMin = r.anchorMax = new Vector2(0.5f, 0f);
@@ -579,43 +584,50 @@ public sealed class BattleView : MonoBehaviour
         s.Scale.Jump(1f); s.Alpha.Jump(1f);
         view.gameObject.SetActive(false);
         _slots.Add(s);
+        return s;
     }
 
+    // Each card keeps the slot showing it (only new cards get a slot and a face), so a card
+    // leaving the hand doesn't rebuild the ones after it.
     void DrawHand()
     {
         var c = _combat;
         var cardsInHand = c.Hand;
         _lifted.RemoveWhere(u => CardOf(u) == null);
-        while (_slots.Count < cardsInHand.Count) AddSlot(Instantiate(cardPrefab, hand));
+        var inHand = new HashSet<int>(cardsInHand.Select(h => h.Uid));
+        var free = new Stack<Slot>();
+        var byUid = new Dictionary<int, Slot>();
+        foreach (var s in _slots)
+        {
+            if (s.Uid != 0 && inHand.Contains(s.Uid)) { byUid[s.Uid] = s; continue; }
+            s.Uid = s.Input.Uid = 0;
+            s.Rect.gameObject.SetActive(false);
+            free.Push(s);
+        }
         float total = cardsInHand.Count * cardWidth + Mathf.Max(0, cardsInHand.Count - 1) * cardGap;
         var added = new List<Slot>();
-        for (int i = 0; i < _slots.Count; i++)
+        for (int i = 0; i < cardsInHand.Count; i++)
         {
-            var s = _slots[i];
-            if (i >= cardsInHand.Count)
-            {
-                s.Uid = s.Input.Uid = 0;
-                s.Rect.gameObject.SetActive(false);
-                continue;
-            }
             var card = cardsInHand[i];
-            var def = card.Def;
-            bool fresh = s.Uid != card.Uid;
-            s.Rect.gameObject.SetActive(true);
-            s.Rect.SetSiblingIndex(i);
-            s.X = -total / 2f + cardWidth / 2f + i * (cardWidth + cardGap);
-            if (fresh)
+            if (!byUid.TryGetValue(card.Uid, out var s))
             {
+                if (free.Count == 0) free.Push(AddSlot(Instantiate(cardPrefab, hand)));
+                s = free.Pop();
+                var def = card.Def;
                 s.Uid = s.Input.Uid = card.Uid;
                 s.View.Show(def.Id, def.Owner, def.Rarity, Picture(def.Id), def.Cost, def.Upgraded, def.Numbers());
                 s.Lift.Jump(0f); s.Scale.Jump(1f); s.Alpha.Jump(1f);
                 s.DrawStart = -1f;
+                s.FaceVersion = -1;
             }
-            Face(s.View, card, _selection.IndexOf(card.Uid) + 1);
+            s.Rect.gameObject.SetActive(true);
+            s.Rect.SetSiblingIndex(i);
+            s.X = -total / 2f + cardWidth / 2f + i * (cardWidth + cardGap);
+            FaceSlot(s, card);
             if (!_shown.Contains(card.Uid)) added.Add(s);
         }
         _shown.Clear();
-        foreach (var card in cardsInHand) _shown.Add(card.Uid);
+        _shown.UnionWith(inHand);
 
         // Cards new to the hand fly in from the deck, one after another.
         if (added.Count > 0)
@@ -664,6 +676,17 @@ public sealed class BattleView : MonoBehaviour
         }
     }
 
+    // A hand card's face, worked out again only when the fight changed or its queue place did
+    // (the live numbers need a simulated play, the slow part).
+    void FaceSlot(Slot s, Combat.Card card)
+    {
+        int order = _selection.IndexOf(card.Uid) + 1;
+        if (s.FaceVersion == _combat.Version && s.FaceOrder == order) return;
+        Face(s.View, card, order);
+        s.FaceVersion = _combat.Version;
+        s.FaceOrder = order;
+    }
+
     // A card's live numbers, cost, queue badge and outline.
     void Face(CardView view, Combat.Card card, int order)
     {
@@ -679,22 +702,48 @@ public sealed class BattleView : MonoBehaviour
     {
         var card = CardOf(s.Uid);
         var def = card.Def;
-        var ghost = Instantiate(cardPrefab, board.transform);
+        var ghost = TakeGhost();
         var r = (RectTransform)ghost.transform;
-        r.anchorMin = r.anchorMax = r.pivot = new Vector2(0.5f, 0.5f);
         ghost.name = "Card " + def.Id;
         ghost.Show(def.Id, def.Owner, def.Rarity, Picture(def.Id), def.Cost, def.Upgraded, def.Numbers());
         Face(ghost, card, _selection.IndexOf(s.Uid) + 1);
         ghost.SetSelected(false);
         ghost.SetShadow(restShadow.x, restShadow.y, restShadow.z);
-        var g = ghost.gameObject.AddComponent<CanvasGroup>();
-        g.blocksRaycasts = false;
-        r.SetParent(dragLayer, false);
         r.anchoredPosition = SlotCenter(s);
         _lifted.Add(s.Uid);
         s.Alpha.Jump(0f);
         s.Group.alpha = 0f;
         return ghost;
+    }
+
+    // Copies of hand cards for flying around, reused: a card that reaches the pile comes back here.
+    readonly Stack<CardView> _ghosts = new();
+
+    CardView TakeGhost()
+    {
+        CardView g;
+        if (_ghosts.Count > 0) g = _ghosts.Pop();
+        else
+        {
+            g = Instantiate(cardPrefab, dragLayer);
+            g.gameObject.AddComponent<CanvasGroup>().blocksRaycasts = false;
+        }
+        var r = (RectTransform)g.transform;
+        r.SetParent(dragLayer, false);
+        r.anchorMin = r.anchorMax = r.pivot = new Vector2(0.5f, 0.5f);
+        r.localScale = Vector3.one;
+        g.GetComponent<CanvasGroup>().alpha = 1f;
+        RemoveKeywordPanel(g.transform);
+        g.gameObject.SetActive(true);
+        return g;
+    }
+
+    void ReleaseGhost(CardView g)
+    {
+        if (g == null) return;
+        g.gameObject.SetActive(false);
+        g.transform.SetParent(dragLayer, false);
+        _ghosts.Push(g);
     }
 
     // A slot's resting centre, in the drag layer's space (a zoomed card's copy is normal size).
@@ -735,19 +784,21 @@ public sealed class BattleView : MonoBehaviour
         float width = 12f * em;
         float y = 0f;
 
-        // Tags: the owner, its own tags, its damage keywords and their categories, damage / support.
+        // Tags: the owner, its own tags, its damage keywords (in keywords.json's order) and their
+        // categories, then damage / support.
         var tags = new List<string> { def.Owner == CardView.Owner.Elf ? "elf" : "mage" };
         tags.AddRange(def.OwnTags.Where(t => t != def.Id));
-        foreach (var k in new[] { "arrow", "lightning" }) if (def.Tags.Contains(k)) tags.Add(k);
-        foreach (var k in new[] { "physical", "magical", "damage", "support" }) if (def.Tags.Contains(k)) tags.Add(k);
+        foreach (var k in _data.DamageKeywords.Values) if (def.Tags.Contains(k.Id)) tags.Add(k.Id);
+        foreach (var k in _data.DamageKeywords.Values) if (def.Tags.Contains(k.Id)) tags.Add(k.Category);
+        foreach (var k in new[] { "damage", "support" }) if (def.Tags.Contains(k)) tags.Add(k);
         y = TagBox(p, tags.Distinct().ToList(), width, em, y);
 
-        // Keywords named in its text.
-        string all = (Language.Get($"cards.{def.Id}.line1") + " " + Language.Get($"cards.{def.Id}.line2")).ToLowerInvariant();
-        foreach (var k in new[] { "combo", "arrow", "lightning" })
+        // Every keyword its text names (Data/keywords.json).
+        string all = Language.Get($"cards.{def.Id}.line1") + " " + Language.Get($"cards.{def.Id}.line2");
+        foreach (var k in _data.KeywordIds)
         {
             string name = Language.Get($"keywords.{k}.name");
-            if (!all.Contains(name.ToLowerInvariant())) continue;
+            if (all.IndexOf(name, StringComparison.OrdinalIgnoreCase) < 0) continue;
             y = KeywordBox(p, name, Language.Get($"keywords.{k}.text"), width, em, y + 0.45f * em);
         }
         p.sizeDelta = new Vector2(width, y);
@@ -767,7 +818,8 @@ public sealed class BattleView : MonoBehaviour
         foreach (var t in tags)
         {
             var chip = Shape("Tag", box, Hex("#ffffff1a"), 999f);
-            var label = Text("Text", chip, Language.Get($"tag.{t}").ToUpperInvariant(), boldFont, chipEm, text, TextAlignmentOptions.Center);
+            var label = Text("Text", chip, Language.Get($"tag.{t}"), boldFont, chipEm, text, TextAlignmentOptions.Center);
+            label.fontStyle |= FontStyles.UpperCase;
             label.characterSpacing = 6f;
             var size = label.GetPreferredValues();
             float w = size.x + 1.2f * chipEm, h = size.y + 0.3f * chipEm;
@@ -965,8 +1017,8 @@ public sealed class BattleView : MonoBehaviour
         lines.gameObject.SetActive(true);
         if (c.State == Combat.Phase.Lost)
         {
-            eyebrow.text = Language.Get("panel.outOfTurns").ToUpperInvariant();
-            title.text = Language.Get("panel.survived").Replace("{enemy}", Language.Current == "en" ? enemy.ToLowerInvariant() : enemy);
+            eyebrow.text = Language.Get("panel.outOfTurns");
+            title.text = Language.Get("panel.survived").Replace("{enemy}", enemy);
             body.text = Language.Get("panel.lostBody").Replace("{hp}", c.EnemyHp.ToString()).Replace("{location}", loc);
             body.gameObject.SetActive(true);
             lines.gameObject.SetActive(false);
@@ -975,7 +1027,7 @@ public sealed class BattleView : MonoBehaviour
         else
         {
             bool cleared = c.State == Combat.Phase.Cleared;
-            eyebrow.text = (cleared ? Language.Get("panel.locCleared").Replace("{location}", loc) : Language.Get("panel.waveCleared")).ToUpperInvariant();
+            eyebrow.text = cleared ? Language.Get("panel.locCleared").Replace("{location}", loc) : Language.Get("panel.waveCleared");
             title.text = Language.Get("panel.defeated").Replace("{enemy}", enemy);
             // After the boss, tokens no longer matter (they reset with the location): only gems.
             if (r.Tokens > 0 && !cleared) Line(lineTemplate, Language.Get("panel.tokens"), $"+{r.Tokens}");
@@ -1004,22 +1056,13 @@ public sealed class BattleView : MonoBehaviour
     Slot SlotOf(int uid) => _slots.FirstOrDefault(s => s.Uid == uid && s.Rect.gameObject.activeSelf);
     Sprite Picture(string id) => pictures.FirstOrDefault(p => p != null && p.name == id);
 
-    string BackdropName(string location)
-    {
-        var o = Newtonsoft.Json.Linq.JObject.Parse(locations.text)["locations"].FirstOrDefault(l => (string)l["id"] == location);
-        return System.IO.Path.GetFileNameWithoutExtension((string)o?["backdrop"] ?? "");
-    }
-
-    // Each card that deals keyword damage must name the keyword in its text (current language).
+    // The cards' text, in every language (Editor only): missing text, stray {names}, damage
+    // keywords the text doesn't name.
     void CheckText()
     {
-        foreach (var card in _data.CardList)
-        {
-            string t = (Language.Get($"cards.{card.Id}.line1") + " " + Language.Get($"cards.{card.Id}.line2")).ToLowerInvariant();
-            foreach (var step in CardEffects.All(card.Effects))
-                if (step is AttackStep a && a.Keyword != null && !t.Contains(Language.Get($"keywords.{a.Keyword}.name").ToLowerInvariant()))
-                    Debug.LogError($"[BattleView] card {card.Id} deals {a.Keyword} damage, but its text ({Language.Current}) doesn't say so");
-        }
+#if UNITY_EDITOR
+        foreach (var problem in _data.CheckText(Language.Codes, Language.GetIn)) Debug.LogError("[Cards] " + problem);
+#endif
     }
 
     static Color Hex(string s) => ColorUtility.TryParseHtmlString(s, out var c) ? c : Color.magenta;

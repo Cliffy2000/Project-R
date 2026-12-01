@@ -220,7 +220,7 @@ public sealed class HpBar : MonoBehaviour
         if (!Language.Ready) return;
         int hp = Mathf.CeilToInt(_shown - 0.001f);
         string head = isLethal
-            ? $"<mark=#e0524a padding=\"9,9,2,2\"><size={lethalSize}><b><color=#ffffff><cspace=0.08em>{Language.Get("hp.lethal").ToUpperInvariant()}</cspace></color></b></size></mark><space=9>"
+            ? $"<mark=#e0524a padding=\"9,9,2,2\"><size={lethalSize}><b><color=#ffffff><cspace=0.08em><uppercase>{Language.Get("hp.lethal")}</uppercase></cspace></color></b></size></mark><space=9>"
             : _preview > 0 ? $"<b><color=#{ColorUtility.ToHtmlStringRGB(damageInk)}>−{_preview}</color></b><space=9>" : "";
         string text = $"{head}{hp} / {_max}";
         if (label.text != text) label.text = text;

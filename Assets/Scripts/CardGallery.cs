@@ -1,9 +1,9 @@
 // The card gallery: every card in the game in a scrolling grid, for looking them over.
 // Opened from the deck menu's "View card gallery"; closed by its close button, a click
-// outside the panel, or Escape. The cards are made the first time it opens, from
-// Data/cards.json (each card's picture is the sprite named after its id).
+// outside the panel, or Escape. The cards are made the first time it opens, from the game
+// data (GameData: Data/cards.json, keywords.json and combat_settings.json); each card's
+// picture is the sprite named after its id.
 
-using Newtonsoft.Json.Linq;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -13,6 +13,10 @@ public sealed class CardGallery : MonoBehaviour
 {
     [Tooltip("Data/cards.json.")]
     [SerializeField] TextAsset cardData;
+    [Tooltip("Data/keywords.json.")]
+    [SerializeField] TextAsset keywords;
+    [Tooltip("Data/combat_settings.json.")]
+    [SerializeField] TextAsset combatSettings;
     [Tooltip("Card pictures, each named after its card's id.")]
     [SerializeField] Sprite[] pictures;
     [SerializeField] CardView cardPrefab;
@@ -43,26 +47,16 @@ public sealed class CardGallery : MonoBehaviour
     void Build()
     {
         _built = true;
+        var data = GameData.Load(cardData.text, keywords.text, combatSettings.text);
+        CardView.Keywords = data.KeywordIds;
         var art = new Dictionary<string, Sprite>();
         foreach (var p in pictures) if (p != null) art[p.name] = p;
-
-        int n = 0;
-        foreach (var c in JObject.Parse(cardData.text)["cards"])
+        foreach (var def in data.CardList)
         {
-            string id = (string)c["id"];
-            if (id == null) continue; // a section heading
-            var numbers = new List<CardView.Number>();
-            if (c["values"] is JObject values)
-                foreach (var v in values.Properties()) numbers.Add(new CardView.Number { name = v.Name, value = (int)v.Value });
             var card = Instantiate(cardPrefab, grid);
-            card.name = id;
-            card.Show(id,
-                (string)c["owner"] == "elf" ? CardView.Owner.Elf : CardView.Owner.Mage,
-                (string)c["rarity"] switch { "rare" => CardView.Rarity.Rare, "uncommon" => CardView.Rarity.Uncommon, _ => CardView.Rarity.Common },
-                art.TryGetValue(id, out var s) ? s : null,
-                (int)c["cost"], false, numbers.ToArray());
-            n++;
+            card.name = def.Id;
+            card.Show(def.Id, def.Owner, def.Rarity, art.TryGetValue(def.Id, out var s) ? s : null, def.Cost, false, def.Numbers());
         }
-        count.SetValue("n", n.ToString());
+        count.SetValue("n", data.CardList.Count.ToString());
     }
 }

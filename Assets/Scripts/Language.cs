@@ -54,6 +54,7 @@ public sealed class Language : MonoBehaviour
     void Awake()
     {
         _instance = this;
+        _tables.Clear();
         _fallback = Table(languages[0]);
         string saved = PlayerPrefs.GetString(SavedKey, languages[0].code);
         Use(Find(saved) ?? languages[0]);
@@ -85,6 +86,26 @@ public sealed class Language : MonoBehaviour
         if (_current.TryGetValue(key, out var text) || _fallback.TryGetValue(key, out text)) return text;
         return key;
     }
+
+    // Every language's code, and a text in any of them (for checks that cover every language).
+    public static IEnumerable<string> Codes
+    {
+        get { if (_instance != null) foreach (var l in _instance.languages) yield return l.code; }
+    }
+
+    public static string GetIn(string code, string key)
+    {
+        if (_instance == null) return key;
+        if (!_tables.TryGetValue(code, out var table))
+        {
+            var entry = _instance.Find(code);
+            if (entry == null) return key;
+            _tables[code] = table = Table(entry);
+        }
+        return table.TryGetValue(key, out var text) || _fallback.TryGetValue(key, out text) ? text : key;
+    }
+
+    static readonly Dictionary<string, Dictionary<string, string>> _tables = new();
 
     Entry Find(string code) => Array.Find(languages, l => l.code == code);
 

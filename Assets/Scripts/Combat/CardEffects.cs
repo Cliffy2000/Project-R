@@ -19,6 +19,7 @@ public sealed class AttackStep : Step
     public Formula Damage;
     public string Keyword; // a damage keyword id, or null
     public string Shows;   // the value in the card's text that shows one hit's real damage, or null
+    public string Fx;      // the visual effect of its hits, by name, or null for its keyword's
 }
 
 public sealed class GainComboStep : Step { public Formula Amount; }
@@ -116,6 +117,7 @@ public static class CardEffects
                     Damage = Required(o, "damage", c, at),
                     Keyword = keyword,
                     Shows = shows,
+                    Fx = (string)o["fx"],
                 };
             }
             case "gainCombo": return new GainComboStep { Amount = Required(o, "amount", c, at) };

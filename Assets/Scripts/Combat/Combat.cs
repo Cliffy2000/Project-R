@@ -54,8 +54,9 @@ public sealed class Combat
         public readonly int From;      // Combo: the old value
         public readonly string Keyword; // Hit: its keyword; Combo: the last hit's keyword
         public readonly string Shows;  // Hit: the value in the card's text this hit's damage shows in
-        public Event(EventKind kind, Card card = null, int amount = 0, int from = 0, string keyword = null, string shows = null)
-        { Kind = kind; Card = card; Amount = amount; From = from; Keyword = keyword; Shows = shows; }
+        public readonly string Fx;     // Hit: its visual effect's name (null: its keyword's)
+        public Event(EventKind kind, Card card = null, int amount = 0, int from = 0, string keyword = null, string shows = null, string fx = null)
+        { Kind = kind; Card = card; Amount = amount; From = from; Keyword = keyword; Shows = shows; Fx = fx; }
     }
 
     public sealed class Reward
@@ -84,6 +85,8 @@ public sealed class Combat
     public int Tokens { get; private set; }
     public int Gems { get; private set; }
     public Reward LastReward { get; private set; }
+    // Goes up with every action, so the screen knows when what it worked out is stale.
+    public int Version { get; private set; }
 
     public IReadOnlyList<Card> Deck => _deck;
     public IReadOnlyList<Card> Hand => _hand;
@@ -196,7 +199,7 @@ public sealed class Combat
     {
         double value = Data.Settings[name];
         foreach (var b in _buffs)
-            if (b.Def.Changes == name && Active(b)) value += b.Def.Amount.Eval(new Reader(this, b.Values, null));
+            if (b.Def.Changes == name && Active(b)) value += b.Def.Amount.Eval(BuffReader(b.Values));
         return (int)Math.Floor(value + 1e-9);
     }
 
@@ -232,6 +235,7 @@ public sealed class Combat
 
     List<Event> Act(Action action)
     {
+        Version++;
         _events = new List<Event>();
         action();
         var done = _events;
@@ -350,7 +354,7 @@ public sealed class Combat
         EnemyHp = Math.Max(0, EnemyHp - dealt);
         Score += dealt;
         HitsThisTurn++;
-        _events.Add(new Event(EventKind.Hit, card, dealt, keyword: a.Keyword, shows: card != null ? a.Shows : null));
+        _events.Add(new Event(EventKind.Hit, card, dealt, keyword: a.Keyword, shows: card != null ? a.Shows : null, fx: a.Fx));
 
         var keyword = a.Keyword != null ? Data.DamageKeywords[a.Keyword] : null;
         if (keyword?.ComboGain != null)
@@ -386,7 +390,7 @@ public sealed class Combat
                 if (card == null || _playNo < b.FirstPlay) continue;
                 b.UsedOnPlay = _playNo;
             }
-            sum += b.Def.Amount.Eval(new Reader(this, b.Values, null));
+            sum += b.Def.Amount.Eval(BuffReader(b.Values));
             if (b.UsesLeft > 0 && --b.UsesLeft == 0) spent = true;
         }
         if (spent) _buffs.RemoveAll(b => b.UsesLeft == 0);
@@ -403,7 +407,7 @@ public sealed class Combat
             if (b.Def.Changes != change || !Active(b)) continue;
             if (b.Def.AppliesTo != null && !card.Def.Tags.Contains(b.Def.AppliesTo)) continue;
             if (play > 0 && play < b.FirstPlay) continue;
-            sum += b.Def.Amount.Eval(new Reader(this, b.Values, null));
+            sum += b.Def.Amount.Eval(BuffReader(b.Values));
             if (!spend) continue;
             if (b.Def.Lasts == Lasts.NextCard) b.UsedOnPlay = play;
             if (b.UsesLeft > 0 && --b.UsesLeft == 0) spent = true;
@@ -522,6 +526,15 @@ public sealed class Combat
         return cards;
     }
 
+    // Buff amounts are worked out on the spot (nothing runs inside them), so one reader serves them all.
+    Reader _buffReader;
+    Reader BuffReader(IReadOnlyDictionary<string, double> values)
+    {
+        _buffReader ??= new Reader(this, null, null);
+        _buffReader.Values = values;
+        return _buffReader;
+    }
+
     Combat Clone()
     {
         var c = (Combat)MemberwiseClone();
@@ -533,13 +546,14 @@ public sealed class Combat
         c._relics = new List<RelicDef>(_relics);
         c._rng = new Random(1);
         c._events = null;
+        c._buffReader = null; // its own, reading the copy
         return c;
     }
 
     // What formulas read: their source's values first, then the game (Data/combat_settings.json, _names).
     sealed class Reader : Formula.IReader
     {
-        public readonly IReadOnlyDictionary<string, double> Values;
+        public IReadOnlyDictionary<string, double> Values;
         public readonly Card Card;
         public readonly string Source;
         readonly Combat _c;

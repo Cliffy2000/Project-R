@@ -41,6 +41,7 @@ public sealed class Board : MonoBehaviour
 
     public event Action Arrived; // a card reached the discard pile
     public event Action Idle;    // the table is empty and nothing is flying
+    public event Action<CardView> Released; // a card is done (in the pile, or cleared away): its owner reuses it
 
     public bool Active => _cards.Count > 0 || _flying > 0;
     // Cards already in the engine's discard pile but not arrived on screen.
@@ -125,7 +126,7 @@ public sealed class Board : MonoBehaviour
             r.localScale = Vector3.LerpUnclamped(scale, Vector3.one * 0.12f, k);
             if (group != null) group.alpha = Mathf.Lerp(1f, 0.3f, k);
         });
-        Destroy(g.gameObject);
+        Release(g);
         if (gen != _gen) yield break;
         _flying--;
         Bump();
@@ -156,12 +157,16 @@ public sealed class Board : MonoBehaviour
         _bump = null;
     }
 
+    void Release(CardView g)
+    {
+        if (Released != null) Released(g); else Destroy(g.gameObject);
+    }
+
     public void ResetBoard()
     {
         _gen++;
         StopAllCoroutines();
-        foreach (var g in _cards) if (g != null) Destroy(g.gameObject);
-        foreach (Transform c in table) Destroy(c.gameObject);
+        foreach (var g in table.GetComponentsInChildren<CardView>()) Release(g);
         _cards.Clear();
         _resting = 0;
         _flying = 0;
