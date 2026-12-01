@@ -29,8 +29,9 @@ public sealed class Board : MonoBehaviour
     [SerializeField] float holdTime = 0.55f;
     [SerializeField] float sweepTime = 0.34f;
     [SerializeField] float sweepStagger = 0.07f;
-    [Tooltip("A thrown card (discarded, or left in the hand at the end of a turn) arcs to the pile: the arc rises this fraction of the distance.")]
-    [SerializeField] float tossArc = 0.15f;
+    [Tooltip("A thrown card (discarded, or left in the hand at the end of a turn) is tossed to the pile: its arc rises this fraction of the distance, and it turns this many degrees on the way.")]
+    [SerializeField] float tossArc = 0.45f;
+    [SerializeField] float tossSpin = -24f;
     [SerializeField] float bumpTime = 0.3f;
     [SerializeField] Color bumpColor = new Color(0.949f, 0.651f, 0.353f);
 
@@ -142,8 +143,12 @@ public sealed class Board : MonoBehaviour
         var group = g.GetComponent<CanvasGroup>();
         Vector2 from = r.anchoredPosition;
         Vector3 scale = r.localScale;
-        yield return WorldMap.Animate(sweepTime, k => WorldMap.Bezier(0.5f, 0f, 0.75f, 0f, k), k =>
+        // A toss moves evenly through its arc (a thrown thing doesn't speed up), a sweep picks up speed.
+        System.Func<float, float> ease = arc ? x => WorldMap.Bezier(0.3f, 0.1f, 0.7f, 0.9f, x) : x => WorldMap.Bezier(0.5f, 0f, 0.75f, 0f, x);
+        var turn = r.localRotation;
+        yield return WorldMap.Animate(sweepTime, ease, k =>
         {
+            if (arc) r.localRotation = turn * Quaternion.Euler(0f, 0f, tossSpin * k);
             // Thrown: along a gentle curve rising above the straight line (a quadratic curve
             // through a point lifted tossArc of the distance over the middle).
             if (arc)

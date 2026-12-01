@@ -189,6 +189,7 @@ public sealed class BattleView : MonoBehaviour
     readonly List<int> _selection = new(); // queued card uids, in play order
     readonly HashSet<int> _shown = new();   // uids on screen, to fly in the ones just drawn
     readonly HashSet<int> _lifted = new();  // uids whose copy is out of the hand
+    readonly HashSet<int> _left = new();    // uids an action just played or threw (they may be back already)
     bool _busy, _walking, _holdOverlay;
     int _landingCost;   // actions of dropped cards still settling
     int _zoom, _hover;  // uids (0: none)
@@ -574,6 +575,13 @@ public sealed class BattleView : MonoBehaviour
     void Redraw(List<Combat.Event> events)
     {
         if (_combat == null) return;
+        if (events != null)
+            foreach (var e in events)
+                if ((e.Kind == Combat.EventKind.Play || e.Kind == Combat.EventKind.Discard) && e.Card != null)
+                {
+                    _lifted.Remove(e.Card.Uid);
+                    _left.Add(e.Card.Uid);
+                }
         if (!_busy) PruneSelection();
         _holdOverlay = _busy || board.Active;
         scene.Sync(_combat);
@@ -665,9 +673,12 @@ public sealed class BattleView : MonoBehaviour
         var inHand = new HashSet<int>(cardsInHand.Select(h => h.Uid));
         var free = new Stack<Slot>();
         var byUid = new Dictionary<int, Slot>();
+        // A card that left and came straight back (thrown, then drawn again after the reshuffle)
+        // is a new card in the hand: a fresh slot, flying in from the deck.
+        foreach (int uid in _left) _shown.Remove(uid);
         foreach (var s in _slots)
         {
-            if (s.Uid != 0 && inHand.Contains(s.Uid)) { byUid[s.Uid] = s; continue; }
+            if (s.Uid != 0 && inHand.Contains(s.Uid) && !_left.Contains(s.Uid)) { byUid[s.Uid] = s; continue; }
             s.Uid = s.Input.Uid = 0;
             s.Rect.gameObject.SetActive(false);
             free.Push(s);
@@ -696,6 +707,7 @@ public sealed class BattleView : MonoBehaviour
         }
         _shown.Clear();
         _shown.UnionWith(inHand);
+        _left.Clear();
 
         // Cards new to the hand fly in from the deck, one after another.
         if (added.Count > 0)
@@ -801,6 +813,7 @@ public sealed class BattleView : MonoBehaviour
         r.SetParent(dragLayer, false);
         r.anchorMin = r.anchorMax = r.pivot = new Vector2(0.5f, 0.5f);
         r.localScale = Vector3.one;
+        r.localRotation = Quaternion.identity;
         g.GetComponent<CanvasGroup>().alpha = 1f;
         RemoveKeywordPanel(g.transform);
         g.gameObject.SetActive(true);
