@@ -60,8 +60,8 @@ public sealed class CardView : MonoBehaviour
     [SerializeField] Sprite mageOrb;
     [Tooltip("Common, uncommon, rare.")]
     [SerializeField] Sprite[] ribbons = new Sprite[3];
-    [Tooltip("The name's color on each ribbon: common, uncommon, rare.")]
-    [SerializeField] Color[] ribbonInk = { Hex("#1c1f24"), Hex("#ffffff"), Hex("#2a1d06") };
+    [Tooltip("The name's color, on every ribbon.")]
+    [SerializeField] Color titleInk = Color.white;
     [Tooltip("The + of an upgraded card on each ribbon: common, uncommon, rare.")]
     [SerializeField] Color[] plusInk = { Hex("#b3550f"), Hex("#f2a65a"), Hex("#f2a65a") };
     [Tooltip("Name sizes by length (letters; CJK count 2): up to 13, up to 17, longer.")]
@@ -118,7 +118,7 @@ public sealed class CardView : MonoBehaviour
         art.sprite = picture;
         art.enabled = picture != null;
         ribbon.sprite = ribbons[(int)rarity];
-        title.color = ribbonInk[(int)rarity];
+        title.color = titleInk;
         line1.color = line2.color = elf ? elfInk : mageInk;
         costText.color = elf ? elfCostInk : mageCostInk;
         Refresh();

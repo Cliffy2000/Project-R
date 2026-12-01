@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5.333 -5.333 230.667 58.667" width="692" height="176">
+  <!-- The ribbon's silhouette, imported tiny so it blurs when drawn at size: the ribbon's drop shadow. -->
+  <path fill="#000000" d="M3 25 L27 20 L27 43 L3 47 L12 36 Z"/>
+  <path fill="#000000" d="M217 25 L193 20 L193 43 L217 47 L208 36 Z"/>
+  <path fill="#000000" d="M20 16 Q110 -1 200 16 L200 39 Q110 22 20 39 Z"/>
+</svg>
