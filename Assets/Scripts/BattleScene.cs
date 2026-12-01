@@ -67,7 +67,7 @@ public sealed class BattleScene : MonoBehaviour
 
     [Header("Backdrop")]
     [SerializeField] UnityEngine.UI.Image backdrop;
-    [SerializeField] float overscan = 1.12f;
+    [SerializeField] float overscan = 1f;
 
     [Header("Combo")]
     [Tooltip("The Combo counter floats this many pixels above the party's tallest head.")]
