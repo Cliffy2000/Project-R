@@ -119,5 +119,6 @@
   "tag.physical": "Physical",
   "tag.magical": "Magical",
   "tag.damage": "Damage",
-  "tag.support": "Support"
+  "tag.support": "Support",
+  "hud.view": "View"
 }

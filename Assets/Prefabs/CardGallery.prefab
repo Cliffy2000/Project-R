@@ -1457,6 +1457,7 @@ MonoBehaviour:
   grid: {fileID: 6927004655076199814}
   scroll: {fileID: 8809807731871511348}
   count: {fileID: 5145868824697864929}
+  title: {fileID: 2612808157385723100}
 --- !u!1 &9164562949758179750
 GameObject:
   m_ObjectHideFlags: 0

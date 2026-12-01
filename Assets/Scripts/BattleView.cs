@@ -62,6 +62,8 @@ public sealed class BattleView : MonoBehaviour
     [SerializeField] RectTransform discardZone;
     [SerializeField] UIShape discardZoneShape;
     [SerializeField] LocalizedText discardsLeft;
+    [Tooltip("Play sequence and Discard selected, above the hand: shown while cards are queued.")]
+    [SerializeField] GameObject queueButtons;
     [SerializeField] Button playSequence;
     [SerializeField] Button discardSelected;
     [SerializeField] LocalizedText discardSelectedLabel;
@@ -73,6 +75,8 @@ public sealed class BattleView : MonoBehaviour
     [SerializeField] CanvasGroup hudSide;
     [SerializeField] RectTransform hand;
     [SerializeField] CanvasGroup handGroup;
+    [Tooltip("The panel the View buttons open to show a pile (the card gallery prefab).")]
+    [SerializeField] CardGallery pileViewPrefab;
     [Tooltip("Where a dragged card flies (over everything).")]
     [SerializeField] RectTransform dragLayer;
     [SerializeField] TMP_FontAsset regularFont;
@@ -189,7 +193,8 @@ public sealed class BattleView : MonoBehaviour
     RectTransform _keywordPanel;
     string _overlayShown = "";
     Ease _walkFade, _walkMove, _sideFade;
-    Color _leftColor;
+    Color _leftColor, _zoneFill, _zoneBorder;
+    CardGallery _pileView;
     readonly System.Random _jitter = new();
 
     // ---------- Opening and closing ----------
@@ -204,6 +209,8 @@ public sealed class BattleView : MonoBehaviour
         board.Released += ReleaseGhost;
         board.Idle += Chrome;
         _leftColor = discardsLeft.GetComponent<TMP_Text>().color;
+        _zoneFill = discardZoneShape.FillColor;
+        _zoneBorder = discardZoneShape.BorderColor;
         eyebrow.fontStyle |= FontStyles.UpperCase;
         lineTemplate.gameObject.SetActive(false);
         totalTemplate.gameObject.SetActive(false);
@@ -358,6 +365,30 @@ public sealed class BattleView : MonoBehaviour
         board.ResetBoard();
         if (!string.IsNullOrEmpty(startLocation)) Begin(startLocation);
         else StartCoroutine(Leave());
+    }
+
+    // The View buttons: the cards in the draw pile (sorted as the card list is, so it never
+    // shows what comes next) or in the discard pile (in the order they went there).
+    public void ViewDeck()
+    {
+        var order = _data.CardList.Select((d, i) => (d.Id, i)).ToDictionary(x => x.Id, x => x.i);
+        ShowPile("hud.deck", _combat.DrawPile.Select(c => c.Def).OrderBy(d => order[d.Id]).ThenBy(d => d.Upgraded).ToList());
+    }
+
+    public void ViewDiscard() => ShowPile("hud.discardPile", _combat.DiscardPile.Select(c => c.Def).ToList());
+
+    void ShowPile(string titleKey, List<CardDef> cards)
+    {
+        if (_combat == null) return;
+        if (_pileView == null)
+        {
+            _pileView = Instantiate(pileViewPrefab, transform);
+            _pileView.name = "Pile";
+            var canvas = _pileView.GetComponent<Canvas>();
+            if (canvas != null) { canvas.overrideSorting = true; canvas.sortingOrder = 50; }
+        }
+        _pileView.transform.SetAsLastSibling();
+        _pileView.ShowCards(titleKey, cards, pictures);
     }
 
     // ---------- Input: the hand (from HandCard) ----------
@@ -958,6 +989,7 @@ public sealed class BattleView : MonoBehaviour
 
         bool inCombat = c.State == Combat.Phase.Fighting && !_busy;
         int selCost = _selection.Sum(u => CardOf(u) != null ? c.Cost(CardOf(u)) : 0);
+        queueButtons.SetActive(_selection.Count > 0 && c.State == Combat.Phase.Fighting && !_walking);
         Enable(playSequence, inCombat && _selection.Count > 0 && selCost <= c.Actions - _landingCost);
         Enable(discardSelected, inCombat && _selection.Count > 0 && _selection.Count <= c.DiscardsLeft);
         discardSelectedLabel.Key = _selection.Count > 0 ? "hud.discardSelN" : "hud.discardSel";
@@ -977,11 +1009,12 @@ public sealed class BattleView : MonoBehaviour
         hudLeft.blocksRaycasts = hudSide.blocksRaycasts = !_walking;
     }
 
+    // The discard pile's panel is where a card is dropped to throw it: while one is dragged
+    // over it, it takes the accent border and tint and grows a little.
     void DrawZone()
     {
-        // Over it while dragging: accent border and tint, a little bigger.
-        discardZoneShape.BorderColor = _overZone ? accent : Hex("#ffffff3d");
-        discardZoneShape.FillColor = _overZone ? accentSoft : Color.clear;
+        discardZoneShape.BorderColor = _overZone ? accent : _zoneBorder;
+        discardZoneShape.FillColor = _overZone ? Color.Lerp(_zoneFill, accentSoft, 0.6f) : _zoneFill;
         discardZone.localScale = Vector3.one * (_overZone ? 1.04f : 1f);
     }
 

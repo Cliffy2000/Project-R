@@ -80,5 +80,6 @@
   "fx.replay": "リプレイ",
   "hp.lethal": "撃破",
   "panel.score": "スコア",
-  "panel.survived": "{enemy}は生き残った"
+  "panel.survived": "{enemy}は生き残った",
+  "hud.view": "見る"
 }

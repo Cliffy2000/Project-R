@@ -119,5 +119,6 @@
   "tag.physical": "物理",
   "tag.magical": "魔法",
   "tag.damage": "伤害",
-  "tag.support": "辅助"
+  "tag.support": "辅助",
+  "hud.view": "查看"
 }

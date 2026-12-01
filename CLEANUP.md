@@ -37,6 +37,7 @@ for Unity, or that cost more than they should. Strike items off as they're done.
 - There's no example effect; the first real one should also show how to pool its pieces.
 - Thunderbolt names fx "thunder" (it was the web's sky strike); no effect has that name yet.
 - The Replay word still lives in BattleFx; it could be an effect too.
+- Cards will need to name their effects and animations (cast, fx, sounds) once real ones exist.
 
 ## Performance
 
@@ -53,6 +54,12 @@ for Unity, or that cost more than they should. Strike items off as they're done.
 - The eight SVG backdrops are still imported (at 2160 × 1215) though nothing uses them now.
 
 ## Smaller things
+
+- "1 cards": the card count text (gallery.count, also the pile viewer) has no singular.
+- The pile viewer is the card gallery prefab, made inside the battle the first time; its
+  canvas is set to sort over the battle in code.
+- Scenes recorded the battle's layout-driven sizes as overrides when it was placed, which
+  kept prefab moves from reaching them (cleared once; watch for it coming back).
 
 - Buttons and hand cards get their fade components (CanvasGroup) added at runtime instead
   of having them in the prefab.
