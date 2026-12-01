@@ -1476,8 +1476,8 @@ RectTransform:
   - {fileID: 7355125852599008555}
   - {fileID: 3941936928158897421}
   - {fileID: 7902947796871840013}
-  - {fileID: 1592720863720563354}
   - {fileID: 6879259666651651575}
+  - {fileID: 1592720863720563354}
   - {fileID: 1047388516107984182}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -1553,10 +1553,6 @@ MonoBehaviour:
   mageLower: {r: 1, g: 0.56078434, b: 0.56078434, a: 1}
   cheaper: {r: 0.30980393, g: 0.5411765, b: 0.35686275, a: 1}
   dearer: {r: 0.6431373, g: 0.28235295, b: 0.24705882, a: 1}
-  keywords:
-  - combo
-  - arrow
-  - lightning
   lineGap: 4.22
 --- !u!1 &8377644937910585144
 GameObject:

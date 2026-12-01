@@ -120,5 +120,6 @@
   "tag.magical": "魔法",
   "tag.damage": "伤害",
   "tag.support": "辅助",
-  "hud.view": "查看"
+  "hud.view": "查看",
+  "hud.drawPile": "抽牌堆"
 }

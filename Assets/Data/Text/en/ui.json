@@ -120,5 +120,6 @@
   "tag.magical": "Magical",
   "tag.damage": "Damage",
   "tag.support": "Support",
-  "hud.view": "View"
+  "hud.view": "View",
+  "hud.drawPile": "Draw pile"
 }

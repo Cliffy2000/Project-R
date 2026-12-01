@@ -64,6 +64,10 @@ public sealed class BattleView : MonoBehaviour
     [SerializeField] LocalizedText discardsLeft;
     [Tooltip("Play sequence and Discard selected, above the hand: shown while cards are queued.")]
     [SerializeField] GameObject queueButtons;
+    [Tooltip("A screen-wide click catcher under the buttons and the zoomed card: shown while a card is zoomed, a click on it closes the zoom.")]
+    [SerializeField] GameObject zoomCatcher;
+    [Tooltip("How see-through the queue buttons are while a card is zoomed.")]
+    [SerializeField, Range(0f, 1f)] float zoomQueueAlpha = 0.25f;
     [SerializeField] Button playSequence;
     [SerializeField] Button discardSelected;
     [SerializeField] LocalizedText discardSelectedLabel;
@@ -372,7 +376,7 @@ public sealed class BattleView : MonoBehaviour
     public void ViewDeck()
     {
         var order = _data.CardList.Select((d, i) => (d.Id, i)).ToDictionary(x => x.Id, x => x.i);
-        ShowPile("hud.deck", _combat.DrawPile.Select(c => c.Def).OrderBy(d => order[d.Id]).ThenBy(d => d.Upgraded).ToList());
+        ShowPile("hud.drawPile", _combat.DrawPile.Select(c => c.Def).OrderBy(d => order[d.Id]).ThenBy(d => d.Upgraded).ToList());
     }
 
     public void ViewDiscard() => ShowPile("hud.discardPile", _combat.DiscardPile.Select(c => c.Def).ToList());
@@ -416,7 +420,9 @@ public sealed class BattleView : MonoBehaviour
         Redraw();
     }
 
-    // Left click (without dragging) enlarges a card; clicking it again shrinks it back.
+    // Left click (without dragging) enlarges a card; clicking it again shrinks it back. While
+    // one is zoomed the rest of the hand and the queue buttons can't be used: a click anywhere
+    // that isn't a button (the catcher) closes the zoom.
     public void ZoomCard(int uid)
     {
         if (_busy) return;
@@ -424,10 +430,18 @@ public sealed class BattleView : MonoBehaviour
         Redraw();
     }
 
+    // Hooked to the zoom catcher (any mouse button).
+    public void CloseZoom()
+    {
+        if (_zoom == 0) return;
+        _zoom = 0;
+        Redraw();
+    }
+
     public void BeginDrag(int uid, Vector2 press, Vector2 screen)
     {
         var slot = SlotOf(uid);
-        if (_busy || _combat.State != Combat.Phase.Fighting || slot == null || _dragGhost != null) return;
+        if (_busy || _combat.State != Combat.Phase.Fighting || slot == null || _dragGhost != null || _zoom != 0) return;
         // The grab point, scaled onto the normal-size copy (the card may be zoomed or shrunk).
         var r = slot.Rect;
         RectTransformUtility.ScreenPointToLocalPointInRectangle(r, press, null, out var inCard);
@@ -703,6 +717,7 @@ public sealed class BattleView : MonoBehaviour
             s.Alpha.Set(alpha, now, _lifted.Contains(s.Uid) ? 0f : 0.2f);
             if (_lifted.Contains(s.Uid)) s.Alpha.Jump(0f);
             s.View.SetShadow(shadow.x, shadow.y, shadow.z);
+            s.Group.blocksRaycasts = !hasZoom || zoomed; // with a zoom, only the zoomed card takes clicks
             if (zoomed) s.Rect.SetAsLastSibling();
         }
     }
@@ -990,6 +1005,10 @@ public sealed class BattleView : MonoBehaviour
         bool inCombat = c.State == Combat.Phase.Fighting && !_busy;
         int selCost = _selection.Sum(u => CardOf(u) != null ? c.Cost(CardOf(u)) : 0);
         queueButtons.SetActive(_selection.Count > 0 && c.State == Combat.Phase.Fighting && !_walking);
+        var queueGroup = queueButtons.GetComponent<CanvasGroup>();
+        queueGroup.alpha = _zoom != 0 ? zoomQueueAlpha : 1f;
+        queueGroup.blocksRaycasts = _zoom == 0; // a click on them while zoomed closes the zoom
+        zoomCatcher.SetActive(_zoom != 0);
         Enable(playSequence, inCombat && _selection.Count > 0 && selCost <= c.Actions - _landingCost);
         Enable(discardSelected, inCombat && _selection.Count > 0 && _selection.Count <= c.DiscardsLeft);
         discardSelectedLabel.Key = _selection.Count > 0 ? "hud.discardSelN" : "hud.discardSel";
