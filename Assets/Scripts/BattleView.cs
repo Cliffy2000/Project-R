@@ -1,0 +1,1026 @@
+// The battle screen (the web version's main.js and ui.js): shows a Combat and turns the
+// player's input into its actions. Every rule is in Combat and the data files; the parts
+// that move are BattleScene (the field), HpBar, BattleFx (the hit timeline and Combo),
+// Board (played cards) and HandCard (the pointer on a hand card).
+//
+// The hand: hover a card to lift it and preview its damage; drag it out of the hand to play
+// it (it drops onto the table where you let go), or onto the discard area to throw it;
+// right-click to queue it ("Play sequence" flies the queued cards to the middle of the
+// screen and plays them in order); left-click to zoom it, with its tags and keywords
+// beside it. A card's numbers show what it would really deal if played next.
+//
+// Opened from a battle pin (Open), it fades in over the map and fades out back to it. In a
+// test scene (startLocation set) it starts by itself and starts again instead of leaving.
+
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+public sealed class BattleView : MonoBehaviour
+{
+    [Header("Data")]
+    [SerializeField] TextAsset cards;
+    [SerializeField] TextAsset keywords;
+    [SerializeField] TextAsset combatSettings;
+    [SerializeField] TextAsset relics;
+    [SerializeField] TextAsset decks;
+    [SerializeField] TextAsset locations;
+    [Tooltip("Card pictures, each named after its card's id.")]
+    [SerializeField] Sprite[] pictures;
+    [Tooltip("Battle backgrounds, each named as in its location's backdrop.")]
+    [SerializeField] Sprite[] backdrops;
+    [SerializeField] CardView cardPrefab;
+
+    [Header("Test")]
+    [Tooltip("A location id: the fight starts by itself in Play mode (test scenes). Empty in the game.")]
+    [SerializeField] string startLocation;
+    [Tooltip("A deck id (Data/decks.json); empty: the first deck.")]
+    [SerializeField] string deck;
+    [Tooltip("Relic ids owned from the start (for testing).")]
+    [SerializeField] string[] startRelics = Array.Empty<string>();
+
+    [Header("Parts")]
+    [SerializeField] CanvasGroup group;
+    [SerializeField] BattleScene scene;
+    [SerializeField] HpBar hpBar;
+    [SerializeField] BattleFx fx;
+    [SerializeField] Board board;
+    [SerializeField] Image backdrop;
+    [SerializeField] LocalizedText waveLabel;
+    [SerializeField] LocalizedText enemyName;
+    [SerializeField] TMP_Text turnValue;
+    [SerializeField] RectTransform pips;
+    [SerializeField] RectTransform drawPile;
+    [SerializeField] TMP_Text drawCount;
+    [SerializeField] TMP_Text discardCount;
+    [SerializeField] CanvasGroup discardZoneGroup;
+    [SerializeField] RectTransform discardZone;
+    [SerializeField] UIShape discardZoneShape;
+    [SerializeField] LocalizedText discardsLeft;
+    [SerializeField] Button playSequence;
+    [SerializeField] Button discardSelected;
+    [SerializeField] LocalizedText discardSelectedLabel;
+    [SerializeField] Button endTurn;
+    [SerializeField] UIShape endTurnBackground;
+    [SerializeField] UIShape endTurnBorder;
+    [SerializeField] TMP_Text endTurnLabel;
+    [SerializeField] CanvasGroup hudLeft;
+    [SerializeField] CanvasGroup hudSide;
+    [SerializeField] RectTransform hand;
+    [SerializeField] CanvasGroup handGroup;
+    [Tooltip("Where a dragged card flies (over everything).")]
+    [SerializeField] RectTransform dragLayer;
+    [SerializeField] TMP_FontAsset regularFont;
+    [SerializeField] TMP_FontAsset boldFont;
+
+    [Header("Result panel")]
+    [SerializeField] CanvasGroup overlay;
+    [SerializeField] TMP_Text eyebrow;
+    [SerializeField] TMP_Text title;
+    [SerializeField] TMP_Text body;
+    [SerializeField] RectTransform lines;
+    [Tooltip("A reward line (copied); the total line has a rule above it.")]
+    [SerializeField] RectTransform lineTemplate;
+    [SerializeField] RectTransform totalTemplate;
+    [SerializeField] TMP_Text overlayButtonLabel;
+
+    [Header("Top bar (in the scene's top canvas)")]
+    [SerializeField] GameObject tokensPill;
+    [SerializeField] TMP_Text tokensCount;
+
+    [Header("Hand (pixels, seconds)")]
+    [SerializeField] float cardWidth = 168.75f;
+    [SerializeField] float cardGap = 11.25f;
+    [SerializeField] float hoverLift = 13.5f;
+    [SerializeField] float selectedLift = 20.25f;
+    [SerializeField] float selectedHoverLift = 24.75f;
+    [SerializeField] float zoomLift = 27f;
+    [SerializeField] float zoomScale = 1.85f;
+    [SerializeField] float zoomOthersScale = 0.9f;
+    [SerializeField] float zoomOthersAlpha = 0.8f;
+    [SerializeField] float unplayableAlpha = 0.5f;
+    [SerializeField] float cardTime = 0.18f;
+    [SerializeField] float drawTime = 0.36f;
+    [SerializeField] float drawStagger = 0.07f;
+    [SerializeField] float returnTime = 0.22f;
+    [Tooltip("Pixels a press must move before it becomes a drag.")]
+    [SerializeField] int dragThreshold = 7;
+    [Tooltip("A drop this close around the hand still counts as the hand.")]
+    [SerializeField] float handMargin = 9f;
+    [SerializeField] float sequenceBeat = 0.1f;
+    [Tooltip("A sequence card's spot: the screen's centre, this high (fraction from the top), jittered up to this much.")]
+    [SerializeField] float sequenceHeight = 0.45f;
+    [SerializeField] Vector2 sequenceSpread = new Vector2(78.75f, 45f);
+
+    [Header("Card shadows (y, blur, alpha)")]
+    [SerializeField] Vector3 restShadow = new Vector3(9f, 24.75f, 0.32f);
+    [SerializeField] Vector3 hoverShadow = new Vector3(20.25f, 36f, 0.4f);
+    [SerializeField] Vector3 zoomShadow = new Vector3(27f, 49.5f, 0.5f);
+    [SerializeField] Vector3 dragShadow = new Vector3(29.25f, 49.5f, 0.45f);
+
+    [Header("Screen (seconds)")]
+    [SerializeField] float fadeInTime = 0.36f;
+    [SerializeField] float fadeOutTime = 0.18f;
+    [SerializeField] float overlayFadeTime = 0.25f;
+    [Tooltip("While the party walks: the hand slides down this far and fades; the side panels dim.")]
+    [SerializeField] float walkHandDrop = 45f;
+    [SerializeField] float walkFadeTime = 0.3f;
+    [SerializeField] float walkMoveTime = 0.4f;
+    [SerializeField] float walkSideAlpha = 0.4f;
+    [SerializeField] float disabledAlpha = 0.4f;
+
+    [Header("Colors")]
+    [SerializeField] Color accent = Hex("#f2a65a");
+    [SerializeField] Color accentSoft = Hex("#f2a65a47");
+    [SerializeField] Color accentInk = Hex("#1b1208");
+    [SerializeField] Color text = Hex("#ecebe8");
+    [SerializeField] Color muted = Hex("#a3a8b0");
+    [SerializeField] Color pipEmptyBorder = Hex("#ffffff38");
+    [SerializeField] Color panel = Hex("#101216b8");
+    [SerializeField] Color panelLine = Hex("#ffffff14");
+
+    // One card in the hand: its view and where it's heading (CSS transitions).
+    sealed class Slot
+    {
+        public CardView View;
+        public RectTransform Rect;
+        public CanvasGroup Group;
+        public HandCard Input;
+        public int Uid;
+        public float X;
+        public Ease Lift, Scale, Alpha;
+        public float DrawStart = -1f; // a card flying in from the deck
+        public Vector2 DrawFrom;
+    }
+
+    struct Ease
+    {
+        public float From, To, Start, Time;
+        public float Value(float now) => Time <= 0f || now >= Start + Time ? To : Mathf.LerpUnclamped(From, To, WorldMap.FadeEase((now - Start) / Time));
+        public bool Moving(float now) => Time > 0f && now < Start + Time;
+        public void Set(float to, float now, float time)
+        {
+            if (Mathf.Approximately(to, To)) return;
+            From = Value(now); To = to; Start = now; Time = time;
+        }
+        public void Jump(float to) { From = To = to; Time = 0f; }
+    }
+
+    GameData _data;
+    Combat _combat;
+    string _location;
+    readonly List<Slot> _slots = new();
+    readonly List<int> _selection = new(); // queued card uids, in play order
+    readonly HashSet<int> _shown = new();   // uids on screen, to fly in the ones just drawn
+    readonly HashSet<int> _lifted = new();  // uids whose copy is out of the hand
+    bool _busy, _walking, _holdOverlay;
+    int _landingCost;   // actions of dropped cards still settling
+    int _zoom, _hover;  // uids (0: none)
+    CardView _dragGhost;
+    int _dragUid;
+    Vector2 _dragOffset, _dragHome;
+    bool _overZone;
+    RectTransform _keywordPanel;
+    string _overlayShown = "";
+    Ease _walkFade, _walkMove, _sideFade;
+    Color _leftColor;
+    readonly System.Random _jitter = new();
+
+    // ---------- Opening and closing ----------
+
+    void Awake()
+    {
+        _data = GameData.Load(cards.text, keywords.text, combatSettings.text, relics.text, decks.text, locations.text);
+        foreach (var v in hand.GetComponentsInChildren<CardView>(true)) AddSlot(v);
+        board.Arrived += Chrome;
+        board.Idle += Chrome;
+        _leftColor = discardsLeft.GetComponent<TMP_Text>().color;
+        lineTemplate.gameObject.SetActive(false);
+        totalTemplate.gameObject.SetActive(false);
+        overlay.gameObject.SetActive(false);
+        _walkFade.Jump(1f); _sideFade.Jump(1f); _walkMove.Jump(0f);
+        _handY = hand.anchoredPosition.y;
+    }
+
+    void OnEnable()
+    {
+        Language.Changed += Refresh;
+        if (EventSystem.current != null) EventSystem.current.pixelDragThreshold = dragThreshold;
+    }
+
+    void OnDisable()
+    {
+        Language.Changed -= Refresh;
+        if (tokensPill != null) tokensPill.SetActive(false);
+    }
+
+    void Start()
+    {
+        CheckText();
+        if (!string.IsNullOrEmpty(startLocation)) Begin(startLocation);
+    }
+
+    // Hooked to a battle pin: fight that location's waves.
+    public void Open(string location)
+    {
+        if (_combat != null && gameObject.activeSelf) return;
+        gameObject.SetActive(true);
+        Begin(location);
+        StartCoroutine(Fade(0f, 1f, fadeInTime));
+    }
+
+    void Begin(string location)
+    {
+        StopAllCoroutines();
+        board.ResetBoard();
+        fx.ResetFx();
+        _location = location;
+        string deckId = string.IsNullOrEmpty(deck) ? _data.DeckOrder[0] : deck;
+        _combat = new Combat(_data, _data.Decks[deckId].Select(id => (id, false)), _data.Waves[location], startRelics);
+        _selection.Clear();
+        _shown.Clear();
+        _lifted.Clear();
+        _busy = _walking = false;
+        _landingCost = 0;
+        _zoom = _hover = 0;
+        _overlayShown = "";
+        overlay.gameObject.SetActive(false);
+        string scenery = BackdropName(location);
+        var art = backdrops.FirstOrDefault(b => b != null && b.name == scenery);
+        if (art != null) backdrop.sprite = art;
+        waveLabel.SetValue("location", $"@locations.{location}.name");
+        scene.Setup(location, _data.Waves[location]);
+        if (tokensPill != null) tokensPill.SetActive(true);
+        group.alpha = 1f;
+        Redraw(_combat.Start());
+    }
+
+    IEnumerator Fade(float from, float to, float time)
+    {
+        group.blocksRaycasts = false;
+        yield return WorldMap.Fade(new[] { group }, from, to, time);
+        group.blocksRaycasts = to > 0f;
+    }
+
+    IEnumerator Leave()
+    {
+        yield return Fade(1f, 0f, fadeOutTime);
+        _combat = null;
+        gameObject.SetActive(false);
+    }
+
+    // ---------- Input: buttons ----------
+
+    public void PlaySequence()
+    {
+        if (_busy || _selection.Count == 0) return;
+        StartCoroutine(PlaySequenceRoutine());
+    }
+
+    IEnumerator PlaySequenceRoutine()
+    {
+        var c = _combat;
+        hpBar.Freeze(Mathf.Min(c.EnemyHp, c.PreviewDamage(_selection.Where(u => CardOf(u) != null).ToList())), hold: true);
+        _busy = true;
+        Redraw();
+        _zoom = 0;
+        foreach (int uid in _selection.ToList())
+        {
+            if (c.State != Combat.Phase.Fighting) break;
+            var card = CardOf(uid);
+            var slot = SlotOf(uid);
+            if (card == null || slot == null || !c.CanPlay(card)) continue;
+            // Fly to a spot near the centre, keeping its order number, and play there.
+            var ghost = Lift(slot);
+            int u = uid;
+            yield return board.StartCoroutine(board.Place(ghost, SequenceSpot(), () => Redraw(c.Play(u))));
+            yield return new WaitForSecondsRealtime(sequenceBeat);
+        }
+        _selection.Clear();
+        _busy = false;
+        hpBar.Release(); // the played preview clears once its last hits have landed
+        Redraw();
+    }
+
+    public void DiscardSelected()
+    {
+        var uids = _selection.Where(u => CardOf(u) != null && SlotOf(u) != null).ToList();
+        if (_busy || !_combat.CanDiscard(uids.Count)) return;
+        board.Toss(uids.Select(u => Lift(SlotOf(u))).ToList());
+        _selection.Clear();
+        _zoom = 0;
+        Redraw(_combat.Discard(uids));
+    }
+
+    public void EndTurn()
+    {
+        var c = _combat;
+        if (_busy || c.State != Combat.Phase.Fighting) return;
+        // Unplayed cards go to the discard pile (unless this was the last turn).
+        if (c.Turn < c.TurnsInWave)
+            board.Toss(c.Hand.Select(card => SlotOf(card.Uid)).Where(s => s != null).Select(Lift).ToList());
+        _selection.Clear();
+        _zoom = 0;
+        Redraw(c.EndTurn());
+    }
+
+    // The result panel's button: the next wave (the party walks there), or back to the map.
+    public void OverlayButton()
+    {
+        if (_combat.State == Combat.Phase.Between) StartCoroutine(Continue());
+        else ReturnToMap();
+    }
+
+    IEnumerator Continue()
+    {
+        _combat.NextWave();
+        _walking = true;
+        Redraw();
+        yield return scene.WalkTo(_combat.WaveIndex);
+        _walking = false;
+        Chrome();
+    }
+
+    void ReturnToMap()
+    {
+        _selection.Clear();
+        _busy = _walking = false;
+        board.ResetBoard();
+        if (!string.IsNullOrEmpty(startLocation)) Begin(startLocation);
+        else StartCoroutine(Leave());
+    }
+
+    // ---------- Input: the hand (from HandCard) ----------
+
+    public void HoverCard(int uid, bool on)
+    {
+        if (_dragGhost != null) return; // while dragging, the dragged card is the preview
+        if (on) _hover = uid;
+        else if (_hover == uid) _hover = 0;
+        Chrome();
+        AimSlots();
+    }
+
+    // Right click queues cards, in order. The queue can't cost more than the actions left.
+    public void ToggleCard(int uid)
+    {
+        var c = _combat;
+        if (_busy || c.State != Combat.Phase.Fighting || CardOf(uid) == null) return;
+        if (!_selection.Remove(uid))
+        {
+            int queued = _selection.Sum(u => c.Cost(CardOf(u)));
+            if (queued + c.Cost(CardOf(uid)) > c.Actions - _landingCost) return;
+            _selection.Add(uid);
+        }
+        Redraw();
+    }
+
+    // Left click (without dragging) enlarges a card; clicking it again shrinks it back.
+    public void ZoomCard(int uid)
+    {
+        if (_busy) return;
+        _zoom = _zoom == uid ? 0 : uid;
+        Redraw();
+    }
+
+    public void BeginDrag(int uid, Vector2 press, Vector2 screen)
+    {
+        var slot = SlotOf(uid);
+        if (_busy || _combat.State != Combat.Phase.Fighting || slot == null || _dragGhost != null) return;
+        // The grab point, scaled onto the normal-size copy (the card may be zoomed or shrunk).
+        var r = slot.Rect;
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(r, press, null, out var inCard);
+        var center = r.rect.center;
+        _dragOffset = (inCard - center) * 1f;
+        _dragGhost = Lift(slot);
+        _dragGhost.transform.SetParent(dragLayer, true);
+        _dragHome = ((RectTransform)_dragGhost.transform).anchoredPosition;
+        _dragGhost.SetShadow(dragShadow.x, dragShadow.y, dragShadow.z);
+        _dragUid = uid;
+        _hover = uid;
+        handGroup.blocksRaycasts = false;
+        Chrome(); // the dragged card previews its damage
+        Drag(screen);
+    }
+
+    public void Drag(Vector2 screen)
+    {
+        if (_dragGhost == null) return;
+        ((RectTransform)_dragGhost.transform).anchoredPosition = ToLayer(screen) - _dragOffset;
+        bool over = InZone(screen);
+        if (over != _overZone) { _overZone = over; DrawZone(); }
+    }
+
+    public void EndDrag(Vector2 screen)
+    {
+        if (_dragGhost == null) return;
+        var ghost = _dragGhost;
+        int uid = _dragUid;
+        _dragGhost = null;
+        _dragUid = 0;
+        _overZone = false;
+        _hover = 0;
+        DrawZone();
+        bool taken = InZone(screen) ? DiscardDrop(uid, ghost) : OutsideHand(screen) && Drop(uid, ghost);
+        if (!taken) StartCoroutine(FlyHome(ghost, uid));
+        Redraw();
+    }
+
+    // Released over the hand (or refused): the copy flies back into its slot.
+    IEnumerator FlyHome(CardView ghost, int uid)
+    {
+        var r = (RectTransform)ghost.transform;
+        Vector2 from = r.anchoredPosition;
+        var slot = SlotOf(uid);
+        Vector2 home = slot != null ? SlotCenter(slot) : _dragHome;
+        yield return WorldMap.Animate(returnTime, WorldMap.FadeEase, k => r.anchoredPosition = Vector2.LerpUnclamped(from, home, k));
+        yield return new WaitForSecondsRealtime(0.02f);
+        Destroy(ghost.gameObject);
+        _lifted.Remove(uid);
+        AimSlots();
+    }
+
+    // Dropped outside the hand: play it where it was let go.
+    bool Drop(int uid, CardView ghost)
+    {
+        var c = _combat;
+        var card = CardOf(uid);
+        if (_busy || card == null) return false;
+        int cost = c.Cost(card);
+        if (!c.CanPlay(card) || c.Actions - _landingCost < cost) return false;
+        _landingCost += cost;
+        _zoom = 0;
+        // The card's previewed damage drains away with the health as its hits land.
+        hpBar.Freeze(Mathf.Min(c.EnemyHp, c.PreviewDamage(new[] { uid })));
+        ghost.SetOrder(0); // played on its own, not as part of the queue
+        RemoveKeywordPanel(ghost.transform);
+        board.StartCoroutine(board.Place(ghost, null, () =>
+        {
+            _landingCost -= cost;
+            Redraw(c.Play(uid));
+        }));
+        return true;
+    }
+
+    // Dropped on the discard area: throw it (uses a discard) and draw a replacement.
+    bool DiscardDrop(int uid, CardView ghost)
+    {
+        if (_busy || CardOf(uid) == null || !_combat.CanDiscard()) return false;
+        _selection.Remove(uid);
+        if (_zoom == uid) _zoom = 0;
+        board.Toss(new List<CardView> { ghost });
+        Redraw(_combat.Discard(new[] { uid }));
+        return true;
+    }
+
+    bool InZone(Vector2 screen) => RectTransformUtility.RectangleContainsScreenPoint(discardZone, screen, null);
+
+    // A drop beyond the hand plays the card (a little margin around it still counts as the hand).
+    bool OutsideHand(Vector2 screen)
+    {
+        if (_slots.All(s => !s.Rect.gameObject.activeSelf)) return true;
+        float left = float.MaxValue, right = float.MinValue, top = float.MinValue, bottom = float.MaxValue;
+        foreach (var s in _slots)
+        {
+            if (!s.Rect.gameObject.activeSelf) continue;
+            var corners = new Vector3[4];
+            s.Rect.GetWorldCorners(corners);
+            foreach (var p in corners) { left = Mathf.Min(left, p.x); right = Mathf.Max(right, p.x); bottom = Mathf.Min(bottom, p.y); top = Mathf.Max(top, p.y); }
+        }
+        return screen.x < left - handMargin || screen.x > right + handMargin || screen.y < bottom - handMargin || screen.y > top + handMargin;
+    }
+
+    // ---------- Updating ----------
+
+    // After every action: its events play, then everything redraws (web main.js update()).
+    void Redraw(List<Combat.Event> events)
+    {
+        if (_combat == null) return;
+        if (!_busy) PruneSelection();
+        _holdOverlay = _busy || board.Active;
+        scene.Sync(_combat);
+        // Hits are scheduled before drawing, so the health bar knows they're on the way.
+        if (events != null && events.Count > 0) fx.Play(events, _combat.WaveIndex);
+        else fx.ShowCombo(_combat.Combo, _combat.ComboKeyword, pop: false);
+        // While a sequence fires the hand keeps its layout, so each queued card rises from where it sat.
+        if (_busy) Chrome();
+        else { DrawHand(); Chrome(); }
+    }
+
+    void Redraw() => Redraw(null);
+    void Refresh() { if (_combat != null) Redraw(null); }
+
+    // Drop queued or zoomed cards that left the hand; trim the queue to the actions left.
+    void PruneSelection()
+    {
+        var c = _combat;
+        _selection.RemoveAll(u => CardOf(u) == null);
+        while (_selection.Count > 0 && _selection.Sum(u => c.Cost(CardOf(u))) > c.Actions - _landingCost) _selection.RemoveAt(_selection.Count - 1);
+        if (_zoom != 0 && CardOf(_zoom) == null) _zoom = 0;
+        if (_hover != 0 && CardOf(_hover) == null) _hover = 0;
+    }
+
+    // Per frame: the hand's eased motion, the walk's fades.
+    void LateUpdate()
+    {
+        if (_combat == null) return;
+        float now = Time.unscaledTime;
+        foreach (var s in _slots)
+        {
+            if (!s.Rect.gameObject.activeSelf) continue;
+            float lift = s.Lift.Value(now), scale = s.Scale.Value(now), alpha = s.Alpha.Value(now);
+            var pos = new Vector2(s.X, lift);
+            if (s.DrawStart >= 0f)
+            {
+                float k = (now - s.DrawStart) / drawTime;
+                if (k < 0f) alpha = 0f; // waiting its turn (fill: backwards)
+                else if (k < 1f)
+                {
+                    float e = WorldMap.FadeEase(k);
+                    pos += s.DrawFrom * (1f - e);
+                    scale *= Mathf.Lerp(0.2f, 1f, e);
+                    alpha *= e;
+                }
+                else s.DrawStart = -1f;
+            }
+            // Set only what changed, so a still hand doesn't rebuild its canvas every frame.
+            if (s.Rect.anchoredPosition != pos) s.Rect.anchoredPosition = pos;
+            var sc = Vector3.one * scale;
+            if (s.Rect.localScale != sc) s.Rect.localScale = sc;
+            if (!Mathf.Approximately(s.Group.alpha, alpha)) s.Group.alpha = alpha;
+        }
+        float walk = _walkFade.Value(now), side = _sideFade.Value(now);
+        if (!Mathf.Approximately(handGroup.alpha, walk)) handGroup.alpha = walk;
+        var handPos = new Vector2(hand.anchoredPosition.x, _handY - _walkMove.Value(now));
+        if (hand.anchoredPosition != handPos) hand.anchoredPosition = handPos;
+        if (!Mathf.Approximately(hudLeft.alpha, side)) hudLeft.alpha = hudSide.alpha = side;
+    }
+
+    float _handY;
+
+    // ---------- Drawing: the hand ----------
+
+    void AddSlot(CardView view)
+    {
+        var r = (RectTransform)view.transform;
+        r.anchorMin = r.anchorMax = new Vector2(0.5f, 0f);
+        r.pivot = new Vector2(0.5f, 0f); // grows and shrinks from its bottom edge (CSS transform-origin 50% 100%)
+        var input = view.GetComponent<HandCard>();
+        if (input == null) input = view.gameObject.AddComponent<HandCard>();
+        input.View = this;
+        var g = view.GetComponent<CanvasGroup>();
+        if (g == null) g = view.gameObject.AddComponent<CanvasGroup>();
+        var s = new Slot { View = view, Rect = r, Group = g, Input = input };
+        s.Scale.Jump(1f); s.Alpha.Jump(1f);
+        view.gameObject.SetActive(false);
+        _slots.Add(s);
+    }
+
+    void DrawHand()
+    {
+        var c = _combat;
+        var cardsInHand = c.Hand;
+        _lifted.RemoveWhere(u => CardOf(u) == null);
+        while (_slots.Count < cardsInHand.Count) AddSlot(Instantiate(cardPrefab, hand));
+        float total = cardsInHand.Count * cardWidth + Mathf.Max(0, cardsInHand.Count - 1) * cardGap;
+        var added = new List<Slot>();
+        for (int i = 0; i < _slots.Count; i++)
+        {
+            var s = _slots[i];
+            if (i >= cardsInHand.Count)
+            {
+                s.Uid = s.Input.Uid = 0;
+                s.Rect.gameObject.SetActive(false);
+                continue;
+            }
+            var card = cardsInHand[i];
+            var def = card.Def;
+            bool fresh = s.Uid != card.Uid;
+            s.Rect.gameObject.SetActive(true);
+            s.Rect.SetSiblingIndex(i);
+            s.X = -total / 2f + cardWidth / 2f + i * (cardWidth + cardGap);
+            if (fresh)
+            {
+                s.Uid = s.Input.Uid = card.Uid;
+                s.View.Show(def.Id, def.Owner, def.Rarity, Picture(def.Id), def.Cost, def.Upgraded, def.Numbers());
+                s.Lift.Jump(0f); s.Scale.Jump(1f); s.Alpha.Jump(1f);
+                s.DrawStart = -1f;
+            }
+            Face(s.View, card, _selection.IndexOf(card.Uid) + 1);
+            if (!_shown.Contains(card.Uid)) added.Add(s);
+        }
+        _shown.Clear();
+        foreach (var card in cardsInHand) _shown.Add(card.Uid);
+
+        // Cards new to the hand fly in from the deck, one after another.
+        if (added.Count > 0)
+        {
+            Vector2 from = (Vector2)hand.InverseTransformPoint(drawPile.TransformPoint(drawPile.rect.center));
+            for (int i = 0; i < added.Count; i++)
+            {
+                var s = added[i];
+                s.DrawStart = Time.unscaledTime + i * drawStagger;
+                s.DrawFrom = from - new Vector2(s.X, s.Rect.rect.height / 2f);
+            }
+        }
+        DrawKeywordPanel();
+        AimSlots();
+    }
+
+    // Where each card is heading: lifted when hovered or queued, the zoomed one big, the rest small.
+    void AimSlots()
+    {
+        var c = _combat;
+        float now = Time.unscaledTime;
+        bool hasZoom = _zoom != 0;
+        foreach (var s in _slots)
+        {
+            if (s.Uid == 0) continue;
+            var card = CardOf(s.Uid);
+            if (card == null) continue;
+            bool selected = _selection.Contains(s.Uid), hovered = _hover == s.Uid && _dragGhost == null, zoomed = _zoom == s.Uid;
+            float lift = 0f, scale = 1f, alpha = c.CanPlay(card) || _busy ? 1f : unplayableAlpha;
+            var shadow = restShadow;
+            if (zoomed) { lift = zoomLift; scale = zoomScale; alpha = 1f; shadow = zoomShadow; }
+            else if (hasZoom) { scale = zoomOthersScale; alpha = zoomOthersAlpha; }
+            else
+            {
+                if (selected) lift = hovered ? selectedHoverLift : selectedLift;
+                else if (hovered) lift = hoverLift;
+                if (hovered) shadow = hoverShadow;
+            }
+            if (_lifted.Contains(s.Uid)) alpha = 0f;
+            s.Lift.Set(lift, now, cardTime);
+            s.Scale.Set(scale, now, cardTime);
+            s.Alpha.Set(alpha, now, _lifted.Contains(s.Uid) ? 0f : 0.2f);
+            if (_lifted.Contains(s.Uid)) s.Alpha.Jump(0f);
+            s.View.SetShadow(shadow.x, shadow.y, shadow.z);
+            if (zoomed) s.Rect.SetAsLastSibling();
+        }
+    }
+
+    // A card's live numbers, cost, queue badge and outline.
+    void Face(CardView view, Combat.Card card, int order)
+    {
+        view.ResetNumbers();
+        foreach (var shown in _combat.PreviewShown(card)) view.SetNumber(shown.Key, shown.Value);
+        view.SetCost(_combat.Cost(card));
+        view.SetOrder(order);
+        view.SetSelected(order > 0);
+    }
+
+    // A copy of a hand card at its spot on screen; the slot empties until the card resolves.
+    CardView Lift(Slot s)
+    {
+        var card = CardOf(s.Uid);
+        var def = card.Def;
+        var ghost = Instantiate(cardPrefab, board.transform);
+        var r = (RectTransform)ghost.transform;
+        r.anchorMin = r.anchorMax = r.pivot = new Vector2(0.5f, 0.5f);
+        ghost.name = "Card " + def.Id;
+        ghost.Show(def.Id, def.Owner, def.Rarity, Picture(def.Id), def.Cost, def.Upgraded, def.Numbers());
+        Face(ghost, card, _selection.IndexOf(s.Uid) + 1);
+        ghost.SetSelected(false);
+        ghost.SetShadow(restShadow.x, restShadow.y, restShadow.z);
+        var g = ghost.gameObject.AddComponent<CanvasGroup>();
+        g.blocksRaycasts = false;
+        r.SetParent(dragLayer, false);
+        r.anchoredPosition = SlotCenter(s);
+        _lifted.Add(s.Uid);
+        s.Alpha.Jump(0f);
+        s.Group.alpha = 0f;
+        return ghost;
+    }
+
+    // A slot's resting centre, in the drag layer's space (a zoomed card's copy is normal size).
+    Vector2 SlotCenter(Slot s)
+    {
+        var world = s.Rect.TransformPoint(new Vector3(0f, s.Rect.rect.height / 2f, 0f));
+        return dragLayer.InverseTransformPoint(world);
+    }
+
+    Vector2 SequenceSpot()
+    {
+        float J(float r) => (float)(_jitter.NextDouble() * 2 - 1) * r;
+        float h = dragLayer.rect.height;
+        return new Vector2(J(sequenceSpread.x), h / 2f - h * sequenceHeight - J(sequenceSpread.y));
+    }
+
+    Vector2 ToLayer(Vector2 screen)
+    {
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(dragLayer, screen, null, out var p);
+        return p;
+    }
+
+    // ---------- Drawing: the zoomed card's side panel ----------
+
+    // Beside a zoomed card: a box with its tags as chips, then one box per keyword in its text.
+    void DrawKeywordPanel()
+    {
+        if (_keywordPanel != null) Destroy(_keywordPanel.gameObject);
+        _keywordPanel = null;
+        var s = _zoom != 0 ? SlotOf(_zoom) : null;
+        var card = _zoom != 0 ? CardOf(_zoom) : null;
+        if (s == null || card == null) return;
+        var def = card.Def;
+        float em = cardWidth / 10f * 0.47f; // the panel's font size (inside the card, so before the zoom)
+        var p = new GameObject("Keywords", typeof(RectTransform)).GetComponent<RectTransform>();
+        p.SetParent(s.Rect, false);
+        p.anchorMin = p.anchorMax = p.pivot = new Vector2(0f, 1f);
+        float width = 12f * em;
+        float y = 0f;
+
+        // Tags: the owner, its own tags, its damage keywords and their categories, damage / support.
+        var tags = new List<string> { def.Owner == CardView.Owner.Elf ? "elf" : "mage" };
+        tags.AddRange(def.OwnTags.Where(t => t != def.Id));
+        foreach (var k in new[] { "arrow", "lightning" }) if (def.Tags.Contains(k)) tags.Add(k);
+        foreach (var k in new[] { "physical", "magical", "damage", "support" }) if (def.Tags.Contains(k)) tags.Add(k);
+        y = TagBox(p, tags.Distinct().ToList(), width, em, y);
+
+        // Keywords named in its text.
+        string all = (Language.Get($"cards.{def.Id}.line1") + " " + Language.Get($"cards.{def.Id}.line2")).ToLowerInvariant();
+        foreach (var k in new[] { "combo", "arrow", "lightning" })
+        {
+            string name = Language.Get($"keywords.{k}.name");
+            if (!all.Contains(name.ToLowerInvariant())) continue;
+            y = KeywordBox(p, name, Language.Get($"keywords.{k}.text"), width, em, y + 0.45f * em);
+        }
+        p.sizeDelta = new Vector2(width, y);
+        // To the card's right, flipped to its left if it would leave the screen.
+        float gap = 0.6f * em;
+        p.anchoredPosition = new Vector2(cardWidth + gap, 0f);
+        float rightEdge = 960f + s.X + (cardWidth / 2f + gap + width) * zoomScale;
+        if (rightEdge > 1920f - 8f) p.anchoredPosition = new Vector2(-width - gap, 0f);
+        _keywordPanel = p;
+    }
+
+    float TagBox(RectTransform parent, List<string> tags, float width, float em, float top)
+    {
+        float pad = 0.5f * em, chipEm = 0.9f * em, gap = 0.35f * em;
+        var box = Box(parent, width, top);
+        float x = pad, y = pad, rowH = 0f;
+        foreach (var t in tags)
+        {
+            var chip = Shape("Tag", box, Hex("#ffffff1a"), 999f);
+            var label = Text("Text", chip, Language.Get($"tag.{t}").ToUpperInvariant(), boldFont, chipEm, text, TextAlignmentOptions.Center);
+            label.characterSpacing = 6f;
+            var size = label.GetPreferredValues();
+            float w = size.x + 1.2f * chipEm, h = size.y + 0.3f * chipEm;
+            if (x + w > width - pad && x > pad) { x = pad; y += rowH + gap; rowH = 0f; }
+            Place(chip, x, y, w, h);
+            Place(label.rectTransform, 0f, 0f, w, h, stretch: true);
+            x += w + gap;
+            rowH = Mathf.Max(rowH, h);
+        }
+        float height = y + rowH + pad;
+        box.sizeDelta = new Vector2(width, height);
+        return top + height;
+    }
+
+    float KeywordBox(RectTransform parent, string name, string explanation, float width, float em, float top)
+    {
+        float padY = 0.55f * em, padX = 0.65f * em;
+        var box = Box(parent, width, top);
+        var head = Text("Name", box, name, boldFont, 1.1f * em, accent, TextAlignmentOptions.TopLeft);
+        float inner = width - padX * 2f;
+        float headH = head.GetPreferredValues(name, inner, 0f).y;
+        Place(head.rectTransform, padX, padY, inner, headH);
+        var line = Text("Text", box, explanation, regularFont, em, text, TextAlignmentOptions.TopLeft);
+        line.lineSpacing = 12f;
+        float lineH = line.GetPreferredValues(explanation, inner, 0f).y;
+        Place(line.rectTransform, padX, padY + headH + 0.2f * em, inner, lineH);
+        float height = padY * 2f + headH + 0.2f * em + lineH;
+        box.sizeDelta = new Vector2(width, height);
+        return top + height;
+    }
+
+    RectTransform Box(RectTransform parent, float width, float top)
+    {
+        var b = Shape("Box", parent, panel, 0.6f * cardWidth / 10f * 0.47f);
+        b.GetComponent<UIShape>().BorderWidth = 1f;
+        b.GetComponent<UIShape>().BorderColor = panelLine;
+        Place(b, 0f, top, width, 0f);
+        return b;
+    }
+
+    RectTransform Shape(string name, RectTransform parent, Color fill, float radius)
+    {
+        var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(UIShape));
+        var r = (RectTransform)go.transform;
+        r.SetParent(parent, false);
+        var s = go.GetComponent<UIShape>();
+        s.material = discardZoneShape.material;
+        s.FillColor = fill;
+        s.Radius = radius;
+        s.raycastTarget = false;
+        return r;
+    }
+
+    TMP_Text Text(string name, RectTransform parent, string value, TMP_FontAsset font, float size, Color color, TextAlignmentOptions align)
+    {
+        var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+        go.transform.SetParent(parent, false);
+        var t = go.GetComponent<TextMeshProUGUI>();
+        t.font = font;
+        t.fontSize = size;
+        t.color = color;
+        t.alignment = align;
+        t.raycastTarget = false;
+        t.textWrappingMode = TextWrappingModes.Normal;
+        t.text = value;
+        return t;
+    }
+
+    // Top-left placing inside a parent anchored at its top left.
+    static void Place(RectTransform r, float x, float y, float w, float h, bool stretch = false)
+    {
+        if (stretch) { r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero; return; }
+        r.anchorMin = r.anchorMax = r.pivot = new Vector2(0f, 1f);
+        r.anchoredPosition = new Vector2(x, -y);
+        r.sizeDelta = new Vector2(w, h);
+    }
+
+    static void RemoveKeywordPanel(Transform card)
+    {
+        var p = card.Find("Keywords");
+        if (p != null) Destroy(p.gameObject);
+    }
+
+    // ---------- Drawing: everything else ----------
+
+    void Chrome()
+    {
+        if (_combat == null || !Language.Ready) return;
+        _holdOverlay = _busy || board.Active;
+        DrawTop();
+        DrawHud();
+        DrawOverlay();
+        AimSlots();
+    }
+
+    void DrawTop()
+    {
+        var c = _combat;
+        waveLabel.SetValue("n", (c.WaveIndex + 1).ToString());
+        waveLabel.SetValue("total", c.WaveCount.ToString());
+        enemyName.Key = $"locations.{_location}.{(c.Wave.Boss ? "boss" : "minion")}";
+        // Preview: the queued sequence plus the hovered (or dragged) card, if not already queued.
+        var uids = new List<int>(_selection);
+        int look = _dragUid != 0 ? _dragUid : _hover;
+        if (look != 0 && !uids.Contains(look)) uids.Add(look);
+        uids.RemoveAll(u => CardOf(u) == null);
+        int dmg = _busy || c.State != Combat.Phase.Fighting || uids.Count == 0 ? 0 : Mathf.Min(c.EnemyHp, c.PreviewDamage(uids));
+        hpBar.Sync(c.EnemyHp, c.EnemyMaxHp, $"{_location}:{c.WaveIndex}", dmg);
+        if (tokensCount != null) tokensCount.text = c.Tokens.ToString();
+    }
+
+    void DrawHud()
+    {
+        var c = _combat;
+        float now = Time.unscaledTime;
+        turnValue.text = $"{c.Turn} / {c.TurnsInWave}";
+
+        int pipCount = Mathf.Max(c.Setting("actionsPerTurn"), c.Actions);
+        while (pips.childCount < pipCount) Instantiate(pips.GetChild(0), pips);
+        for (int i = 0; i < pips.childCount; i++)
+        {
+            var pip = pips.GetChild(i);
+            pip.gameObject.SetActive(i < pipCount);
+            var shape = pip.GetComponent<UIShape>();
+            bool full = i < c.Actions;
+            shape.FillColor = full ? accent : Color.clear;
+            shape.BorderColor = full ? accent : pipEmptyBorder;
+        }
+
+        drawCount.text = c.DrawPile.Count.ToString();
+        discardCount.text = Mathf.Max(0, c.DiscardPile.Count - board.Pending).ToString();
+        discardsLeft.SetValue("n", c.DiscardsLeft.ToString());
+        bool empty = c.DiscardsLeft == 0;
+        discardZoneGroup.alpha = empty ? 0.45f : 1f;
+        discardsLeft.GetComponent<TMP_Text>().color = empty ? muted : _leftColor;
+
+        bool inCombat = c.State == Combat.Phase.Fighting && !_busy;
+        int selCost = _selection.Sum(u => CardOf(u) != null ? c.Cost(CardOf(u)) : 0);
+        Enable(playSequence, inCombat && _selection.Count > 0 && selCost <= c.Actions - _landingCost);
+        Enable(discardSelected, inCombat && _selection.Count > 0 && _selection.Count <= c.DiscardsLeft);
+        discardSelectedLabel.Key = _selection.Count > 0 ? "hud.discardSelN" : "hud.discardSel";
+        discardSelectedLabel.SetValue("n", _selection.Count.ToString());
+        Enable(endTurn, inCombat);
+        // Out of actions: End turn lights up (the primary button's colors).
+        bool ready = inCombat && c.Actions == 0;
+        endTurnBackground.FillColor = ready ? accent : Hex("#ffffff0f");
+        endTurnBorder.BorderColor = ready ? accent : Color.white;
+        endTurnLabel.color = ready ? accentInk : text;
+
+        // While walking: the hand steps aside, the side panels dim.
+        _walkFade.Set(_walking ? 0f : 1f, now, walkFadeTime);
+        _walkMove.Set(_walking ? walkHandDrop : 0f, now, walkMoveTime);
+        _sideFade.Set(_walking ? walkSideAlpha : 1f, now, walkFadeTime);
+        handGroup.blocksRaycasts = !_busy && !_walking && _dragGhost == null;
+        hudLeft.blocksRaycasts = hudSide.blocksRaycasts = !_walking;
+    }
+
+    void DrawZone()
+    {
+        // Over it while dragging: accent border and tint, a little bigger.
+        discardZoneShape.BorderColor = _overZone ? accent : Hex("#ffffff3d");
+        discardZoneShape.FillColor = _overZone ? accentSoft : Color.clear;
+        discardZone.localScale = Vector3.one * (_overZone ? 1.04f : 1f);
+    }
+
+    void Enable(Button b, bool on)
+    {
+        b.interactable = on;
+        var g = b.GetComponent<CanvasGroup>();
+        if (g == null) g = b.gameObject.AddComponent<CanvasGroup>();
+        g.alpha = on ? 1f : disabledAlpha;
+    }
+
+    // The wave or location panel, once the board has cleared (web renderOverlay).
+    void DrawOverlay()
+    {
+        var c = _combat;
+        string state = _holdOverlay ? "" : c.State switch
+        {
+            Combat.Phase.Between => $"between{c.WaveIndex}",
+            Combat.Phase.Cleared => "cleared",
+            Combat.Phase.Lost => "lost",
+            _ => "",
+        };
+        if (state != "") state += Language.Current;
+        if (state == _overlayShown) return;
+        _overlayShown = state;
+        if (state == "") { overlay.gameObject.SetActive(false); return; }
+
+        foreach (Transform t in lines) if (t != lineTemplate && t != totalTemplate) Destroy(t.gameObject);
+        string loc = Language.Get($"locations.{_location}.name");
+        string enemy = Language.Get($"locations.{_location}.{(c.Wave.Boss ? "boss" : "minion")}");
+        var r = c.LastReward;
+        body.gameObject.SetActive(false);
+        lines.gameObject.SetActive(true);
+        if (c.State == Combat.Phase.Lost)
+        {
+            eyebrow.text = Language.Get("panel.outOfTurns").ToUpperInvariant();
+            title.text = Language.Get("panel.survived").Replace("{enemy}", Language.Current == "en" ? enemy.ToLowerInvariant() : enemy);
+            body.text = Language.Get("panel.lostBody").Replace("{hp}", c.EnemyHp.ToString()).Replace("{location}", loc);
+            body.gameObject.SetActive(true);
+            lines.gameObject.SetActive(false);
+            overlayButtonLabel.text = Language.Get("panel.returnToMap");
+        }
+        else
+        {
+            bool cleared = c.State == Combat.Phase.Cleared;
+            eyebrow.text = (cleared ? Language.Get("panel.locCleared").Replace("{location}", loc) : Language.Get("panel.waveCleared")).ToUpperInvariant();
+            title.text = Language.Get("panel.defeated").Replace("{enemy}", enemy);
+            // After the boss, tokens no longer matter (they reset with the location): only gems.
+            if (r.Tokens > 0 && !cleared) Line(lineTemplate, Language.Get("panel.tokens"), $"+{r.Tokens}");
+            if (r.Bonus > 0 && !cleared) Line(lineTemplate, Language.Get("panel.unusedTurns").Replace("{n}", r.UnusedTurns.ToString()), $"+{r.Bonus}");
+            if (r.Gems > 0) Line(lineTemplate, Language.Get("panel.gems"), $"+{r.Gems}");
+            if (cleared) Line(lineTemplate, Language.Get("panel.score"), r.Score.ToString());
+            if (cleared) Line(totalTemplate, Language.Get("panel.gems"), c.Gems.ToString());
+            else Line(totalTemplate, Language.Get("panel.tokens"), c.Tokens.ToString());
+            overlayButtonLabel.text = Language.Get(cleared ? "panel.returnToMap" : "panel.continue");
+        }
+        overlay.gameObject.SetActive(true);
+        StartCoroutine(WorldMap.Animate(overlayFadeTime, WorldMap.FadeEase, k => overlay.alpha = k));
+    }
+
+    void Line(RectTransform template, string label, string value)
+    {
+        var row = Instantiate(template, lines);
+        row.gameObject.SetActive(true);
+        row.Find("Label").GetComponent<TMP_Text>().text = label;
+        row.Find("Value").GetComponent<TMP_Text>().text = value;
+    }
+
+    // ---------- Lookups ----------
+
+    Combat.Card CardOf(int uid) => _combat?.Hand.FirstOrDefault(c => c.Uid == uid);
+    Slot SlotOf(int uid) => _slots.FirstOrDefault(s => s.Uid == uid && s.Rect.gameObject.activeSelf);
+    Sprite Picture(string id) => pictures.FirstOrDefault(p => p != null && p.name == id);
+
+    string BackdropName(string location)
+    {
+        var o = Newtonsoft.Json.Linq.JObject.Parse(locations.text)["locations"].FirstOrDefault(l => (string)l["id"] == location);
+        return System.IO.Path.GetFileNameWithoutExtension((string)o?["backdrop"] ?? "");
+    }
+
+    // Each card that deals keyword damage must name the keyword in its text (current language).
+    void CheckText()
+    {
+        foreach (var card in _data.CardList)
+        {
+            string t = (Language.Get($"cards.{card.Id}.line1") + " " + Language.Get($"cards.{card.Id}.line2")).ToLowerInvariant();
+            foreach (var step in CardEffects.All(card.Effects))
+                if (step is AttackStep a && a.Keyword != null && !t.Contains(Language.Get($"keywords.{a.Keyword}.name").ToLowerInvariant()))
+                    Debug.LogError($"[BattleView] card {card.Id} deals {a.Keyword} damage, but its text ({Language.Current}) doesn't say so");
+        }
+    }
+
+    static Color Hex(string s) => ColorUtility.TryParseHtmlString(s, out var c) ? c : Color.magenta;
+}

@@ -115,5 +115,9 @@
   "deck.gallery": "View card gallery",
   "gallery.title": "Card gallery",
   "gallery.count": "{n} cards",
-  "unit.dummy": "Dummy"
+  "unit.dummy": "Dummy",
+  "tag.physical": "Physical",
+  "tag.magical": "Magical",
+  "tag.damage": "Damage",
+  "tag.support": "Support"
 }

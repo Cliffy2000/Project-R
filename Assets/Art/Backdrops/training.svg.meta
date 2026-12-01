@@ -29,9 +29,9 @@ ScriptedImporter:
   maxTangentAngleEnabled: 0
   maxTangentAngle: 5
   keepTextureAspectRatio: 1
-  textureSize: 1920
-  textureWidth: 1920
-  textureHeight: 1920
+  textureSize: 2160
+  textureWidth: 2160
+  textureHeight: 1215
   wrapMode: 0
   filterMode: 1
   sampleCount: 8
@@ -47,7 +47,7 @@ ScriptedImporter:
       serializedVersion: 2
       x: 0
       y: 0
-      width: 1920
-      height: 1920
+      width: 2160
+      height: 1215
     SpriteID: a8814a15f0a36b84b8aa15326065c2dd
     PhysicsOutlines: []

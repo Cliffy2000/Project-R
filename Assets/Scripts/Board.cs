@@ -1,0 +1,171 @@
+// Played cards rest on the screen where they were put down, then each goes into the
+// discard pile on its own timer (the web version's board.js). Cards are "ghosts": copies
+// of the hand's cards that fly around on their own layer while the hand keeps its slots.
+// Positions are canvas pixels from the screen's centre (the layer covers the screen).
+
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+
+public sealed class Board : MonoBehaviour
+{
+    [Tooltip("Where cards rest once played (above the HUD, under the result panel).")]
+    [SerializeField] RectTransform table;
+    [Tooltip("The discard pile's count: cards sweep into it, and it bumps as each arrives.")]
+    [SerializeField] RectTransform discardPile;
+    [SerializeField] TMP_Text discardCount;
+
+    [Header("Timing (seconds) and distances (pixels)")]
+    [Tooltip("A sequence card's flight from the hand to its spot.")]
+    [SerializeField] float flyTime = 0.26f;
+    [Tooltip("The drop onto the table: it falls settle pixels, overshooting by bounce.")]
+    [SerializeField] float settleTime = 0.19f;
+    [SerializeField] float settle = 18f;
+    [SerializeField] float bounce = 5.625f;
+    [Tooltip("How long a played card rests before going to the pile.")]
+    [SerializeField] float holdTime = 0.55f;
+    [SerializeField] float sweepTime = 0.34f;
+    [SerializeField] float sweepStagger = 0.07f;
+    [SerializeField] float bumpTime = 0.3f;
+    [SerializeField] Color bumpColor = new Color(0.949f, 0.651f, 0.353f);
+
+    [Header("Card shadows (y, blur, alpha)")]
+    [SerializeField] Vector3 onTable = new Vector3(3.375f, 9f, 0.28f);
+
+    readonly List<CardView> _cards = new(); // on the table (settling or resting)
+    int _resting, _flying, _gen;
+    Color _countColor;
+    Coroutine _bump;
+
+    public event Action Arrived; // a card reached the discard pile
+    public event Action Idle;    // the table is empty and nothing is flying
+
+    public bool Active => _cards.Count > 0 || _flying > 0;
+    // Cards already in the engine's discard pile but not arrived on screen.
+    public int Pending => _resting + _flying;
+
+    void Awake() => _countColor = discardCount.color;
+
+    // Put a ghost down. With `to` it first flies there from where it is. onLand runs the
+    // moment it reaches the table (the card is played then); the coroutine ends once it
+    // has settled. hold: false leaves it resting until SweepLater.
+    public IEnumerator Place(CardView ghost, Vector2? to = null, Action onLand = null, bool hold = true)
+    {
+        int gen = _gen;
+        _cards.Add(ghost);
+        var r = (RectTransform)ghost.transform;
+        r.SetParent(table, true);
+        Vector2 at = r.anchoredPosition;
+        if (to is { } spot)
+        {
+            Vector2 from = at;
+            yield return WorldMap.Animate(flyTime, WorldMap.FadeEase, k => r.anchoredPosition = Vector2.LerpUnclamped(from, spot, k));
+            at = spot;
+        }
+        if (gen != _gen) yield break;
+
+        // Falls onto the table, slightly overshoots, and bounces back a touch.
+        ghost.SetShadow(onTable.x, onTable.y, onTable.z);
+        onLand?.Invoke();
+        for (float t = 0f; t < settleTime; t += Time.unscaledDeltaTime)
+        {
+            float k = t / settleTime;
+            float y = k < 0.6f
+                ? Mathf.Lerp(0f, settle + bounce, WorldMap.Bezier(0.55f, 0f, 1f, 0.45f, k / 0.6f))
+                : Mathf.Lerp(settle + bounce, settle, WorldMap.Bezier(0f, 0f, 0.58f, 1f, (k - 0.6f) / 0.4f));
+            r.anchoredPosition = at - new Vector2(0f, y);
+            yield return null;
+        }
+        r.anchoredPosition = at - new Vector2(0f, settle);
+        if (gen != _gen) yield break;
+        _resting++;
+        if (hold) SweepLater(new List<CardView> { ghost });
+    }
+
+    // Sweep these cards into the discard pile after the hold time.
+    public void SweepLater(List<CardView> batch) => StartCoroutine(SweepAfter(batch, _gen));
+
+    IEnumerator SweepAfter(List<CardView> batch, int gen)
+    {
+        yield return new WaitForSecondsRealtime(holdTime);
+        if (gen == _gen) Sweep(batch);
+    }
+
+    // Send cards straight into the discard pile (discards, the end of a turn).
+    public void Toss(List<CardView> batch)
+    {
+        if (batch.Count == 0) return;
+        foreach (var g in batch) g.transform.SetParent(table, true);
+        _cards.AddRange(batch);
+        _resting += batch.Count;
+        Sweep(batch);
+    }
+
+    void Sweep(List<CardView> batch)
+    {
+        foreach (var g in batch) _cards.Remove(g);
+        _resting -= batch.Count;
+        var target = (Vector2)table.InverseTransformPoint(discardPile.TransformPoint(discardPile.rect.center));
+        for (int i = 0; i < batch.Count; i++) StartCoroutine(SweepOne(batch[i], target, i * sweepStagger, _gen));
+    }
+
+    IEnumerator SweepOne(CardView g, Vector2 target, float delay, int gen)
+    {
+        _flying++;
+        if (delay > 0f) yield return new WaitForSecondsRealtime(delay);
+        var r = (RectTransform)g.transform;
+        var group = g.GetComponent<CanvasGroup>();
+        Vector2 from = r.anchoredPosition;
+        Vector3 scale = r.localScale;
+        yield return WorldMap.Animate(sweepTime, k => WorldMap.Bezier(0.5f, 0f, 0.75f, 0f, k), k =>
+        {
+            r.anchoredPosition = Vector2.LerpUnclamped(from, target, k);
+            r.localScale = Vector3.LerpUnclamped(scale, Vector3.one * 0.12f, k);
+            if (group != null) group.alpha = Mathf.Lerp(1f, 0.3f, k);
+        });
+        Destroy(g.gameObject);
+        if (gen != _gen) yield break;
+        _flying--;
+        Bump();
+        Arrived?.Invoke();
+        if (!Active) Idle?.Invoke();
+    }
+
+    // The pile's count pops (scale 1.4, accent color at 40%) as a card arrives.
+    void Bump()
+    {
+        if (_bump != null) StopCoroutine(_bump);
+        _bump = StartCoroutine(BumpRoutine());
+    }
+
+    IEnumerator BumpRoutine()
+    {
+        var r = discardCount.rectTransform;
+        for (float t = 0f; t < bumpTime; t += Time.unscaledDeltaTime)
+        {
+            float k = t / bumpTime;
+            float p = k < 0.4f ? WorldMap.FadeEase(k / 0.4f) : 1f - WorldMap.FadeEase((k - 0.4f) / 0.6f);
+            r.localScale = Vector3.one * Mathf.Lerp(1f, 1.4f, p);
+            discardCount.color = Color.Lerp(_countColor, bumpColor, p);
+            yield return null;
+        }
+        r.localScale = Vector3.one;
+        discardCount.color = _countColor;
+        _bump = null;
+    }
+
+    public void ResetBoard()
+    {
+        _gen++;
+        StopAllCoroutines();
+        foreach (var g in _cards) if (g != null) Destroy(g.gameObject);
+        foreach (Transform c in table) Destroy(c.gameObject);
+        _cards.Clear();
+        _resting = 0;
+        _flying = 0;
+        discardCount.rectTransform.localScale = Vector3.one;
+        discardCount.color = _countColor;
+    }
+}

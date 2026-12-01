@@ -1775,7 +1775,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 7227973780969897486}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 34313862188828708}
+        m_TargetAssemblyTypeName: BattlePin, Assembly-CSharp
+        m_MethodName: Enter
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &34313862188828708
 MonoBehaviour:
   m_ObjectHideFlags: 0

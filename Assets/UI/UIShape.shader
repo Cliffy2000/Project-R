@@ -6,6 +6,7 @@
 //   uv1.w   softness (edge blur width; 0 = sharp)
 //   uv2     fill color (linear rgb, alpha)            uv3     border color
 //   color   overall tint (Graphic color x CanvasRenderer color)
+//   tangent corner radii (top left, top right, bottom right, bottom left; all uv1.x unless per corner)
 Shader "UI/UIShape"
 {
     Properties
@@ -58,6 +59,7 @@ Shader "UI/UIShape"
                 float4 uv1 : TEXCOORD1;
                 float4 uv2 : TEXCOORD2;
                 float4 uv3 : TEXCOORD3;
+                float4 tangent : TANGENT;
             };
 
             struct v2f
@@ -69,6 +71,7 @@ Shader "UI/UIShape"
                 float4 fill : TEXCOORD2;
                 float4 border : TEXCOORD3;
                 float4 world : TEXCOORD4;
+                float4 radii : TEXCOORD5;
             };
 
             float4 _ClipRect;
@@ -83,6 +86,7 @@ Shader "UI/UIShape"
                 o.info = v.uv1;
                 o.fill = v.uv2;
                 o.border = v.uv3;
+                o.radii = v.tangent;
                 return o;
             }
 
@@ -98,7 +102,9 @@ Shader "UI/UIShape"
             {
                 float2 p = i.shape.xy;
                 float2 b = i.shape.zw;
-                float r = i.info.x;
+                // The radius of the corner this pixel is nearest (y is up).
+                float4 rr = i.radii;
+                float r = p.x > 0 ? (p.y > 0 ? rr.y : rr.z) : (p.y > 0 ? rr.x : rr.w);
                 float bw = i.info.y;
                 float kind = i.info.z;
 

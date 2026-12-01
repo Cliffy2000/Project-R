@@ -1,0 +1,185 @@
+// What a fight's events look like as they happen (the web version's fx.js, without the
+// arrow and lightning visuals, which will be made another way). Plays a Combat action's
+// events as a short timeline: hits come hitGap apart, each landing after its keyword's
+// travel time (an arrow flies, lightning is almost instant); as a hit lands its damage
+// number rises from the enemy, the enemy flinches and the health bar drops. The Combo
+// counter above the party updates as each hit lands, colored by the last hit's keyword,
+// hidden at 0, and pops when it changes. A replay says so over the enemy.
+
+using System.Collections;
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+
+public sealed class BattleFx : MonoBehaviour
+{
+    [SerializeField] BattleScene scene;
+    [SerializeField] HpBar hpBar;
+
+    [Header("Timeline (seconds)")]
+    [SerializeField] float hitGap = 0.09f;
+    [Tooltip("Travel time before a hit lands, by damage keyword (none: 0).")]
+    [SerializeField] float arrowTravel = 0.264f;
+    [SerializeField] float lightningTravel = 0.04f;
+
+    [Header("Combo counter")]
+    [SerializeField] CanvasGroup combo;
+    [SerializeField] TMP_Text comboNumber;
+    [SerializeField] TMP_Text comboLabel;
+    [SerializeField] Color comboWhite = Color.white;
+    [SerializeField] Color comboArrow = Hex("#a6ec7a");
+    [SerializeField] Color comboLightning = Hex("#7fdcff");
+    [SerializeField] float comboFadeTime = 0.25f;
+    [SerializeField] float popTime = 0.22f;
+    [SerializeField] float popScale = 1.45f;
+
+    [Header("Damage numbers")]
+    [Tooltip("A damage number (copied for each hit; hidden itself). The callout is the Replay word.")]
+    [SerializeField] TMP_Text floater;
+    [SerializeField] TMP_Text callout;
+    [Tooltip("Pixels above the enemy's head a number starts at.")]
+    [SerializeField] float floaterGap = 11.25f;
+    [SerializeField] float floaterTime = 0.8f;
+
+    readonly List<TMP_Text> _floaters = new();
+    int _comboShown = -1;
+    Coroutine _pop, _fade;
+
+    // Plays one action's events. Hits are scheduled now, so the health bar knows they're coming.
+    public void Play(List<Combat.Event> events, int wave)
+    {
+        float delay = 0f, lastImpact = 0f;
+        foreach (var e in events)
+        {
+            switch (e.Kind)
+            {
+                case Combat.EventKind.Combo:
+                {
+                    // A hit's Combo shows as it lands; a rune's right away.
+                    int value = e.Amount; string kw = e.Keyword;
+                    After(Mathf.Max(lastImpact, delay), () => ShowCombo(value, kw));
+                    break;
+                }
+                case Combat.EventKind.NewTurn:
+                    After(lastImpact, () => ShowCombo(0, null));
+                    break;
+                case Combat.EventKind.Replay:
+                    After(delay, () => Callout(wave));
+                    delay += hitGap;
+                    break;
+                case Combat.EventKind.Hit:
+                {
+                    float travel = e.Keyword == "arrow" ? arrowTravel : e.Keyword == "lightning" ? lightningTravel : 0f;
+                    float hitAt = delay + travel;
+                    string token = hpBar.ExpectHit();
+                    int amount = e.Amount;
+                    After(hitAt, () =>
+                    {
+                        Floater(wave, amount);
+                        scene.Flinch(wave);
+                        hpBar.Hit(amount, token);
+                    });
+                    lastImpact = Mathf.Max(lastImpact, hitAt);
+                    delay += hitGap;
+                    break;
+                }
+            }
+        }
+    }
+
+    // The big number above the party: hidden at 0, colored by the Combo's keyword, pops when it changes.
+    public void ShowCombo(int value, string keyword, bool pop = true)
+    {
+        bool changed = value != _comboShown;
+        _comboShown = value;
+        var c = keyword == "arrow" ? comboArrow : keyword == "lightning" ? comboLightning : comboWhite;
+        comboNumber.color = c;
+        comboLabel.color = c;
+        comboNumber.text = value.ToString();
+        if (comboNumber.fontMaterial.HasProperty(ShaderUtilities.ID_UnderlayColor))
+            comboNumber.fontMaterial.SetColor(ShaderUtilities.ID_UnderlayColor, new Color(c.r, c.g, c.b, 0.6f));
+        float target = value > 0 ? 1f : 0f;
+        if (!Mathf.Approximately(combo.alpha, target))
+        {
+            if (_fade != null) StopCoroutine(_fade);
+            float from = combo.alpha;
+            _fade = StartCoroutine(WorldMap.Animate(comboFadeTime, k => k, k => combo.alpha = Mathf.Lerp(from, target, k)));
+        }
+        if (pop && changed && value > 0)
+        {
+            if (_pop != null) StopCoroutine(_pop);
+            _pop = StartCoroutine(WorldMap.Animate(popTime, WorldMap.FadeEase, k => comboNumber.rectTransform.localScale = Vector3.one * Mathf.Lerp(popScale, 1f, k)));
+        }
+    }
+
+    void Floater(int wave, int amount)
+    {
+        var t = _floaters.Find(f => !f.gameObject.activeSelf);
+        if (t == null)
+        {
+            t = Instantiate(floater, floater.transform.parent);
+            t.name = "Damage";
+            _floaters.Add(t);
+        }
+        t.text = amount.ToString();
+        StartCoroutine(Rise(t, wave));
+    }
+
+    void Callout(int wave)
+    {
+        var t = Instantiate(callout, callout.transform.parent);
+        t.name = "Replay";
+        t.text = Language.Get("fx.replay").ToUpperInvariant();
+        StartCoroutine(Rise(t, wave, destroy: true));
+    }
+
+    // CSS float-up: from 8 px low at 0.7 scale and invisible, to 6 px up at 1.1 scale at 20%,
+    // to 48 px up, fading out.
+    IEnumerator Rise(TMP_Text t, int wave, bool destroy = false)
+    {
+        var enemy = scene.EnemyAt(wave);
+        var r = t.rectTransform;
+        t.transform.SetAsLastSibling();
+        t.gameObject.SetActive(true);
+        Vector2 at = (Vector2)r.parent.InverseTransformPoint(enemy.position) + new Vector2(0f, scene.EnemySize(wave) + floaterGap);
+        for (float time = 0f; time < floaterTime; time += Time.unscaledDeltaTime)
+        {
+            float k = time / floaterTime;
+            float y, s, a;
+            if (k < 0.2f)
+            {
+                float p = WorldMap.FadeEase(k / 0.2f);
+                y = Mathf.Lerp(-9f, 6.75f, p); s = Mathf.Lerp(0.7f, 1.1f, p); a = p;
+            }
+            else
+            {
+                float p = WorldMap.FadeEase((k - 0.2f) / 0.8f);
+                y = Mathf.Lerp(6.75f, 54f, p); s = Mathf.Lerp(1.1f, 1f, p); a = 1f - p;
+            }
+            r.anchoredPosition = at + new Vector2(0f, y);
+            r.localScale = Vector3.one * s;
+            t.alpha = a;
+            yield return null;
+        }
+        if (destroy) Destroy(t.gameObject); else t.gameObject.SetActive(false);
+    }
+
+    void After(float delay, System.Action action) => StartCoroutine(AfterRoutine(delay, action));
+
+    static IEnumerator AfterRoutine(float delay, System.Action action)
+    {
+        if (delay > 0f) yield return new WaitForSecondsRealtime(delay);
+        action();
+    }
+
+    public void ResetFx()
+    {
+        StopAllCoroutines();
+        foreach (var f in _floaters) f.gameObject.SetActive(false);
+        comboNumber.rectTransform.localScale = Vector3.one;
+        _comboShown = -1;
+        combo.alpha = 0f;
+    }
+
+    static Color Hex(string s) => ColorUtility.TryParseHtmlString(s, out var c) ? c : Color.magenta;
+}

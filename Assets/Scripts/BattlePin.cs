@@ -2,7 +2,8 @@
 // a check when cleared. Its plate shows the status line and the location's name, from
 // Data/Text/<language>/locations.json; on hover (PinHover) it opens the description, the
 // waves and a line about clicking. There's no save data yet, so the state is set by hand
-// on each pin. Clicking does nothing yet; hovering lights the halo.
+// on each pin. Clicking an open or cleared pin starts its fight (the scene's BattleView);
+// hovering lights the halo.
 
 using System;
 using TMPro;
@@ -52,6 +53,14 @@ public sealed class BattlePin : MonoBehaviour
         dotFill = Hex("#f2a65a"), dotBorder = Hex("#1f2228"), icon = Hex("#1f2228"),
         status = Hex("#9fd39a"), name = Hex("#ecebe8"), halo = Hex("#f2a65a4d"), foot = Hex("#9fd39a"),
     };
+
+    // Hooked to the pin's button in the prefab.
+    public void Enter()
+    {
+        if (state == State.Locked) return;
+        var battle = FindAnyObjectByType<BattleView>(FindObjectsInactive.Include);
+        if (battle != null) battle.Open(location);
+    }
 
     void OnEnable()
     {

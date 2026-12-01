@@ -52,6 +52,9 @@ public sealed class CardView : MonoBehaviour
     [SerializeField] TMP_Text costText;
     [SerializeField] GameObject order;
     [SerializeField] TMP_Text orderText;
+    [Tooltip("The accent outline of a selected card.")]
+    [SerializeField] GameObject selection;
+    [SerializeField] UIShape shadow;
 
     [Header("Looks")]
     [SerializeField] Sprite elfFrame;
@@ -153,6 +156,18 @@ public sealed class CardView : MonoBehaviour
     {
         order.SetActive(n > 0);
         if (n > 0) orderText.text = n.ToString();
+    }
+
+    public void SetSelected(bool on) => selection.SetActive(on);
+
+    // The drop shadow under the card (CSS box-shadow 0 y blur, black at alpha): it grows as
+    // the card lifts (hover, drag) and tightens on the table.
+    public void SetShadow(float y, float blur, float alpha)
+    {
+        var r = shadow.rectTransform;
+        r.anchoredPosition = new Vector2(0f, -y);
+        shadow.Softness = blur;
+        shadow.FillColor = new Color(0f, 0f, 0f, alpha);
     }
 
     // ---------- Drawing ----------

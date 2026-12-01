@@ -115,5 +115,9 @@
   "deck.gallery": "查看卡牌图鉴",
   "gallery.title": "卡牌图鉴",
   "gallery.count": "{n}张卡牌",
-  "unit.dummy": "训练假人"
+  "unit.dummy": "训练假人",
+  "tag.physical": "物理",
+  "tag.magical": "魔法",
+  "tag.damage": "伤害",
+  "tag.support": "辅助"
 }

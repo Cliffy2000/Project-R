@@ -68,6 +68,8 @@ MonoBehaviour:
       m_Calls: []
   shape: 1
   radius: 0
+  perCorner: 0
+  corners: {x: 12, y: 12, z: 12, w: 12}
   fillColor: {r: 0.9490196, g: 0.6509804, b: 0.3529412, a: 1}
   borderWidth: 0
   borderColor: {r: 1, g: 1, b: 1, a: 0}
@@ -218,6 +220,8 @@ MonoBehaviour:
       m_Calls: []
   shape: 0
   radius: 8.435852
+  perCorner: 0
+  corners: {x: 12, y: 12, z: 12, w: 12}
   fillColor: {r: 0.29411766, g: 0.07058824, b: 0.1254902, a: 1}
   borderWidth: 0
   borderColor: {r: 1, g: 1, b: 1, a: 0}
@@ -235,6 +239,80 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Mask
   m_ShowMaskGraphic: 1
+--- !u!1 &2684628182293850586
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6879259666651651575}
+  - component: {fileID: 2603091635678775594}
+  - component: {fileID: 1862918034730304252}
+  m_Layer: 0
+  m_Name: Selection
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!224 &6879259666651651575
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2684628182293850586}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6640765817719264763}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 11.25, y: 11.25}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &2603091635678775594
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2684628182293850586}
+  m_CullTransparentMesh: 1
+--- !u!114 &1862918034730304252
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2684628182293850586}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15a775f8ebc772d419412d91472022ee, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIShape
+  m_Material: {fileID: 2100000, guid: f49471f9868abb044a4ead40c50b7c2e, type: 2}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  shape: 0
+  radius: 20.8125
+  perCorner: 0
+  corners: {x: 12, y: 12, z: 12, w: 12}
+  fillColor: {r: 0, g: 0, b: 0, a: 0}
+  borderWidth: 3.375
+  borderColor: {r: 0.9490196, g: 0.6509804, b: 0.3529412, a: 1}
+  softness: 0
 --- !u!1 &3894977397160602356
 GameObject:
   m_ObjectHideFlags: 0
@@ -595,6 +673,8 @@ MonoBehaviour:
       m_Calls: []
   shape: 0
   radius: 15.184533
+  perCorner: 0
+  corners: {x: 12, y: 12, z: 12, w: 12}
   fillColor: {r: 0, g: 0, b: 0, a: 0.32}
   borderWidth: 0
   borderColor: {r: 1, g: 1, b: 1, a: 0}
@@ -882,6 +962,8 @@ MonoBehaviour:
       m_Calls: []
   shape: 0
   radius: 8.435852
+  perCorner: 0
+  corners: {x: 12, y: 12, z: 12, w: 12}
   fillColor: {r: 0, g: 0, b: 0, a: 0.45}
   borderWidth: 0
   borderColor: {r: 1, g: 1, b: 1, a: 0}
@@ -954,6 +1036,8 @@ MonoBehaviour:
       m_Calls: []
   shape: 1
   radius: 0
+  perCorner: 0
+  corners: {x: 12, y: 12, z: 12, w: 12}
   fillColor: {r: 0, g: 0, b: 0, a: 0.4}
   borderWidth: 0
   borderColor: {r: 1, g: 1, b: 1, a: 0}
@@ -1064,6 +1148,8 @@ MonoBehaviour:
       m_Calls: []
   shape: 1
   radius: 0
+  perCorner: 0
+  corners: {x: 12, y: 12, z: 12, w: 12}
   fillColor: {r: 0.30980393, g: 0.5411765, b: 0.35686275, a: 1}
   borderWidth: 0
   borderColor: {r: 1, g: 1, b: 1, a: 0}
@@ -1391,6 +1477,7 @@ RectTransform:
   - {fileID: 3941936928158897421}
   - {fileID: 7902947796871840013}
   - {fileID: 1592720863720563354}
+  - {fileID: 6879259666651651575}
   - {fileID: 1047388516107984182}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -1433,6 +1520,8 @@ MonoBehaviour:
   costText: {fileID: 1001026216956216716}
   order: {fileID: 7452901677362974316}
   orderText: {fileID: 958589349182195605}
+  selection: {fileID: 2684628182293850586}
+  shadow: {fileID: 1715819974583957246}
   elfFrame: {fileID: 21300000, guid: 796540b2ac065b94ca3ab0a683f28332, type: 3}
   mageFrame: {fileID: 21300000, guid: 90b9de98d8aa3144c82b309f067c1bde, type: 3}
   elfOrb: {fileID: 21300000, guid: b7e422ec18ae9754e8d2663e2898204f, type: 3}
