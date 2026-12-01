@@ -1,5 +1,5 @@
 {
-  "_about": "The three map scales. The world map (assets/maps/world.svg, 1600 x 900) has one pin per country; each country map is a crop of it (worldBounds, in world coordinates) shown at 1600 x 900, with its upgrade sites here and its combat locations in data/locations.json (country, pos). Site upgrades are ids in data/upgrades.json; a site with none says more are coming.",
+  "_about": "The three map scales. The world map has one pin per country; each country map is a crop of it, with its upgrade sites here and its combat locations in data/locations.json (country). Pin positions and each country's crop are set in the prefabs, not here: the country pins in Assets/Prefabs/WorldMap, the upgrade and battle pins and the crop in ForestRealm, NorthernKingdom and FireNation. Site upgrades are ids in data/upgrades.json; a site with none says more are coming.",
   "world": {
     "map": "assets/maps/world.svg"
   },
@@ -9,23 +9,11 @@
       "name": "Forest Realm",
       "blurb": "Old woods and green borderlands, where the journey begins.",
       "map": "assets/maps/forest_realm.svg",
-      "pin": {
-        "x": 385,
-        "y": 430
-      },
-      "worldBounds": {
-        "x": 0,
-        "y": 200,
-        "w": 900,
-        "h": 506.25
-      },
       "sites": [
         {
           "id": "forest_realm_tavern",
           "name": "Forest Tavern",
           "facility": "tavern",
-          "x": 951,
-          "y": 596,
           "blurb": "Cooks and quartermasters who keep a company fed on the road.",
           "upgrades": [
             "provisions_forest_realm"
@@ -39,8 +27,6 @@
           "id": "forest_realm_barracks",
           "name": "Forest Barracks",
           "facility": "barracks",
-          "x": 1084,
-          "y": 222,
           "blurb": "Drill yards and supply wagons for every campaign.",
           "upgrades": [
             "supply_lines"
@@ -54,8 +40,6 @@
           "id": "forest_realm_arena",
           "name": "Forest Arena",
           "facility": "arena",
-          "x": 427,
-          "y": 747,
           "blurb": "Fighters train here between campaigns.",
           "upgrades": [],
           "zh": {
@@ -74,23 +58,11 @@
       "name": "Northern Kingdom",
       "blurb": "Snowbound passes and stone forts under a cold sky.",
       "map": "assets/maps/northern_kingdom.svg",
-      "pin": {
-        "x": 1110,
-        "y": 245
-      },
-      "worldBounds": {
-        "x": 650,
-        "y": 0,
-        "w": 950,
-        "h": 534.375
-      },
       "sites": [
         {
           "id": "northern_kingdom_tavern",
           "name": "Northern Tavern",
           "facility": "tavern",
-          "x": 606,
-          "y": 505,
           "blurb": "Cooks and quartermasters who keep a company fed on the road.",
           "upgrades": [
             "provisions_northern_kingdom"
@@ -104,8 +76,6 @@
           "id": "northern_kingdom_barracks",
           "name": "Northern Barracks",
           "facility": "barracks",
-          "x": 909,
-          "y": 387,
           "blurb": "Drill yards and supply wagons for every campaign.",
           "upgrades": [],
           "zh": {
@@ -117,8 +87,6 @@
           "id": "northern_kingdom_arena",
           "name": "Northern Colosseum",
           "facility": "arena",
-          "x": 1280,
-          "y": 480,
           "blurb": "Fighters train here between campaigns.",
           "upgrades": [],
           "zh": {
@@ -137,23 +105,11 @@
       "name": "Fire Nation",
       "blurb": "Sand seas, bare highlands and smoking crags.",
       "map": "assets/maps/fire_nation.svg",
-      "pin": {
-        "x": 1130,
-        "y": 680
-      },
-      "worldBounds": {
-        "x": 650,
-        "y": 365,
-        "w": 950,
-        "h": 534.375
-      },
       "sites": [
         {
           "id": "fire_nation_tavern",
           "name": "Desert Tavern",
           "facility": "tavern",
-          "x": 682,
-          "y": 413,
           "blurb": "Cooks and quartermasters who keep a company fed on the road.",
           "upgrades": [
             "provisions_fire_nation"
@@ -167,8 +123,6 @@
           "id": "fire_nation_arena",
           "name": "Desert Colosseum",
           "facility": "arena",
-          "x": 876,
-          "y": 699,
           "blurb": "Fighters train here between campaigns.",
           "upgrades": [],
           "zh": {

@@ -6,7 +6,7 @@ using UnityEngine;
 
 public sealed class RegionMap : MonoBehaviour
 {
-    [Tooltip("This region's crop of the world map, in world map units (1600 x 900, from the top left). Same as worldBounds in Data/world.json.")]
+    [Tooltip("This region's crop of the world map, in world map units (1600 x 900, from the top left).")]
     [SerializeField] Rect worldBounds;
     [Tooltip("Faded in on arrival and out on leaving: the pins, and the title with the back button.")]
     [SerializeField] CanvasGroup[] overlays;

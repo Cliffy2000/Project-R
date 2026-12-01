@@ -20,7 +20,7 @@ public sealed class WorldMap : MonoBehaviour
     [Tooltip("Seconds for the pins and labels to fade in after a zoom.")]
     [SerializeField] float fadeInTime = 0.36f;
 
-    // The map data (Data/world.json) is in a 1600 x 900 space, shown at 1920 x 1080.
+    // Region crops are in world map units: the map is 1600 x 900 units, shown at 1920 x 1080.
     const float MapWidth = 1600f;
     const float ScreenWidth = 1920f, ScreenHeight = 1080f;
 
