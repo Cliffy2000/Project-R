@@ -21,6 +21,7 @@ public sealed class CardDef
     public HashSet<string> Tags;  // its own tags, plus keywords, categories, damage/support and its id
     public string[] OwnTags;      // only the ones written on the card (per-hit buffs check these)
     public CardDef Upgrade;       // the upgraded card (null on an upgraded one)
+    public string Cast;           // its cast effect's name (null: its owner's)
 
     // The card's numbers, for its face.
     public CardView.Number[] Numbers() =>
@@ -239,6 +240,7 @@ public sealed class GameData
             },
             Cost = cost,
             Upgraded = upgraded,
+            Cast = (string)c["cast"],
             Values = values,
             Effects = steps,
             Tags = tags,

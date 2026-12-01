@@ -1,25 +1,33 @@
-// A hit's visual effect, for BattleFx to play. Make one by subclassing this (an arrow that
-// flies, a bolt from the sky...), put it on an object under the battle's Effects layer, and
-// list it in BattleFx's Effects. BattleFx picks it for a hit by name: an attack's "fx" in
-// Data/cards.json, else the hit's damage keyword (so an effect named "arrow" is every arrow
-// hit's unless a card names another). A hit with no effect lands at once.
+// What a hit looks like, for BattleFx to play: a projectile (an arrow, a bolt), or something
+// every hit shows (the damage number). Make one by subclassing this, put it on an object
+// under the battle's Effects layer, and list it in BattleFx: under Effects to be picked by
+// name (an attack's "fx" in Data/cards.json, else the hit's damage keyword, so an effect
+// named "arrow" is every arrow hit's unless a card names another), or under Every Hit to
+// play on all hits. A hit with no picked effect lands at once.
 //
-// The effect decides how long the hit takes to land (Travel): the damage number, the
-// enemy's flinch and the health bar's drop all wait for it.
+// Launch plays as the hit starts; Land as it lands, Travel seconds later (the picked
+// effect decides Travel). The enemy's flinch and the health bar's drop come with the landing.
 
 using UnityEngine;
 
 public abstract class HitEffect : MonoBehaviour
 {
+    // Where a hit happens, in the effect's parent's space: from the attacker's chest to the
+    // enemy's body, and the top of the enemy's head (for things that rise from it).
+    public struct Place
+    {
+        public Vector2 From, To, Head;
+    }
+
     [Tooltip("The name an attack's fx uses, or a damage keyword's id (arrow, lightning) to be that keyword's default.")]
     [SerializeField] string id;
 
     public string Id => id;
 
-    // Seconds from the hit starting until it lands.
+    // Seconds from the hit starting until it lands (only the picked effect's counts).
     public virtual float Travel => 0f;
 
-    // One hit, from the attacker (the card's owner) to the enemy: points in this effect's
-    // parent's space. hit is the Combat event (its card, damage and keyword).
-    public abstract void Play(Vector2 from, Vector2 to, Combat.Event hit);
+    // hit is the Combat event: its card, damage and keyword.
+    public virtual void Launch(Place at, Combat.Event hit) { }
+    public virtual void Land(Place at, Combat.Event hit) { }
 }

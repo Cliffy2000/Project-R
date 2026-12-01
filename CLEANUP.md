@@ -3,18 +3,16 @@
 Things that are weak because they were copied from the web version rather than designed
 for Unity, or that cost more than they should. Strike items off as they're done.
 
-## The field (BattleScene) — the biggest one
+## The field (BattleScene)
 
-- Figures and ground move at different speeds: a walk slides the enemies about 1000 px but
-  pans the backdrop only (picture width − 1920) / walks px, so everyone skates. One camera
-  should move over the art, each enemy standing at a real spot on it.
-- The 2.5D projection (camHeight, horizon, focal, depths) exists only because the web drew
-  its ground procedurally. Over a painted backdrop it's ten numbers producing three
-  positions and sizes. Place figures in pixels on the art instead.
-- Editing a figure in the prefab does nothing: BattleScene overwrites every figure's
-  position, size, corners, label and rings at runtime (the trap the backdrop had).
-- During a walk every figure is re-sized every frame (shapes and text rebuilt). Sizes
-  belong in the prefabs; a walk should only move a container.
+- Done: enemies stand at fixed spots on the map and the view follows the party, so the map
+  and the enemies move together; sizes are set once per fight, not every frame of a walk.
+- Enemies are spread evenly from the first fight to the map's end. A location may want its
+  own spots (or a gap the party walks before the first fight); that's data to add.
+- The sizes and heights still come from the web's 2.5D projection (camHeight, horizon,
+  focal, depths): ten numbers producing a few positions and sizes. Place figures in pixels.
+- Editing a figure in the prefab does nothing: BattleScene overwrites its position, size,
+  corners, label and rings when a fight starts.
 - The Combo counter's place is computed from the projection, not an object you place.
 - Defeated enemies stay as invisible objects for the rest of the location.
 
@@ -31,12 +29,14 @@ for Unity, or that cost more than they should. Strike items off as they're done.
 - cards.json "sfx" (sounds) is a web leftover: nothing reads it. Decide where sounds live
   (probably beside fx, per attack, plus a default per keyword).
 
-## Visual effects (HitEffect)
+## Visual effects
 
-- Only hits have an effect slot. Cards that don't attack (runes, Tailwind) and the moment a
-  card lands have none yet; add a play effect the same way (by card id, then by tag).
+- CastEffect (playing a card: an effect or a character animation, by the card's "cast" or
+  its owner) and HitEffect (a hit's projectile by the attack's "fx" or its keyword, plus the
+  Every Hit effects such as DamageNumbers) are the slots. No casts or projectiles exist yet.
 - There's no example effect; the first real one should also show how to pool its pieces.
 - Thunderbolt names fx "thunder" (it was the web's sky strike); no effect has that name yet.
+- The Replay word still lives in BattleFx; it could be an effect too.
 
 ## Performance
 

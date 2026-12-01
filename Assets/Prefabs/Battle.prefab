@@ -3289,6 +3289,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4995960185007641035}
   - component: {fileID: 2155372860308972704}
+  - component: {fileID: 6049005920187072125}
   m_Layer: 0
   m_Name: Floaters
   m_TagString: Untagged
@@ -3333,7 +3334,10 @@ MonoBehaviour:
   scene: {fileID: 1802869962491944985}
   hpBar: {fileID: 2030171211587479517}
   hitGap: 0.09
+  casts: []
   effects: []
+  everyHit:
+  - {fileID: 6049005920187072125}
   combo: {fileID: 7001261895035715045}
   comboNumber: {fileID: 896476535811339533}
   comboLabel: {fileID: 6152780494815491125}
@@ -3343,10 +3347,27 @@ MonoBehaviour:
   outline: 0.32
   labelOutline: 0.22
   outlineColor: {r: 0.04, g: 0.047, b: 0.063, a: 0.85}
-  floater: {fileID: 273351516130812487}
   callout: {fileID: 5472270822022467387}
-  floaterGap: 11.25
-  floaterTime: 0.8
+  calloutGap: 11.25
+  calloutTime: 0.8
+--- !u!114 &6049005920187072125
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3496134057610339738}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2655ccfacde15a1468dbbe7e4931ae98, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DamageNumbers
+  id: damage
+  number: {fileID: 273351516130812487}
+  gap: 11.25
+  time: 0.8
+  rise: {x: -9, y: 6.75, z: 54}
+  scale: {x: 0.7, y: 1.1, z: 1}
 --- !u!1 &3502319054529239819
 GameObject:
   m_ObjectHideFlags: 0
@@ -3704,7 +3725,6 @@ MonoBehaviour:
   horizon: 0.2
   focal: 1.4
   focalMaxWidth: 0.78
-  spacing: 7
   partyOffset: -7
   camOffset: -3.5
   groundOffset: 0

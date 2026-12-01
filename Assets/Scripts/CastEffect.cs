@@ -1,0 +1,24 @@
+// What playing a card looks like on the one casting it, for BattleFx to play: a visual
+// effect (a rune glowing, a gust) or a character animation (the elf drawing her bow, the
+// mage raising her mace). Make one by subclassing this, put it on an object under the
+// battle's Effects layer, and list it in BattleFx's Casts. BattleFx picks it by name: the
+// card's "cast" in Data/cards.json, else the card's owner (elf, mage), else none.
+//
+// Lead is how long it plays before the card's hits start (a bow is drawn before the arrow
+// flies); the hits wait for it.
+
+using UnityEngine;
+
+public abstract class CastEffect : MonoBehaviour
+{
+    [Tooltip("The name a card's cast uses, or an owner (elf, mage) to be that character's default.")]
+    [SerializeField] string id;
+
+    public string Id => id;
+
+    // Seconds before the card's hits start.
+    public virtual float Lead => 0f;
+
+    // caster: the party member's standee. play is the Combat event (its card).
+    public abstract void Play(RectTransform caster, Combat.Event play);
+}
