@@ -1,0 +1,17 @@
+{
+  "_about": "Relic names and text, by relic id (the gameplay data lives in Data/relics.json). {name} placeholders are the relic's values, filled in by the game.",
+  "relics.whetstone.name": "磨刀石",
+  "relics.whetstone.text": "每回合的第一次命中+{n}伤害。",
+  "relics.second_wind.name": "重整旗鼓",
+  "relics.second_wind.text": "每波的第一回合额外获得{n}点行动点。",
+  "relics.field_pack.name": "行军背包",
+  "relics.field_pack.text": "每波+{n}次弃牌。",
+  "relics.static_charm.name": "静电护符",
+  "relics.static_charm.text": "每回合开始时获得{n}点连击。",
+  "relics.rhythm_charm.name": "节奏护符",
+  "relics.rhythm_charm.text": "每回合每第{every}次命中+{n}伤害。",
+  "relics.fletchers_kit.name": "制箭工具",
+  "relics.fletchers_kit.text": "箭矢伤害每次命中+{n}。",
+  "relics.copper_coil.name": "铜线圈",
+  "relics.copper_coil.text": "闪电伤害每次命中+{n}。"
+}

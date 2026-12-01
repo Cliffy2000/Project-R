@@ -121,5 +121,6 @@
   "tag.damage": "伤害",
   "tag.support": "辅助",
   "hud.view": "查看",
-  "hud.drawPile": "抽牌堆"
+  "hud.drawPile": "抽牌堆",
+  "shop.full": "遗物栏已满"
 }

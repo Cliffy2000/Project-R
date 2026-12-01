@@ -121,5 +121,6 @@
   "tag.damage": "Damage",
   "tag.support": "Support",
   "hud.view": "View",
-  "hud.drawPile": "Draw pile"
+  "hud.drawPile": "Draw pile",
+  "shop.full": "Relic slots full"
 }

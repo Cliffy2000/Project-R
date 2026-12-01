@@ -1605,6 +1605,7 @@ MonoBehaviour:
     - {fileID: 4900000, guid: e73c8e07854a8e74295b9bf9768f3a8d, type: 3}
     - {fileID: 4900000, guid: fb3d0e14401396b4d91518ef875d4e83, type: 3}
     - {fileID: 4900000, guid: 0d7cc0e22d624744d94e1ce41efb4e6f, type: 3}
+    - {fileID: 4900000, guid: 3d3abf6d73fc2544c8dcd2a17578e171, type: 3}
     fonts:
     - font: {fileID: 11400000, guid: 7ba546e394945e34bbfd8be299725c42, type: 2}
       fallbacks:
@@ -1630,6 +1631,7 @@ MonoBehaviour:
     - {fileID: 4900000, guid: 0ff876d5cf12c6744b7b22c731973f3f, type: 3}
     - {fileID: 4900000, guid: d26df56754350a548b1964960616c9dc, type: 3}
     - {fileID: 4900000, guid: f0392fe45dca10b4494dfbc5884525c4, type: 3}
+    - {fileID: 4900000, guid: c416b207ad099ac46895fa11a46c9d56, type: 3}
     fonts:
     - font: {fileID: 11400000, guid: 7ba546e394945e34bbfd8be299725c42, type: 2}
       fallbacks:
@@ -1660,6 +1662,7 @@ MonoBehaviour:
     - {fileID: 4900000, guid: e9741b3df7a105e448cf465a5f903366, type: 3}
     - {fileID: 4900000, guid: f25e9253166100c498e08c710a7e9864, type: 3}
     - {fileID: 4900000, guid: c8e34465a5eddf44fbef42895be6f07b, type: 3}
+    - {fileID: 4900000, guid: a1baef5d47cfb334fa29f9bdb7ba83da, type: 3}
     fonts:
     - font: {fileID: 11400000, guid: 7ba546e394945e34bbfd8be299725c42, type: 2}
       fallbacks:

@@ -123,6 +123,35 @@ public sealed class Combat
         foreach (var id in relics ?? Enumerable.Empty<string>()) AddRelic(id);
     }
 
+    // ---------- Between waves (the shop): changes that last the rest of the location ----------
+
+    public bool Between => State == Phase.Between;
+
+    public bool SpendTokens(int n)
+    {
+        if (n < 0 || Tokens < n) return false;
+        Tokens -= n;
+        return true;
+    }
+
+    public Card AddCard(string id, bool upgraded = false)
+    {
+        var def = upgraded ? Data.Cards[id].Upgrade : Data.Cards[id];
+        var card = new Card(_deck.Count == 0 ? 1 : _deck.Max(c => c.Uid) + 1, def);
+        _deck.Add(card);
+        return card;
+    }
+
+    public bool UpgradeCard(int uid)
+    {
+        int i = _deck.FindIndex(c => c.Uid == uid);
+        if (i < 0 || _deck[i].Def.Upgraded) return false;
+        _deck[i] = new Card(uid, _deck[i].Def.Upgrade);
+        return true;
+    }
+
+    public bool RemoveCard(int uid) => _deck.RemoveAll(c => c.Uid == uid) > 0;
+
     // A relic (bought between waves): its buffs last while it's owned, its triggers fire from now on.
     public void AddRelic(string id)
     {

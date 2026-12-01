@@ -64,6 +64,13 @@ public sealed class WaveDef
     public int Gems;
 }
 
+// The shop's numbers (Data/shop.json).
+public sealed class ShopRules
+{
+    public int CardOffers, RelicOffers, RelicSlots, UpgradePrice, RemovePrice, RemovePriceStep, RerollPrice, MinDeck;
+    public Dictionary<CardView.Rarity, int> RarityOdds = new(), CardPrice = new();
+}
+
 public sealed class GameData
 {
     public readonly Dictionary<string, CardDef> Cards = new();
@@ -72,6 +79,8 @@ public sealed class GameData
     public readonly Dictionary<string, double> Settings = new();
     public readonly Dictionary<string, RelicDef> Relics = new();
     public readonly Dictionary<string, string[]> Decks = new();
+    public readonly Dictionary<string, string[]> DeckDirections = new(); // the tags the shop offers cards from
+    public ShopRules Shop;
     public readonly List<string> DeckOrder = new();
     public readonly Dictionary<string, WaveDef[]> Waves = new(); // by location id
     public readonly Dictionary<string, string> Backdrops = new(); // by location id: the picture's name
@@ -80,8 +89,8 @@ public sealed class GameData
     public Formula SwitchGain;
     public UnityEngine.Color ComboColor; // the Combo counter before any hit
 
-    // Relics, decks and locations may be null when a screen only needs the cards (the gallery).
-    public static GameData Load(string cards, string keywords, string settings, string relics = null, string decks = null, string locations = null)
+    // Relics, decks, locations and the shop may be null when a screen only needs the cards (the gallery).
+    public static GameData Load(string cards, string keywords, string settings, string relics = null, string decks = null, string locations = null, string shop = null)
     {
         var data = new GameData();
         data.ReadSettings(JObject.Parse(settings));
@@ -90,6 +99,7 @@ public sealed class GameData
         if (relics != null) data.ReadRelics(JObject.Parse(relics));
         if (decks != null) data.ReadDecks(JObject.Parse(decks));
         if (locations != null) data.ReadLocations(JObject.Parse(locations));
+        if (shop != null) data.ReadShop(JObject.Parse(shop));
         return data;
     }
 
@@ -289,6 +299,7 @@ public sealed class GameData
             foreach (var card in list)
                 if (!Cards.ContainsKey(card)) throw new FormatException($"deck {id}: \"{card}\" isn't a card");
             Decks[id] = list;
+            DeckDirections[id] = d["directions"]?.Select(t => (string)t).ToArray() ?? Array.Empty<string>();
             DeckOrder.Add(id);
         }
     }
@@ -306,6 +317,25 @@ public sealed class GameData
                 Gems = (int?)w["drops"]?["gems"] ?? 0,
             }).ToArray();
         }
+    }
+
+    void ReadShop(JObject o)
+    {
+        int Need(string f) => o[f] != null ? (int)o[f] : throw new FormatException($"shop: missing \"{f}\"");
+        Dictionary<CardView.Rarity, int> ByRarity(string f)
+        {
+            var map = new Dictionary<CardView.Rarity, int>();
+            foreach (var r in new[] { ("common", CardView.Rarity.Common), ("uncommon", CardView.Rarity.Uncommon), ("rare", CardView.Rarity.Rare) })
+                map[r.Item2] = (int?)o[f]?[r.Item1] ?? throw new FormatException($"shop: {f} has no {r.Item1}");
+            return map;
+        }
+        Shop = new ShopRules
+        {
+            CardOffers = Need("cardOffers"), RelicOffers = Need("relicOffers"), RelicSlots = Need("relicSlots"),
+            UpgradePrice = Need("upgradePrice"), RemovePrice = Need("removePrice"), RemovePriceStep = Need("removePriceStep"),
+            RerollPrice = Need("rerollPrice"), MinDeck = Need("minDeck"),
+            RarityOdds = ByRarity("rarityOdds"), CardPrice = ByRarity("cardPrice"),
+        };
     }
 
     static Dictionary<string, double> ReadValues(JToken t)

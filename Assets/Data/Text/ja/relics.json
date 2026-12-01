@@ -1,0 +1,17 @@
+{
+  "_about": "Relic names and text, by relic id (the gameplay data lives in Data/relics.json). {name} placeholders are the relic's values, filled in by the game.",
+  "relics.whetstone.name": "砥石",
+  "relics.whetstone.text": "毎ターン最初の命中のダメージ+{n}。",
+  "relics.second_wind.name": "息継ぎ",
+  "relics.second_wind.text": "各ウェーブの最初のターン、行動+{n}。",
+  "relics.field_pack.name": "野営袋",
+  "relics.field_pack.text": "各ウェーブの捨て札+{n}。",
+  "relics.static_charm.name": "静電のお守り",
+  "relics.static_charm.text": "毎ターン、コンボ{n}で始まる。",
+  "relics.rhythm_charm.name": "律動のお守り",
+  "relics.rhythm_charm.text": "ターン中{every}回目ごとの命中のダメージ+{n}。",
+  "relics.fletchers_kit.name": "矢作りの道具",
+  "relics.fletchers_kit.text": "矢ダメージの命中ごとに+{n}。",
+  "relics.copper_coil.name": "銅のコイル",
+  "relics.copper_coil.text": "雷ダメージの命中ごとに+{n}。"
+}

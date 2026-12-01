@@ -1,0 +1,17 @@
+{
+  "_about": "Relic names and text, by relic id (the gameplay data lives in Data/relics.json). {name} placeholders are the relic's values, filled in by the game.",
+  "relics.whetstone.name": "Whetstone",
+  "relics.whetstone.text": "Your first hit each turn deals +{n}.",
+  "relics.second_wind.name": "Second Wind",
+  "relics.second_wind.text": "Gain {n} extra action on the first turn of each wave.",
+  "relics.field_pack.name": "Field Pack",
+  "relics.field_pack.text": "+{n} discard each wave.",
+  "relics.static_charm.name": "Static Charm",
+  "relics.static_charm.text": "Start each turn with {n} Combo.",
+  "relics.rhythm_charm.name": "Rhythm Charm",
+  "relics.rhythm_charm.text": "Every {every}th hit in a turn deals +{n}.",
+  "relics.fletchers_kit.name": "Fletcher's Kit",
+  "relics.fletchers_kit.text": "Arrow damage deals +{n} per hit.",
+  "relics.copper_coil.name": "Copper Coil",
+  "relics.copper_coil.text": "Lightning damage deals +{n} per hit."
+}

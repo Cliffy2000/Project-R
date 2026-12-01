@@ -53,6 +53,13 @@ for Unity, or that cost more than they should. Strike items off as they're done.
 - The game data is parsed twice (the battle and the gallery each load their own).
 - The eight SVG backdrops are still imported (at 2160 × 1215) though nothing uses them now.
 
+## Shop
+
+- Shop cards can't be zoomed to read their tags and keywords yet (the hand's zoom).
+- Offers are random every time; the tutorial's fixed fights will need a fixed shop (a seed
+  or set offers in the data).
+- The relic bar (owned relics on screen during a fight) isn't there yet.
+
 ## Smaller things
 
 - "1 cards": the card count text (gallery.count, also the pile viewer) has no singular.

@@ -30,6 +30,7 @@ public sealed class BattleView : MonoBehaviour
     [SerializeField] TextAsset relics;
     [SerializeField] TextAsset decks;
     [SerializeField] TextAsset locations;
+    [SerializeField] TextAsset shopData;
     [Tooltip("Card pictures, each named after its card's id.")]
     [SerializeField] Sprite[] pictures;
     [Tooltip("Battle backgrounds, each named as in its location's backdrop.")]
@@ -85,6 +86,9 @@ public sealed class BattleView : MonoBehaviour
     [SerializeField] RectTransform dragLayer;
     [SerializeField] TMP_FontAsset regularFont;
     [SerializeField] TMP_FontAsset boldFont;
+
+    [Header("The shop between waves")]
+    [SerializeField] ShopView shopView;
 
     [Header("Result panel")]
     [SerializeField] CanvasGroup overlay;
@@ -184,6 +188,8 @@ public sealed class BattleView : MonoBehaviour
 
     GameData _data;
     Combat _combat;
+    Shop _shop;
+    int _shopWave; // the wave the shop's offers were rolled after
     string _location;
     readonly List<Slot> _slots = new();
     readonly List<int> _selection = new(); // queued card uids, in play order
@@ -208,7 +214,7 @@ public sealed class BattleView : MonoBehaviour
 
     void Awake()
     {
-        _data = GameData.Load(cards.text, keywords.text, combatSettings.text, relics.text, decks.text, locations.text);
+        _data = GameData.Load(cards.text, keywords.text, combatSettings.text, relics.text, decks.text, locations.text, shopData.text);
         CardView.Keywords = _data.KeywordIds;
         fx.Bind(_data);
         foreach (var v in hand.GetComponentsInChildren<CardView>(true)) AddSlot(v);
@@ -261,6 +267,9 @@ public sealed class BattleView : MonoBehaviour
         _location = location;
         string deckId = string.IsNullOrEmpty(deck) ? _data.DeckOrder[0] : deck;
         _combat = new Combat(_data, _data.Decks[deckId].Select(id => (id, false)), _data.Waves[location], startRelics);
+        _shop = new Shop(_combat, _data.DeckDirections[deckId]); // its changes last this location
+        _shopWave = -1;
+        shopView.Hide();
         _selection.Clear();
         _shown.Clear();
         _lifted.Clear();
@@ -1096,6 +1105,19 @@ public sealed class BattleView : MonoBehaviour
         if (state == _overlayShown) return;
         _overlayShown = state;
         if (state == "") { overlay.gameObject.SetActive(false); return; }
+
+        // Between waves: the shop, with fresh offers once per gap.
+        if (c.State == Combat.Phase.Between)
+        {
+            overlay.gameObject.SetActive(false);
+            if (_shopWave != c.WaveIndex) { _shop.Open(); _shopWave = c.WaveIndex; }
+            shopView.Show(_shop, c, _location, pictures, Chrome, () =>
+            {
+                shopView.Hide();
+                StartCoroutine(Continue());
+            });
+            return;
+        }
 
         foreach (Transform t in lines) if (t != lineTemplate && t != totalTemplate) Destroy(t.gameObject);
         string loc = Language.Get($"locations.{_location}.name");
