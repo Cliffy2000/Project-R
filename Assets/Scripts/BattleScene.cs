@@ -3,7 +3,8 @@
 // the path, depth into the screen). Each wave's enemy is SPACING further along; between
 // waves the camera walks to the next one (the party bobs as it walks) and the backdrop
 // pans from its left edge (first wave) to its right edge (last wave). The backdrop is
-// drawn overscan times bigger than the screen, centred.
+// drawn overscan times bigger than the screen, centred. In Edit mode it's kept at that
+// real shape too (at the first wave's pan), so the prefab shows the art as it plays.
 //
 // The figures are the placeholder standees (Elf, Mage, Dummy prefabs): sized from their
 // projected height like the web's CSS (body 0.54 x 1 of the size, round top, nearly square
@@ -17,6 +18,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
+[ExecuteAlways] // in Edit mode it only keeps the backdrop at its real shape (see Update)
 public sealed class BattleScene : MonoBehaviour
 {
     [Header("Projection (the web scene's numbers)")]
@@ -209,8 +211,23 @@ public sealed class BattleScene : MonoBehaviour
         yield return WorldMap.Animate(fadeTime, WorldMap.FadeEase, k => e.Group.alpha = 1f - k);
     }
 
+    Sprite _placedSprite;
+    float _placedOverscan;
+
     void Update()
     {
+        // Edit mode: show the backdrop as it will be at the first wave, whenever its picture
+        // (or the overscan) changes, so figures can be laid out over the real art.
+        if (!Application.isPlaying)
+        {
+            if (backdrop != null && (backdrop.sprite != _placedSprite || overscan != _placedOverscan))
+            {
+                _placedSprite = backdrop.sprite;
+                _placedOverscan = overscan;
+                PlaceBackdrop(0f);
+            }
+            return;
+        }
         if (!_walking) return;
         // The party bobs while it walks (CSS: up 6% and back every 0.4 s, ease-in-out).
         float k = Mathf.Repeat((Time.unscaledTime - _walkStart) / bobTime, 1f);
@@ -247,7 +264,14 @@ public sealed class BattleScene : MonoBehaviour
 
         // The backdrop pans across the waves.
         int last = Mathf.Max(1, _enemies.Count - 1);
-        float progress = Mathf.Clamp01((_camX - camOffset) / (last * spacing));
+        PlaceBackdrop(Mathf.Clamp01((_camX - camOffset) / (last * spacing)));
+    }
+
+    // The backdrop at its real shape: the screen's height times overscan, as wide as the
+    // picture makes it, panned by progress (0: its left edge, first wave; 1: its right edge).
+    void PlaceBackdrop(float progress)
+    {
+        if (backdrop == null) return;
         var art = backdrop.sprite != null ? backdrop.sprite.rect.size : new Vector2(W, H);
         float scale = Mathf.Max(W / art.x, H / art.y) * overscan;
         var size = art * scale;
