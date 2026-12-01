@@ -112,5 +112,7 @@
   "deck.activeBadge": "Active",
   "deck.build": "Build a new deck",
   "deck.comingNext": "Coming next",
-  "deck.gallery": "View card gallery"
+  "deck.gallery": "View card gallery",
+  "gallery.title": "Card gallery",
+  "gallery.count": "{n} cards"
 }

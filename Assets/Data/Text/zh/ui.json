@@ -112,5 +112,7 @@
   "deck.activeBadge": "使用中",
   "deck.build": "构筑新牌组",
   "deck.comingNext": "即将推出",
-  "deck.gallery": "查看卡牌图鉴"
+  "deck.gallery": "查看卡牌图鉴",
+  "gallery.title": "卡牌图鉴",
+  "gallery.count": "{n}张卡牌"
 }

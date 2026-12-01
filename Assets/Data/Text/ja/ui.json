@@ -36,5 +36,7 @@
   "map.seeUpgrades": "クリックして強化を見る",
   "map.unlockOpen": "開放中",
   "map.unlockTier2": "森の王国をクリアで解放",
-  "map.unlockTier3": "他のすべての場所をクリアで解放"
+  "map.unlockTier3": "他のすべての場所をクリアで解放",
+  "gallery.title": "カード図鑑",
+  "gallery.count": "{n}枚"
 }
