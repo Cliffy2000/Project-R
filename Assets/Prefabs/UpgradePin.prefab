@@ -70,7 +70,7 @@ MonoBehaviour:
   shape: 1
   radius: 0
   fillColor: {r: 0.12156863, g: 0.13333334, b: 0.15686275, a: 1}
-  borderWidth: 3.6
+  borderWidth: 3.2399998
   borderColor: {r: 0.7882353, g: 0.72156864, b: 0.9411765, a: 1}
   softness: 0
 --- !u!1 &3068722289438122201
@@ -167,8 +167,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14.2
-  m_fontSizeBase: 14.2
+  m_fontSize: 12.78
+  m_fontSizeBase: 12.78
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -263,7 +263,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 62.4, y: 62.4}
+  m_SizeDelta: {x: 79.92, y: 79.92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3821684727840742585
 CanvasRenderer:
@@ -338,7 +338,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 28.800001, y: 26.4}
+  m_AnchoredPosition: {x: 37.8, y: 23.759998}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &2620242717593221344
@@ -370,9 +370,9 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   shape: 0
-  radius: 9.6
+  radius: 8.64
   fillColor: {r: 0.0627451, g: 0.07058824, b: 0.08627451, a: 0.78}
-  borderWidth: 1.2
+  borderWidth: 1.08
   borderColor: {r: 1, g: 1, b: 1, a: 0.08}
   softness: 0
 --- !u!114 &4044814645418330913
@@ -388,10 +388,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.VerticalLayoutGroup
   m_Padding:
-    m_Left: 17
-    m_Right: 17
-    m_Top: 6
-    m_Bottom: 7
+    m_Left: 15
+    m_Right: 15
+    m_Top: 5
+    m_Bottom: 6
   m_ChildAlignment: 0
   m_Spacing: 0
   m_ChildForceExpandWidth: 0
@@ -454,7 +454,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 39.600002, y: 39.600002}
+  m_SizeDelta: {x: 59.399998, y: 59.399998}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1472619892675441107
 MonoBehaviour:
@@ -552,7 +552,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 28.8, y: 28.8}
+  m_SizeDelta: {x: 25.919998, y: 25.919998}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5837229180481196366
 CanvasRenderer:
@@ -686,8 +686,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 21.400002
-  m_fontSizeBase: 21.400002
+  m_fontSize: 21.6
+  m_fontSizeBase: 21.6
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
