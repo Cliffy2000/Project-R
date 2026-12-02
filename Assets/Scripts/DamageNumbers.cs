@@ -39,7 +39,7 @@ public sealed class DamageNumbers : HitEffect
         var r = t.rectTransform;
         t.transform.SetAsLastSibling();
         t.gameObject.SetActive(true);
-        for (float s = 0f; s < time; s += Time.unscaledDeltaTime)
+        for (float s = 0f; s < time; s += Time.deltaTime)
         {
             float k = s / time;
             float y, size, a;

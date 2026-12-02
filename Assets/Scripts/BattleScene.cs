@@ -173,8 +173,8 @@ public sealed class BattleScene : MonoBehaviour
     {
         float from = _view, to = ViewAt(wave);
         _walking = true;
-        _walkStart = Time.unscaledTime;
-        for (float t = 0f; t < walkTime; t += Time.unscaledDeltaTime)
+        _walkStart = Time.time;
+        for (float t = 0f; t < walkTime; t += Time.deltaTime)
         {
             float k = t / walkTime;
             _view = Mathf.Lerp(from, to, k < 0.5f ? 2f * k * k : 1f - Mathf.Pow(-2f * k + 2f, 2f) / 2f);
@@ -230,7 +230,7 @@ public sealed class BattleScene : MonoBehaviour
     {
         // Keyframes 0, 30% (shoved and tilted), 100%, each eased like the web's --ease.
         float width = e.Body.rect.width;
-        for (float t = 0f; t < flinchTime; t += Time.unscaledDeltaTime)
+        for (float t = 0f; t < flinchTime; t += Time.deltaTime)
         {
             float k = t / flinchTime;
             float p = k < 0.3f ? WorldMap.FadeEase(k / 0.3f) : 1f - WorldMap.FadeEase((k - 0.3f) / 0.7f);
@@ -245,7 +245,7 @@ public sealed class BattleScene : MonoBehaviour
 
     IEnumerator FadeOut(Enemy e)
     {
-        yield return new WaitForSecondsRealtime(fadeDelay);
+        yield return new WaitForSeconds(fadeDelay);
         yield return WorldMap.Animate(fadeTime, WorldMap.FadeEase, k => e.Group.alpha = 1f - k);
     }
 
@@ -268,7 +268,7 @@ public sealed class BattleScene : MonoBehaviour
         }
         if (!_walking) return;
         // The party bobs while it walks (CSS: up 6% and back every 0.4 s, ease-in-out).
-        float k = Mathf.Repeat((Time.unscaledTime - _walkStart) / bobTime, 1f);
+        float k = Mathf.Repeat((Time.time - _walkStart) / bobTime, 1f);
         float up = k < 0.5f ? Mathf.SmoothStep(0f, 1f, k * 2f) : Mathf.SmoothStep(1f, 0f, (k - 0.5f) * 2f);
         Bob(elf, up);
         Bob(mage, up);

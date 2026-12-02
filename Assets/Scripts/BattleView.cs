@@ -322,7 +322,7 @@ public sealed class BattleView : MonoBehaviour
             var ghost = Lift(slot);
             int u = uid;
             yield return board.StartCoroutine(board.Place(ghost, SequenceSpot(), () => Redraw(c.Play(u))));
-            yield return new WaitForSecondsRealtime(sequenceBeat);
+            yield return new WaitForSeconds(sequenceBeat);
         }
         _selection.Clear();
         _busy = false;
@@ -346,7 +346,7 @@ public sealed class BattleView : MonoBehaviour
     {
         _busy = true;
         Chrome();
-        yield return new WaitForSecondsRealtime(delay);
+        yield return new WaitForSeconds(delay);
         _busy = false;
         Redraw(events);
     }
@@ -392,6 +392,17 @@ public sealed class BattleView : MonoBehaviour
         board.ResetBoard();
         if (!string.IsNullOrEmpty(startLocation)) Begin(startLocation);
         else StartCoroutine(Leave());
+    }
+
+    // A location is being fought (until the battle has faded out after leaving it).
+    public bool InFight => _combat != null && isActiveAndEnabled;
+
+    // The settings menu's give-up: leave the fight now, the location still uncleared.
+    public void GiveUp()
+    {
+        if (!InFight) return;
+        StopAllCoroutines();
+        ReturnToMap();
     }
 
     // The View buttons: the cards in the draw pile (sorted as the card list is, so it never
@@ -517,7 +528,7 @@ public sealed class BattleView : MonoBehaviour
             r.anchoredPosition = Vector2.LerpUnclamped(from, home, k);
             r.localScale = Vector3.one * Mathf.Lerp(scale, 1f, k); // set back down in the hand
         });
-        yield return new WaitForSecondsRealtime(0.02f);
+        yield return new WaitForSeconds(0.02f);
         ReleaseGhost(ghost);
         _lifted.Remove(uid);
         AimSlots();
@@ -615,7 +626,7 @@ public sealed class BattleView : MonoBehaviour
     void LateUpdate()
     {
         if (_combat == null) return;
-        float now = Time.unscaledTime;
+        float now = Time.time;
         foreach (var s in _slots)
         {
             if (!s.Rect.gameObject.activeSelf) continue;
@@ -721,7 +732,7 @@ public sealed class BattleView : MonoBehaviour
             for (int i = 0; i < added.Count; i++)
             {
                 var s = added[i];
-                s.DrawStart = Time.unscaledTime + i * drawStagger;
+                s.DrawStart = Time.time + i * drawStagger;
                 s.DrawFrom = from - new Vector2(s.X, s.Rect.rect.height / 2f);
             }
         }
@@ -733,7 +744,7 @@ public sealed class BattleView : MonoBehaviour
     void AimSlots()
     {
         var c = _combat;
-        float now = Time.unscaledTime;
+        float now = Time.time;
         bool hasZoom = _zoom != 0;
         foreach (var s in _slots)
         {
@@ -1027,7 +1038,7 @@ public sealed class BattleView : MonoBehaviour
     void DrawHud()
     {
         var c = _combat;
-        float now = Time.unscaledTime;
+        float now = Time.time;
         turnValue.text = $"{c.Turn} / {c.TurnsInWave}";
 
         int pipCount = Mathf.Max(c.Setting("actionsPerTurn"), c.Actions);

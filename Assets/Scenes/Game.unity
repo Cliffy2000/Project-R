@@ -559,6 +559,10 @@ PrefabInstance:
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
+    - target: {fileID: 3969324249621712535, guid: d1d58a76323c09744a987cc2eb7c6be6, type: 3}
+      propertyPath: battle
+      value: 
+      objectReference: {fileID: 525631110}
     - target: {fileID: 4272433366193992222, guid: d1d58a76323c09744a987cc2eb7c6be6, type: 3}
       propertyPath: m_AnchorMax.x
       value: 0

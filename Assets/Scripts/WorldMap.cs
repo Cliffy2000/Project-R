@@ -111,7 +111,7 @@ public sealed class WorldMap : MonoBehaviour
     // Calls step with 0..1 (eased) every frame for time seconds, ending on exactly 1.
     public static IEnumerator Animate(float time, System.Func<float, float> ease, System.Action<float> step)
     {
-        for (float t = 0f; t < time; t += Time.unscaledDeltaTime)
+        for (float t = 0f; t < time; t += Time.deltaTime)
         {
             step(ease(t / time));
             yield return null;
@@ -121,7 +121,7 @@ public sealed class WorldMap : MonoBehaviour
 
     // The web version's curves: cubic-bezier(0.65, 0, 0.35, 1) for the zoom,
     // cubic-bezier(0.2, 0.8, 0.2, 1) for fades.
-    static float ZoomEase(float x) => Bezier(0.65f, 0f, 0.35f, 1f, x);
+    public static float ZoomEase(float x) => Bezier(0.65f, 0f, 0.35f, 1f, x);
     public static float FadeEase(float x) => Bezier(0.2f, 0.8f, 0.2f, 1f, x);
 
     // A CSS cubic-bezier timing curve: find the curve's t for x, return its y.

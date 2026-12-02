@@ -88,7 +88,7 @@ public sealed class Board : MonoBehaviour
         // Laid down: it shrinks to its size, sinks a little and its shadow tightens, no bounce.
         onLand?.Invoke();
         float startScale = r.localScale.x;
-        for (float t = 0f; t < settleTime; t += Time.unscaledDeltaTime)
+        for (float t = 0f; t < settleTime; t += Time.deltaTime)
         {
             float k = WorldMap.FadeEase(t / settleTime);
             r.anchoredPosition = at - new Vector2(0f, settle * k);
@@ -110,7 +110,7 @@ public sealed class Board : MonoBehaviour
 
     IEnumerator SweepAfter(List<CardView> batch, int gen)
     {
-        yield return new WaitForSecondsRealtime(holdTime);
+        yield return new WaitForSeconds(holdTime);
         if (gen == _gen) Sweep(batch);
     }
 
@@ -138,7 +138,7 @@ public sealed class Board : MonoBehaviour
     IEnumerator SweepOne(CardView g, Vector2 target, float delay, int gen, bool arc)
     {
         _flying++;
-        if (delay > 0f) yield return new WaitForSecondsRealtime(delay);
+        if (delay > 0f) yield return new WaitForSeconds(delay);
         var r = (RectTransform)g.transform;
         var group = g.GetComponent<CanvasGroup>();
         Vector2 from = r.anchoredPosition;
@@ -178,7 +178,7 @@ public sealed class Board : MonoBehaviour
     IEnumerator BumpRoutine()
     {
         var r = discardCount.rectTransform;
-        for (float t = 0f; t < bumpTime; t += Time.unscaledDeltaTime)
+        for (float t = 0f; t < bumpTime; t += Time.deltaTime)
         {
             float k = t / bumpTime;
             float p = k < 0.4f ? WorldMap.FadeEase(k / 0.4f) : 1f - WorldMap.FadeEase((k - 0.4f) / 0.6f);

@@ -77,7 +77,7 @@ public sealed class HpBar : MonoBehaviour
     // Every render: the current enemy and what the player is previewing.
     public void Sync(int hp, int maxHp, string enemyKey, int previewDamage)
     {
-        float now = Time.unscaledTime;
+        float now = Time.time;
         if (enemyKey != _key)
         {
             _key = enemyKey;
@@ -131,7 +131,7 @@ public sealed class HpBar : MonoBehaviour
         _landed++;
         float before = _tween?.to ?? _shown;
         float to = Mathf.Max(0f, before - amount);
-        _tween = (_shown, to, Time.unscaledTime, hitTime);
+        _tween = (_shown, to, Time.time, hitTime);
         Impact(before, to);
     }
 
@@ -139,14 +139,14 @@ public sealed class HpBar : MonoBehaviour
     {
         if (_tween is { } t)
         {
-            float k = Mathf.Min(1f, (Time.unscaledTime - t.start) / t.dur);
+            float k = Mathf.Min(1f, (Time.time - t.start) / t.dur);
             _shown = t.from + (t.to - t.from) * (1f - Mathf.Pow(1f - k, 4f)); // most of the drop up front
             if (k >= 1f) { _shown = t.to; _tween = null; }
             Draw();
             return;
         }
         // Otherwise only while the preview pulses or eases, or a played preview drains.
-        float now = Time.unscaledTime;
+        float now = Time.time;
         if (_pending > 0 || _frozen != null || _pWidth.To > 0f || _pWidth.Moving(now) || _pRight.Moving(now)) Draw();
     }
 
@@ -172,7 +172,7 @@ public sealed class HpBar : MonoBehaviour
     IEnumerator ChipFlash(UIShape c)
     {
         // Opacity 1, 0.85 at a quarter, then 0 (ease-out).
-        for (float t = 0f; t < chipTime; t += Time.unscaledDeltaTime)
+        for (float t = 0f; t < chipTime; t += Time.deltaTime)
         {
             float k = t / chipTime;
             c.color = new Color(1f, 1f, 1f, k < 0.25f ? Mathf.Lerp(1f, 0.85f, EaseOut(k / 0.25f)) : Mathf.Lerp(0.85f, 0f, EaseOut((k - 0.25f) / 0.75f)));
@@ -185,7 +185,7 @@ public sealed class HpBar : MonoBehaviour
     {
         // translate 0 → (-3, 1.5) at 25% → (2, -1) at 55% → 0, in CSS pixels (y down).
         var keys = new[] { (0f, Vector2.zero), (0.25f, new Vector2(-3.375f, -1.6875f)), (0.55f, new Vector2(2.25f, 1.125f)), (1f, Vector2.zero) };
-        for (float t = 0f; t < kickTime; t += Time.unscaledDeltaTime)
+        for (float t = 0f; t < kickTime; t += Time.deltaTime)
         {
             float k = t / kickTime;
             int i = k < 0.25f ? 0 : k < 0.55f ? 1 : 2;
@@ -200,7 +200,7 @@ public sealed class HpBar : MonoBehaviour
     void Draw()
     {
         if (fill == null) return;
-        float now = Time.unscaledTime;
+        float now = Time.time;
         // A played preview is used up once its hits have landed and the health has settled.
         if (_frozen != null && _landed > 0 && _tween == null && _pending == 0 && (!_holding || _shown <= _frozen + 0.01f)) _frozen = null;
 

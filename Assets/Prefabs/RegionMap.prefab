@@ -91,6 +91,8 @@ MonoBehaviour:
       m_Calls: []
   shape: 0
   radius: 999
+  perCorner: 0
+  corners: {x: 12, y: 12, z: 12, w: 12}
   fillColor: {r: 1, g: 1, b: 1, a: 0}
   borderWidth: 1.1247803
   borderColor: {r: 1, g: 1, b: 1, a: 1}
@@ -311,6 +313,8 @@ MonoBehaviour:
       m_Calls: []
   shape: 0
   radius: 999
+  perCorner: 0
+  corners: {x: 12, y: 12, z: 12, w: 12}
   fillColor: {r: 0.0627451, g: 0.07058824, b: 0.08627451, a: 0.82}
   borderWidth: 0
   borderColor: {r: 1, g: 1, b: 1, a: 0}
@@ -328,6 +332,7 @@ GameObject:
   - component: {fileID: 3197364942679227546}
   - component: {fileID: 6225745922027189131}
   - component: {fileID: 1647804408206461261}
+  - component: {fileID: 2592662430432559620}
   m_Layer: 5
   m_Name: RegionMap
   m_TagString: Untagged
@@ -377,7 +382,7 @@ Canvas:
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
   m_UseReflectionProbes: 0
-  m_AdditionalShaderChannelsFlag: 7
+  m_AdditionalShaderChannelsFlag: 23
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
   m_SortingOrder: 0
@@ -444,6 +449,24 @@ MonoBehaviour:
   - {fileID: 4893060771262107263}
   - {fileID: 4732886250235289557}
   world: {fileID: 0}
+  data: {fileID: 0}
+  progress: {fileID: 0}
+  battle: {fileID: 0}
+  clearedCount: {fileID: 0}
+  enterZoom: 1.35
+  enterTime: 0.45
+--- !u!225 &2592662430432559620
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1789239926631997519}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &2210455799167643043
 GameObject:
   m_ObjectHideFlags: 0
@@ -858,6 +881,8 @@ MonoBehaviour:
       m_Calls: []
   shape: 0
   radius: 999
+  perCorner: 0
+  corners: {x: 12, y: 12, z: 12, w: 12}
   fillColor: {r: 0, g: 0, b: 0, a: 0.28}
   borderWidth: 0
   borderColor: {r: 1, g: 1, b: 1, a: 0}

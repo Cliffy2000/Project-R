@@ -68,7 +68,7 @@ public sealed class BattlePin : MonoBehaviour
     public void Enter()
     {
         if (_state == State.Locked) return;
-        GetComponentInParent<RegionMap>(true).Enter(location);
+        GetComponentInParent<RegionMap>(true).Enter(this);
     }
 
     // Draws the pin for its location as it stands now.

@@ -188,7 +188,7 @@ public sealed class BattleFx : MonoBehaviour
     {
         var r = t.rectTransform;
         t.gameObject.SetActive(true);
-        for (float s = 0f; s < calloutTime; s += Time.unscaledDeltaTime)
+        for (float s = 0f; s < calloutTime; s += Time.deltaTime)
         {
             float k = s / calloutTime;
             float p = k < 0.2f ? WorldMap.FadeEase(k / 0.2f) : WorldMap.FadeEase((k - 0.2f) / 0.8f);
@@ -204,7 +204,7 @@ public sealed class BattleFx : MonoBehaviour
 
     static IEnumerator AfterRoutine(float delay, System.Action action)
     {
-        if (delay > 0f) yield return new WaitForSecondsRealtime(delay);
+        if (delay > 0f) yield return new WaitForSeconds(delay);
         action();
     }
 
