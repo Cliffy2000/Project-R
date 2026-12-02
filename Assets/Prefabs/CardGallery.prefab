@@ -1299,9 +1299,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 3286163911610860551, guid: 5ff838473057d4544b778288adf107c8, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -1427,9 +1427,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1fe39fb9c12cfa14ca199eba4de8352d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CardGallery
-  cardData: {fileID: 4900000, guid: b27488cc972bf664c83fea6882beea79, type: 3}
-  keywords: {fileID: 4900000, guid: 80927ea8d130290439e9a53f42bcb9ad, type: 3}
-  combatSettings: {fileID: 4900000, guid: 1a948f0e99fe5824088c52c279365df0, type: 3}
+  data: {fileID: 0}
   pictures:
   - {fileID: 21300000, guid: 1347ba5006ff0ed429996892d4edf65a, type: 3}
   - {fileID: 21300000, guid: 493fa5e04915584469f6ad9e2a0ec604, type: 3}
