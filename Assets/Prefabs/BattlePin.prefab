@@ -631,6 +631,8 @@ MonoBehaviour:
       m_Calls: []
   shape: 0
   radius: 0
+  perCorner: 0
+  corners: {x: 12, y: 12, z: 12, w: 12}
   fillColor: {r: 1, g: 1, b: 1, a: 0.08}
   borderWidth: 0
   borderColor: {r: 1, g: 1, b: 1, a: 0}
@@ -708,6 +710,8 @@ MonoBehaviour:
       m_Calls: []
   shape: 0
   radius: 9.6
+  perCorner: 0
+  corners: {x: 12, y: 12, z: 12, w: 12}
   fillColor: {r: 0.0627451, g: 0.07058824, b: 0.08627451, a: 0.78}
   borderWidth: 1.2
   borderColor: {r: 1, g: 1, b: 1, a: 0.08}
@@ -899,6 +903,8 @@ MonoBehaviour:
       m_Calls: []
   shape: 1
   radius: 0
+  perCorner: 0
+  corners: {x: 12, y: 12, z: 12, w: 12}
   fillColor: {r: 0.12156863, g: 0.13333334, b: 0.15686275, a: 1}
   borderWidth: 3.2399998
   borderColor: {r: 0.9490196, g: 0.6509804, b: 0.3529412, a: 1}
@@ -1433,6 +1439,8 @@ MonoBehaviour:
       m_Calls: []
   shape: 1
   radius: 12
+  perCorner: 0
+  corners: {x: 12, y: 12, z: 12, w: 12}
   fillColor: {r: 0.9490196, g: 0.6509804, b: 0.3529412, a: 0.3019608}
   borderWidth: 0
   borderColor: {r: 1, g: 1, b: 1, a: 0}
@@ -1688,7 +1696,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aab852a8e20c3444aaa667db1997f20a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
-  key: locations.pinewood.minion
+  key: enemies.bandit.name
   values: []
 --- !u!1 &8229167173058101656
 GameObject:
@@ -1801,8 +1809,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BattlePin
   location: 
-  tier: 1
-  state: 0
   dot: {fileID: 1081853064846763}
   halo: {fileID: 7227973780969897486}
   swords: {fileID: 6063464414200101158}
@@ -1811,6 +1817,8 @@ MonoBehaviour:
   status: {fileID: 758846063900946108}
   locationName: {fileID: 1542376987544305557}
   blurb: {fileID: 6307937491992694115}
+  waveRow: {fileID: 1197430610513659528}
+  bossFont: {fileID: 11400000, guid: 452222b270b61a14fb7238b7b1c9a2e1, type: 2}
   foot: {fileID: 1940007817432277428}
   open:
     dotFill: {r: 0.12156863, g: 0.13333334, b: 0.15686275, a: 1}

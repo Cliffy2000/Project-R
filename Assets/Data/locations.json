@@ -1,597 +1,294 @@
 {
-  "_about": "Combat locations. Each belongs to a country (data/world.json). Its pin's position on the map is set in that region's prefab (Assets/Prefabs/ForestRealm, NorthernKingdom, FireNation), not here. tier 1 (the Forest Realm) is open from the start; a higher tier opens once every location in the tiers below is cleared (tier 2: the Northern Kingdom and the Fire Nation; tier 3: Old Fort, the finale). Each location has two or three minion waves and a boss (100 / 175 / boss 400, or 100 / 150 / 200 / boss 500). Minions drop 8 tokens (7 for the first of four enemies), plus 2 per unused turn (3 turns per minion wave); bosses drop gems and give 10 turns. backdrop is the battle background (locations with the same geography share one); theme is the procedural field palette, kept as a fallback, and its ink colors the unit labels. Tokens are spent in this location's shops and reset when it ends; gems are kept for the whole game. relicSlots (optional) caps how many relics can be owned in this location, -1 (the default) for no limit. zh holds the Chinese name and blurb (and each enemy's name).",
+  "_about": "Combat locations: a location's fight is its waves, one enemy each (Data/enemies.json), fought in order. Each belongs to a country (Data/world.json); its pin's position on the map is set in that region's prefab (Assets/Prefabs/ForestRealm, NorthernKingdom, FireNation), everything else the pin shows comes from here. tier 1 (the Forest Realm) is open from the start; a higher tier opens once every location in the tiers below is cleared (tier 2: the Northern Kingdom and the Fire Nation; tier 3: Old Fort, the finale). Each wave names its enemy and gives its hp and drops: tokens (spent in this location's shops, reset when it ends) and gems (kept for the whole game). Minions drop 8 tokens (7 for the first of four enemies), plus tokensPerUnusedTurn per unused turn (Data/combat_settings.json); bosses drop gems. backdrop is the battle background (locations with the same geography share one). relicSlots (optional) caps how many relics can be owned in this location, -1 (the default) for no limit. Names and descriptions are in Data/Text/<language>/locations.json.",
   "locations": [
     {
       "id": "pinewood",
-      "name": "Forest Path",
-      "blurb": "Dark pines crowd a narrow trail.",
       "country": "forest_realm",
       "tier": 1,
       "backdrop": "assets/backdrops/woodland.svg",
       "waves": [
         {
-          "name": "Bandit",
+          "enemy": "bandit",
           "hp": 100,
-          "boss": false,
           "drops": {
             "tokens": 7
-          },
-          "zh": {
-            "name": "强盗"
           }
         },
         {
-          "name": "Bandit",
+          "enemy": "bandit",
           "hp": 150,
-          "boss": false,
           "drops": {
             "tokens": 8
-          },
-          "zh": {
-            "name": "强盗"
           }
         },
         {
-          "name": "Bandit",
+          "enemy": "bandit",
           "hp": 200,
-          "boss": false,
           "drops": {
             "tokens": 8
-          },
-          "zh": {
-            "name": "强盗"
           }
         },
         {
-          "name": "Bandit Chief",
+          "enemy": "bandit_chief",
           "hp": 500,
-          "boss": true,
           "drops": {
             "gems": 1
-          },
-          "zh": {
-            "name": "强盗头目"
           }
         }
-      ],
-      "theme": {
-        "skyTop": "#7f97a6",
-        "skyBottom": "#c8d2cd",
-        "hillFar": "#8ea19d",
-        "hillMid": "#617b69",
-        "hillNear": "#4f6b57",
-        "groundFar": "#8b9c78",
-        "groundNear": "#6d835e",
-        "path": "#b7a07c",
-        "pathEdge": "#9e8865",
-        "stone": "#9b978a",
-        "tuft": "#4d6444",
-        "hillScale": 1.3,
-        "trees": 0.75,
-        "treeColor": "#3b5545",
-        "tuftRatio": 0.7
-      },
-      "zh": {
-        "name": "森林小径",
-        "blurb": "幽暗的松林挤满一条窄窄的小径。"
-      }
+      ]
     },
     {
       "id": "meadow",
-      "name": "Border Grasslands",
-      "blurb": "Open fields where the forest gives way to farmland.",
       "country": "forest_realm",
       "tier": 1,
       "backdrop": "assets/backdrops/grassland.svg",
       "waves": [
         {
-          "name": "Wolf",
+          "enemy": "wolf",
           "hp": 100,
-          "boss": false,
           "drops": {
             "tokens": 8
-          },
-          "zh": {
-            "name": "狼"
           }
         },
         {
-          "name": "Wolf",
+          "enemy": "wolf",
           "hp": 175,
-          "boss": false,
           "drops": {
             "tokens": 8
-          },
-          "zh": {
-            "name": "狼"
           }
         },
         {
-          "name": "Boar King",
+          "enemy": "boar_king",
           "hp": 400,
-          "boss": true,
           "drops": {
             "gems": 1
-          },
-          "zh": {
-            "name": "野猪王"
           }
         }
-      ],
-      "theme": {},
-      "zh": {
-        "name": "边境草原",
-        "blurb": "森林在这里让位给开阔的田野。"
-      }
+      ]
     },
     {
       "id": "old_ruins",
-      "name": "Old Ruins",
-      "blurb": "Broken walls the forest is slowly taking back.",
       "country": "forest_realm",
       "tier": 1,
       "backdrop": "assets/backdrops/ruins.svg",
       "waves": [
         {
-          "name": "Skeleton",
+          "enemy": "skeleton",
           "hp": 100,
-          "boss": false,
           "drops": {
             "tokens": 8
-          },
-          "zh": {
-            "name": "骷髅"
           }
         },
         {
-          "name": "Skeleton",
+          "enemy": "skeleton",
           "hp": 175,
-          "boss": false,
           "drops": {
             "tokens": 8
-          },
-          "zh": {
-            "name": "骷髅"
           }
         },
         {
-          "name": "Bone Warden",
+          "enemy": "bone_warden",
           "hp": 400,
-          "boss": true,
           "drops": {
             "gems": 1
-          },
-          "zh": {
-            "name": "骸骨守卫"
           }
         }
-      ],
-      "theme": {
-        "skyTop": "#4c4f6b",
-        "skyBottom": "#9d8fa6",
-        "hillFar": "#5f6079",
-        "hillMid": "#4d4d64",
-        "hillNear": "#3f3f52",
-        "groundFar": "#6b6878",
-        "groundNear": "#545161",
-        "path": "#8a8494",
-        "pathEdge": "#716b7c",
-        "stone": "#3d3b48",
-        "tuft": "#5d6470",
-        "hills": "peaks",
-        "hillScale": 1.2,
-        "trees": 0.35,
-        "treeColor": "#2f3040",
-        "tuftRatio": 0.2,
-        "ink": "rgba(232, 228, 240, 0.78)"
-      },
-      "zh": {
-        "name": "古老遗迹",
-        "blurb": "断壁残垣，正被森林慢慢吞没。"
-      }
+      ]
     },
     {
       "id": "north_plains",
-      "name": "Border Grasslands",
-      "blurb": "The far side of the border, patrolled by raiders.",
       "country": "northern_kingdom",
       "tier": 2,
       "backdrop": "assets/backdrops/grassland.svg",
       "waves": [
         {
-          "name": "Raider",
+          "enemy": "raider",
           "hp": 100,
-          "boss": false,
           "drops": {
             "tokens": 7
-          },
-          "zh": {
-            "name": "劫掠者"
           }
         },
         {
-          "name": "Raider",
+          "enemy": "raider",
           "hp": 150,
-          "boss": false,
           "drops": {
             "tokens": 8
-          },
-          "zh": {
-            "name": "劫掠者"
           }
         },
         {
-          "name": "Raider",
+          "enemy": "raider",
           "hp": 200,
-          "boss": false,
           "drops": {
             "tokens": 8
-          },
-          "zh": {
-            "name": "劫掠者"
           }
         },
         {
-          "name": "Raider Warlord",
+          "enemy": "raider_warlord",
           "hp": 500,
-          "boss": true,
           "drops": {
             "gems": 2
-          },
-          "zh": {
-            "name": "劫掠军阀"
           }
         }
-      ],
-      "theme": {},
-      "zh": {
-        "name": "边境草原",
-        "blurb": "边境的另一侧，有劫掠者在巡逻。"
-      }
+      ]
     },
     {
       "id": "frost",
-      "name": "Snow Pass",
-      "blurb": "A high pass buried in snow and wind.",
       "country": "northern_kingdom",
       "tier": 2,
       "backdrop": "assets/backdrops/snow.svg",
       "waves": [
         {
-          "name": "Ice Wraith",
+          "enemy": "ice_wraith",
           "hp": 100,
-          "boss": false,
           "drops": {
             "tokens": 7
-          },
-          "zh": {
-            "name": "冰魂"
           }
         },
         {
-          "name": "Ice Wraith",
+          "enemy": "ice_wraith",
           "hp": 150,
-          "boss": false,
           "drops": {
             "tokens": 8
-          },
-          "zh": {
-            "name": "冰魂"
           }
         },
         {
-          "name": "Ice Wraith",
+          "enemy": "ice_wraith",
           "hp": 200,
-          "boss": false,
           "drops": {
             "tokens": 8
-          },
-          "zh": {
-            "name": "冰魂"
           }
         },
         {
-          "name": "Frost Giant",
+          "enemy": "frost_giant",
           "hp": 500,
-          "boss": true,
           "drops": {
             "gems": 2
-          },
-          "zh": {
-            "name": "霜巨人"
           }
         }
-      ],
-      "theme": {
-        "skyTop": "#9cb2c6",
-        "skyBottom": "#e4ebee",
-        "hillFar": "#a9bac8",
-        "hillMid": "#8fa4b5",
-        "hillNear": "#c5d2db",
-        "groundFar": "#e2e9ee",
-        "groundNear": "#c9d5de",
-        "path": "#cbc5ba",
-        "pathEdge": "#b4aea2",
-        "stone": "#8d98a3",
-        "tuft": "#7d8b80",
-        "hills": "peaks",
-        "hillScale": 1.9,
-        "snow": "#f3f6f8",
-        "trees": 0.2,
-        "treeColor": "#5d7468",
-        "tuftRatio": 0.08
-      },
-      "zh": {
-        "name": "雪山隘口",
-        "blurb": "被风雪掩埋的高山隘口。"
-      }
+      ]
     },
     {
       "id": "keep",
-      "name": "Old Fort",
-      "blurb": "A fallen fort at the edge of the kingdom. Its lord still waits inside.",
       "country": "northern_kingdom",
       "tier": 3,
       "backdrop": "assets/backdrops/ruins.svg",
       "waves": [
         {
-          "name": "Shade Knight",
+          "enemy": "shade_knight",
           "hp": 100,
-          "boss": false,
           "drops": {
             "tokens": 7
-          },
-          "zh": {
-            "name": "暗影骑士"
           }
         },
         {
-          "name": "Shade Knight",
+          "enemy": "shade_knight",
           "hp": 150,
-          "boss": false,
           "drops": {
             "tokens": 8
-          },
-          "zh": {
-            "name": "暗影骑士"
           }
         },
         {
-          "name": "Shade Knight",
+          "enemy": "shade_knight",
           "hp": 200,
-          "boss": false,
           "drops": {
             "tokens": 8
-          },
-          "zh": {
-            "name": "暗影骑士"
           }
         },
         {
-          "name": "The Dusk Lord",
+          "enemy": "dusk_lord",
           "hp": 500,
-          "boss": true,
           "drops": {
             "gems": 3
-          },
-          "zh": {
-            "name": "黄昏领主"
           }
         }
-      ],
-      "theme": {
-        "skyTop": "#4c4f6b",
-        "skyBottom": "#9d8fa6",
-        "hillFar": "#5f6079",
-        "hillMid": "#4d4d64",
-        "hillNear": "#3f3f52",
-        "groundFar": "#6b6878",
-        "groundNear": "#545161",
-        "path": "#8a8494",
-        "pathEdge": "#716b7c",
-        "stone": "#3d3b48",
-        "tuft": "#5d6470",
-        "hills": "peaks",
-        "hillScale": 1.2,
-        "trees": 0.35,
-        "treeColor": "#2f3040",
-        "tuftRatio": 0.2,
-        "ink": "rgba(232, 228, 240, 0.78)"
-      },
-      "zh": {
-        "name": "旧要塞",
-        "blurb": "王国边缘一座陷落的要塞。它的领主仍在其中等待。"
-      }
+      ]
     },
     {
       "id": "dunes",
-      "name": "Dunes",
-      "blurb": "Endless sand under a sun that never relents.",
       "country": "fire_nation",
       "tier": 2,
       "backdrop": "assets/backdrops/dunes.svg",
       "waves": [
         {
-          "name": "Scorpion",
+          "enemy": "scorpion",
           "hp": 100,
-          "boss": false,
           "drops": {
             "tokens": 8
-          },
-          "zh": {
-            "name": "蝎子"
           }
         },
         {
-          "name": "Scorpion",
+          "enemy": "scorpion",
           "hp": 175,
-          "boss": false,
           "drops": {
             "tokens": 8
-          },
-          "zh": {
-            "name": "蝎子"
           }
         },
         {
-          "name": "Sand Wyrm",
+          "enemy": "sand_wyrm",
           "hp": 400,
-          "boss": true,
           "drops": {
             "gems": 2
-          },
-          "zh": {
-            "name": "沙虫"
           }
         }
-      ],
-      "theme": {
-        "skyTop": "#a2b5c3",
-        "skyBottom": "#ece0c6",
-        "hillFar": "#dcc8a2",
-        "hillMid": "#d1b382",
-        "hillNear": "#c6a06c",
-        "groundFar": "#ddc79a",
-        "groundNear": "#ccae7a",
-        "path": "#e9d8b0",
-        "pathEdge": "#d5be8e",
-        "stone": "#b99d75",
-        "tuft": "#9a8e5b",
-        "hills": "dunes",
-        "hillScale": 1.4,
-        "tuftRatio": 0.12
-      },
-      "zh": {
-        "name": "沙丘",
-        "blurb": "无尽的黄沙，烈日从不停歇。"
-      }
+      ]
     },
     {
       "id": "highlands",
-      "name": "Rocky Highlands",
-      "blurb": "Bare rock and thin air above the desert.",
       "country": "fire_nation",
       "tier": 2,
       "backdrop": "assets/backdrops/arid_highlands.svg",
       "waves": [
         {
-          "name": "Harpy",
+          "enemy": "harpy",
           "hp": 100,
-          "boss": false,
           "drops": {
             "tokens": 8
-          },
-          "zh": {
-            "name": "鹰身女妖"
           }
         },
         {
-          "name": "Harpy",
+          "enemy": "harpy",
           "hp": 175,
-          "boss": false,
           "drops": {
             "tokens": 8
-          },
-          "zh": {
-            "name": "鹰身女妖"
           }
         },
         {
-          "name": "Roc",
+          "enemy": "roc",
           "hp": 400,
-          "boss": true,
           "drops": {
             "gems": 2
-          },
-          "zh": {
-            "name": "大鹏"
           }
         }
-      ],
-      "theme": {
-        "skyTop": "#a2b5c3",
-        "skyBottom": "#ece0c6",
-        "hillFar": "#dcc8a2",
-        "hillMid": "#d1b382",
-        "hillNear": "#c6a06c",
-        "groundFar": "#ddc79a",
-        "groundNear": "#ccae7a",
-        "path": "#e9d8b0",
-        "pathEdge": "#d5be8e",
-        "stone": "#b99d75",
-        "tuft": "#9a8e5b",
-        "hills": "dunes",
-        "hillScale": 1.4,
-        "tuftRatio": 0.12
-      },
-      "zh": {
-        "name": "岩石高地",
-        "blurb": "沙漠之上，岩石裸露，空气稀薄。"
-      }
+      ]
     },
     {
       "id": "ember",
-      "name": "Ember Crags",
-      "blurb": "Black rock and rivers of fire.",
       "country": "fire_nation",
       "tier": 2,
       "backdrop": "assets/backdrops/volcanic.svg",
       "waves": [
         {
-          "name": "Fire Imp",
+          "enemy": "fire_imp",
           "hp": 100,
-          "boss": false,
           "drops": {
             "tokens": 8
-          },
-          "zh": {
-            "name": "火焰小鬼"
           }
         },
         {
-          "name": "Fire Imp",
+          "enemy": "fire_imp",
           "hp": 175,
-          "boss": false,
           "drops": {
             "tokens": 8
-          },
-          "zh": {
-            "name": "火焰小鬼"
           }
         },
         {
-          "name": "Magma Golem",
+          "enemy": "magma_golem",
           "hp": 400,
-          "boss": true,
           "drops": {
             "gems": 2
-          },
-          "zh": {
-            "name": "熔岩魔像"
           }
         }
-      ],
-      "theme": {
-        "skyTop": "#6d5a5d",
-        "skyBottom": "#cf9470",
-        "hillFar": "#735b57",
-        "hillMid": "#5d4846",
-        "hillNear": "#4a3b3a",
-        "groundFar": "#6f6057",
-        "groundNear": "#544740",
-        "path": "#8b7563",
-        "pathEdge": "#735f4f",
-        "stone": "#3a3232",
-        "tuft": "#7a5a3c",
-        "hills": "peaks",
-        "hillScale": 1.5,
-        "tuftRatio": 0.1,
-        "ink": "rgba(240, 228, 216, 0.75)"
-      },
-      "zh": {
-        "name": "余烬峭壁",
-        "blurb": "黑色的岩石与流淌的火河。"
-      }
+      ]
     }
   ]
 }

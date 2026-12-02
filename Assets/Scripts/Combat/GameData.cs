@@ -1,8 +1,9 @@
 // Everything the fights are made of, read from the data files once and checked as a whole:
 // cards (Data/cards.json), keywords (Data/keywords.json), how a fight runs
 // (Data/combat_settings.json), relics (Data/relics.json), the starting decks
-// (Data/decks.json) and the locations' waves (Data/locations.json). A mistake in any of
-// them fails here, when the game loads, saying where it is.
+// (Data/decks.json), the enemies (Data/enemies.json) and the locations with their waves
+// (Data/locations.json). A mistake in any of them fails here, when the game loads, saying
+// where it is.
 
 using System;
 using System.Collections.Generic;
@@ -56,12 +57,32 @@ public sealed class Trigger
     public Step[] Do;
 }
 
+public sealed class EnemyDef
+{
+    public string Id;
+    public bool Boss;     // a boss wave: more turns, no unused-turn bonus
+    public float Height;  // the figure's height on the field (BattleScene's units)
+}
+
+// One wave of a location: its enemy, with this wave's health and drops.
 public sealed class WaveDef
 {
+    public EnemyDef Enemy;
     public int Hp;
-    public bool Boss;
     public int Tokens;
     public int Gems;
+    public bool Boss => Enemy.Boss;
+}
+
+public sealed class LocationDef
+{
+    public string Id;
+    public string Country;  // Data/world.json
+    public int Tier;        // 1 is open from the start; a tier opens once every lower tier is cleared
+    public string Backdrop; // the battle background picture's name
+    public int RelicSlots;  // how many relics can be owned here (-1: no limit)
+    public WaveDef[] Waves;
+    public EnemyDef Boss => Waves[^1].Enemy; // the last enemy
 }
 
 // The shop's numbers (Data/shop.json).
@@ -82,16 +103,18 @@ public sealed class GameData
     public readonly Dictionary<string, string[]> DeckDirections = new(); // the tags the shop offers cards from
     public ShopRules Shop;
     public readonly List<string> DeckOrder = new();
-    public readonly Dictionary<string, WaveDef[]> Waves = new(); // by location id
-    public readonly Dictionary<string, string> Backdrops = new(); // by location id: the picture's name
-    public readonly Dictionary<string, int> RelicSlots = new(); // by location id: how many relics can be owned (-1: no limit)
+    public readonly Dictionary<string, EnemyDef> Enemies = new();
+    public readonly Dictionary<string, LocationDef> Locations = new();
+    public readonly List<LocationDef> LocationList = new(); // in file order
     public readonly List<string> KeywordIds = new(); // every keyword (combo, then the damage keywords), in file order
     public string ComboResets;   // turn | combat
     public Formula SwitchGain;
     public UnityEngine.Color ComboColor; // the Combo counter before any hit
 
-    // Relics, decks, locations and the shop may be null when a screen only needs the cards (the gallery).
-    public static GameData Load(string cards, string keywords, string settings, string relics = null, string decks = null, string locations = null, string shop = null)
+    // The files after settings may be null when only the cards are needed (tests); locations
+    // need the enemies.
+    public static GameData Load(string cards, string keywords, string settings, string relics = null, string decks = null,
+        string enemies = null, string locations = null, string shop = null)
     {
         var data = new GameData();
         data.ReadSettings(JObject.Parse(settings));
@@ -99,6 +122,7 @@ public sealed class GameData
         data.ReadCards(JObject.Parse(cards));
         if (relics != null) data.ReadRelics(JObject.Parse(relics));
         if (decks != null) data.ReadDecks(JObject.Parse(decks));
+        if (enemies != null) data.ReadEnemies(JObject.Parse(enemies));
         if (locations != null) data.ReadLocations(JObject.Parse(locations));
         if (shop != null) data.ReadShop(JObject.Parse(shop));
         return data;
@@ -114,8 +138,8 @@ public sealed class GameData
     public int Setting(string name) => (int)Settings[name];
 
     // The cards' text in every language: each card has its name and first line, every {name}
-    // in its text is one of its values, and a card that deals keyword damage says so.
-    // text(language, key) returns the key itself when there's no such text.
+    // in its text is one of its values, and a card that deals keyword damage says so; every
+    // enemy has a name and every location a name and description. text(language, key) returns the key itself when there's no such text.
     public List<string> CheckText(IEnumerable<string> languages, Func<string, string, string> text)
     {
         var problems = new List<string>();
@@ -131,6 +155,14 @@ public sealed class GameData
             foreach (var step in CardEffects.All(card.Effects))
                 if (step is AttackStep a && a.Keyword != null && lines.IndexOf(text(lang, $"keywords.{a.Keyword}.name"), StringComparison.OrdinalIgnoreCase) < 0)
                     problems.Add($"{lang}: card {card.Id} deals {a.Keyword} damage, but its text doesn't say so");
+        }
+        foreach (var lang in languages)
+        {
+            foreach (var e in Enemies.Values)
+                if (text(lang, $"enemies.{e.Id}.name") == $"enemies.{e.Id}.name") problems.Add($"{lang}: enemy {e.Id} has no name");
+            foreach (var l in LocationList)
+                foreach (var part in new[] { "name", "blurb" })
+                    if (text(lang, $"locations.{l.Id}.{part}") == $"locations.{l.Id}.{part}") problems.Add($"{lang}: location {l.Id} has no {part}");
         }
         return problems.Distinct().ToList();
     }
@@ -305,19 +337,51 @@ public sealed class GameData
         }
     }
 
+    void ReadEnemies(JObject o)
+    {
+        foreach (var p in ((JObject)o["enemies"]).Properties())
+        {
+            var e = (JObject)p.Value;
+            Enemies[p.Name] = new EnemyDef
+            {
+                Id = p.Name,
+                Boss = (bool?)e["boss"] ?? false,
+                Height = (float?)e["height"] ?? throw new FormatException($"enemy {p.Name}: no height"),
+            };
+        }
+    }
+
     void ReadLocations(JObject o)
     {
         foreach (JObject l in o["locations"])
         {
-            Backdrops[(string)l["id"]] = System.IO.Path.GetFileNameWithoutExtension((string)l["backdrop"] ?? "");
-            RelicSlots[(string)l["id"]] = (int?)l["relicSlots"] ?? -1;
-            Waves[(string)l["id"]] = l["waves"].Select(w => new WaveDef
+            string id = (string)l["id"] ?? throw new FormatException("a location has no id");
+            var waves = l["waves"]?.Select((w, i) =>
             {
-                Hp = (int)w["hp"],
-                Boss = (bool?)w["boss"] ?? false,
-                Tokens = (int?)w["drops"]?["tokens"] ?? 0,
-                Gems = (int?)w["drops"]?["gems"] ?? 0,
+                string enemy = (string)w["enemy"];
+                if (enemy == null || !Enemies.TryGetValue(enemy, out var e))
+                    throw new FormatException($"location {id}, wave {i + 1}: enemy \"{enemy}\" isn't in Data/enemies.json");
+                return new WaveDef
+                {
+                    Enemy = e,
+                    Hp = (int?)w["hp"] ?? throw new FormatException($"location {id}, wave {i + 1}: no hp"),
+                    Tokens = (int?)w["drops"]?["tokens"] ?? 0,
+                    Gems = (int?)w["drops"]?["gems"] ?? 0,
+                };
             }).ToArray();
+            if (waves == null || waves.Length == 0) throw new FormatException($"location {id}: no waves");
+            var loc = new LocationDef
+            {
+                Id = id,
+                Country = (string)l["country"] ?? throw new FormatException($"location {id}: no country"),
+                Tier = (int?)l["tier"] ?? throw new FormatException($"location {id}: no tier"),
+                Backdrop = System.IO.Path.GetFileNameWithoutExtension((string)l["backdrop"] ?? ""),
+                RelicSlots = (int?)l["relicSlots"] ?? -1,
+                Waves = waves,
+            };
+            if (loc.Tier < 1) throw new FormatException($"location {id}: tier {loc.Tier} (tiers start at 1)");
+            Locations[id] = loc;
+            LocationList.Add(loc);
         }
     }
 

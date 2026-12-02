@@ -1,0 +1,21 @@
+{
+  "_about": "Enemy names, by id (the gameplay data lives in Data/enemies.json).",
+  "enemies.bandit.name": "山賊",
+  "enemies.bandit_chief.name": "山賊の頭領",
+  "enemies.wolf.name": "狼",
+  "enemies.boar_king.name": "猪の王",
+  "enemies.skeleton.name": "骸骨",
+  "enemies.bone_warden.name": "骸骨の番人",
+  "enemies.raider.name": "略奪者",
+  "enemies.raider_warlord.name": "略奪者の将軍",
+  "enemies.ice_wraith.name": "氷の亡霊",
+  "enemies.frost_giant.name": "霜の巨人",
+  "enemies.shade_knight.name": "影の騎士",
+  "enemies.dusk_lord.name": "黄昏の王",
+  "enemies.scorpion.name": "サソリ",
+  "enemies.sand_wyrm.name": "サンドワーム",
+  "enemies.harpy.name": "ハーピー",
+  "enemies.roc.name": "ロック鳥",
+  "enemies.fire_imp.name": "火の小鬼",
+  "enemies.magma_golem.name": "マグマゴーレム"
+}

@@ -24,8 +24,7 @@ for Unity, or that cost more than they should. Strike items off as they're done.
   of read from the prefab.
 - The zoomed card's tag order (owner, own tags, keywords, categories, damage / support) is
   fixed in BattleView.
-- Enemy names come from the keys locations.<id>.minion / .boss; enemies have no ids or
-  data of their own yet.
+- Enemies all use the same placeholder standee; enemies.json has no look for each yet.
 - cards.json "sfx" (sounds) is a web leftover: nothing reads it. Decide where sounds live
   (probably beside fx, per attack, plus a default per keyword).
 
@@ -50,7 +49,6 @@ for Unity, or that cost more than they should. Strike items off as they're done.
 - CardOf / SlotOf in BattleView are LINQ searches, called many times per redraw.
 - The zoomed card's side panel is built from new objects on every zoom.
 - The HP bar rebuilds its label string every frame while it animates.
-- The game data is parsed twice (the battle and the gallery each load their own).
 - The eight SVG backdrops are still imported (at 2160 × 1215) though nothing uses them now.
 
 ## Shop
@@ -59,6 +57,14 @@ for Unity, or that cost more than they should. Strike items off as they're done.
 - Offers are random every time; the tutorial's fixed fights will need a fixed shop (a seed
   or set offers in the data).
 - The relic bar (owned relics on screen during a fight) isn't there yet.
+
+## Maps
+
+- Done: battle pins only hold their location and place; tier, waves, boss and state come
+  from the data and Progress, and a cleared fight marks its pin.
+- The world map's country pins still have hand-typed copies: each lists its locations and
+  tiers, its cleared count and "Not yet open", and the world title's "0 of 9 cleared".
+- Progress isn't saved; it starts from the list set on it in the scene.
 
 ## Smaller things
 

@@ -1,8 +1,7 @@
 // The card gallery: every card in the game in a scrolling grid, for looking them over.
 // Opened from the deck menu's "View card gallery"; closed by its close button, a click
 // outside the panel, or Escape. The cards are made the first time it opens, from the game
-// data (GameData: Data/cards.json, keywords.json and combat_settings.json); each card's
-// picture is the sprite named after its id.
+// data (the scene's GameDataSource); each card's picture is the sprite named after its id.
 // The battle reuses it to show a pile (ShowCards): its own title and cards.
 
 using System.Collections.Generic;
@@ -12,12 +11,8 @@ using UnityEngine.UI;
 
 public sealed class CardGallery : MonoBehaviour
 {
-    [Tooltip("Data/cards.json.")]
-    [SerializeField] TextAsset cardData;
-    [Tooltip("Data/keywords.json.")]
-    [SerializeField] TextAsset keywords;
-    [Tooltip("Data/combat_settings.json.")]
-    [SerializeField] TextAsset combatSettings;
+    [Tooltip("The scene's game data (not needed when the battle uses this to show a pile).")]
+    [SerializeField] GameDataSource data;
     [Tooltip("Card pictures, each named after its card's id.")]
     [SerializeField] Sprite[] pictures;
     [SerializeField] CardView cardPrefab;
@@ -71,16 +66,15 @@ public sealed class CardGallery : MonoBehaviour
     void Build()
     {
         _built = true;
-        var data = GameData.Load(cardData.text, keywords.text, combatSettings.text);
-        CardView.Keywords = data.KeywordIds;
+        var cards = data.Data;
         var art = new Dictionary<string, Sprite>();
         foreach (var p in pictures) if (p != null) art[p.name] = p;
-        foreach (var def in data.CardList)
+        foreach (var def in cards.CardList)
         {
             var card = Instantiate(cardPrefab, grid);
             card.name = def.Id;
             card.Show(def.Id, def.Owner, def.Rarity, art.TryGetValue(def.Id, out var s) ? s : null, def.Cost, false, def.Numbers());
         }
-        count.SetValue("n", data.CardList.Count.ToString());
+        count.SetValue("n", cards.CardList.Count.ToString());
     }
 }

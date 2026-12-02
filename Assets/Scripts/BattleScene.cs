@@ -45,9 +45,8 @@ public sealed class BattleScene : MonoBehaviour
     [Header("Enemies")]
     [Tooltip("The enemy standee each wave's enemy is made from (hidden itself).")]
     [SerializeField] RectTransform enemyTemplate;
+    [Tooltip("Enemies' heights are their own (Data/enemies.json).")]
     [SerializeField] float enemyDepth = 10.2f;
-    [SerializeField] float minionHeight = 1.3f;
-    [SerializeField] float bossHeight = 2.2f;
     [Tooltip("The current enemy's rings: a solid one and a soft one around it (CSS box-shadow 3px and 9px).")]
     [SerializeField] float ringSolid = 3.375f;
     [SerializeField] float ringSoft = 10.125f;
@@ -98,7 +97,7 @@ public sealed class BattleScene : MonoBehaviour
     }
 
     // A location's enemies, one per wave, and the camera at its first wave.
-    public void Setup(string location, IReadOnlyList<WaveDef> waves)
+    public void Setup(IReadOnlyList<WaveDef> waves)
     {
         foreach (var e in _enemies) Destroy(e.Root.gameObject);
         _enemies.Clear();
@@ -116,10 +115,10 @@ public sealed class BattleScene : MonoBehaviour
                 Group = root.GetComponent<CanvasGroup>(),
                 Rings = root.Find("Rings").gameObject,
                 Label = root.Find("Label").GetComponent<LocalizedText>(),
-                Height = waves[i].Boss ? bossHeight : minionHeight,
+                Height = waves[i].Enemy.Height,
             };
             if (e.Group == null) e.Group = root.gameObject.AddComponent<CanvasGroup>();
-            e.Label.Key = $"locations.{location}.{(waves[i].Boss ? "boss" : "minion")}";
+            e.Label.Key = $"enemies.{waves[i].Enemy.Id}.name";
             e.Group.alpha = 1f;
             _enemies.Add(e);
         }

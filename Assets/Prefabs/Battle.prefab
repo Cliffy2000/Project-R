@@ -3203,7 +3203,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aab852a8e20c3444aaa667db1997f20a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
-  key: locations.pinewood.minion
+  key: enemies.bandit.name
   values: []
 --- !u!1 &2082612581169461174
 GameObject:

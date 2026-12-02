@@ -1,0 +1,21 @@
+{
+  "_about": "Enemy names, by id (the gameplay data lives in Data/enemies.json).",
+  "enemies.bandit.name": "Bandit",
+  "enemies.bandit_chief.name": "Bandit Chief",
+  "enemies.wolf.name": "Wolf",
+  "enemies.boar_king.name": "Boar King",
+  "enemies.skeleton.name": "Skeleton",
+  "enemies.bone_warden.name": "Bone Warden",
+  "enemies.raider.name": "Raider",
+  "enemies.raider_warlord.name": "Raider Warlord",
+  "enemies.ice_wraith.name": "Ice Wraith",
+  "enemies.frost_giant.name": "Frost Giant",
+  "enemies.shade_knight.name": "Shade Knight",
+  "enemies.dusk_lord.name": "The Dusk Lord",
+  "enemies.scorpion.name": "Scorpion",
+  "enemies.sand_wyrm.name": "Sand Wyrm",
+  "enemies.harpy.name": "Harpy",
+  "enemies.roc.name": "Roc",
+  "enemies.fire_imp.name": "Fire Imp",
+  "enemies.magma_golem.name": "Magma Golem"
+}

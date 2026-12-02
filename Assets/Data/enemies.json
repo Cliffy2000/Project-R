@@ -1,0 +1,77 @@
+{
+  "_about": "Enemies, by id: the waves of Data/locations.json name them. boss: a boss wave (more turns, no unused-turn bonus; see Data/combat_settings.json) and the location's last enemy. height: the figure's height on the battle field (the same units as BattleScene's party heights). Names in each language go in Data/Text/<language>/enemies.json.",
+  "enemies": {
+    "bandit": {
+      "boss": false,
+      "height": 1.3
+    },
+    "bandit_chief": {
+      "boss": true,
+      "height": 2.2
+    },
+    "wolf": {
+      "boss": false,
+      "height": 1.3
+    },
+    "boar_king": {
+      "boss": true,
+      "height": 2.2
+    },
+    "skeleton": {
+      "boss": false,
+      "height": 1.3
+    },
+    "bone_warden": {
+      "boss": true,
+      "height": 2.2
+    },
+    "raider": {
+      "boss": false,
+      "height": 1.3
+    },
+    "raider_warlord": {
+      "boss": true,
+      "height": 2.2
+    },
+    "ice_wraith": {
+      "boss": false,
+      "height": 1.3
+    },
+    "frost_giant": {
+      "boss": true,
+      "height": 2.2
+    },
+    "shade_knight": {
+      "boss": false,
+      "height": 1.3
+    },
+    "dusk_lord": {
+      "boss": true,
+      "height": 2.2
+    },
+    "scorpion": {
+      "boss": false,
+      "height": 1.3
+    },
+    "sand_wyrm": {
+      "boss": true,
+      "height": 2.2
+    },
+    "harpy": {
+      "boss": false,
+      "height": 1.3
+    },
+    "roc": {
+      "boss": true,
+      "height": 2.2
+    },
+    "fire_imp": {
+      "boss": false,
+      "height": 1.3
+    },
+    "magma_golem": {
+      "boss": true,
+      "height": 2.2
+    }
+  }
+}

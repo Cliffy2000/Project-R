@@ -24,13 +24,9 @@ using UnityEngine.UI;
 public sealed class BattleView : MonoBehaviour
 {
     [Header("Data")]
-    [SerializeField] TextAsset cards;
-    [SerializeField] TextAsset keywords;
-    [SerializeField] TextAsset combatSettings;
-    [SerializeField] TextAsset relics;
-    [SerializeField] TextAsset decks;
-    [SerializeField] TextAsset locations;
-    [SerializeField] TextAsset shopData;
+    [Tooltip("In the scene: the game data, and the progress a cleared location is marked in (none in a test scene).")]
+    [SerializeField] GameDataSource data;
+    [SerializeField] Progress progress;
     [Tooltip("Card pictures, each named after its card's id.")]
     [SerializeField] Sprite[] pictures;
     [Tooltip("Battle backgrounds, each named as in its location's backdrop.")]
@@ -214,8 +210,7 @@ public sealed class BattleView : MonoBehaviour
 
     void Awake()
     {
-        _data = GameData.Load(cards.text, keywords.text, combatSettings.text, relics.text, decks.text, locations.text, shopData.text);
-        CardView.Keywords = _data.KeywordIds;
+        _data = data.Data;
         fx.Bind(_data);
         foreach (var v in hand.GetComponentsInChildren<CardView>(true)) AddSlot(v);
         board.Arrived += Chrome;
@@ -266,8 +261,9 @@ public sealed class BattleView : MonoBehaviour
         fx.ResetFx();
         _location = location;
         string deckId = string.IsNullOrEmpty(deck) ? _data.DeckOrder[0] : deck;
-        _combat = new Combat(_data, _data.Decks[deckId].Select(id => (id, false)), _data.Waves[location], startRelics);
-        _shop = new Shop(_combat, _data.DeckDirections[deckId], _data.RelicSlots[location]); // its changes last this location
+        var loc = _data.Locations[location];
+        _combat = new Combat(_data, _data.Decks[deckId].Select(id => (id, false)), loc.Waves, startRelics);
+        _shop = new Shop(_combat, _data.DeckDirections[deckId], loc.RelicSlots); // its changes last this location
         _shopWave = -1;
         shopView.Hide();
         _selection.Clear();
@@ -278,11 +274,10 @@ public sealed class BattleView : MonoBehaviour
         _zoom = _hover = 0;
         _overlayShown = "";
         overlay.gameObject.SetActive(false);
-        _data.Backdrops.TryGetValue(location, out var scenery);
-        var art = backdrops.FirstOrDefault(b => b != null && b.name == scenery);
+        var art = backdrops.FirstOrDefault(b => b != null && b.name == loc.Backdrop);
         if (art != null) backdrop.sprite = art;
         waveLabel.SetValue("location", $"@locations.{location}.name");
-        scene.Setup(location, _data.Waves[location]);
+        scene.Setup(loc.Waves);
         if (tokensPill != null) tokensPill.SetActive(true);
         group.alpha = 1f;
         Redraw(_combat.Start());
@@ -592,6 +587,7 @@ public sealed class BattleView : MonoBehaviour
                     _left.Add(e.Card.Uid);
                 }
         if (!_busy) PruneSelection();
+        if (_combat.State == Combat.Phase.Cleared && progress != null) progress.Clear(_location);
         _holdOverlay = _busy || board.Active;
         scene.Sync(_combat);
         // Hits are scheduled before drawing, so the health bar knows they're on the way.
@@ -1017,7 +1013,7 @@ public sealed class BattleView : MonoBehaviour
         var c = _combat;
         waveLabel.SetValue("n", (c.WaveIndex + 1).ToString());
         waveLabel.SetValue("total", c.WaveCount.ToString());
-        enemyName.Key = $"locations.{_location}.{(c.Wave.Boss ? "boss" : "minion")}";
+        enemyName.Key = $"enemies.{c.Wave.Enemy.Id}.name";
         // Preview: the queued sequence plus the hovered (or dragged) card, if not already queued.
         var uids = new List<int>(_selection);
         int look = _dragUid != 0 ? _dragUid : _hover;
@@ -1117,7 +1113,7 @@ public sealed class BattleView : MonoBehaviour
         {
             overlay.gameObject.SetActive(false);
             if (_shopWave != c.WaveIndex) { _shop.Open(); _shopWave = c.WaveIndex; }
-            shopView.Show(_shop, c, _location, pictures, Chrome, () =>
+            shopView.Show(_shop, c, pictures, Chrome, () =>
             {
                 shopView.Hide();
                 StartCoroutine(Continue());
@@ -1127,7 +1123,7 @@ public sealed class BattleView : MonoBehaviour
 
         foreach (Transform t in lines) if (t != lineTemplate && t != totalTemplate) Destroy(t.gameObject);
         string loc = Language.Get($"locations.{_location}.name");
-        string enemy = Language.Get($"locations.{_location}.{(c.Wave.Boss ? "boss" : "minion")}");
+        string enemy = Language.Get($"enemies.{c.Wave.Enemy.Id}.name");
         var r = c.LastReward;
         body.gameObject.SetActive(false);
         lines.gameObject.SetActive(true);

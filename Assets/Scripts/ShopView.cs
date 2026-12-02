@@ -71,7 +71,6 @@ public sealed class ShopView : MonoBehaviour
     Shop _shop;
     Combat _combat;
     Sprite[] _pictures;
-    string _location;
     Action _changed, _continue;
     enum Mode { Offers, Upgrade, Remove }
     Mode _mode;
@@ -87,9 +86,9 @@ public sealed class ShopView : MonoBehaviour
 
     // Opens for a gap between waves. changed: something was bought (the battle redraws its
     // tokens); onContinue: on to the next wave.
-    public void Show(Shop shop, Combat combat, string location, Sprite[] pictures, Action changed, Action onContinue)
+    public void Show(Shop shop, Combat combat, Sprite[] pictures, Action changed, Action onContinue)
     {
-        _shop = shop; _combat = combat; _location = location; _pictures = pictures;
+        _shop = shop; _combat = combat; _pictures = pictures;
         _changed = changed; _continue = onContinue;
         _mode = Mode.Offers;
         if (_battle == null) _battle = GetComponentInParent<BattleView>(true);
@@ -131,7 +130,7 @@ public sealed class ShopView : MonoBehaviour
         if (_shop == null || !Language.Ready) return;
         var c = _combat;
         var r = c.LastReward;
-        string enemy = Language.Get($"locations.{_location}.{(c.Wave.Boss ? "boss" : "minion")}");
+        string enemy = Language.Get($"enemies.{c.Wave.Enemy.Id}.name");
         eyebrow.text = Language.Get("shop.title");
         title.text = Language.Get("panel.defeated").Replace("{enemy}", enemy);
         var parts = new List<string>();

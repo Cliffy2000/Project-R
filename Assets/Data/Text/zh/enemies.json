@@ -1,0 +1,21 @@
+{
+  "_about": "Enemy names, by id (the gameplay data lives in Data/enemies.json).",
+  "enemies.bandit.name": "强盗",
+  "enemies.bandit_chief.name": "强盗头目",
+  "enemies.wolf.name": "狼",
+  "enemies.boar_king.name": "野猪王",
+  "enemies.skeleton.name": "骷髅",
+  "enemies.bone_warden.name": "骸骨守卫",
+  "enemies.raider.name": "劫掠者",
+  "enemies.raider_warlord.name": "劫掠军阀",
+  "enemies.ice_wraith.name": "冰魂",
+  "enemies.frost_giant.name": "霜巨人",
+  "enemies.shade_knight.name": "暗影骑士",
+  "enemies.dusk_lord.name": "黄昏领主",
+  "enemies.scorpion.name": "蝎子",
+  "enemies.sand_wyrm.name": "沙虫",
+  "enemies.harpy.name": "鹰身女妖",
+  "enemies.roc.name": "大鹏",
+  "enemies.fire_imp.name": "火焰小鬼",
+  "enemies.magma_golem.name": "熔岩魔像"
+}
