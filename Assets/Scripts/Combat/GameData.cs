@@ -81,6 +81,7 @@ public sealed class LocationDef
     public int Tier;        // 0 (the tutorial) is open from the start; a tier opens once every lower tier is cleared
     public string Backdrop; // the battle background picture's name
     public int RelicSlots;  // how many relics can be owned here (-1: no limit)
+    public string[] Requires; // locations that must be cleared before this one opens (besides its tier)
     public WaveDef[] Waves;
     public EnemyDef Boss => Waves[^1].Enemy; // the last enemy
 }
@@ -377,12 +378,16 @@ public sealed class GameData
                 Tier = (int?)l["tier"] ?? throw new FormatException($"location {id}: no tier"),
                 Backdrop = System.IO.Path.GetFileNameWithoutExtension((string)l["backdrop"] ?? ""),
                 RelicSlots = (int?)l["relicSlots"] ?? -1,
+                Requires = l["requires"]?.Select(r => (string)r).ToArray() ?? Array.Empty<string>(),
                 Waves = waves,
             };
             if (loc.Tier < 0) throw new FormatException($"location {id}: tier {loc.Tier} (tiers start at 0)");
             Locations[id] = loc;
             LocationList.Add(loc);
         }
+        foreach (var loc in LocationList)
+            foreach (var r in loc.Requires)
+                if (!Locations.ContainsKey(r)) throw new FormatException($"location {loc.Id}: requires \"{r}\", which isn't a location");
     }
 
     void ReadShop(JObject o)

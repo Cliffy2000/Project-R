@@ -19,7 +19,8 @@ public sealed class Progress : MonoBehaviour
     public bool IsCleared(string location) => cleared.Contains(location);
 
     public bool IsOpen(LocationDef location) =>
-        data.Data.LocationList.All(l => l.Tier >= location.Tier || IsCleared(l.Id));
+        data.Data.LocationList.All(l => l.Tier >= location.Tier || IsCleared(l.Id)) &&
+        location.Requires.All(IsCleared);
 
     public BattlePin.State StateOf(LocationDef location) =>
         IsCleared(location.Id) ? BattlePin.State.Cleared : IsOpen(location) ? BattlePin.State.Open : BattlePin.State.Locked;

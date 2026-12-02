@@ -8,6 +8,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -92,7 +93,13 @@ public sealed class BattlePin : MonoBehaviour
                 break;
             case State.Locked:
                 status.Key = "map.locked";
-                foot.Key = loc.Tier switch { <= 0 => "map.unlockOpen", 1 => "map.unlockTier1", 2 => "map.unlockTier2", _ => "map.unlockTier3" };
+                string needed = loc.Requires.FirstOrDefault(r => !progress.IsCleared(r));
+                if (needed != null)
+                {
+                    foot.SetValue("name", $"@locations.{needed}.name");
+                    foot.Key = "map.unlockAfter";
+                }
+                else foot.Key = loc.Tier switch { <= 0 => "map.unlockOpen", 1 => "map.unlockTier1", 2 => "map.unlockTier2", _ => "map.unlockTier3" };
                 break;
             case State.Cleared:
                 status.Key = "map.cleared";
