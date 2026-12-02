@@ -17,7 +17,6 @@
   "settings.unlock": "Unlock",
   "settings.giveUp": "Give up and return to map",
   "settings.giveUpConfirm": "Click again to give up",
-  "settings.giveUpHint": "The location stays uncleared. Your deck and gems are kept; this location's tokens and relics are lost.",
   "top.wave": "{location} · Wave {n} of {total}",
   "top.tokensTip": "Tokens: spent in this location's shops",
   "top.gemsTip": "Gems: boss rewards, kept for the whole game",

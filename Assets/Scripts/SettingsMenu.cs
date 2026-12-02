@@ -14,7 +14,7 @@ public sealed class SettingsMenu : MonoBehaviour
     [SerializeField] RectTransform panel;
     [Tooltip("Fast mode's switch (its Knob slides across).")]
     [SerializeField] UIShape fastSwitch;
-    [Tooltip("The give-up button; its section (with the line above and the hint) shows only during a fight.")]
+    [Tooltip("The give-up button; its section (with the line above it) shows only during a fight.")]
     [SerializeField] UIShape giveUp;
     [Tooltip("In the scene: the battle the give-up button leaves.")]
     [SerializeField] BattleView battle;

@@ -17,7 +17,6 @@
   "settings.unlock": "解锁",
   "settings.giveUp": "放弃并返回地图",
   "settings.giveUpConfirm": "再次点击以放弃",
-  "settings.giveUpHint": "该地点仍未通关。你的牌组和宝石会保留；此地点的代币和遗物将会失去。",
   "top.wave": "{location} · 第{n}/{total}波",
   "top.tokensTip": "代币：在本地点的商店中使用",
   "top.gemsTip": "宝石：首领奖励，整局游戏保留",
