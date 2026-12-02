@@ -1868,6 +1868,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aab852a8e20c3444aaa667db1997f20a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+--- !u!114 &667931573 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5388551453423766714, guid: d300b630e86edfd4dab9cbba1a12ee6a, type: 3}
+  m_PrefabInstance: {fileID: 667931571}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4d6222d2df1a0447b396b3837c71fd6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RegionMap
 --- !u!1001 &670899754
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2789,6 +2800,38 @@ PrefabInstance:
     - target: {fileID: 5285701441723994661, guid: 97c90d507b7ea9d4fa8ec66642a19d8f, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 5420876539409051084, guid: 97c90d507b7ea9d4fa8ec66642a19d8f, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5420876539409051084, guid: 97c90d507b7ea9d4fa8ec66642a19d8f, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5420876539409051084, guid: 97c90d507b7ea9d4fa8ec66642a19d8f, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 1264648007}
+    - target: {fileID: 5420876539409051084, guid: 97c90d507b7ea9d4fa8ec66642a19d8f, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5420876539409051084, guid: 97c90d507b7ea9d4fa8ec66642a19d8f, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: Travel
+      objectReference: {fileID: 0}
+    - target: {fileID: 5420876539409051084, guid: 97c90d507b7ea9d4fa8ec66642a19d8f, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: WorldMap, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 5420876539409051084, guid: 97c90d507b7ea9d4fa8ec66642a19d8f, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgument
+      value: 
+      objectReference: {fileID: 667931573}
+    - target: {fileID: 5420876539409051084, guid: 97c90d507b7ea9d4fa8ec66642a19d8f, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: RegionMap, Assembly-CSharp
       objectReference: {fileID: 0}
     - target: {fileID: 5452173209326685423, guid: 97c90d507b7ea9d4fa8ec66642a19d8f, type: 3}
       propertyPath: m_AnchorMax.x
