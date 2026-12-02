@@ -87,12 +87,12 @@ public sealed class BattlePin : MonoBehaviour
             case State.Open:
                 status.SetValue("n", loc.Tier.ToString());
                 status.SetValue("boss", $"@enemies.{loc.Boss.Id}.name");
-                status.Key = "map.tierBoss";
+                status.Key = loc.Boss.Boss ? "map.tierBoss" : "map.tier"; // the tutorial's fights have no boss
                 foot.Key = "map.enter";
                 break;
             case State.Locked:
                 status.Key = "map.locked";
-                foot.Key = loc.Tier <= 1 ? "map.unlockOpen" : loc.Tier == 2 ? "map.unlockTier2" : "map.unlockTier3";
+                foot.Key = loc.Tier switch { <= 0 => "map.unlockOpen", 1 => "map.unlockTier1", 2 => "map.unlockTier2", _ => "map.unlockTier3" };
                 break;
             case State.Cleared:
                 status.Key = "map.cleared";

@@ -78,7 +78,7 @@ public sealed class LocationDef
 {
     public string Id;
     public string Country;  // Data/world.json
-    public int Tier;        // 1 is open from the start; a tier opens once every lower tier is cleared
+    public int Tier;        // 0 (the tutorial) is open from the start; a tier opens once every lower tier is cleared
     public string Backdrop; // the battle background picture's name
     public int RelicSlots;  // how many relics can be owned here (-1: no limit)
     public WaveDef[] Waves;
@@ -379,7 +379,7 @@ public sealed class GameData
                 RelicSlots = (int?)l["relicSlots"] ?? -1,
                 Waves = waves,
             };
-            if (loc.Tier < 1) throw new FormatException($"location {id}: tier {loc.Tier} (tiers start at 1)");
+            if (loc.Tier < 0) throw new FormatException($"location {id}: tier {loc.Tier} (tiers start at 0)");
             Locations[id] = loc;
             LocationList.Add(loc);
         }

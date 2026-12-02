@@ -1,5 +1,7 @@
 {
   "_about": "Region names and descriptions, by region id (the gameplay data lives in Data/world.json).",
+  "regions.training_grounds.name": "訓練場",
+  "regions.training_grounds.blurb": "王国のはずれの練習場。どの部隊もここで基本を学ぶ。",
   "regions.forest_realm.name": "森の王国",
   "regions.forest_realm.blurb": "古い森と緑の国境地帯。旅はここから始まる。",
   "regions.northern_kingdom.name": "北の王国",

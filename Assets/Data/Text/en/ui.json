@@ -95,6 +95,7 @@
   "map.seeUpgrades": "Click to see upgrades",
   "map.back": "World map",
   "map.unlockOpen": "Open",
+  "map.unlockTier1": "Clear the Training Grounds to unlock",
   "map.unlockTier2": "Clear the Forest Realm to unlock",
   "map.unlockTier3": "Clear every other location to unlock",
   "site.eyebrow": "{facility} · upgrades",

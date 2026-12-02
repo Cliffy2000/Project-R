@@ -1,5 +1,9 @@
 {
   "_about": "Location and upgrade site names and descriptions, by id (the gameplay data lives in Data/locations.json and Data/world.json; enemy names are in enemies.json).",
+  "locations.drill_yard.name": "Drill Yard",
+  "locations.drill_yard.blurb": "A dusty yard and a straw dummy to learn on.",
+  "locations.sparring_ring.name": "Sparring Ring",
+  "locations.sparring_ring.blurb": "A roped ring where recruits test what they've learned.",
   "locations.pinewood.name": "Forest Path",
   "locations.pinewood.blurb": "Dark pines crowd a narrow trail.",
   "locations.meadow.name": "Border Grasslands",

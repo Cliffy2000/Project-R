@@ -1,5 +1,9 @@
 {
   "_about": "Location and upgrade site names and descriptions, by id (the gameplay data lives in Data/locations.json and Data/world.json; enemy names are in enemies.json).",
+  "locations.drill_yard.name": "操练场",
+  "locations.drill_yard.blurb": "尘土飞扬的场地和一个用来练习的草人。",
+  "locations.sparring_ring.name": "比武场",
+  "locations.sparring_ring.blurb": "用绳子围起的场地，新兵在这里检验所学。",
   "locations.pinewood.name": "森林小径",
   "locations.pinewood.blurb": "幽暗的松林挤满一条窄窄的小径。",
   "locations.meadow.name": "边境草原",

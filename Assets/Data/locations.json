@@ -1,6 +1,30 @@
 {
-  "_about": "Combat locations: a location's fight is its waves, one enemy each (Data/enemies.json), fought in order. Each belongs to a country (Data/world.json); its pin's position on the map is set in that region's prefab (Assets/Prefabs/ForestRealm, NorthernKingdom, FireNation), everything else the pin shows comes from here. tier 1 (the Forest Realm) is open from the start; a higher tier opens once every location in the tiers below is cleared (tier 2: the Northern Kingdom and the Fire Nation; tier 3: Old Fort, the finale). Each wave names its enemy and gives its hp and drops: tokens (spent in this location's shops, reset when it ends) and gems (kept for the whole game). Minions drop 8 tokens (7 for the first of four enemies), plus tokensPerUnusedTurn per unused turn (Data/combat_settings.json); bosses drop gems. backdrop is the battle background (locations with the same geography share one). relicSlots (optional) caps how many relics can be owned in this location, -1 (the default) for no limit. Names and descriptions are in Data/Text/<language>/locations.json.",
+  "_about": "Combat locations: a location's fight is its waves, one enemy each (Data/enemies.json), fought in order. Each belongs to a country (Data/world.json); its pin's position on the map is set in that region's prefab (Assets/Prefabs/TrainingGrounds, ForestRealm, NorthernKingdom, FireNation), everything else the pin shows comes from here. tier 0 (the Training Grounds, the tutorial) is open from the start; a higher tier opens once every location in the tiers below is cleared (tier 1: the Forest Realm; tier 2: the Northern Kingdom and the Fire Nation; tier 3: Old Fort, the finale). Each wave names its enemy and gives its hp and drops: tokens (spent in this location's shops, reset when it ends) and gems (kept for the whole game). Minions drop 8 tokens (7 for the first of four enemies), plus tokensPerUnusedTurn per unused turn (Data/combat_settings.json); bosses drop gems. backdrop is the battle background (locations with the same geography share one). relicSlots (optional) caps how many relics can be owned in this location, -1 (the default) for no limit. Names and descriptions are in Data/Text/<language>/locations.json.",
   "locations": [
+    {
+      "id": "drill_yard",
+      "country": "training_grounds",
+      "tier": 0,
+      "backdrop": "assets/backdrops/training.svg",
+      "waves": [
+        {
+          "enemy": "training_dummy",
+          "hp": 100
+        }
+      ]
+    },
+    {
+      "id": "sparring_ring",
+      "country": "training_grounds",
+      "tier": 0,
+      "backdrop": "assets/backdrops/training.svg",
+      "waves": [
+        {
+          "enemy": "training_dummy",
+          "hp": 250
+        }
+      ]
+    },
     {
       "id": "pinewood",
       "country": "forest_realm",

@@ -1,6 +1,10 @@
 {
   "_about": "Enemies, by id: the waves of Data/locations.json name them. boss: a boss wave (more turns, no unused-turn bonus; see Data/combat_settings.json) and the location's last enemy. height: the figure's height on the battle field (the same units as BattleScene's party heights). Names in each language go in Data/Text/<language>/enemies.json.",
   "enemies": {
+    "training_dummy": {
+      "boss": false,
+      "height": 1.3
+    },
     "bandit": {
       "boss": false,
       "height": 1.3

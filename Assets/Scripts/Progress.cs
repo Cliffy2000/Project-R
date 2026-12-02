@@ -1,4 +1,4 @@
-// Which locations are cleared, and from that which are open: tier 1 is open from the start,
+// Which locations are cleared, and from that which are open: tier 0 (the tutorial) is open from the start,
 // and a higher tier opens once every location in the tiers below it is cleared. There's no
 // save data yet, so it starts from the list set here (handy for testing a later tier) and
 // lasts while the game runs. The battle marks a location cleared; the maps redraw on Changed.

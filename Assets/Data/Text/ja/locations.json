@@ -1,5 +1,9 @@
 {
   "_about": "Location and upgrade site names and descriptions, by id (the gameplay data lives in Data/locations.json and Data/world.json; enemy names are in enemies.json).",
+  "locations.drill_yard.name": "訓練広場",
+  "locations.drill_yard.blurb": "土ぼこりの広場と、練習用のわら人形。",
+  "locations.sparring_ring.name": "試合場",
+  "locations.sparring_ring.blurb": "新兵が学んだことを試す、ロープで囲まれた試合場。",
   "locations.pinewood.name": "森の小道",
   "locations.pinewood.blurb": "暗い松林が細い小道に迫る。",
   "locations.meadow.name": "国境の草原",

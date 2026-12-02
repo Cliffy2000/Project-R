@@ -95,6 +95,7 @@
   "map.seeUpgrades": "点击查看升级",
   "map.back": "世界地图",
   "map.unlockOpen": "已开放",
+  "map.unlockTier1": "通关训练场后解锁",
   "map.unlockTier2": "通关森林王国后解锁",
   "map.unlockTier3": "通关其他所有地点后解锁",
   "site.eyebrow": "{facility} · 升级",

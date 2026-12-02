@@ -1,5 +1,6 @@
 {
   "_about": "Enemy names, by id (the gameplay data lives in Data/enemies.json).",
+  "enemies.training_dummy.name": "训练假人",
   "enemies.bandit.name": "强盗",
   "enemies.bandit_chief.name": "强盗头目",
   "enemies.wolf.name": "狼",

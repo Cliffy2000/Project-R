@@ -1,5 +1,7 @@
 {
   "_about": "Region names and descriptions, by region id (the gameplay data lives in Data/world.json).",
+  "regions.training_grounds.name": "训练场",
+  "regions.training_grounds.blurb": "王国边缘的练习场，每支队伍都在这里学习基础。",
   "regions.forest_realm.name": "森林王国",
   "regions.forest_realm.blurb": "古老的森林与翠绿的边境，旅程从这里开始。",
   "regions.northern_kingdom.name": "北方王国",

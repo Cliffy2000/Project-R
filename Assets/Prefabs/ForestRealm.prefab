@@ -266,7 +266,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1647804408206461261, guid: 44501d9879c03174cbee0e0c70730548, type: 3}
       propertyPath: worldBounds.y
-      value: 200
+      value: 62
       objectReference: {fileID: 0}
     - target: {fileID: 1647804408206461261, guid: 44501d9879c03174cbee0e0c70730548, type: 3}
       propertyPath: worldBounds.width

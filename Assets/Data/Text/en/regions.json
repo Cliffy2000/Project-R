@@ -1,5 +1,7 @@
 {
   "_about": "Region names and descriptions, by region id (the gameplay data lives in Data/world.json).",
+  "regions.training_grounds.name": "Training Grounds",
+  "regions.training_grounds.blurb": "Practice yards at the realm's edge, where every company learns the basics.",
   "regions.forest_realm.name": "Forest Realm",
   "regions.forest_realm.blurb": "Old woods and green borderlands, where the journey begins.",
   "regions.northern_kingdom.name": "Northern Kingdom",
