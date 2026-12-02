@@ -67,6 +67,7 @@
   "shop.cancel": "Cancel",
   "shop.cards": "Cards",
   "shop.relics": "Relics · {n} / {max}",
+  "shop.relicsOwned": "Relics · {n}",
   "shop.services": "Services",
   "shop.upgrade": "Upgrade a card",
   "shop.remove": "Remove a card",

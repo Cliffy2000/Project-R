@@ -5,7 +5,7 @@
 // knocked off. The damage preview (hovered card or queued sequence) sits on the bar's right
 // end; once cards are played, their part freezes its left edge and drains with the health
 // until it is used up, while the preview of anything still queued waits on its left.
-// Enough damage to kill turns the bar red and the label says so.
+// Enough damage to kill turns the bar red and a red pill left of the numbers says so.
 
 using System.Collections;
 using System.Collections.Generic;
@@ -21,6 +21,13 @@ public sealed class HpBar : MonoBehaviour
     [Tooltip("The flash of a knocked-off chunk (copied for each hit; hidden itself).")]
     [SerializeField] UIShape chip;
     [SerializeField] TMP_Text label;
+    [Tooltip("The lethal tag: a pill (its Text inside) set just left of the label's numbers, shown when the damage would kill.")]
+    [SerializeField] RectTransform lethalTag;
+    [SerializeField] TMP_Text lethalText;
+    [Tooltip("The pill's padding around its word (x: each side, y: top and bottom).")]
+    [SerializeField] Vector2 lethalPadding = new Vector2(9f, 2.25f);
+    [Tooltip("Space between the lethal tag (or the damage) and the numbers.")]
+    [SerializeField] float labelGap = 9f;
 
     [Header("Timing")]
     [SerializeField] float hitTime = 0.26f;
@@ -39,7 +46,6 @@ public sealed class HpBar : MonoBehaviour
     [SerializeField] Color lethalFill = Hex("#e0524a");
     [SerializeField] Color lethalPreview = Hex("#ff9186");
     [SerializeField] Color damageInk = Hex("#fff4dc");
-    [SerializeField] float lethalSize = 14.37f;
 
     string _key;
     int _max = 1, _hpNow;
@@ -219,10 +225,21 @@ public sealed class HpBar : MonoBehaviour
 
         if (!Language.Ready) return;
         int hp = Mathf.CeilToInt(_shown - 0.001f);
-        string head = isLethal
-            ? $"<mark=#e0524a padding=\"9,9,2,2\"><size={lethalSize}><b><color=#ffffff><cspace=0.08em><uppercase>{Language.Get("hp.lethal")}</uppercase></cspace></color></b></size></mark><space=9>"
-            : _preview > 0 ? $"<b><color=#{ColorUtility.ToHtmlStringRGB(damageInk)}>−{_preview}</color></b><space=9>" : "";
-        string text = $"{head}{hp} / {_max}";
+        string numbers = $"{hp} / {_max}";
+        string head = "";
+        if (isLethal)
+        {
+            // Room for the tag in the text, the tag drawn over it (the label is right-aligned).
+            string word = Language.Get("hp.lethal");
+            if (lethalText.text != word) lethalText.text = word;
+            var size = lethalText.GetPreferredValues(word);
+            lethalTag.sizeDelta = new Vector2(size.x, size.y) + lethalPadding * 2f;
+            lethalTag.anchoredPosition = new Vector2(-label.GetPreferredValues(numbers).x - labelGap, 0f);
+            head = $"<space={lethalTag.sizeDelta.x + labelGap}>";
+        }
+        else if (_preview > 0) head = $"<b><color=#{ColorUtility.ToHtmlStringRGB(damageInk)}>−{_preview}</color></b><space={labelGap}>";
+        if (lethalTag.gameObject.activeSelf != isLethal) lethalTag.gameObject.SetActive(isLethal);
+        string text = head + numbers;
         if (label.text != text) label.text = text;
     }
 

@@ -25,18 +25,22 @@ public sealed class Shop
     readonly List<CardDef> _pool;
     readonly Random _rng;
     readonly List<Offer> _cards = new(), _relics = new();
+    readonly int _relicSlots;
     int _removed;
 
     public IReadOnlyList<Offer> Cards => _cards;
     public IReadOnlyList<Offer> Relics => _relics;
     public ShopRules Rules => _rules;
     public int RemovePrice => _rules.RemovePrice + _removed * _rules.RemovePriceStep;
-    public bool RelicSlotsFull => _c.Relics.Count >= _rules.RelicSlots;
+    public int RelicSlots => _relicSlots; // -1: no limit
+    public bool RelicSlotsFull => _relicSlots >= 0 && _c.Relics.Count >= _relicSlots;
 
     // directions: the deck's (Data/decks.json); the shop offers every card tagged with one of them.
-    public Shop(Combat combat, IEnumerable<string> directions, int seed = 0)
+    // relicSlots: how many relics can be owned (the location's, Data/locations.json; -1: no limit).
+    public Shop(Combat combat, IEnumerable<string> directions, int relicSlots = -1, int seed = 0)
     {
         _c = combat;
+        _relicSlots = relicSlots;
         _rules = combat.Data.Shop;
         var tags = new HashSet<string>(directions);
         _pool = combat.Data.CardList.Where(d => d.Tags.Overlaps(tags)).ToList();

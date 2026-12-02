@@ -2,13 +2,17 @@
 // the tokens you have, then the card offers, the relic offers and the services (upgrade a
 // card, remove a card, reroll the offers), then Continue. Upgrade and Remove turn the panel
 // into your deck to pick from (shown upgraded when upgrading), with Cancel. Everything bought
-// lasts the rest of the location.
+// lasts the rest of the location. Left-click an offered card to zoom it to the screen's centre
+// with its tags and keywords (like the hand's zoom): the rest of the shop fades and can't be
+// used, and a click anywhere (any button) puts it back.
 
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 public sealed class ShopView : MonoBehaviour
@@ -43,6 +47,19 @@ public sealed class ShopView : MonoBehaviour
     [SerializeField] ScrollRect deckScroll;
     [SerializeField] Button cancel;
 
+    [Header("Zoom")]
+    [Tooltip("The shop's panel: faded and not clickable while a card is zoomed.")]
+    [SerializeField] CanvasGroup panelGroup;
+    [Tooltip("A screen-wide click catcher over the panel (any click closes the zoom), holding the zoomed card at its centre.")]
+    [SerializeField] RectTransform zoomLayer;
+    [SerializeField] RectTransform zoomCard;
+    [Tooltip("The zoomed card's size, as a multiple of a hand card.")]
+    [SerializeField] float zoomScale = 1.85f;
+    [SerializeField] float zoomTime = 0.2f;
+    [SerializeField, Range(0f, 1f)] float zoomPanelAlpha = 0.25f;
+    [Tooltip("The zoomed card's shadow (y, blur, alpha).")]
+    [SerializeField] Vector3 zoomShadow = new Vector3(13.5f, 24.75f, 0.38f);
+
     [Header("Looks")]
     [SerializeField] CardView cardPrefab;
     [Tooltip("Cards in the shop are this size of a hand card.")]
@@ -58,6 +75,12 @@ public sealed class ShopView : MonoBehaviour
     Action _changed, _continue;
     enum Mode { Offers, Upgrade, Remove }
     Mode _mode;
+    BattleView _battle;
+    int _zoom = -1; // the zoomed offer (-1: none)
+    bool _zooming;
+    CardView _zoomView;
+    RectTransform _zoomPanel;
+    Coroutine _zoomMove;
 
     void OnEnable() => Language.Changed += Draw;
     void OnDisable() => Language.Changed -= Draw;
@@ -69,13 +92,19 @@ public sealed class ShopView : MonoBehaviour
         _shop = shop; _combat = combat; _location = location; _pictures = pictures;
         _changed = changed; _continue = onContinue;
         _mode = Mode.Offers;
+        if (_battle == null) _battle = GetComponentInParent<BattleView>(true);
+        EndZoom();
         cardTemplate.gameObject.SetActive(false);
         relicTemplate.gameObject.SetActive(false);
         gameObject.SetActive(true);
         Draw();
     }
 
-    public void Hide() => gameObject.SetActive(false);
+    public void Hide()
+    {
+        EndZoom();
+        gameObject.SetActive(false);
+    }
 
     // ---------- Buttons ----------
 
@@ -124,13 +153,15 @@ public sealed class ShopView : MonoBehaviour
         {
             var o = _shop.Cards[i];
             var def = c.Data.Cards[o.Id];
-            var view = CardIn(row.Find("Card"));
+            var holder = row.Find("Card");
+            var view = CardIn(holder);
             view.Show(def.Id, def.Owner, def.Rarity, Picture(def.Id), def.Cost, false, def.Numbers());
-            Fade(view.transform, o.Sold ? soldAlpha : 1f);
+            Fade(view.transform, i == _zoom ? 0f : o.Sold ? soldAlpha : 1f);
+            Clickable(holder, e => { if (e.button == PointerEventData.InputButton.Left) Zoom(i); });
             Buy(row.Find("Buy"), o.Sold ? Language.Get("shop.sold") : Price(o.Price), _shop.CanBuyCard(i), () => { if (_shop.BuyCard(i)) Bought(); });
         });
 
-        relicsLabel.text = Language.Get("shop.relics").Replace("{n}", c.Relics.Count.ToString()).Replace("{max}", _shop.Rules.RelicSlots.ToString());
+        relicsLabel.text = (_shop.RelicSlots < 0 ? Language.Get("shop.relicsOwned") : Language.Get("shop.relics").Replace("{max}", _shop.RelicSlots.ToString())).Replace("{n}", c.Relics.Count.ToString());
         Fill(relicsRow, relicTemplate, _shop.Relics.Count, (row, i) =>
         {
             var o = _shop.Relics[i];
@@ -147,6 +178,7 @@ public sealed class ShopView : MonoBehaviour
         Service(remove, Language.Get("shop.remove"), _shop.RemovePrice, _shop.CanRemove);
         Service(reroll, Language.Get("shop.reroll"), _shop.Rules.RerollPrice, _shop.CanReroll);
         continueButton.GetComponentInChildren<TMP_Text>().text = Language.Get("panel.continue");
+        if (_zoom >= 0 && !_zooming) ZoomPanel(); // the language changed
     }
 
     // Your deck, to pick the card to upgrade (each shown upgraded) or remove.
@@ -185,7 +217,98 @@ public sealed class ShopView : MonoBehaviour
         deckScroll.verticalNormalizedPosition = 1f;
     }
 
+    // ---------- Zoom ----------
+
+    // The offered card grows from its place to the screen's centre.
+    void Zoom(int i)
+    {
+        if (_zoom >= 0 || i < 0 || i >= _shop.Cards.Count) return;
+        _zoom = i;
+        if (_zoomView == null)
+        {
+            _zoomView = CardIn(zoomCard);
+            _zoomView.transform.localScale = Vector3.one;
+        }
+        var def = _combat.Data.Cards[_shop.Cards[i].Id];
+        _zoomView.Show(def.Id, def.Owner, def.Rarity, Picture(def.Id), def.Cost, false, def.Numbers());
+        _zoomView.SetShadow(zoomShadow.x, zoomShadow.y, zoomShadow.z);
+        Fade(_zoomView.transform, _shop.Cards[i].Sold ? soldAlpha : 1f);
+        ZoomPanel();
+        zoomLayer.gameObject.SetActive(true);
+        Clickable(zoomLayer, _ => Unzoom());
+        panelGroup.blocksRaycasts = false;
+        var from = OfferCard(i);
+        Fade(from, 0f);
+        Move(from, zoomCard.parent, true);
+    }
+
+    // Any click while zoomed: it goes back to its place.
+    void Unzoom()
+    {
+        if (_zoom < 0 || _zooming) return;
+        Move(OfferCard(_zoom), zoomCard.parent, false);
+    }
+
+    void ZoomPanel()
+    {
+        if (_zoomPanel != null) Destroy(_zoomPanel.gameObject);
+        _zoomPanel = _battle.KeywordPanel((RectTransform)_zoomView.transform, _combat.Data.Cards[_shop.Cards[_zoom].Id]);
+    }
+
+    Transform OfferCard(int i) => cardsRow.Cast<Transform>().Where(t => t != cardTemplate).ElementAt(i).Find("Card").GetComponentInChildren<CardView>(true).transform;
+
+    // Between the offer's place and size and the centre at the zoom's size, the panel fading.
+    void Move(Transform offer, Transform layer, bool open)
+    {
+        if (_zoomMove != null) StopCoroutine(_zoomMove);
+        _zoomMove = StartCoroutine(MoveRoutine(offer, (RectTransform)layer, open));
+    }
+
+    IEnumerator MoveRoutine(Transform offer, RectTransform layer, bool open)
+    {
+        _zooming = true;
+        Vector2 place = layer.InverseTransformPoint(offer.position);
+        float small = cardScale, big = zoomScale;
+        float alphaFrom = open ? 1f : zoomPanelAlpha, alphaTo = open ? zoomPanelAlpha : 1f;
+        yield return WorldMap.Animate(zoomTime, WorldMap.FadeEase, k =>
+        {
+            float t = open ? k : 1f - k;
+            zoomCard.anchoredPosition = Vector2.LerpUnclamped(place, Vector2.zero, t);
+            zoomCard.localScale = Vector3.one * Mathf.LerpUnclamped(small, big, t);
+            panelGroup.alpha = Mathf.Lerp(alphaFrom, alphaTo, k);
+        });
+        _zooming = false;
+        _zoomMove = null;
+        if (!open) EndZoom();
+    }
+
+    void EndZoom()
+    {
+        if (_zoomMove != null) StopCoroutine(_zoomMove);
+        _zoomMove = null;
+        _zooming = false;
+        if (_zoom >= 0 && _shop != null && _zoom < _shop.Cards.Count) Fade(OfferCard(_zoom), _shop.Cards[_zoom].Sold ? soldAlpha : 1f);
+        _zoom = -1;
+        if (_zoomPanel != null) Destroy(_zoomPanel.gameObject);
+        _zoomPanel = null;
+        zoomLayer.gameObject.SetActive(false);
+        panelGroup.alpha = 1f;
+        panelGroup.blocksRaycasts = true;
+    }
+
     // ---------- Pieces ----------
+
+    // A click on t (made clickable the first time: a clear image and a click trigger).
+    static void Clickable(Transform t, Action<PointerEventData> onClick)
+    {
+        if (t.GetComponent<Graphic>() == null) t.gameObject.AddComponent<Image>().color = Color.clear;
+        var trigger = t.GetComponent<EventTrigger>();
+        if (trigger == null) trigger = t.gameObject.AddComponent<EventTrigger>();
+        trigger.triggers.Clear();
+        var entry = new EventTrigger.Entry { eventID = EventTriggerType.PointerClick };
+        entry.callback.AddListener(e => onClick((PointerEventData)e));
+        trigger.triggers.Add(entry);
+    }
 
     // A row's items: as many copies of the template as needed, each drawn by draw.
     static void Fill(RectTransform row, RectTransform template, int count, Action<RectTransform, int> draw)

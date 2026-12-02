@@ -67,6 +67,7 @@
   "shop.cancel": "取消",
   "shop.cards": "卡牌",
   "shop.relics": "遗物 · {n} / {max}",
+  "shop.relicsOwned": "遗物 · {n}",
   "shop.services": "服务",
   "shop.upgrade": "升级一张牌",
   "shop.remove": "移除一张牌",

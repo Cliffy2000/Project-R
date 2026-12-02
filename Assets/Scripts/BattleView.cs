@@ -267,7 +267,7 @@ public sealed class BattleView : MonoBehaviour
         _location = location;
         string deckId = string.IsNullOrEmpty(deck) ? _data.DeckOrder[0] : deck;
         _combat = new Combat(_data, _data.Decks[deckId].Select(id => (id, false)), _data.Waves[location], startRelics);
-        _shop = new Shop(_combat, _data.DeckDirections[deckId]); // its changes last this location
+        _shop = new Shop(_combat, _data.DeckDirections[deckId], _data.RelicSlots[location]); // its changes last this location
         _shopWave = -1;
         shopView.Hide();
         _selection.Clear();
@@ -867,10 +867,20 @@ public sealed class BattleView : MonoBehaviour
         var s = _zoom != 0 ? SlotOf(_zoom) : null;
         var card = _zoom != 0 ? CardOf(_zoom) : null;
         if (s == null || card == null) return;
-        var def = card.Def;
-        float em = cardWidth / 10f * 0.47f; // the panel's font size (inside the card, so before the zoom)
+        var p = KeywordPanel(s.Rect, card.Def);
+        // Flipped to the card's left if it would leave the screen.
+        float rightEdge = 960f + s.X + (cardWidth / 2f + p.anchoredPosition.x - cardWidth + p.sizeDelta.x) * zoomScale;
+        if (rightEdge > 1920f - 8f) p.anchoredPosition = new Vector2(-p.sizeDelta.x - (p.anchoredPosition.x - cardWidth), 0f);
+        _keywordPanel = p;
+    }
+
+    // A card's tags and keywords, in a panel on the card's right (made inside the card, at its
+    // normal size, so it scales with it). The shop's zoomed card uses it too.
+    public RectTransform KeywordPanel(RectTransform card, CardDef def)
+    {
+        float em = cardWidth / 10f * 0.47f; // the panel's font size
         var p = new GameObject("Keywords", typeof(RectTransform)).GetComponent<RectTransform>();
-        p.SetParent(s.Rect, false);
+        p.SetParent(card, false);
         p.anchorMin = p.anchorMax = p.pivot = new Vector2(0f, 1f);
         float width = 12f * em;
         float y = 0f;
@@ -893,12 +903,8 @@ public sealed class BattleView : MonoBehaviour
             y = KeywordBox(p, name, Language.Get($"keywords.{k}.text"), width, em, y + 0.45f * em);
         }
         p.sizeDelta = new Vector2(width, y);
-        // To the card's right, flipped to its left if it would leave the screen.
-        float gap = 0.6f * em;
-        p.anchoredPosition = new Vector2(cardWidth + gap, 0f);
-        float rightEdge = 960f + s.X + (cardWidth / 2f + gap + width) * zoomScale;
-        if (rightEdge > 1920f - 8f) p.anchoredPosition = new Vector2(-width - gap, 0f);
-        _keywordPanel = p;
+        p.anchoredPosition = new Vector2(cardWidth + 0.6f * em, 0f);
+        return p;
     }
 
     float TagBox(RectTransform parent, List<string> tags, float width, float em, float top)

@@ -67,7 +67,7 @@ public sealed class WaveDef
 // The shop's numbers (Data/shop.json).
 public sealed class ShopRules
 {
-    public int CardOffers, RelicOffers, RelicSlots, UpgradePrice, RemovePrice, RemovePriceStep, RerollPrice, MinDeck;
+    public int CardOffers, RelicOffers, UpgradePrice, RemovePrice, RemovePriceStep, RerollPrice, MinDeck;
     public Dictionary<CardView.Rarity, int> RarityOdds = new(), CardPrice = new();
 }
 
@@ -84,6 +84,7 @@ public sealed class GameData
     public readonly List<string> DeckOrder = new();
     public readonly Dictionary<string, WaveDef[]> Waves = new(); // by location id
     public readonly Dictionary<string, string> Backdrops = new(); // by location id: the picture's name
+    public readonly Dictionary<string, int> RelicSlots = new(); // by location id: how many relics can be owned (-1: no limit)
     public readonly List<string> KeywordIds = new(); // every keyword (combo, then the damage keywords), in file order
     public string ComboResets;   // turn | combat
     public Formula SwitchGain;
@@ -309,6 +310,7 @@ public sealed class GameData
         foreach (JObject l in o["locations"])
         {
             Backdrops[(string)l["id"]] = System.IO.Path.GetFileNameWithoutExtension((string)l["backdrop"] ?? "");
+            RelicSlots[(string)l["id"]] = (int?)l["relicSlots"] ?? -1;
             Waves[(string)l["id"]] = l["waves"].Select(w => new WaveDef
             {
                 Hp = (int)w["hp"],
@@ -331,7 +333,7 @@ public sealed class GameData
         }
         Shop = new ShopRules
         {
-            CardOffers = Need("cardOffers"), RelicOffers = Need("relicOffers"), RelicSlots = Need("relicSlots"),
+            CardOffers = Need("cardOffers"), RelicOffers = Need("relicOffers"),
             UpgradePrice = Need("upgradePrice"), RemovePrice = Need("removePrice"), RemovePriceStep = Need("removePriceStep"),
             RerollPrice = Need("rerollPrice"), MinDeck = Need("minDeck"),
             RarityOdds = ByRarity("rarityOdds"), CardPrice = ByRarity("cardPrice"),

@@ -89,6 +89,7 @@
   "shop.cancel": "キャンセル",
   "shop.cards": "カード",
   "shop.relics": "レリック · {n} / {max}",
+  "shop.relicsOwned": "レリック · {n}",
   "shop.services": "サービス",
   "shop.upgrade": "カードを強化",
   "shop.remove": "カードを外す",
