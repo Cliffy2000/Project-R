@@ -70,7 +70,18 @@ for Unity, or that cost more than they should. Strike items off as they're done.
   art of its own yet.
 - Progress isn't saved; it starts from the list set on it in the scene.
 
+## Story
+
+- The dialogue's characters are placeholders (a pale shape with the name); real art goes in
+  DialogueView's portraits by character id.
+- The main menu shows on every launch and Start game always plays the intro (no save yet).
+
 ## Smaller things
+
+- The project blends see-through layers in linear light, so a dim or panel at a web alpha
+  looks much lighter than on the web (0.6 darkens about a third). The dialogue converts its
+  dim and the menu's is set to match; the battle's, shop's and gallery's dims and the
+  see-through panels still use the web's alphas.
 
 - "1 cards": the card count text (gallery.count, also the pile viewer) has no singular.
 - The pile viewer is the card gallery prefab, made inside the battle the first time; its
