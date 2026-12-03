@@ -1,5 +1,7 @@
 {
   "_about": "The lines of the conversations in Data/dialogue.json, by the key each line names.",
+  "dialogue.intro.n1": "n1",
+  "dialogue.intro.n2": "n2",
   "dialogue.intro.e1": "e1",
   "dialogue.intro.m1": "m1",
   "dialogue.intro.e2": "e2",

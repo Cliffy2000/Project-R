@@ -2,7 +2,8 @@
 // screen, and says when it's over. Each conversation sets its own look: an optional
 // background picture (without one, the screen behind shows through, dimmed), the
 // characters on the left and right, and the box at the bottom or the top. The speaker is
-// shown bright and the other character darkened; a character without art (portraits)
+// shown bright and the other character darkened; a line without a speaker is narration
+// (no name, both darkened, in italics); a character without art (portraits)
 // stands as a placeholder with its name. Each line types out; a click (or Space /
 // Enter) shows the whole line, the next click moves on. Auto moves on by itself a moment
 // after a line is shown; Skip ends the conversation.
@@ -160,15 +161,18 @@ public sealed class DialogueView : MonoBehaviour
     {
         _index = index;
         var l = _def.Lines[index];
-        speaker.Key = $"unit.{l.Speaker}";
+        bool narration = l.Speaker == null;
+        speaker.gameObject.SetActive(!narration);
+        if (!narration) speaker.Key = $"unit.{l.Speaker}";
         line.Key = l.Text;
         _lineText ??= line.GetComponent<TMP_Text>();
+        _lineText.fontStyle = narration ? FontStyles.Italic : FontStyles.Normal;
         _lineText.ForceMeshUpdate();
         _shown = 0f;
         _wait = 0f;
         Reveal();
-        Tint(left, l.Speaker == _def.Left);
-        Tint(right, l.Speaker == _def.Right);
+        Tint(left, !narration && l.Speaker == _def.Left);
+        Tint(right, !narration && l.Speaker == _def.Right);
     }
 
     void Tint(RectTransform side, bool speaking)

@@ -99,7 +99,7 @@ public sealed class DialogueDef
 
 public sealed class DialogueLine
 {
-    public string Speaker; // Left or Right's character
+    public string Speaker; // Left or Right's character; null: narration
     public string Text;    // a key in Data/Text/<language>/dialogue.json
 }
 
@@ -432,10 +432,10 @@ public sealed class GameData
             {
                 var line = new DialogueLine
                 {
-                    Speaker = (string)l["speaker"] ?? throw new FormatException($"dialogue {id}, line {i + 1}: no speaker"),
+                    Speaker = (string)l["speaker"],
                     Text = (string)l["text"] ?? throw new FormatException($"dialogue {id}, line {i + 1}: no text"),
                 };
-                if (line.Speaker != def.Left && line.Speaker != def.Right)
+                if (line.Speaker != null && line.Speaker != def.Left && line.Speaker != def.Right)
                     throw new FormatException($"dialogue {id}, line {i + 1}: {line.Speaker} isn't standing on either side (left or right)");
                 return line;
             }).ToArray();

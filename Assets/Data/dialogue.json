@@ -1,5 +1,5 @@
 {
-  "_about": "Conversations, by id. The game starts one by its id (DialogueView.Play) and is told when it ends. Each has a comment (_about: what it's for and when it plays; the game doesn't read it), how it looks, and its lines in order. background (optional): a picture's name (DialogueView's backgrounds), shown behind everything; without one, whatever is on screen shows through, darkened by dim (how much darker it looks, 0 to 1, default 0.6). box (optional): where the dialogue box sits, \"bottom\" (the default) or \"top\". left and right (optional): the character standing on each side, by id (elf, mage; their art is DialogueView's portraits, their names unit.<id> in Data/Text/<language>/ui.json). Each line has its speaker (left or right's character) and its text, a key in Data/Text/<language>/dialogue.json.",
+  "_about": "Conversations, by id. The game starts one by its id (DialogueView.Play) and is told when it ends. Each has a comment (_about: what it's for and when it plays; the game doesn't read it), how it looks, and its lines in order. background (optional): a picture's name (DialogueView's backgrounds), shown behind everything; without one, whatever is on screen shows through, darkened by dim (how much darker it looks, 0 to 1, default 0.6). box (optional): where the dialogue box sits, \"bottom\" (the default) or \"top\". left and right (optional): the character standing on each side, by id (elf, mage; their art is DialogueView's portraits, their names unit.<id> in Data/Text/<language>/ui.json). Each line has its speaker (left or right's character; a line without one is narration) and its text, a key in Data/Text/<language>/dialogue.json.",
   "dialogues": [
     {
       "id": "intro",
@@ -7,9 +7,11 @@
       "left": "elf",
       "right": "mage",
       "lines": [
+        { "text": "dialogue.intro.n1" },
         { "speaker": "elf", "text": "dialogue.intro.e1" },
         { "speaker": "mage", "text": "dialogue.intro.m1" },
         { "speaker": "elf", "text": "dialogue.intro.e2" },
+        { "text": "dialogue.intro.n2" },
         { "speaker": "mage", "text": "dialogue.intro.m2" }
       ]
     }
