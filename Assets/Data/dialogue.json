@@ -3,7 +3,7 @@
   "dialogues": [
     {
       "id": "prologue",
-      "_about": "The documentary-style opening, played right after Start game, before the summoning: captions over an aerial view.",
+      "_about": "The documentary-style opening, played right after Start game, before introduction1: captions over an aerial view.",
       "background": "prologue",
       "captions": true,
       "lines": [
@@ -30,32 +30,68 @@
       ]
     },
     {
-      "id": "summoning",
+      "id": "introduction1",
       "_about": "After the prologue, from a black screen: the player wakes up summoned as a glass-ball-like device, in front of the gold-haired girl (the elf) and the silver-haired girl (the mage), not yet introduced.",
       "black": 1.5,
       "left": "elf",
       "right": "mage",
-      "names": {
-        "elf": "dialogue.name.gold_hair",
-        "mage": "dialogue.name.silver_hair"
-      },
+      "names": { "elf": "dialogue.name.gold_hair", "mage": "dialogue.name.silver_hair" },
       "lines": [
-        { "text": "dialogue.summoning.1" },
-        { "text": "dialogue.summoning.2" },
-        { "text": "dialogue.summoning.3" },
-        { "text": "dialogue.summoning.4" },
-        { "speaker": "elf", "text": "dialogue.summoning.5" },
-        { "speaker": "mage", "text": "dialogue.summoning.6" },
-        { "text": "dialogue.summoning.7" },
-        { "speaker": "elf", "text": "dialogue.summoning.8" },
-        { "speaker": "mage", "text": "dialogue.summoning.9" },
-        { "text": "dialogue.summoning.10" },
-        { "speaker": "player", "text": "dialogue.summoning.11" },
-        { "text": "dialogue.summoning.12" },
-        { "speaker": ["elf", "mage"], "text": "dialogue.summoning.13" },
-        { "speaker": "elf", "text": "dialogue.summoning.14" },
-        { "speaker": "mage", "text": "dialogue.summoning.15" },
-        { "speaker": "elf", "text": "dialogue.summoning.16" }
+        { "text": "dialogue.introduction1.1" },
+        { "text": "dialogue.introduction1.2" },
+        { "text": "dialogue.introduction1.3" },
+        { "text": "dialogue.introduction1.4" },
+        { "speaker": "elf", "text": "dialogue.introduction1.5" },
+        { "speaker": "mage", "text": "dialogue.introduction1.6" },
+        { "text": "dialogue.introduction1.7" },
+        { "speaker": "elf", "text": "dialogue.introduction1.8" },
+        { "speaker": "mage", "text": "dialogue.introduction1.9" },
+        { "text": "dialogue.introduction1.10" },
+        { "speaker": "player", "text": "dialogue.introduction1.11" },
+        { "text": "dialogue.introduction1.12" },
+        { "speaker": ["elf", "mage"], "text": "dialogue.introduction1.13" },
+        { "speaker": "elf", "text": "dialogue.introduction1.14" },
+        { "speaker": "mage", "text": "dialogue.introduction1.15" },
+        { "speaker": "elf", "text": "dialogue.introduction1.16" }
+      ]
+    },
+    {
+      "id": "introduction2",
+      "_about": "After introduction1, from a black screen: a little earlier, Namiki (the mage) bursts in on Freude (the elf) with a party cracker from her magic hat.",
+      "black": 1.5,
+      "left": "elf",
+      "right": "mage",
+      "names": { "elf": "dialogue.name.freude", "mage": "dialogue.name.namiki" },
+      "lines": [
+        { "text": "dialogue.introduction2.1" },
+        { "text": "dialogue.introduction2.2" },
+        { "speaker": "mage", "text": "dialogue.introduction2.3" },
+        { "speaker": "elf", "text": "dialogue.introduction2.4" },
+        { "speaker": "elf", "text": "dialogue.introduction2.5" }
+      ]
+    },
+    {
+      "id": "introduction3",
+      "_about": "After introduction2, from a black screen: back after the summoning, the potions; the forgotten bait potion's furnace blows up and draws the monsters in, leading into the first fight.",
+      "black": 1.5,
+      "left": "elf",
+      "right": "mage",
+      "names": { "elf": "dialogue.name.freude", "mage": "dialogue.name.namiki" },
+      "lines": [
+        { "text": "dialogue.introduction3.1" },
+        { "speaker": "elf", "text": "dialogue.introduction3.2" },
+        { "speaker": "mage", "text": "dialogue.introduction3.3" },
+        { "speaker": "elf", "text": "dialogue.introduction3.4" },
+        { "speaker": "mage", "text": "dialogue.introduction3.5" },
+        { "speaker": "elf", "text": "dialogue.introduction3.6" },
+        { "speaker": "elf", "text": "dialogue.introduction3.7" },
+        { "speaker": "player", "text": "dialogue.introduction3.8" },
+        { "speaker": "elf", "text": "dialogue.introduction3.9" },
+        { "text": "dialogue.introduction3.10" },
+        { "speaker": "elf", "text": "dialogue.introduction3.11" },
+        { "speaker": "mage", "text": "dialogue.introduction3.12" },
+        { "speaker": "player", "text": "dialogue.introduction3.13" },
+        { "speaker": "elf", "text": "dialogue.introduction3.14" }
       ]
     }
   ]

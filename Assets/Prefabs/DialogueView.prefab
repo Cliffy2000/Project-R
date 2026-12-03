@@ -761,7 +761,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aab852a8e20c3444aaa667db1997f20a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
-  key: dialogue.summoning.5
+  key: dialogue.introduction1.5
   values: []
 --- !u!1 &2973388309928478396
 GameObject:
@@ -1066,7 +1066,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aab852a8e20c3444aaa667db1997f20a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
-  key: dialogue.summoning.5
+  key: dialogue.introduction1.5
   values: []
 --- !u!1 &4184271729928489594
 GameObject:
