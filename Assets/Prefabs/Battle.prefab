@@ -15895,10 +15895,9 @@ MonoBehaviour:
   box: {fileID: 7437763524395320129}
   tail: {fileID: 4150627666119557367}
   line: {fileID: 5745123988119199442}
-  width: 520
+  maxWidth: 400
   padding: {x: 18, y: 12}
   gap: 10
-  tailInset: 30
   charactersPerSecond: 40
   holdTime: 1.2
   secondsPerCharacter: 0.08

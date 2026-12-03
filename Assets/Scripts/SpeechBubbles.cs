@@ -1,10 +1,11 @@
 // Speech bubbles in a fight: plays a conversation (Data/dialogue.json, marked "bubbles")
-// as bubbles over the speakers' standees, one line at a time. The bubble's tail points down
-// at the speaker's head and the box reaches out to the right, toward the field (each speaker
-// can set where along the box the tail sits); it follows
-// the standee (the walking bob too). Each line types out, stays a reading time that grows
-// with its length, and fades; the fight goes on underneath. A click on the bubble shows the
-// whole line, or moves on once it's shown. Game time throughout, so fast mode speeds it up.
+// as bubbles over the speakers' standees, one line at a time. The tail points down at the
+// speaker's head; the box hugs the line (up to maxWidth wide, wrapping onto more lines past
+// that) and reaches out to the right, its left edge a fixed distance left of the tail
+// (each speaker's tailAt of maxWidth). The bubble follows the standee (the walking bob too).
+// Each line types out, stays a reading time that grows with its length, and fades; the
+// fight goes on underneath. A click on the bubble shows the whole line, or moves on once
+// it's shown. Game time throughout, so fast mode speeds it up.
 
 using System;
 using System.Collections;
@@ -12,7 +13,6 @@ using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.Serialization;
 
 public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
 {
@@ -21,7 +21,7 @@ public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
     {
         public string id;          // a character id, as in Data/dialogue.json
         public RectTransform body; // its standee's body: the bubble points at its top
-        [Tooltip("Where the tail sits along the box, as a fraction of its width (0: tailInset from the left edge).")]
+        [Tooltip("How far the box's left edge sits left of the tail, as a fraction of maxWidth.")]
         public float tailAt;
     }
 
@@ -36,15 +36,12 @@ public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
     [SerializeField] LocalizedText line;
 
     [Header("Look")]
-    [Tooltip("Every bubble's width; longer lines wrap and the bubble grows taller.")]
-    [FormerlySerializedAs("maxWidth")]
-    [SerializeField] float width = 520f;
+    [Tooltip("The widest a bubble gets; longer lines wrap and the bubble grows taller.")]
+    [SerializeField] float maxWidth = 400f;
     [Tooltip("Room between the box's edge and its text.")]
     [SerializeField] Vector2 padding = new Vector2(18f, 12f);
     [Tooltip("How far above the speaker's head the tail's tip sits.")]
     [SerializeField] float gap = 10f;
-    [Tooltip("The tail's distance from the box's left edge.")]
-    [SerializeField] float tailInset = 30f;
 
     [Header("Timing")]
     [SerializeField] float charactersPerSecond = 40f;
@@ -56,8 +53,7 @@ public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
     [SerializeField] float fadeTime = 0.2f;
 
     TMP_Text _text;
-    RectTransform _speaker;   // the body the bubble points at now
-    float _tailAt;            // the speaker's tailAt
+    Standee _speaker;         // who's talking now
     float _shown;             // characters shown
     bool _skip;               // a click asked to move on
     Action _done;
@@ -106,10 +102,8 @@ public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
     {
         foreach (var l in def.Lines)
         {
-            var who = standees.FirstOrDefault(s => s.id == l.Speakers[0]);
-            _speaker = who.body;
-            _tailAt = who.tailAt;
-            if (_speaker == null)
+            _speaker = standees.FirstOrDefault(s => s.id == l.Speakers[0]);
+            if (_speaker.body == null)
             {
                 Debug.LogWarning($"[Bubbles] {def.Id}: no standee for {l.Speakers[0]} on the SpeechBubbles", this);
                 continue;
@@ -140,33 +134,34 @@ public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
 
     int Total => _text.textInfo.characterCount;
 
-    // Every box is the same width; it's as tall as the line's wrapped lines.
+    // The box hugs the line: as wide as it needs up to maxWidth, as tall as its wrapped lines.
     void Fit()
     {
         _text.ForceMeshUpdate();
-        float inner = width - 2f * padding.x;
+        float inner = maxWidth - 2f * padding.x;
         var size = _text.GetPreferredValues(_text.text, inner, 0f);
-        box.sizeDelta = new Vector2(width, size.y + 2f * padding.y);
+        float w = Mathf.Min(size.x, inner);
+        size = _text.GetPreferredValues(_text.text, w, 0f);
+        box.sizeDelta = new Vector2(w + 2f * padding.x, size.y + 2f * padding.y);
         _text.ForceMeshUpdate();
     }
 
     void LateUpdate()
     {
-        if (Playing && _speaker != null) Place();
+        if (Playing && _speaker.body != null) Place();
     }
 
-    // The tail's tip just above the speaker's head; the box over it, reaching right.
+    // The tail's tip just above the speaker's head; the box's left edge tailAt x maxWidth left of it.
     void Place()
     {
-        var r = _speaker.rect;
-        var head = _speaker.TransformPoint(new Vector3(r.center.x, r.yMax, 0f));
+        var r = _speaker.body.rect;
+        var head = _speaker.body.TransformPoint(new Vector3(r.center.x, r.yMax, 0f));
         var me = (RectTransform)transform;
         Vector2 local = me.parent.InverseTransformPoint(head);
         me.localPosition = local + new Vector2(0f, gap);
         float rise = tail.rect.height / 2f;
         tail.anchoredPosition = new Vector2(0f, rise);
-        float inset = _tailAt > 0f ? box.sizeDelta.x * _tailAt : tailInset;
-        box.anchoredPosition = new Vector2(-inset, rise);
+        box.anchoredPosition = new Vector2(-_speaker.tailAt * maxWidth, rise);
     }
 
     IEnumerator Fade(float from, float to)
@@ -183,7 +178,7 @@ public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
     void Hide()
     {
         Playing = false;
-        _speaker = null;
+        _speaker = default;
         if (group != null) { group.alpha = 0f; group.blocksRaycasts = false; }
     }
 }
