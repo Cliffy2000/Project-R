@@ -85,9 +85,8 @@ for Unity, or that cost more than they should. Strike items off as they're done.
   Tutorial.cs with their targets set in the scene; once there are more steps they should
   be data, like the conversations.
 
-- The first fight's speech bubbles are a placeholder (bubbles_test, played by Tutorial's
-  firstFightTalk a second after the Drill Yard fight starts); real lines and the fight-event
-  triggers come next.
+- The first fight's speech bubble (drill_yard1) is played by Tutorial's firstFightTalk a
+  second after the Drill Yard fight starts; the fight-event triggers come next.
 
 ## Smaller things
 - Outside Play mode the battle's standees show old placeholder positions and sizes; a fight

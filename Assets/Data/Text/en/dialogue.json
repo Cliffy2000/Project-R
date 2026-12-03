@@ -61,7 +61,5 @@
   "dialogue.introduction3.12": "[en]先不管这个了！诱饵药水的效果应该已经弥散到周围了",
   "dialogue.introduction3.13": "[en]周围的魔物都已经聚集过来了",
   "dialogue.introduction3.14": "[en]唉，那就在事情闹大之前把它们解决掉吧。要上了，参谋！",
-  "dialogue.bubbles_test.1": "Test bubble 1.",
-  "dialogue.bubbles_test.2": "Test bubble 2: a longer line, to check that the bubble wraps at its width and grows taller instead of wider.",
-  "dialogue.bubbles_test.3": "Test bubble 3."
+  "dialogue.drill_yard1.1": "[en]优秀的精灵只需要用弓就能解决他们的敌人了（得意）"
 }

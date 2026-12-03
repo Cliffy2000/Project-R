@@ -11567,7 +11567,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aab852a8e20c3444aaa667db1997f20a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
-  key: dialogue.bubbles_test.1
+  key: dialogue.drill_yard1.1
   values: []
 --- !u!1 &6024341455114345896
 GameObject:
@@ -15887,8 +15887,10 @@ MonoBehaviour:
   standees:
   - id: elf
     body: {fileID: 4910064273139052909}
+    tailAt: 0
   - id: mage
     body: {fileID: 7295005866122231864}
+    tailAt: 0.2
   group: {fileID: 8224384548470949508}
   box: {fileID: 7437763524395320129}
   tail: {fileID: 4150627666119557367}

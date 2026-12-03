@@ -3,7 +3,7 @@
 // then slides to the Drill Yard once the region is on screen; when its fight starts, the
 // overlay goes away. The darkness stays up the whole time, and pins don't
 // open their details on hover meanwhile. Once the fight is on, Freude and Namiki talk in
-// speech bubbles (firstFightTalk; a placeholder for now). (The fight's own walkthrough comes later.)
+// speech bubbles (firstFightTalk). (The fight's own walkthrough comes later.)
 
 using System.Collections;
 using UnityEngine;
@@ -17,7 +17,7 @@ public sealed class Tutorial : MonoBehaviour
     [SerializeField] RectTransform firstFight;
     [SerializeField] BattleView battle;
     [Tooltip("The bubbles conversation played once the first fight is on (an id in Data/dialogue.json).")]
-    [SerializeField] string firstFightTalk = "bubbles_test";
+    [SerializeField] string firstFightTalk = "drill_yard1";
 
     // Called when the opening conversation ends.
     public void Begin() => StartCoroutine(Steps());

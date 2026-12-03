@@ -95,13 +95,11 @@
       ]
     },
     {
-      "id": "bubbles_test",
-      "_about": "Placeholder: speech bubbles played once the Drill Yard fight is on (Tutorial's firstFightTalk), to check the bubbles' look.",
+      "id": "drill_yard1",
+      "_about": "Speech bubbles once the Drill Yard fight is on (Tutorial's firstFightTalk), before the tutorial's walkthrough of the fight.",
       "bubbles": true,
       "lines": [
-        { "speaker": "elf", "text": "dialogue.bubbles_test.1" },
-        { "speaker": "mage", "text": "dialogue.bubbles_test.2" },
-        { "speaker": "elf", "text": "dialogue.bubbles_test.3" }
+        { "speaker": "elf", "text": "dialogue.drill_yard1.1" }
       ]
     }
   ]

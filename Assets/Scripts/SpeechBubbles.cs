@@ -1,6 +1,7 @@
 // Speech bubbles in a fight: plays a conversation (Data/dialogue.json, marked "bubbles")
 // as bubbles over the speakers' standees, one line at a time. The bubble's tail points down
-// at the speaker's head and the box reaches out to the right, toward the field; it follows
+// at the speaker's head and the box reaches out to the right, toward the field (each speaker
+// can set where along the box the tail sits); it follows
 // the standee (the walking bob too). Each line types out, stays a reading time that grows
 // with its length, and fades; the fight goes on underneath. A click on the bubble shows the
 // whole line, or moves on once it's shown. Game time throughout, so fast mode speeds it up.
@@ -19,6 +20,8 @@ public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
     {
         public string id;          // a character id, as in Data/dialogue.json
         public RectTransform body; // its standee's body: the bubble points at its top
+        [Tooltip("Where the tail sits along the box, as a fraction of its width (0: tailInset from the left edge).")]
+        public float tailAt;
     }
 
     [Tooltip("Who can speak, by character id, and their standees.")]
@@ -52,6 +55,7 @@ public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
 
     TMP_Text _text;
     RectTransform _speaker;   // the body the bubble points at now
+    float _tailAt;            // the speaker's tailAt
     float _shown;             // characters shown
     bool _skip;               // a click asked to move on
     Action _done;
@@ -100,7 +104,9 @@ public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
     {
         foreach (var l in def.Lines)
         {
-            _speaker = standees.FirstOrDefault(s => s.id == l.Speakers[0]).body;
+            var who = standees.FirstOrDefault(s => s.id == l.Speakers[0]);
+            _speaker = who.body;
+            _tailAt = who.tailAt;
             if (_speaker == null)
             {
                 Debug.LogWarning($"[Bubbles] {def.Id}: no standee for {l.Speakers[0]} on the SpeechBubbles", this);
@@ -159,7 +165,8 @@ public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
         me.localPosition = local + new Vector2(0f, gap);
         float rise = tail.rect.height / 2f;
         tail.anchoredPosition = new Vector2(0f, rise);
-        box.anchoredPosition = new Vector2(-tailInset, rise);
+        float inset = _tailAt > 0f ? box.sizeDelta.x * _tailAt : tailInset;
+        box.anchoredPosition = new Vector2(-inset, rise);
     }
 
     IEnumerator Fade(float from, float to)
