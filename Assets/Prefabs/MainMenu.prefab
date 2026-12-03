@@ -136,7 +136,7 @@ MonoBehaviour:
   dialogue: {fileID: 0}
   opening:
   - prologue
-  - intro
+  - summoning
   tutorial: {fileID: 0}
   group: {fileID: 5970189666381235983}
   fadeTime: 0.35

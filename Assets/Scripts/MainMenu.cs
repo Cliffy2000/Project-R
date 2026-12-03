@@ -1,6 +1,6 @@
 // The main menu, shown when the game opens: the title and Start game for now. Start game
 // fades the menu out and plays the opening conversations one after another (the captioned
-// prologue, then the first conversation over the world map), then the tutorial's first steps.
+// prologue, then the summoning over the world map), then the tutorial's first steps.
 
 using System.Collections;
 using UnityEngine;
@@ -10,7 +10,7 @@ public sealed class MainMenu : MonoBehaviour
     [Tooltip("In the scene: the dialogue interface that plays the opening.")]
     [SerializeField] DialogueView dialogue;
     [Tooltip("The conversations Start game plays, in order (ids in Data/dialogue.json).")]
-    [SerializeField] string[] opening = { "prologue", "intro" };
+    [SerializeField] string[] opening = { "prologue", "summoning" };
     [Tooltip("In the scene: the tutorial, begun when the opening ends.")]
     [SerializeField] Tutorial tutorial;
     [SerializeField] CanvasGroup group;
@@ -29,14 +29,8 @@ public sealed class MainMenu : MonoBehaviour
     {
         if (!group.blocksRaycasts) return;
         group.blocksRaycasts = false;
-        PlayFrom(0);
+        dialogue.Play(opening, tutorial != null ? tutorial.Begin : null);
         StartCoroutine(Leave());
-    }
-
-    void PlayFrom(int i)
-    {
-        if (i < opening.Length) dialogue.Play(opening[i], () => PlayFrom(i + 1));
-        else if (tutorial != null) tutorial.Begin();
     }
 
     IEnumerator Leave()

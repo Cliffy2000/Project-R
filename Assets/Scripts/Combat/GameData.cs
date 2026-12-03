@@ -94,14 +94,23 @@ public sealed class DialogueDef
     public float Dim;         // how much darker what's behind gets (0 to 1)
     public bool BoxTop;       // the dialogue box at the top instead of the bottom
     public bool Captions;     // lines shown as captions at the bottom: no box, no characters
+    public float Black;       // seconds of black screen before it starts (0: none)
     public string Left, Right; // the characters on each side (null: none)
+    public Dictionary<string, string> Names = new(); // a character's shown name in this conversation, by id: a text key
     public DialogueLine[] Lines;
+
+    public const string Player = "player"; // the speaker id for the player, who doesn't stand on either side
+
+    // The text key of a character's shown name: this conversation's name for it, else its
+    // usual one (unit.<id>; the player's is dialogue.name.player).
+    public string NameKey(string character) =>
+        Names.TryGetValue(character, out var key) ? key : character == Player ? "dialogue.name.player" : $"unit.{character}";
 }
 
 public sealed class DialogueLine
 {
-    public string Speaker; // Left or Right's character; null: narration
-    public string Text;    // a key in Data/Text/<language>/dialogue.json
+    public string[] Speakers; // one or two of Left's, Right's character and the player; empty: narration
+    public string Text;       // a key in Data/Text/<language>/dialogue.json
 }
 
 // The shop's numbers (Data/shop.json).
@@ -185,8 +194,15 @@ public sealed class GameData
                 foreach (var part in new[] { "name", "blurb" })
                     if (text(lang, $"locations.{l.Id}.{part}") == $"locations.{l.Id}.{part}") problems.Add($"{lang}: location {l.Id} has no {part}");
             foreach (var d in Dialogues.Values)
+            {
                 foreach (var line in d.Lines)
+                {
                     if (text(lang, line.Text) == line.Text) problems.Add($"{lang}: dialogue {d.Id} has no text for {line.Text}");
+                    foreach (var who in line.Speakers)
+                        if (text(lang, d.NameKey(who)) == d.NameKey(who)) problems.Add($"{lang}: dialogue {d.Id}: {who} has no name ({d.NameKey(who)})");
+                    if (line.Speakers.Length == 2 && text(lang, "dialogue.together") == "dialogue.together") problems.Add($"{lang}: no text for dialogue.together");
+                }
+            }
         }
         return problems.Distinct().ToList();
     }
@@ -427,20 +443,32 @@ public sealed class GameData
                 Dim = (float?)d["dim"] ?? (d["background"] != null ? 0f : 0.6f),
                 BoxTop = box == "top",
                 Captions = (bool?)d["captions"] ?? false,
+                Black = (float?)d["black"] ?? 0f,
                 Left = (string)d["left"],
                 Right = (string)d["right"],
             };
+            if (d["names"] is JObject names)
+                foreach (var n in names.Properties()) def.Names[n.Name] = (string)n.Value;
+            if (def.Black < 0f) throw new FormatException($"dialogue {id}: black should be 0 or more seconds");
             def.Lines = d["lines"]?.Select((l, i) =>
             {
                 var line = new DialogueLine
                 {
-                    Speaker = (string)l["speaker"],
+                    Speakers = l["speaker"] switch
+                    {
+                        null => Array.Empty<string>(),
+                        JArray a => a.Select(x => (string)x).ToArray(),
+                        var one => new[] { (string)one },
+                    },
                     Text = (string)l["text"] ?? throw new FormatException($"dialogue {id}, line {i + 1}: no text"),
                 };
-                if (def.Captions && line.Speaker != null)
+                if (def.Captions && line.Speakers.Length > 0)
                     throw new FormatException($"dialogue {id}, line {i + 1}: captions have no speakers");
-                if (line.Speaker != null && line.Speaker != def.Left && line.Speaker != def.Right)
-                    throw new FormatException($"dialogue {id}, line {i + 1}: {line.Speaker} isn't standing on either side (left or right)");
+                if (line.Speakers.Length > 2)
+                    throw new FormatException($"dialogue {id}, line {i + 1}: at most two speakers at once");
+                foreach (var who in line.Speakers)
+                    if (who != DialogueDef.Player && who != def.Left && who != def.Right)
+                        throw new FormatException($"dialogue {id}, line {i + 1}: {who} isn't standing on either side (left or right) and isn't the player");
                 return line;
             }).ToArray();
             if (def.Lines == null || def.Lines.Length == 0) throw new FormatException($"dialogue {id}: no lines");

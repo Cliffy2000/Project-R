@@ -1,16 +1,20 @@
 // The dialogue interface: plays a conversation (Data/dialogue.json) over whatever is on
 // screen, and says when it's over. Each conversation sets its own look: an optional
 // background picture (without one, the screen behind shows through, dimmed), the
-// characters on the left and right, and the box at the bottom or the top. The speaker is
-// shown bright and the other character darkened; a line without a speaker is narration
-// (no name, both darkened, in italics); a character without art (portraits)
-// stands as a placeholder with its name. Each line types out; a click (or Space /
-// Enter) shows the whole line, the next click moves on. Auto moves on by itself a moment
-// after a line is shown; Skip ends the conversation.
+// characters on the left and right, and the box at the bottom or the top. A line is
+// spoken by one or two of the characters standing there, or by the player (who doesn't
+// stand on either side), or is narration (no name, in italics). Speakers are shown bright
+// and the others darkened; two at once share the name plate ("A&B"). A conversation can
+// give its characters other shown names (e.g. before they're introduced); a character
+// without art (portraits) stands as a placeholder with its name. Each line types out; a
+// click (or Space / Enter) shows the whole line, the next click moves on. Auto moves on by
+// itself a moment after a line is shown; Skip ends the conversation.
 // A conversation can instead play as captions: no box and no characters, each line on its
 // own at the bottom of the screen, fading in and out. Captions start on Auto and stay a
-// little longer the longer the line; Auto and Skip sit in the bottom right corner. Things
-// outside the dialogue (hideForCaptions, e.g. the gem counter) are hidden meanwhile.
+// little longer the longer the line; Auto and Skip sit in the bottom right corner.
+// Several conversations can play one after another; one can start from a black screen,
+// held a moment (the screen fades to black, then into it). Things outside the dialogue
+// (hideDuringDialogue, e.g. the gem counter) are hidden until the last one ends.
 
 using System;
 using System.Collections;
@@ -18,6 +22,7 @@ using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 public sealed class DialogueView : MonoBehaviour
@@ -51,8 +56,11 @@ public sealed class DialogueView : MonoBehaviour
     [SerializeField] RectTransform buttons;
     [Tooltip("The caption line at the bottom of the screen.")]
     [SerializeField] LocalizedText caption;
-    [Tooltip("In the scene: things outside the dialogue hidden while captions play (e.g. the gem counter).")]
-    [SerializeField] GameObject[] hideForCaptions = Array.Empty<GameObject>();
+    [Tooltip("The black screen some conversations start from, over everything.")]
+    [SerializeField] UIShape black;
+    [Tooltip("In the scene: things outside the dialogue hidden while conversations play (e.g. the gem counter).")]
+    [FormerlySerializedAs("hideForCaptions")]
+    [SerializeField] GameObject[] hideDuringDialogue = Array.Empty<GameObject>();
 
     [Header("Timing")]
     [Tooltip("How fast a line types out.")]
@@ -67,6 +75,8 @@ public sealed class DialogueView : MonoBehaviour
     [SerializeField] float captionFadeTime = 0.4f;
     [Tooltip("For captions: where the Auto and Skip buttons sit, from the bottom right corner.")]
     [SerializeField] Vector2 captionButtonsCorner = new Vector2(-40f, 40f);
+    [Tooltip("Seconds for the screen to fade to black, or from black into a conversation.")]
+    [SerializeField] float blackFadeTime = 0.6f;
 
     [Header("Colors")]
     [Tooltip("Multiplies the character who isn't speaking.")]
@@ -84,7 +94,9 @@ public sealed class DialogueView : MonoBehaviour
     bool _dialogueAuto;          // the player's Auto choice for ordinary conversations
     TMP_Text _captionText;
     Transform _buttonsHome;      // where the buttons sit in the box
-    bool[] _hiddenWere;          // whether each of hideForCaptions was showing, while hidden
+    bool[] _hiddenWere;          // whether each of hideDuringDialogue was showing, while hidden
+    DialogueDef[] _queue = Array.Empty<DialogueDef>(); // the conversations playing, in order
+    int _at;                     // which of them is playing
     Vector2 _buttonsMin, _buttonsMax, _buttonsPivot, _buttonsPos;
     Action _done;
     TMP_Text _lineText;
@@ -98,25 +110,84 @@ public sealed class DialogueView : MonoBehaviour
     }
 
     // Plays the conversation with this id; done is called once it has ended (and faded out).
-    public void Play(string id, Action done = null)
+    public void Play(string id, Action done = null) => Play(new[] { id }, done);
+
+    // Plays these conversations one after another; done is called once the last has ended.
+    public void Play(string[] ids, Action done = null)
     {
-        if (!data.Data.Dialogues.TryGetValue(id, out var def))
+        _queue = ids.Select(id =>
         {
+            if (data.Data.Dialogues.TryGetValue(id, out var def)) return def;
             Debug.LogError($"[Dialogue] \"{id}\" isn't a conversation in Data/dialogue.json", this);
-            done?.Invoke();
-            return;
-        }
-        _def = def;
+            return null;
+        }).Where(d => d != null).ToArray();
+        _at = -1;
         _done = done;
-        _playing = true;
+        _playing = false;
+        if (!gameObject.activeSelf) { group.alpha = 0f; black.FillColor = Clear(black.FillColor, 0f); }
         gameObject.SetActive(true);
         StopAllCoroutines();
+        HideOthers();
+        StartCoroutine(Next());
+    }
+
+    // Moves on to the next conversation (fading through black if it asks), or ends.
+    IEnumerator Next()
+    {
+        _playing = false;
+        _at++;
+        bool showing = group.alpha > 0f;
+        if (_at >= _queue.Length)
+        {
+            yield return Fade(group.alpha, 0f);
+            ShowOthers();
+            gameObject.SetActive(false);
+            var done = _done;
+            _done = null;
+            done?.Invoke();
+            yield break;
+        }
+        var def = _queue[_at];
+        if (def.Black > 0f)
+        {
+            group.blocksRaycasts = true;
+            if (showing) yield return BlackTo(1f);
+            else
+            {
+                black.FillColor = Clear(black.FillColor, 1f);
+                yield return Fade(0f, 1f);
+            }
+            yield return new WaitForSeconds(def.Black);
+            Begin(def);
+            yield return BlackTo(0f);
+            _playing = true;
+        }
+        else
+        {
+            if (showing) yield return Fade(group.alpha, 0f);
+            black.FillColor = Clear(black.FillColor, 0f);
+            Begin(def);
+            _playing = true;
+            yield return Fade(0f, 1f);
+        }
+    }
+
+    void Begin(DialogueDef def)
+    {
+        _def = def;
         _auto = def.Captions || _dialogueAuto;
         Look();
         ShowAuto();
         Show(0);
-        StartCoroutine(Fade(0f, 1f));
     }
+
+    IEnumerator BlackTo(float to)
+    {
+        float from = black.FillColor.a;
+        yield return WorldMap.Animate(blackFadeTime, WorldMap.FadeEase, t => black.FillColor = Clear(black.FillColor, Mathf.Lerp(from, to, t)));
+    }
+
+    static Color Clear(Color c, float a) => new Color(c.r, c.g, c.b, a);
 
     // Hooked to the click catcher behind the box (and the box itself).
     public void Advance()
@@ -159,7 +230,6 @@ public sealed class DialogueView : MonoBehaviour
         _captionText ??= caption.GetComponent<TMP_Text>();
         _captionText.alpha = 0f;
         PlaceButtons();
-        if (_def.Captions) HideOthers(); else ShowOthers();
 
         if (float.IsNaN(_boxEdge)) _boxEdge = Mathf.Abs(box.anchoredPosition.y);
         float y = _def.BoxTop ? 1f : 0f;
@@ -172,15 +242,15 @@ public sealed class DialogueView : MonoBehaviour
     void HideOthers()
     {
         if (_hiddenWere != null) return;
-        _hiddenWere = hideForCaptions.Select(g => g != null && g.activeSelf).ToArray();
-        foreach (var g in hideForCaptions) if (g != null) g.SetActive(false);
+        _hiddenWere = hideDuringDialogue.Select(g => g != null && g.activeSelf).ToArray();
+        foreach (var g in hideDuringDialogue) if (g != null) g.SetActive(false);
     }
 
     void ShowOthers()
     {
         if (_hiddenWere == null) return;
-        for (int i = 0; i < hideForCaptions.Length; i++)
-            if (hideForCaptions[i] != null && _hiddenWere[i]) hideForCaptions[i].SetActive(true);
+        for (int i = 0; i < hideDuringDialogue.Length; i++)
+            if (hideDuringDialogue[i] != null && _hiddenWere[i]) hideDuringDialogue[i].SetActive(true);
         _hiddenWere = null;
     }
 
@@ -195,6 +265,7 @@ public sealed class DialogueView : MonoBehaviour
         if (_def.Captions)
         {
             buttons.SetParent(transform, false);
+            buttons.SetSiblingIndex(black.transform.GetSiblingIndex()); // under the black screen
             buttons.anchorMin = buttons.anchorMax = buttons.pivot = Vector2.right;
             buttons.anchoredPosition = captionButtonsCorner;
         }
@@ -221,7 +292,7 @@ public sealed class DialogueView : MonoBehaviour
         image.sprite = sprite;
         var holder = side.Find("Placeholder");
         holder.gameObject.SetActive(sprite == null);
-        holder.Find("Name").GetComponent<LocalizedText>().Key = $"unit.{character}";
+        holder.Find("Name").GetComponent<LocalizedText>().Key = _def.NameKey(character);
     }
 
     void Show(int index)
@@ -229,9 +300,15 @@ public sealed class DialogueView : MonoBehaviour
         _index = index;
         var l = _def.Lines[index];
         if (_def.Captions) { StartCoroutine(ShowCaption(l.Text, index > 0)); return; }
-        bool narration = l.Speaker == null;
+        bool narration = l.Speakers.Length == 0;
         speaker.gameObject.SetActive(!narration);
-        if (!narration) speaker.Key = $"unit.{l.Speaker}";
+        if (l.Speakers.Length == 1) speaker.Key = _def.NameKey(l.Speakers[0]);
+        else if (l.Speakers.Length == 2)
+        {
+            speaker.SetValue("first", "@" + _def.NameKey(l.Speakers[0]));
+            speaker.SetValue("second", "@" + _def.NameKey(l.Speakers[1]));
+            speaker.Key = "dialogue.together";
+        }
         line.Key = l.Text;
         _lineText ??= line.GetComponent<TMP_Text>();
         _lineText.fontStyle = narration ? FontStyles.Italic : FontStyles.Normal;
@@ -239,8 +316,8 @@ public sealed class DialogueView : MonoBehaviour
         _shown = 0f;
         _wait = 0f;
         Reveal();
-        Tint(left, !narration && l.Speaker == _def.Left);
-        Tint(right, !narration && l.Speaker == _def.Right);
+        Tint(left, l.Speakers.Contains(_def.Left));
+        Tint(right, l.Speakers.Contains(_def.Right));
     }
 
     // Fades the old caption out (if there was one) and the new one in; Auto waits meanwhile.
@@ -302,17 +379,7 @@ public sealed class DialogueView : MonoBehaviour
     {
         _playing = false;
         StopAllCoroutines();
-        StartCoroutine(FinishRoutine());
-    }
-
-    IEnumerator FinishRoutine()
-    {
-        yield return Fade(group.alpha, 0f);
-        ShowOthers();
-        gameObject.SetActive(false);
-        var done = _done;
-        _done = null;
-        done?.Invoke();
+        StartCoroutine(Next());
     }
 
     IEnumerator Fade(float from, float to)
