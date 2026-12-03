@@ -12,6 +12,7 @@ using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Serialization;
 
 public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
 {
@@ -35,8 +36,9 @@ public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
     [SerializeField] LocalizedText line;
 
     [Header("Look")]
-    [Tooltip("The widest a bubble gets; longer lines wrap and the bubble grows taller.")]
-    [SerializeField] float maxWidth = 380f;
+    [Tooltip("Every bubble's width; longer lines wrap and the bubble grows taller.")]
+    [FormerlySerializedAs("maxWidth")]
+    [SerializeField] float width = 520f;
     [Tooltip("Room between the box's edge and its text.")]
     [SerializeField] Vector2 padding = new Vector2(18f, 12f);
     [Tooltip("How far above the speaker's head the tail's tip sits.")]
@@ -138,15 +140,13 @@ public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
 
     int Total => _text.textInfo.characterCount;
 
-    // The box hugs the line: as wide as it needs up to maxWidth, as tall as its wrapped lines.
+    // Every box is the same width; it's as tall as the line's wrapped lines.
     void Fit()
     {
         _text.ForceMeshUpdate();
-        float inner = maxWidth - 2f * padding.x;
+        float inner = width - 2f * padding.x;
         var size = _text.GetPreferredValues(_text.text, inner, 0f);
-        float w = Mathf.Min(size.x, inner);
-        size = _text.GetPreferredValues(_text.text, w, 0f);
-        box.sizeDelta = new Vector2(w + 2f * padding.x, size.y + 2f * padding.y);
+        box.sizeDelta = new Vector2(width, size.y + 2f * padding.y);
         _text.ForceMeshUpdate();
     }
 
