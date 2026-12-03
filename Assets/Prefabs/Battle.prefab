@@ -6688,7 +6688,7 @@ MonoBehaviour:
   bobTime: 0.4
   bobHeight: 0.06
   elf: {fileID: 3684216808570671038}
-  elfPlace: {x: 0.536, y: 7.56, z: 1.05}
+  elfPlace: {x: 0.612, y: 7.56, z: 1.05}
   mage: {fileID: 2008559206279759418}
   magePlace: {x: -1.6, y: 10.8, z: 1.5}
   enemyTemplate: {fileID: 39341214660341661}
@@ -15887,7 +15887,7 @@ MonoBehaviour:
   standees:
   - id: elf
     body: {fileID: 4910064273139052909}
-    tailAt: 0
+    tailAt: 0.15
   - id: mage
     body: {fileID: 7295005866122231864}
     tailAt: 0.2
@@ -15895,7 +15895,7 @@ MonoBehaviour:
   box: {fileID: 7437763524395320129}
   tail: {fileID: 4150627666119557367}
   line: {fileID: 5745123988119199442}
-  maxWidth: 380
+  maxWidth: 520
   padding: {x: 18, y: 12}
   gap: 10
   tailInset: 30
