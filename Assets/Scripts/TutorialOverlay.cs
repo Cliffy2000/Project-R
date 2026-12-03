@@ -2,8 +2,10 @@
 // click outside the hole and lets clicks inside it through to what's underneath. A ring
 // pulses around the hole. Point it at an object on screen (the hole sits over it and
 // follows it, padded), at several (a rounded box around them all, e.g. a pin and its name
-// plate, growing with the plate when its details open) or at a fixed spot (a rect in
-// screen units: 1920 x 1080 from the top left). Moving to a new target slides the hole there; Hide fades the overlay out.
+// plate) or at a fixed spot (a rect in screen units: 1920 x 1080 from the top left).
+// Moving to a new target slides the hole there, with clicks blocked until it lands; Hide
+// fades the overlay out. Measure gives where objects are as a spot, so the hole can slide
+// to an object's place before it's on screen.
 // The darkness is one shape: a box much bigger than the screen with a border so wide it
 // covers everything, whose inside edge is the hole.
 
@@ -100,14 +102,35 @@ public sealed class TutorialOverlay : MonoBehaviour, ICanvasRaycastFilter
         StartCoroutine(Fade(group.alpha, 1f, null));
     }
 
+    // Where these objects are now, as a spot for Point (1920 x 1080 units from the top left),
+    // boxed with the padding as Point would.
+    public Rect Measure(RectTransform[] targets)
+    {
+        var r = Box(targets);
+        var size = ((RectTransform)transform).rect.size;
+        return new Rect(r.x + size.x / 2f, size.y / 2f - r.yMax, r.width, r.height);
+    }
+
     // Where the hole should be now, in this canvas's units (centre origin).
     Rect Goal()
     {
         if (_targets == null) return _spot;
+        var r = Box(_targets);
+        if (_round)
+        {
+            float d = Mathf.Max(r.width, r.height);
+            r = new Rect(r.center.x - d / 2f, r.center.y - d / 2f, d, d);
+            _radius = d / 2f;
+        }
+        return r;
+    }
+
+    Rect Box(RectTransform[] targets)
+    {
         var me = (RectTransform)transform;
         var corners = new Vector3[4];
         Vector2 min = new Vector2(float.MaxValue, float.MaxValue), max = -min;
-        foreach (var t in _targets)
+        foreach (var t in targets)
         {
             t.GetWorldCorners(corners);
             foreach (var c in corners)
@@ -117,14 +140,7 @@ public sealed class TutorialOverlay : MonoBehaviour, ICanvasRaycastFilter
                 max = Vector2.Max(max, p);
             }
         }
-        var r = Rect.MinMaxRect(min.x - padding, min.y - padding, max.x + padding, max.y + padding);
-        if (_round)
-        {
-            float d = Mathf.Max(r.width, r.height);
-            r = new Rect(r.center.x - d / 2f, r.center.y - d / 2f, d, d);
-            _radius = d / 2f;
-        }
-        return r;
+        return Rect.MinMaxRect(min.x - padding, min.y - padding, max.x + padding, max.y + padding);
     }
 
     void LateUpdate()
@@ -157,9 +173,10 @@ public sealed class TutorialOverlay : MonoBehaviour, ICanvasRaycastFilter
         ring.Radius = _radius + ringGap;
     }
 
-    // Clicks inside the hole go through to what's underneath.
+    // Clicks inside the hole go through to what's underneath, once it has landed.
     public bool IsRaycastLocationValid(Vector2 screenPoint, Camera eventCamera)
     {
+        if (_slide < 1f) return true;
         RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)transform, screenPoint, eventCamera, out var p);
         return !_hole.Contains(p);
     }

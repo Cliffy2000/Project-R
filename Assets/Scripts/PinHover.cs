@@ -1,13 +1,15 @@
 // A map pin's hover: its plate darkens and opens its details (the description, the list
 // of locations or waves, and the line about clicking), and the pin draws over its
 // neighbours so the opened plate isn't covered. A plate that would open past the bottom
-// of the screen slides up until it fits. On every map pin (world and region).
+// of the screen slides up until it fits. On every map pin (world and region). Paused (by
+// the tutorial) keeps every plate closed.
 
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public sealed class PinHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+[Unity.Scripting.LifecycleManagement.AutoStaticsCleanup] // Paused resets each Play session
+public sealed partial class PinHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
     [Tooltip("The plate's background.")]
     [SerializeField] UIShape plate;
@@ -19,6 +21,9 @@ public sealed class PinHover : MonoBehaviour, IPointerEnterHandler, IPointerExit
     [SerializeField] Color hoverBorder = new Color(1f, 1f, 1f, 0.16f);
     [Tooltip("The least space kept between an open plate and the bottom of the screen, in pixels.")]
     [SerializeField] float margin = 12f;
+
+    // While set, hovering opens nothing (the tutorial's hole stays the size it was given).
+    public static bool Paused;
 
     RectTransform _plateRect;
     Vector2 _platePosition;
@@ -33,6 +38,7 @@ public sealed class PinHover : MonoBehaviour, IPointerEnterHandler, IPointerExit
 
     public void OnPointerEnter(PointerEventData e)
     {
+        if (Paused) return;
         transform.SetAsLastSibling();
         Show(true);
     }
