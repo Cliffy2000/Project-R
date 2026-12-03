@@ -5,7 +5,9 @@
 // open their details on hover meanwhile. Once the fight is on, the dock is locked while
 // Freude talks in speech bubbles (firstFightTalk); then the overlay frames the hand (seen,
 // not clickable) with its note, and a click anywhere moves on; then the hole shrinks to the
-// third card, which can be left-clicked, and the overlay goes once it's zoomed in. (More steps come later.)
+// third card, which can only be left-clicked (zoomed); once it's zoomed, the hole frames it and
+// a click anywhere zooms back out; then the same card can only be dragged out and played.
+// (More steps come later.)
 
 using System.Collections;
 using UnityEngine;
@@ -24,6 +26,8 @@ public sealed class Tutorial : MonoBehaviour
     [SerializeField] string handNote = "tutorial1.1";
     [Tooltip("The note over the third card (a key in the text files).")]
     [SerializeField] string cardNote = "tutorial1.2";
+    [SerializeField] string zoomOutNote = "tutorial1.3";
+    [SerializeField] string playNote = "tutorial1.4";
 
     // Called when the opening conversation ends.
     public void Begin() => StartCoroutine(Steps());
@@ -57,9 +61,32 @@ public sealed class Tutorial : MonoBehaviour
         yield return new WaitUntil(() => overlay.Clicks > clicks);
 
         // The third card: left-click it to see it in detail.
-        overlay.Point(new[] { battle.HandCards[2] }, 16f);
+        var card = battle.HandCards[2];
+        battle.Allowed = BattleView.HandActions.Zoom;
+        overlay.Point(new[] { card }, 16f);
         overlay.Note(cardNote);
         yield return new WaitUntil(() => battle.Zoomed);
+
+        // Zoomed in: a click anywhere zooms back out.
+        battle.Allowed = BattleView.HandActions.None;
+        overlay.Note(null);
+        yield return new WaitForSeconds(0.35f); // the zoom settles
+        overlay.Point(battle.ZoomedCard, 16f);
+        overlay.PassClicks = false;
+        overlay.Note(zoomOutNote);
+        clicks = overlay.Clicks;
+        yield return new WaitUntil(() => overlay.Clicks > clicks);
+        battle.CloseZoom();
+
+        // Drag the same card into the field to play it.
+        battle.Allowed = BattleView.HandActions.Play;
+        overlay.Note(null);
+        yield return new WaitForSeconds(0.3f); // the card settles back into the hand
+        int played = battle.CardsPlayed;
+        overlay.Point(new[] { card }, 16f);
+        overlay.Note(playNote);
+        yield return new WaitUntil(() => battle.CardsPlayed > played);
+        battle.Allowed = BattleView.HandActions.All;
         overlay.Note(null);
         overlay.Hide();
     }

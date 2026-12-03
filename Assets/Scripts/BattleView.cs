@@ -278,6 +278,8 @@ public sealed class BattleView : MonoBehaviour
         _busy = _walking = false;
         _landingCost = 0;
         _zoom = _hover = 0;
+        Allowed = HandActions.All;
+        CardsPlayed = 0;
         _overlayShown = "";
         overlay.gameObject.SetActive(false);
         var art = backdrops.FirstOrDefault(b => b != null && b.name == loc.Backdrop);
@@ -406,6 +408,24 @@ public sealed class BattleView : MonoBehaviour
     // Whether a card is zoomed in (left-clicked).
     public bool Zoomed => _zoom != 0;
 
+    // The zoomed card and its side panel (tags and keywords), or nothing.
+    public RectTransform[] ZoomedCard
+    {
+        get
+        {
+            var s = _zoom != 0 ? SlotOf(_zoom) : null;
+            if (s == null) return Array.Empty<RectTransform>();
+            return _keywordPanel != null ? new[] { s.Rect, _keywordPanel } : new[] { s.Rect };
+        }
+    }
+
+    // What the player may do with the hand's cards (the tutorial narrows it; a new fight allows all).
+    [Flags] public enum HandActions { None = 0, Zoom = 1, Queue = 2, Play = 4, Throw = 8, All = Zoom | Queue | Play | Throw }
+    public HandActions Allowed { get; set; } = HandActions.All;
+
+    // Cards played from the hand so far this fight.
+    public int CardsPlayed { get; private set; }
+
     // The hand's cards on screen, left to right.
     public RectTransform[] HandCards => _slots.Where(s => s.Rect.gameObject.activeSelf).Select(s => s.Rect).OrderBy(r => r.position.x).ToArray();
 
@@ -476,7 +496,7 @@ public sealed class BattleView : MonoBehaviour
     public void ToggleCard(int uid)
     {
         var c = _combat;
-        if (_busy || c.State != Combat.Phase.Fighting || CardOf(uid) == null) return;
+        if (_busy || c.State != Combat.Phase.Fighting || CardOf(uid) == null || (Allowed & HandActions.Queue) == 0) return;
         if (!_selection.Remove(uid))
         {
             int queued = _selection.Sum(u => c.Cost(CardOf(u)));
@@ -491,7 +511,7 @@ public sealed class BattleView : MonoBehaviour
     // that isn't a button (the catcher) closes the zoom.
     public void ZoomCard(int uid)
     {
-        if (_busy) return;
+        if (_busy || (Allowed & HandActions.Zoom) == 0) return;
         _zoom = _zoom == uid ? 0 : uid;
         Redraw();
     }
@@ -508,6 +528,7 @@ public sealed class BattleView : MonoBehaviour
     {
         var slot = SlotOf(uid);
         if (_busy || _combat.State != Combat.Phase.Fighting || slot == null || _dragGhost != null || _zoom != 0) return;
+        if ((Allowed & (HandActions.Play | HandActions.Throw)) == 0) return;
         // The grab point, scaled onto the normal-size copy (the card may be zoomed or shrunk).
         var r = slot.Rect;
         RectTransformUtility.ScreenPointToLocalPointInRectangle(r, press, null, out var inCard);
@@ -542,7 +563,10 @@ public sealed class BattleView : MonoBehaviour
         _overZone = false;
         _hover = 0;
         DrawZone();
-        bool taken = InZone(screen) ? DiscardDrop(uid, ghost) : OutsideHand(screen) && Drop(uid, ghost);
+        bool taken = InZone(screen)
+            ? (Allowed & HandActions.Throw) != 0 && DiscardDrop(uid, ghost)
+            : OutsideHand(screen) && (Allowed & HandActions.Play) != 0 && Drop(uid, ghost);
+        if (taken && !InZone(screen)) CardsPlayed++;
         if (!taken) { StartCoroutine(FlyHome(ghost, uid)); Redraw(); }
         else Chrome(); // the hand redraws when the play lands or the discard's draw comes
     }

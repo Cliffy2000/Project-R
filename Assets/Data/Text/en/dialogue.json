@@ -65,5 +65,7 @@
   "dialogue.drill_yard1.2": "[en]（得意）",
   "tutorial1.1": "This is your hand, it contains the cards you have drawn and can currently play.",
   "tutorial.continue": "Click to continue",
-  "tutorial1.2": "This is one of your cards. Left click it to view it in more detail."
+  "tutorial1.2": "This is one of your cards. Left click it to view it in more detail.",
+  "tutorial1.3": "Click anywhere to zoom back out.",
+  "tutorial1.4": "Hold left click on this card, drag it into the field and let go to play it."
 }

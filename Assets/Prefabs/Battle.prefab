@@ -14929,7 +14929,7 @@ MonoBehaviour:
   radius: 0
   perCorner: 0
   corners: {x: 12, y: 12, z: 12, w: 12}
-  fillColor: {r: 0.45, g: 0.46, b: 0.48, a: 0.5}
+  fillColor: {r: 0.28, g: 0.29, b: 0.31, a: 0.65}
   borderWidth: 0
   borderColor: {r: 1, g: 1, b: 1, a: 0}
   softness: 0
