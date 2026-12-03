@@ -1,0 +1,158 @@
+// The tutorial's overlay: darkens the whole screen except a rounded hole, blocks every
+// click outside the hole and lets clicks inside it through to what's underneath. A ring
+// pulses around the hole. Point it at an object on screen (the hole sits over it and
+// follows it, padded) or at a fixed spot (a rect in screen units: 1920 x 1080 from the
+// top left). Moving to a new target slides the hole there; Hide fades the overlay out.
+// The darkness is one shape: a box much bigger than the screen with a border so wide it
+// covers everything, whose inside edge is the hole.
+
+using System.Collections;
+using UnityEngine;
+using UnityEngine.UI;
+
+public sealed class TutorialOverlay : MonoBehaviour, ICanvasRaycastFilter
+{
+    [Header("Parts")]
+    [SerializeField] CanvasGroup group;
+    [Tooltip("The darkness (its hole is the inside of its border).")]
+    [SerializeField] UIShape shade;
+    [Tooltip("The pulsing ring around the hole.")]
+    [SerializeField] UIShape ring;
+
+    [Header("Look")]
+    [Tooltip("How much darker the screen looks outside the hole (0 to 1).")]
+    [SerializeField, Range(0f, 1f)] float darkness = 0.6f;
+    [Tooltip("Room around a pointed-at object, in screen units.")]
+    [SerializeField] float padding = 14f;
+    [Tooltip("Gap between the hole and the ring.")]
+    [SerializeField] float ringGap = 6f;
+    [Tooltip("Seconds for the ring's pulse.")]
+    [SerializeField] float pulseTime = 1.2f;
+    [Tooltip("Seconds for the hole to slide to a new target.")]
+    [SerializeField] float moveTime = 0.35f;
+    [Tooltip("Seconds to fade in or out.")]
+    [SerializeField] float fadeTime = 0.25f;
+
+    const float Cover = 4000f; // the darkness's border width: more than the screen in any direction
+
+    RectTransform _target;       // followed, or null for a fixed spot
+    Rect _spot;                  // the fixed spot, in this canvas's units (centre origin)
+    float _radius;               // the hole's corner radius
+    Rect _hole;                  // where the hole is now
+    Rect _from;                  // where a slide started
+    float _slide = 1f;           // 0..1 through a slide
+    bool _round;                 // a target asked for a round hole
+
+    public bool Showing => gameObject.activeSelf && group.blocksRaycasts;
+
+    void Awake()
+    {
+        if (!Showing) gameObject.SetActive(false);
+    }
+
+    // Points the hole at an object; round makes the hole a circle around it (for pins).
+    public void Point(RectTransform target, bool round = true)
+    {
+        _target = target;
+        _round = round;
+        Begin();
+    }
+
+    // Points the hole at a fixed spot: x, y from the screen's top left, in 1920 x 1080 units.
+    public void Point(Rect spot, float radius = 12f)
+    {
+        _target = null;
+        _round = false;
+        _radius = radius;
+        var size = ((RectTransform)transform).rect.size;
+        _spot = new Rect(spot.x - size.x / 2f, size.y / 2f - spot.y - spot.height, spot.width, spot.height);
+        Begin();
+    }
+
+    public void Hide()
+    {
+        if (!gameObject.activeSelf) return;
+        StopAllCoroutines();
+        StartCoroutine(Fade(group.alpha, 0f, () => gameObject.SetActive(false)));
+    }
+
+    void Begin()
+    {
+        bool wasShowing = Showing && group.alpha > 0.5f;
+        gameObject.SetActive(true);
+        StopAllCoroutines();
+        var c = shade.FillColor;
+        shade.BorderColor = new Color(c.r, c.g, c.b, DarkAlpha(darkness));
+        var goal = Goal();
+        if (wasShowing) { _from = _hole; _slide = 0f; }
+        else { _hole = goal; _slide = 1f; }
+        Place(_hole);
+        StartCoroutine(Fade(group.alpha, 1f, null));
+    }
+
+    // Where the hole should be now, in this canvas's units (centre origin).
+    Rect Goal()
+    {
+        if (_target == null) return _spot;
+        var me = (RectTransform)transform;
+        var corners = new Vector3[4];
+        _target.GetWorldCorners(corners);
+        Vector2 a = me.InverseTransformPoint(corners[0]), b = me.InverseTransformPoint(corners[2]);
+        var r = Rect.MinMaxRect(a.x - padding, a.y - padding, b.x + padding, b.y + padding);
+        if (_round)
+        {
+            float d = Mathf.Max(r.width, r.height);
+            r = new Rect(r.center.x - d / 2f, r.center.y - d / 2f, d, d);
+            _radius = d / 2f;
+        }
+        return r;
+    }
+
+    void LateUpdate()
+    {
+        var goal = Goal();
+        if (_slide < 1f)
+        {
+            _slide = Mathf.Min(1f, _slide + Time.deltaTime / moveTime);
+            float k = WorldMap.FadeEase(_slide);
+            _hole = new Rect(Vector2.Lerp(_from.position, goal.position, k), Vector2.Lerp(_from.size, goal.size, k));
+        }
+        else _hole = goal;
+        Place(_hole);
+        float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time / pulseTime * Mathf.PI * 2f);
+        var rc = ring.BorderColor;
+        ring.BorderColor = new Color(rc.r, rc.g, rc.b, Mathf.Lerp(0.35f, 1f, pulse));
+        ring.rectTransform.sizeDelta = _hole.size + Vector2.one * (2f * ringGap + 4f * pulse);
+    }
+
+    void Place(Rect hole)
+    {
+        var s = shade.rectTransform;
+        s.anchoredPosition = hole.center;
+        s.sizeDelta = hole.size + Vector2.one * (2f * Cover);
+        shade.BorderWidth = Cover;
+        shade.Radius = _radius + Cover;
+        var r = ring.rectTransform;
+        r.anchoredPosition = hole.center;
+        r.sizeDelta = hole.size + Vector2.one * (2f * ringGap);
+        ring.Radius = _radius + ringGap;
+    }
+
+    // Clicks inside the hole go through to what's underneath.
+    public bool IsRaycastLocationValid(Vector2 screenPoint, Camera eventCamera)
+    {
+        RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)transform, screenPoint, eventCamera, out var p);
+        return !_hole.Contains(p);
+    }
+
+    IEnumerator Fade(float from, float to, System.Action done)
+    {
+        group.blocksRaycasts = to > 0f;
+        yield return WorldMap.Animate(fadeTime, WorldMap.FadeEase, t => group.alpha = Mathf.Lerp(from, to, t));
+        done?.Invoke();
+    }
+
+    // The alpha for a darkness as it looks; the project blends in linear light.
+    static float DarkAlpha(float d) =>
+        QualitySettings.activeColorSpace == ColorSpace.Linear ? 1f - Mathf.Pow(1f - d, 2.2f) : d;
+}

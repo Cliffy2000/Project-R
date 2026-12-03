@@ -1,5 +1,6 @@
 // The main menu, shown when the game opens: the title and Start game for now. Start game
-// fades the menu out and plays the opening conversation over the world map.
+// fades the menu out and plays the opening conversation over the world map, then the
+// tutorial's first steps.
 
 using System.Collections;
 using UnityEngine;
@@ -10,6 +11,8 @@ public sealed class MainMenu : MonoBehaviour
     [SerializeField] DialogueView dialogue;
     [Tooltip("The conversation Start game plays (an id in Data/dialogue.json).")]
     [SerializeField] string opening = "intro";
+    [Tooltip("In the scene: the tutorial, begun when the opening ends.")]
+    [SerializeField] Tutorial tutorial;
     [SerializeField] CanvasGroup group;
     [Tooltip("Seconds for the menu to fade out.")]
     [SerializeField] float fadeTime = 0.35f;
@@ -26,7 +29,7 @@ public sealed class MainMenu : MonoBehaviour
     {
         if (!group.blocksRaycasts) return;
         group.blocksRaycasts = false;
-        dialogue.Play(opening);
+        dialogue.Play(opening, tutorial != null ? tutorial.Begin : null);
         StartCoroutine(Leave());
     }
 

@@ -75,6 +75,9 @@ for Unity, or that cost more than they should. Strike items off as they're done.
 - The dialogue's characters are placeholders (a pale shape with the name); real art goes in
   DialogueView's portraits by character id.
 - The main menu shows on every launch and Start game always plays the intro (no save yet).
+- The tutorial's steps (point at the Training Grounds, then the Drill Yard) are written in
+  Tutorial.cs with their targets set in the scene; once there are more steps they should
+  be data, like the conversations.
 
 ## Smaller things
 
