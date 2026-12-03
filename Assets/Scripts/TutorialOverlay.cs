@@ -4,8 +4,7 @@
 // follows it, padded), at several (a rounded box around them all, e.g. a pin and its name
 // plate) or at a fixed spot (a rect in screen units: 1920 x 1080 from the top left).
 // Moving to a new target slides the hole there, with clicks blocked until it lands; Hide
-// fades the overlay out. Measure gives where objects are as a spot, so the hole can slide
-// to an object's place before it's on screen.
+// fades the overlay out.
 // The darkness is one shape: a box much bigger than the screen with a border so wide it
 // covers everything, whose inside edge is the hole.
 
@@ -100,15 +99,6 @@ public sealed class TutorialOverlay : MonoBehaviour, ICanvasRaycastFilter
         else { _hole = goal; _slide = 1f; }
         Place(_hole);
         StartCoroutine(Fade(group.alpha, 1f, null));
-    }
-
-    // Where these objects are now, as a spot for Point (1920 x 1080 units from the top left),
-    // boxed with the padding as Point would.
-    public Rect Measure(RectTransform[] targets)
-    {
-        var r = Box(targets);
-        var size = ((RectTransform)transform).rect.size;
-        return new Rect(r.x + size.x / 2f, size.y / 2f - r.yMax, r.width, r.height);
     }
 
     // Where the hole should be now, in this canvas's units (centre origin).
