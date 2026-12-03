@@ -62,5 +62,7 @@
   "dialogue.introduction3.13": "周围的魔物都已经聚集过来了",
   "dialogue.introduction3.14": "唉，那就在事情闹大之前把它们解决掉吧。要上了，参谋！",
   "dialogue.drill_yard1.1": "优秀的精灵只需要用弓就能解决他们的敌人了",
-  "dialogue.drill_yard1.2": "（得意）"
+  "dialogue.drill_yard1.2": "（得意）",
+  "tutorial1.1": "[zh]This is your hand, it contains the cards you have drawn and can currently play.",
+  "tutorial.continue": "[zh]Click to continue"
 }

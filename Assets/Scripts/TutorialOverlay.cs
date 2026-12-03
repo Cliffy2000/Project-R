@@ -4,7 +4,8 @@
 // follows it, padded), at several (a rounded box around them all, e.g. a pin and its name
 // plate) or at a fixed spot (a rect in screen units: 1920 x 1080 from the top left).
 // Moving to a new target slides the hole there, with clicks blocked until it lands; Hide
-// fades the overlay out.
+// fades the overlay out. Note shows a line of text in a box just above the hole (centred on
+// it, kept on screen), optionally with a "click to continue" line under it.
 // The darkness is one shape: a box much bigger than the screen with a border so wide it
 // covers everything, whose inside edge is the hole.
 
@@ -20,6 +21,11 @@ public sealed class TutorialOverlay : MonoBehaviour, ICanvasRaycastFilter
     [SerializeField] UIShape shade;
     [Tooltip("The pulsing ring around the hole.")]
     [SerializeField] UIShape ring;
+    [Tooltip("The text box above the hole (its size follows its text).")]
+    [SerializeField] RectTransform note;
+    [SerializeField] LocalizedText noteText;
+    [Tooltip("The \"click to continue\" line in the text box.")]
+    [SerializeField] GameObject noteHint;
 
     [Header("Look")]
     [Tooltip("How much darker the screen looks outside the hole (0 to 1).")]
@@ -34,6 +40,10 @@ public sealed class TutorialOverlay : MonoBehaviour, ICanvasRaycastFilter
     [SerializeField] float moveTime = 0.525f;
     [Tooltip("Seconds to fade in or out.")]
     [SerializeField] float fadeTime = 0.375f;
+    [Tooltip("Space between the hole's top and the text box.")]
+    [SerializeField] float noteGap = 20f;
+    [Tooltip("The text box keeps at least this far from the screen's edges.")]
+    [SerializeField] float noteMargin = 24f;
 
     const float Cover = 4000f; // the darkness's border width: more than the screen in any direction
 
@@ -78,6 +88,17 @@ public sealed class TutorialOverlay : MonoBehaviour, ICanvasRaycastFilter
         var size = ((RectTransform)transform).rect.size;
         _spot = new Rect(spot.x - size.x / 2f, size.y / 2f - spot.y - spot.height, spot.width, spot.height);
         Begin();
+    }
+
+    // Shows this text (a key in the text files) above the hole; null hides the box.
+    public void Note(string key, bool clickToContinue = false)
+    {
+        note.gameObject.SetActive(key != null);
+        if (key == null) return;
+        noteText.Key = key;
+        noteHint.SetActive(clickToContinue);
+        LayoutRebuilder.ForceRebuildLayoutImmediate(note);
+        PlaceNote();
     }
 
     public void Hide()
@@ -144,6 +165,7 @@ public sealed class TutorialOverlay : MonoBehaviour, ICanvasRaycastFilter
         }
         else _hole = goal;
         Place(_hole);
+        PlaceNote();
         float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time / pulseTime * Mathf.PI * 2f);
         var rc = ring.BorderColor;
         ring.BorderColor = new Color(rc.r, rc.g, rc.b, Mathf.Lerp(0.35f, 1f, pulse));
@@ -161,6 +183,15 @@ public sealed class TutorialOverlay : MonoBehaviour, ICanvasRaycastFilter
         r.anchoredPosition = hole.center;
         r.sizeDelta = hole.size + Vector2.one * (2f * ringGap);
         ring.Radius = _radius + ringGap;
+    }
+
+    void PlaceNote()
+    {
+        if (note == null || !note.gameObject.activeSelf) return;
+        var size = ((RectTransform)transform).rect.size;
+        float half = note.rect.width / 2f;
+        float x = Mathf.Clamp(_hole.center.x, -size.x / 2f + noteMargin + half, size.x / 2f - noteMargin - half);
+        note.anchoredPosition = new Vector2(x, _hole.yMax + noteGap);
     }
 
     // Clicks inside the hole go through to what's underneath, once it has landed.
