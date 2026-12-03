@@ -99,7 +99,8 @@
       "_about": "Speech bubbles once the Drill Yard fight is on (Tutorial's firstFightTalk), before the tutorial's walkthrough of the fight.",
       "bubbles": true,
       "lines": [
-        { "speaker": "elf", "text": "dialogue.drill_yard1.1" }
+        { "speaker": "elf", "text": "dialogue.drill_yard1.1" },
+        { "speaker": "elf", "text": "dialogue.drill_yard1.2" }
       ]
     }
   ]
