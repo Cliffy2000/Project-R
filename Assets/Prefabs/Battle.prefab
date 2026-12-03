@@ -15887,7 +15887,7 @@ MonoBehaviour:
   standees:
   - id: elf
     body: {fileID: 4910064273139052909}
-    tailAt: 0.15
+    tailAt: 0.1
   - id: mage
     body: {fileID: 7295005866122231864}
     tailAt: 0.2
