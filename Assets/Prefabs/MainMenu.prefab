@@ -134,7 +134,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenu
   dialogue: {fileID: 0}
-  opening: intro
+  opening:
+  - prologue
+  - intro
+  tutorial: {fileID: 0}
   group: {fileID: 5970189666381235983}
   fadeTime: 0.35
 --- !u!1 &2839256873553262127

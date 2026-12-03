@@ -91,8 +91,9 @@ public sealed class DialogueDef
 {
     public string Id;
     public string Background; // a picture's name, or null: the screen behind shows through
-    public float Dim;         // how dark that screen gets (0 to 1)
+    public float Dim;         // how much darker what's behind gets (0 to 1)
     public bool BoxTop;       // the dialogue box at the top instead of the bottom
+    public bool Captions;     // lines shown as captions at the bottom: no box, no characters
     public string Left, Right; // the characters on each side (null: none)
     public DialogueLine[] Lines;
 }
@@ -423,8 +424,9 @@ public sealed class GameData
             {
                 Id = id,
                 Background = (string)d["background"],
-                Dim = (float?)d["dim"] ?? 0.6f,
+                Dim = (float?)d["dim"] ?? (d["background"] != null ? 0f : 0.6f),
                 BoxTop = box == "top",
+                Captions = (bool?)d["captions"] ?? false,
                 Left = (string)d["left"],
                 Right = (string)d["right"],
             };
@@ -435,6 +437,8 @@ public sealed class GameData
                     Speaker = (string)l["speaker"],
                     Text = (string)l["text"] ?? throw new FormatException($"dialogue {id}, line {i + 1}: no text"),
                 };
+                if (def.Captions && line.Speaker != null)
+                    throw new FormatException($"dialogue {id}, line {i + 1}: captions have no speakers");
                 if (line.Speaker != null && line.Speaker != def.Left && line.Speaker != def.Right)
                     throw new FormatException($"dialogue {id}, line {i + 1}: {line.Speaker} isn't standing on either side (left or right)");
                 return line;

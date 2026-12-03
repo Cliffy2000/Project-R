@@ -1,6 +1,34 @@
 {
-  "_about": "Conversations, by id. The game starts one by its id (DialogueView.Play) and is told when it ends. Each has a comment (_about: what it's for and when it plays; the game doesn't read it), how it looks, and its lines in order. background (optional): a picture's name (DialogueView's backgrounds), shown behind everything; without one, whatever is on screen shows through, darkened by dim (how much darker it looks, 0 to 1, default 0.6). box (optional): where the dialogue box sits, \"bottom\" (the default) or \"top\". left and right (optional): the character standing on each side, by id (elf, mage; their art is DialogueView's portraits, their names unit.<id> in Data/Text/<language>/ui.json). Each line has its speaker (left or right's character; a line without one is narration) and its text, a key in Data/Text/<language>/dialogue.json.",
+  "_about": "Conversations, by id. The game starts one by its id (DialogueView.Play) and is told when it ends. Each has a comment (_about: what it's for and when it plays; the game doesn't read it), how it looks, and its lines in order. background (optional): a picture's name (DialogueView's backgrounds), shown behind everything; without one, whatever is on screen shows through. dim (optional): how much darker what's behind looks, 0 to 1 (default 0.6 without a background, 0 with one). captions (optional): true plays the lines as captions, one at a time at the bottom of the screen, with no box and no characters (and so no speakers). box (optional): where the dialogue box sits, \"bottom\" (the default) or \"top\". left and right (optional): the character standing on each side, by id (elf, mage; their art is DialogueView's portraits, their names unit.<id> in Data/Text/<language>/ui.json). Each line has its speaker (left or right's character; a line without one is narration) and its text, a key in Data/Text/<language>/dialogue.json.",
   "dialogues": [
+    {
+      "id": "prologue",
+      "_about": "The documentary-style opening, played right after Start game, before intro: captions over an aerial view.",
+      "background": "prologue",
+      "captions": true,
+      "lines": [
+        { "text": "dialogue.prologue.1" },
+        { "text": "dialogue.prologue.2" },
+        { "text": "dialogue.prologue.3" },
+        { "text": "dialogue.prologue.4" },
+        { "text": "dialogue.prologue.5" },
+        { "text": "dialogue.prologue.6" },
+        { "text": "dialogue.prologue.7" },
+        { "text": "dialogue.prologue.8" },
+        { "text": "dialogue.prologue.9" },
+        { "text": "dialogue.prologue.10" },
+        { "text": "dialogue.prologue.11" },
+        { "text": "dialogue.prologue.12" },
+        { "text": "dialogue.prologue.13" },
+        { "text": "dialogue.prologue.14" },
+        { "text": "dialogue.prologue.15" },
+        { "text": "dialogue.prologue.16" },
+        { "text": "dialogue.prologue.17" },
+        { "text": "dialogue.prologue.18" },
+        { "text": "dialogue.prologue.19" },
+        { "text": "dialogue.prologue.20" }
+      ]
+    },
     {
       "id": "intro",
       "_about": "The opening scene, played after Start game. Test lines for now.",
