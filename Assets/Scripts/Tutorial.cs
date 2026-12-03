@@ -2,7 +2,8 @@
 // Grounds pin on the world map; when it's clicked, the hole waits while the map zooms in,
 // then slides to the Drill Yard once the region is on screen; when its fight starts, the
 // overlay goes away. The darkness stays up the whole time, and pins don't
-// open their details on hover meanwhile. (The fight's own walkthrough comes later.)
+// open their details on hover meanwhile. Once the fight is on, Freude and Namiki talk in
+// speech bubbles (firstFightTalk; a placeholder for now). (The fight's own walkthrough comes later.)
 
 using System.Collections;
 using UnityEngine;
@@ -15,6 +16,8 @@ public sealed class Tutorial : MonoBehaviour
     [SerializeField] RegionMap region;
     [SerializeField] RectTransform firstFight;
     [SerializeField] BattleView battle;
+    [Tooltip("The bubbles conversation played once the first fight is on (an id in Data/dialogue.json).")]
+    [SerializeField] string firstFightTalk = "bubbles_test";
 
     // Called when the opening conversation ends.
     public void Begin() => StartCoroutine(Steps());
@@ -31,5 +34,7 @@ public sealed class Tutorial : MonoBehaviour
         yield return new WaitUntil(() => battle.InFight);
         overlay.Hide();
         PinHover.Paused = false;
+        yield return new WaitForSeconds(1f);
+        if (battle.InFight) battle.Talk(firstFightTalk);
     }
 }

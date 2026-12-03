@@ -94,6 +94,7 @@ public sealed class DialogueDef
     public float Dim;         // how much darker what's behind gets (0 to 1)
     public bool BoxTop;       // the dialogue box at the top instead of the bottom
     public bool Captions;     // lines shown as captions at the bottom: no box, no characters
+    public bool Bubbles;      // lines shown as speech bubbles over the speakers' standees in a fight
     public float Black;       // seconds of black screen before it starts (0: none)
     public string Left, Right; // the characters on each side (null: none)
     public Dictionary<string, string> Names = new(); // a character's shown name in this conversation, by id: a text key
@@ -443,12 +444,14 @@ public sealed class GameData
                 Dim = (float?)d["dim"] ?? (d["background"] != null ? 0f : 0.6f),
                 BoxTop = box == "top",
                 Captions = (bool?)d["captions"] ?? false,
+                Bubbles = (bool?)d["bubbles"] ?? false,
                 Black = (float?)d["black"] ?? 0f,
                 Left = (string)d["left"],
                 Right = (string)d["right"],
             };
             if (d["names"] is JObject names)
                 foreach (var n in names.Properties()) def.Names[n.Name] = (string)n.Value;
+            if (def.Bubbles && def.Captions) throw new FormatException($"dialogue {id}: bubbles and captions can't both be on");
             if (def.Black < 0f) throw new FormatException($"dialogue {id}: black should be 0 or more seconds");
             def.Lines = d["lines"]?.Select((l, i) =>
             {
@@ -464,6 +467,12 @@ public sealed class GameData
                 };
                 if (def.Captions && line.Speakers.Length > 0)
                     throw new FormatException($"dialogue {id}, line {i + 1}: captions have no speakers");
+                if (def.Bubbles)
+                {
+                    if (line.Speakers.Length != 1 || line.Speakers[0] == DialogueDef.Player)
+                        throw new FormatException($"dialogue {id}, line {i + 1}: a bubble needs one speaker with a standee in the fight (not the player, not narration)");
+                    return line;
+                }
                 if (line.Speakers.Length > 2)
                     throw new FormatException($"dialogue {id}, line {i + 1}: at most two speakers at once");
                 foreach (var who in line.Speakers)

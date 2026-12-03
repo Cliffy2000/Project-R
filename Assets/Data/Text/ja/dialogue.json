@@ -60,5 +60,8 @@
   "dialogue.introduction3.11": "[jp]总有一天，你会搞出从我的精灵老家都能看得到的程度的大爆炸的。",
   "dialogue.introduction3.12": "[jp]先不管这个了！诱饵药水的效果应该已经弥散到周围了",
   "dialogue.introduction3.13": "[jp]周围的魔物都已经聚集过来了",
-  "dialogue.introduction3.14": "[jp]唉，那就在事情闹大之前把它们解决掉吧。要上了，参谋！"
+  "dialogue.introduction3.14": "[jp]唉，那就在事情闹大之前把它们解决掉吧。要上了，参谋！",
+  "dialogue.bubbles_test.1": "Test bubble 1.",
+  "dialogue.bubbles_test.2": "Test bubble 2: a longer line, to check that the bubble wraps at its width and grows taller instead of wider.",
+  "dialogue.bubbles_test.3": "Test bubble 3."
 }

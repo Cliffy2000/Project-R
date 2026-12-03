@@ -85,7 +85,15 @@ for Unity, or that cost more than they should. Strike items off as they're done.
   Tutorial.cs with their targets set in the scene; once there are more steps they should
   be data, like the conversations.
 
+- The first fight's speech bubbles are a placeholder (bubbles_test, played by Tutorial's
+  firstFightTalk a second after the Drill Yard fight starts); real lines and the fight-event
+  triggers come next.
+
 ## Smaller things
+- Outside Play mode the battle's standees show old placeholder positions and sizes; a fight
+  places and sizes them from the projection when it starts (BattleScene only keeps the
+  backdrop's shape in Edit mode). The elf's size is set by hand to match the mage's
+  (elfPlace's height), so moving the mage means updating the elf too.
 
 - The project blends see-through layers in linear light, so a dim or panel at a web alpha
   looks much lighter than on the web (0.6 darkens about a third). The dialogue converts its

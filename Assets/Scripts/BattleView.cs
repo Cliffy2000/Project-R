@@ -48,6 +48,8 @@ public sealed class BattleView : MonoBehaviour
     [SerializeField] BattleFx fx;
     [SerializeField] Board board;
     [SerializeField] Image backdrop;
+    [Tooltip("The speech bubbles over the party (Talk).")]
+    [SerializeField] SpeechBubbles bubbles;
     [SerializeField] LocalizedText waveLabel;
     [SerializeField] LocalizedText enemyName;
     [SerializeField] TMP_Text turnValue;
@@ -396,6 +398,18 @@ public sealed class BattleView : MonoBehaviour
 
     // A location is being fought (until the battle has faded out after leaving it).
     public bool InFight => _combat != null && isActiveAndEnabled;
+
+    // Plays a bubbles conversation (an id in Data/dialogue.json) over the party, during a fight.
+    public void Talk(string id, System.Action done = null)
+    {
+        if (!InFight || !data.Data.Dialogues.TryGetValue(id, out var def) || !def.Bubbles)
+        {
+            Debug.LogError($"[Battle] can't talk \"{id}\": not in a fight, or not a bubbles conversation in Data/dialogue.json", this);
+            done?.Invoke();
+            return;
+        }
+        bubbles.Play(def, done);
+    }
 
     // The settings menu's give-up: leave the fight now, the location still uncleared.
     public void GiveUp()
