@@ -9,7 +9,8 @@
 // after a line is shown; Skip ends the conversation.
 // A conversation can instead play as captions: no box and no characters, each line on its
 // own at the bottom of the screen, fading in and out. Captions start on Auto and stay a
-// little longer the longer the line; Auto and Skip sit in the bottom right corner.
+// little longer the longer the line; Auto and Skip sit in the bottom right corner. Things
+// outside the dialogue (hideForCaptions, e.g. the gem counter) are hidden meanwhile.
 
 using System;
 using System.Collections;
@@ -50,6 +51,8 @@ public sealed class DialogueView : MonoBehaviour
     [SerializeField] RectTransform buttons;
     [Tooltip("The caption line at the bottom of the screen.")]
     [SerializeField] LocalizedText caption;
+    [Tooltip("In the scene: things outside the dialogue hidden while captions play (e.g. the gem counter).")]
+    [SerializeField] GameObject[] hideForCaptions = Array.Empty<GameObject>();
 
     [Header("Timing")]
     [Tooltip("How fast a line types out.")]
@@ -81,6 +84,7 @@ public sealed class DialogueView : MonoBehaviour
     bool _dialogueAuto;          // the player's Auto choice for ordinary conversations
     TMP_Text _captionText;
     Transform _buttonsHome;      // where the buttons sit in the box
+    bool[] _hiddenWere;          // whether each of hideForCaptions was showing, while hidden
     Vector2 _buttonsMin, _buttonsMax, _buttonsPivot, _buttonsPos;
     Action _done;
     TMP_Text _lineText;
@@ -155,6 +159,7 @@ public sealed class DialogueView : MonoBehaviour
         _captionText ??= caption.GetComponent<TMP_Text>();
         _captionText.alpha = 0f;
         PlaceButtons();
+        if (_def.Captions) HideOthers(); else ShowOthers();
 
         if (float.IsNaN(_boxEdge)) _boxEdge = Mathf.Abs(box.anchoredPosition.y);
         float y = _def.BoxTop ? 1f : 0f;
@@ -162,6 +167,21 @@ public sealed class DialogueView : MonoBehaviour
         box.anchorMax = new Vector2(box.anchorMax.x, y);
         box.pivot = new Vector2(box.pivot.x, y);
         box.anchoredPosition = new Vector2(box.anchoredPosition.x, _def.BoxTop ? -_boxEdge : _boxEdge);
+    }
+
+    void HideOthers()
+    {
+        if (_hiddenWere != null) return;
+        _hiddenWere = hideForCaptions.Select(g => g != null && g.activeSelf).ToArray();
+        foreach (var g in hideForCaptions) if (g != null) g.SetActive(false);
+    }
+
+    void ShowOthers()
+    {
+        if (_hiddenWere == null) return;
+        for (int i = 0; i < hideForCaptions.Length; i++)
+            if (hideForCaptions[i] != null && _hiddenWere[i]) hideForCaptions[i].SetActive(true);
+        _hiddenWere = null;
     }
 
     void PlaceButtons()
@@ -288,6 +308,7 @@ public sealed class DialogueView : MonoBehaviour
     IEnumerator FinishRoutine()
     {
         yield return Fade(group.alpha, 0f);
+        ShowOthers();
         gameObject.SetActive(false);
         var done = _done;
         _done = null;

@@ -1597,6 +1597,11 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 2944640595173498052, guid: 1383cfc6eb35f8b46a47d26f8ae7988e, type: 3}
   m_PrefabInstance: {fileID: 448723516}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &448723518 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3064432451758076322, guid: 1383cfc6eb35f8b46a47d26f8ae7988e, type: 3}
+  m_PrefabInstance: {fileID: 448723516}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &525631109
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4219,6 +4224,14 @@ PrefabInstance:
       propertyPath: data
       value: 
       objectReference: {fileID: 249922902}
+    - target: {fileID: 8701850826327741194, guid: 713b8a920bbe0924a94d4a102d3aef28, type: 3}
+      propertyPath: hideForCaptions.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8701850826327741194, guid: 713b8a920bbe0924a94d4a102d3aef28, type: 3}
+      propertyPath: 'hideForCaptions.Array.data[0]'
+      value: 
+      objectReference: {fileID: 448723518}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

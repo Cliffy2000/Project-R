@@ -76,10 +76,10 @@ for Unity, or that cost more than they should. Strike items off as they're done.
   DialogueView's portraits by character id.
 - The main menu shows on every launch and Start game always plays the prologue and the
   intro (no save yet).
-- The prologue's English and Japanese lines are placeholders (p1 to p20); line 11 stands in
-  for the races, not yet decided.
-- The gem counter and settings button (TopCanvas) stay on top during conversations,
-  including the prologue.
+- The prologue's English and Japanese lines are the Chinese with [en] / [jp] in front, until
+  translated; line 11 stands in for the races, not yet decided.
+- The settings button (TopCanvas) stays on top during conversations; the gem counter is
+  hidden during captions (DialogueView's hideForCaptions) but shows during the others.
 - The tutorial's steps (point at the Training Grounds, then the Drill Yard) are written in
   Tutorial.cs with their targets set in the scene; once there are more steps they should
   be data, like the conversations.
