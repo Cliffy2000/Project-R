@@ -5,15 +5,18 @@
 // plate) or at a fixed spot (a rect in screen units: 1920 x 1080 from the top left).
 // Moving to a new target slides the hole there, with clicks blocked until it lands; Hide
 // fades the overlay out. Note shows a line of text in a box just above the hole (centred on
-// it, kept on screen), optionally with a "click to continue" line under it.
+// it, kept on screen), optionally with a "click to continue" line under it. With PassClicks
+// off, the hole only shows what's under it: clicks there are caught too. Every click the
+// overlay catches counts in Clicks (a step can wait for the next one).
 // The darkness is one shape: a box much bigger than the screen with a border so wide it
 // covers everything, whose inside edge is the hole.
 
 using System.Collections;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public sealed class TutorialOverlay : MonoBehaviour, ICanvasRaycastFilter
+public sealed class TutorialOverlay : MonoBehaviour, ICanvasRaycastFilter, IPointerClickHandler
 {
     [Header("Parts")]
     [SerializeField] CanvasGroup group;
@@ -56,6 +59,14 @@ public sealed class TutorialOverlay : MonoBehaviour, ICanvasRaycastFilter
     bool _round;                 // a target asked for a round hole
 
     public bool Showing => gameObject.activeSelf && group.blocksRaycasts;
+
+    // Whether clicks in the hole reach what's under it (on again with every Point).
+    public bool PassClicks { get; set; } = true;
+
+    // Clicks the overlay has caught so far.
+    public int Clicks { get; private set; }
+
+    public void OnPointerClick(PointerEventData e) => Clicks++;
 
     void Awake()
     {
@@ -111,6 +122,7 @@ public sealed class TutorialOverlay : MonoBehaviour, ICanvasRaycastFilter
     void Begin()
     {
         bool wasShowing = Showing && group.alpha > 0.5f;
+        PassClicks = true;
         gameObject.SetActive(true);
         StopAllCoroutines();
         var c = shade.FillColor;
@@ -197,7 +209,7 @@ public sealed class TutorialOverlay : MonoBehaviour, ICanvasRaycastFilter
     // Clicks inside the hole go through to what's underneath, once it has landed.
     public bool IsRaycastLocationValid(Vector2 screenPoint, Camera eventCamera)
     {
-        if (_slide < 1f) return true;
+        if (_slide < 1f || !PassClicks) return true;
         RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)transform, screenPoint, eventCamera, out var p);
         return !_hole.Contains(p);
     }

@@ -2,8 +2,9 @@
 // Grounds pin on the world map; when it's clicked, the hole waits while the map zooms in,
 // then slides to the Drill Yard once the region is on screen; when its fight starts, the
 // overlay goes away. The darkness stays up the whole time, and pins don't
-// open their details on hover meanwhile. Once the fight is on, Freude and Namiki talk in
-// speech bubbles (firstFightTalk). (The fight's own walkthrough comes later.)
+// open their details on hover meanwhile. Once the fight is on, the dock is locked while
+// Freude talks in speech bubbles (firstFightTalk); then the overlay frames the hand (seen,
+// not clickable) with its note, and a click anywhere moves on. (More steps come later.)
 
 using System.Collections;
 using UnityEngine;
@@ -18,6 +19,8 @@ public sealed class Tutorial : MonoBehaviour
     [SerializeField] BattleView battle;
     [Tooltip("The bubbles conversation played once the first fight is on (an id in Data/dialogue.json).")]
     [SerializeField] string firstFightTalk = "drill_yard1";
+    [Tooltip("The note over the hand (a key in the text files).")]
+    [SerializeField] string handNote = "tutorial1.1";
 
     // Called when the opening conversation ends.
     public void Begin() => StartCoroutine(Steps());
@@ -34,7 +37,22 @@ public sealed class Tutorial : MonoBehaviour
         yield return new WaitUntil(() => battle.InFight);
         overlay.Hide();
         PinHover.Paused = false;
+
+        // The fight: the dock stays locked while Freude talks.
+        battle.LockDock(true);
         yield return new WaitForSeconds(1f);
-        if (battle.InFight) battle.Talk(firstFightTalk);
+        bool talked = false;
+        battle.Talk(firstFightTalk, () => talked = true);
+        yield return new WaitUntil(() => talked);
+
+        // The hand, framed and shown but not clickable; a click anywhere moves on.
+        battle.LockDock(false);
+        overlay.Point(battle.HandCards, 16f);
+        overlay.PassClicks = false;
+        overlay.Note(handNote, clickToContinue: true);
+        int clicks = overlay.Clicks;
+        yield return new WaitUntil(() => overlay.Clicks > clicks);
+        overlay.Note(null);
+        overlay.Hide();
     }
 }

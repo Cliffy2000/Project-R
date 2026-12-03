@@ -50,6 +50,8 @@ public sealed class BattleView : MonoBehaviour
     [SerializeField] Image backdrop;
     [Tooltip("The speech bubbles over the party (Talk).")]
     [SerializeField] SpeechBubbles bubbles;
+    [Tooltip("A gray layer over the dock (the hand and the side panels): shown, it blocks them (LockDock).")]
+    [SerializeField] CanvasGroup dockLock;
     [SerializeField] LocalizedText waveLabel;
     [SerializeField] LocalizedText enemyName;
     [SerializeField] TMP_Text turnValue;
@@ -398,6 +400,17 @@ public sealed class BattleView : MonoBehaviour
 
     // A location is being fought (until the battle has faded out after leaving it).
     public bool InFight => _combat != null && isActiveAndEnabled;
+
+    // The hand's cards on screen, left to right.
+    public RectTransform[] HandCards => _slots.Where(s => s.Rect.gameObject.activeSelf).Select(s => s.Rect).OrderBy(r => r.position.x).ToArray();
+
+    // Grays out the dock (the hand and the side panels) and blocks it, or lifts that.
+    public void LockDock(bool locked)
+    {
+        dockLock.blocksRaycasts = locked;
+        float from = dockLock.alpha, to = locked ? 1f : 0f;
+        StartCoroutine(WorldMap.Animate(overlayFadeTime, WorldMap.FadeEase, k => dockLock.alpha = Mathf.Lerp(from, to, k)));
+    }
 
     // Plays a bubbles conversation (an id in Data/dialogue.json) over the party, during a fight.
     public void Talk(string id, System.Action done = null)
