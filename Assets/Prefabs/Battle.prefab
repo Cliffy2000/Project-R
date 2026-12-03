@@ -6613,7 +6613,7 @@ MonoBehaviour:
   bobTime: 0.4
   bobHeight: 0.06
   elf: {fileID: 3684216808570671038}
-  elfPlace: {x: 0.879, y: 7.039, z: 0.9777}
+  elfPlace: {x: 0.536, y: 7.56, z: 1.05}
   mage: {fileID: 2008559206279759418}
   magePlace: {x: -1.6, y: 10.8, z: 1.5}
   enemyTemplate: {fileID: 39341214660341661}
