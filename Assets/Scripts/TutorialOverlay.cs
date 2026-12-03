@@ -1,8 +1,9 @@
 // The tutorial's overlay: darkens the whole screen except a rounded hole, blocks every
 // click outside the hole and lets clicks inside it through to what's underneath. A ring
 // pulses around the hole. Point it at an object on screen (the hole sits over it and
-// follows it, padded) or at a fixed spot (a rect in screen units: 1920 x 1080 from the
-// top left). Moving to a new target slides the hole there; Hide fades the overlay out.
+// follows it, padded), at several (a rounded box around them all, e.g. a pin and its name
+// plate, growing with the plate when its details open) or at a fixed spot (a rect in
+// screen units: 1920 x 1080 from the top left). Moving to a new target slides the hole there; Hide fades the overlay out.
 // The darkness is one shape: a box much bigger than the screen with a border so wide it
 // covers everything, whose inside edge is the hole.
 
@@ -27,15 +28,15 @@ public sealed class TutorialOverlay : MonoBehaviour, ICanvasRaycastFilter
     [Tooltip("Gap between the hole and the ring.")]
     [SerializeField] float ringGap = 6f;
     [Tooltip("Seconds for the ring's pulse.")]
-    [SerializeField] float pulseTime = 1.2f;
+    [SerializeField] float pulseTime = 1.8f;
     [Tooltip("Seconds for the hole to slide to a new target.")]
-    [SerializeField] float moveTime = 0.35f;
+    [SerializeField] float moveTime = 0.525f;
     [Tooltip("Seconds to fade in or out.")]
-    [SerializeField] float fadeTime = 0.25f;
+    [SerializeField] float fadeTime = 0.375f;
 
     const float Cover = 4000f; // the darkness's border width: more than the screen in any direction
 
-    RectTransform _target;       // followed, or null for a fixed spot
+    RectTransform[] _targets;    // followed, or null for a fixed spot
     Rect _spot;                  // the fixed spot, in this canvas's units (centre origin)
     float _radius;               // the hole's corner radius
     Rect _hole;                  // where the hole is now
@@ -53,15 +54,24 @@ public sealed class TutorialOverlay : MonoBehaviour, ICanvasRaycastFilter
     // Points the hole at an object; round makes the hole a circle around it (for pins).
     public void Point(RectTransform target, bool round = true)
     {
-        _target = target;
+        _targets = new[] { target };
         _round = round;
+        Begin();
+    }
+
+    // Points the hole at several objects at once: a rounded box around them all.
+    public void Point(RectTransform[] targets, float radius = 16f)
+    {
+        _targets = targets;
+        _round = false;
+        _radius = radius;
         Begin();
     }
 
     // Points the hole at a fixed spot: x, y from the screen's top left, in 1920 x 1080 units.
     public void Point(Rect spot, float radius = 12f)
     {
-        _target = null;
+        _targets = null;
         _round = false;
         _radius = radius;
         var size = ((RectTransform)transform).rect.size;
@@ -93,12 +103,21 @@ public sealed class TutorialOverlay : MonoBehaviour, ICanvasRaycastFilter
     // Where the hole should be now, in this canvas's units (centre origin).
     Rect Goal()
     {
-        if (_target == null) return _spot;
+        if (_targets == null) return _spot;
         var me = (RectTransform)transform;
         var corners = new Vector3[4];
-        _target.GetWorldCorners(corners);
-        Vector2 a = me.InverseTransformPoint(corners[0]), b = me.InverseTransformPoint(corners[2]);
-        var r = Rect.MinMaxRect(a.x - padding, a.y - padding, b.x + padding, b.y + padding);
+        Vector2 min = new Vector2(float.MaxValue, float.MaxValue), max = -min;
+        foreach (var t in _targets)
+        {
+            t.GetWorldCorners(corners);
+            foreach (var c in corners)
+            {
+                Vector2 p = me.InverseTransformPoint(c);
+                min = Vector2.Min(min, p);
+                max = Vector2.Max(max, p);
+            }
+        }
+        var r = Rect.MinMaxRect(min.x - padding, min.y - padding, max.x + padding, max.y + padding);
         if (_round)
         {
             float d = Mathf.Max(r.width, r.height);

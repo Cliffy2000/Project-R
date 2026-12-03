@@ -14,16 +14,19 @@ public sealed class Tutorial : MonoBehaviour
     [SerializeField] RectTransform firstFight;
     [SerializeField] BattleView battle;
 
+    // A pin and its name plate, for the hole to box them both.
+    static RectTransform[] WithPlate(RectTransform pin) => new[] { pin, (RectTransform)pin.Find("Plate") };
+
     // Called when the opening conversation ends.
     public void Begin() => StartCoroutine(Steps());
 
     IEnumerator Steps()
     {
-        overlay.Point(regionPin);
+        overlay.Point(WithPlate(regionPin));
         yield return new WaitUntil(() => region.gameObject.activeInHierarchy);
         overlay.Hide();
         yield return new WaitForSeconds(0.9f); // the zoom and the region's pins fading in
-        overlay.Point(firstFight);
+        overlay.Point(WithPlate(firstFight));
         yield return new WaitUntil(() => battle.InFight);
         overlay.Hide();
     }

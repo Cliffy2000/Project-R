@@ -211,9 +211,9 @@ MonoBehaviour:
   darkness: 0.6
   padding: 14
   ringGap: 6
-  pulseTime: 1.2
-  moveTime: 0.35
-  fadeTime: 0.25
+  pulseTime: 1.8
+  moveTime: 0.525
+  fadeTime: 0.375
 --- !u!1 &8151053597953463986
 GameObject:
   m_ObjectHideFlags: 0
