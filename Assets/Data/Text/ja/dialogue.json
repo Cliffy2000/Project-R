@@ -64,5 +64,6 @@
   "dialogue.drill_yard1.1": "[jp]优秀的精灵只需要用弓就能解决他们的敌人了",
   "dialogue.drill_yard1.2": "[jp]（得意）",
   "tutorial1.1": "[jp]This is your hand, it contains the cards you have drawn and can currently play.",
-  "tutorial.continue": "[jp]Click to continue"
+  "tutorial.continue": "[jp]Click to continue",
+  "tutorial1.2": "[jp]This is one of your cards. Left click it to view it in more detail."
 }

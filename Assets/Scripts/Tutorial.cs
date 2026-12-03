@@ -4,7 +4,8 @@
 // overlay goes away. The darkness stays up the whole time, and pins don't
 // open their details on hover meanwhile. Once the fight is on, the dock is locked while
 // Freude talks in speech bubbles (firstFightTalk); then the overlay frames the hand (seen,
-// not clickable) with its note, and a click anywhere moves on. (More steps come later.)
+// not clickable) with its note, and a click anywhere moves on; then the hole shrinks to the
+// third card, which can be left-clicked, and the overlay goes once it's zoomed in. (More steps come later.)
 
 using System.Collections;
 using UnityEngine;
@@ -21,6 +22,8 @@ public sealed class Tutorial : MonoBehaviour
     [SerializeField] string firstFightTalk = "drill_yard1";
     [Tooltip("The note over the hand (a key in the text files).")]
     [SerializeField] string handNote = "tutorial1.1";
+    [Tooltip("The note over the third card (a key in the text files).")]
+    [SerializeField] string cardNote = "tutorial1.2";
 
     // Called when the opening conversation ends.
     public void Begin() => StartCoroutine(Steps());
@@ -52,6 +55,11 @@ public sealed class Tutorial : MonoBehaviour
         overlay.Note(handNote, clickToContinue: true);
         int clicks = overlay.Clicks;
         yield return new WaitUntil(() => overlay.Clicks > clicks);
+
+        // The third card: left-click it to see it in detail.
+        overlay.Point(new[] { battle.HandCards[2] }, 16f);
+        overlay.Note(cardNote);
+        yield return new WaitUntil(() => battle.Zoomed);
         overlay.Note(null);
         overlay.Hide();
     }

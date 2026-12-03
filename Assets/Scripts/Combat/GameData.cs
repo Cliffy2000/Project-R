@@ -82,6 +82,7 @@ public sealed class LocationDef
     public string Backdrop; // the battle background picture's name
     public int RelicSlots;  // how many relics can be owned here (-1: no limit)
     public string[] Requires; // locations that must be cleared before this one opens (besides its tier)
+    public string FixedDeck;  // a fixed deck (Data/decks.json) this fight always uses instead of the chosen one, or null
     public WaveDef[] Waves;
     public EnemyDef Boss => Waves[^1].Enemy; // the last enemy
 }
@@ -131,7 +132,8 @@ public sealed class GameData
     public readonly Dictionary<string, string[]> Decks = new();
     public readonly Dictionary<string, string[]> DeckDirections = new(); // the tags the shop offers cards from
     public ShopRules Shop;
-    public readonly List<string> DeckOrder = new();
+    public readonly List<string> DeckOrder = new();          // the decks the selector offers (fixed decks aren't)
+    public readonly HashSet<string> FixedDecks = new();      // decks drawn in their listed order, never offered
     public readonly Dictionary<string, EnemyDef> Enemies = new();
     public readonly Dictionary<string, LocationDef> Locations = new();
     public readonly List<LocationDef> LocationList = new(); // in file order
@@ -374,7 +376,8 @@ public sealed class GameData
                 if (!Cards.ContainsKey(card)) throw new FormatException($"deck {id}: \"{card}\" isn't a card");
             Decks[id] = list;
             DeckDirections[id] = d["directions"]?.Select(t => (string)t).ToArray() ?? Array.Empty<string>();
-            DeckOrder.Add(id);
+            if ((bool?)d["fixed"] ?? false) FixedDecks.Add(id);
+            else DeckOrder.Add(id);
         }
     }
 
@@ -419,6 +422,7 @@ public sealed class GameData
                 Backdrop = System.IO.Path.GetFileNameWithoutExtension((string)l["backdrop"] ?? ""),
                 RelicSlots = (int?)l["relicSlots"] ?? -1,
                 Requires = l["requires"]?.Select(r => (string)r).ToArray() ?? Array.Empty<string>(),
+                FixedDeck = (string)l["fixedDeck"],
                 Waves = waves,
             };
             if (loc.Tier < 0) throw new FormatException($"location {id}: tier {loc.Tier} (tiers start at 0)");
@@ -426,8 +430,12 @@ public sealed class GameData
             LocationList.Add(loc);
         }
         foreach (var loc in LocationList)
+        {
             foreach (var r in loc.Requires)
                 if (!Locations.ContainsKey(r)) throw new FormatException($"location {loc.Id}: requires \"{r}\", which isn't a location");
+            if (loc.FixedDeck != null && !FixedDecks.Contains(loc.FixedDeck))
+                throw new FormatException($"location {loc.Id}: fixedDeck \"{loc.FixedDeck}\" isn't a fixed deck in Data/decks.json");
+        }
     }
 
     void ReadDialogue(JObject o)

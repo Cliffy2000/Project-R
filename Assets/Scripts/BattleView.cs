@@ -264,9 +264,11 @@ public sealed class BattleView : MonoBehaviour
         board.ResetBoard();
         fx.ResetFx();
         _location = location;
-        string deckId = string.IsNullOrEmpty(deck) ? _data.DeckOrder[0] : deck;
         var loc = _data.Locations[location];
-        _combat = new Combat(_data, _data.Decks[deckId].Select(id => (id, false)), loc.Waves, startRelics);
+        // A fight with a fixed deck always uses it, drawn in its listed order.
+        string deckId = loc.FixedDeck ?? (string.IsNullOrEmpty(deck) ? _data.DeckOrder[0] : deck);
+        _combat = new Combat(_data, _data.Decks[deckId].Select(id => (id, false)), loc.Waves, startRelics,
+            shuffle: loc.FixedDeck == null);
         _shop = new Shop(_combat, _data.DeckDirections[deckId], loc.RelicSlots); // its changes last this location
         _shopWave = -1;
         shopView.Hide();
@@ -400,6 +402,9 @@ public sealed class BattleView : MonoBehaviour
 
     // A location is being fought (until the battle has faded out after leaving it).
     public bool InFight => _combat != null && isActiveAndEnabled;
+
+    // Whether a card is zoomed in (left-clicked).
+    public bool Zoomed => _zoom != 0;
 
     // The hand's cards on screen, left to right.
     public RectTransform[] HandCards => _slots.Where(s => s.Rect.gameObject.activeSelf).Select(s => s.Rect).OrderBy(r => r.position.x).ToArray();
