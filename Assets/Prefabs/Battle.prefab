@@ -6613,13 +6613,11 @@ MonoBehaviour:
   bobTime: 0.4
   bobHeight: 0.06
   elf: {fileID: 3684216808570671038}
-  elfPlace: {x: 0, y: 9.4, z: 1.5}
+  elfPlace: {x: 0.879, y: 7.039, z: 0.9777}
   mage: {fileID: 2008559206279759418}
   magePlace: {x: -1.6, y: 10.8, z: 1.5}
   enemyTemplate: {fileID: 39341214660341661}
   enemyDepth: 10.2
-  minionHeight: 1.3
-  bossHeight: 2.2
   ringSolid: 3.375
   ringSoft: 10.125
   fadeDelay: 0.35
@@ -16349,13 +16347,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 764edc9a6e7fd2340a44e07443c9fa69, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BattleView
-  cards: {fileID: 4900000, guid: b27488cc972bf664c83fea6882beea79, type: 3}
-  keywords: {fileID: 4900000, guid: 80927ea8d130290439e9a53f42bcb9ad, type: 3}
-  combatSettings: {fileID: 4900000, guid: 1a948f0e99fe5824088c52c279365df0, type: 3}
-  relics: {fileID: 4900000, guid: 97565a10b7bdaad4e867433f8ce80641, type: 3}
-  decks: {fileID: 4900000, guid: 63324d45cd2ea35419d92dfd48c94824, type: 3}
-  locations: {fileID: 4900000, guid: c6b56f27054722d4ba3edd1aa537e980, type: 3}
-  shopData: {fileID: 4900000, guid: 4362c7441cf607b488ddf086a11c271b, type: 3}
+  data: {fileID: 0}
+  progress: {fileID: 0}
   pictures:
   - {fileID: 21300000, guid: 1347ba5006ff0ed429996892d4edf65a, type: 3}
   - {fileID: 21300000, guid: 493fa5e04915584469f6ad9e2a0ec604, type: 3}
