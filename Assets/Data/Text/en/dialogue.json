@@ -67,5 +67,8 @@
   "tutorial.continue": "Click to continue",
   "tutorial1.2": "This is one of your cards. Left click it to view it in more detail.",
   "tutorial1.3": "Click anywhere to zoom back out.",
-  "tutorial1.4": "Hold left click on this card, drag it into the field and let go to play it."
+  "tutorial1.4": "Hold left click on this card, drag it into the field and let go to play it.",
+  "tutorial1.5": "This panel shows the current turn, the actions you have left this turn, and how many cards are left in your draw pile.",
+  "tutorial1.6": "Click View to see your draw pile.\nYour draw pile is the cards you haven't drawn yet. Your deck is all of your cards: the draw pile, your hand and your discard pile.",
+  "tutorial1.7": "Click the X to close it."
 }

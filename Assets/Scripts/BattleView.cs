@@ -52,6 +52,9 @@ public sealed class BattleView : MonoBehaviour
     [SerializeField] SpeechBubbles bubbles;
     [Tooltip("A gray layer over the dock (the hand and the side panels): shown, it blocks them (LockDock).")]
     [SerializeField] CanvasGroup dockLock;
+    [Tooltip("The left panel's box (turn, actions, draw pile) and its draw pile View button, for the tutorial to point at.")]
+    [SerializeField] RectTransform leftPanel;
+    [SerializeField] RectTransform drawPileButton;
     [SerializeField] LocalizedText waveLabel;
     [SerializeField] LocalizedText enemyName;
     [SerializeField] TMP_Text turnValue;
@@ -425,6 +428,16 @@ public sealed class BattleView : MonoBehaviour
 
     // Cards played from the hand so far this fight.
     public int CardsPlayed { get; private set; }
+
+    // Whether a card is being dragged.
+    public bool Dragging => _dragGhost != null;
+
+    public RectTransform LeftPanel => leftPanel;
+    public RectTransform DrawPileButton => drawPileButton;
+
+    // Whether a pile (the draw pile or the discard pile) is open, and that view's panel.
+    public bool PileOpen => _pileView != null && _pileView.gameObject.activeSelf;
+    public RectTransform PilePanel => _pileView != null ? (RectTransform)_pileView.transform.Find("Panel") : null;
 
     // The hand's cards on screen, left to right.
     public RectTransform[] HandCards => _slots.Where(s => s.Rect.gameObject.activeSelf).Select(s => s.Rect).OrderBy(r => r.position.x).ToArray();

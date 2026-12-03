@@ -6,8 +6,10 @@
 // Freude talks in speech bubbles (firstFightTalk); then the overlay frames the hand (seen,
 // not clickable) with its note, and a click anywhere moves on; then the hole shrinks to the
 // third card, which can only be left-clicked (zoomed); once it's zoomed, the hole frames it and
-// a click anywhere zooms back out; then the same card can only be dragged out and played.
-// (More steps come later.)
+// a click anywhere zooms back out; then the same card can only be dragged out and played
+// (while it's held, the hole shows the field; let go too early and it points at the card
+// again). Then the left panel: what it shows (a click moves on), its View button for the
+// draw pile, and closing that view. (More steps come later.)
 
 using System.Collections;
 using UnityEngine;
@@ -28,6 +30,11 @@ public sealed class Tutorial : MonoBehaviour
     [SerializeField] string cardNote = "tutorial1.2";
     [SerializeField] string zoomOutNote = "tutorial1.3";
     [SerializeField] string playNote = "tutorial1.4";
+    [SerializeField] string panelNote = "tutorial1.5";
+    [SerializeField] string drawPileNote = "tutorial1.6";
+    [SerializeField] string closePileNote = "tutorial1.7";
+    [Tooltip("Where the hole shows the field while a card is held (x, y from the screen's top left, in 1920 x 1080 units).")]
+    [SerializeField] Rect fieldSpot = new Rect(0f, 100f, 1920f, 540f);
 
     // Called when the opening conversation ends.
     public void Begin() => StartCoroutine(Steps());
@@ -83,9 +90,40 @@ public sealed class Tutorial : MonoBehaviour
         overlay.Note(null);
         yield return new WaitForSeconds(0.3f); // the card settles back into the hand
         int played = battle.CardsPlayed;
-        overlay.Point(new[] { card }, 16f);
-        overlay.Note(playNote);
-        yield return new WaitUntil(() => battle.CardsPlayed > played);
+        while (true)
+        {
+            overlay.Point(new[] { card }, 16f);
+            overlay.Note(playNote);
+            yield return new WaitUntil(() => battle.Dragging || battle.CardsPlayed > played);
+            if (battle.CardsPlayed > played) break;
+            overlay.Point(fieldSpot, 24f); // held: the hole shows where to let go
+            yield return new WaitUntil(() => !battle.Dragging);
+            yield return null;
+            if (battle.CardsPlayed > played) break;
+            yield return new WaitForSeconds(0.25f); // let go too early: the card flies back
+        }
+
+        // The left panel: what it shows.
+        battle.Allowed = BattleView.HandActions.None;
+        overlay.Note(null);
+        yield return new WaitForSeconds(1f); // the card plays out
+        overlay.Point(new[] { battle.LeftPanel }, 16f);
+        overlay.PassClicks = false;
+        overlay.Note(panelNote, clickToContinue: true);
+        clicks = overlay.Clicks;
+        yield return new WaitUntil(() => overlay.Clicks > clicks);
+
+        // Its View button opens the draw pile.
+        overlay.Point(new[] { battle.DrawPileButton }, 12f);
+        overlay.Note(drawPileNote);
+        yield return new WaitUntil(() => battle.PileOpen);
+
+        // The draw pile: close it.
+        overlay.Note(null);
+        yield return null;
+        overlay.Point(new[] { battle.PilePanel }, 16f);
+        overlay.Note(closePileNote);
+        yield return new WaitUntil(() => !battle.PileOpen);
         battle.Allowed = BattleView.HandActions.All;
         overlay.Note(null);
         overlay.Hide();

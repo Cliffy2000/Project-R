@@ -16859,6 +16859,8 @@ MonoBehaviour:
   backdrop: {fileID: 7503621115688972582}
   bubbles: {fileID: 6765071400658506807}
   dockLock: {fileID: 2958583768305502759}
+  leftPanel: {fileID: 7295381115894801647}
+  drawPileButton: {fileID: 9219390518056944587}
   waveLabel: {fileID: 1326544181889807316}
   enemyName: {fileID: 1770836149252774020}
   turnValue: {fileID: 7293541481025446943}

@@ -158,8 +158,11 @@ public sealed class TutorialOverlay : MonoBehaviour, ICanvasRaycastFilter, IPoin
         var me = (RectTransform)transform;
         var corners = new Vector3[4];
         Vector2 min = new Vector2(float.MaxValue, float.MaxValue), max = -min;
+        bool any = false;
         foreach (var t in targets)
         {
+            if (t == null) continue; // gone (e.g. a zoomed card's side panel once the zoom closes)
+            any = true;
             t.GetWorldCorners(corners);
             foreach (var c in corners)
             {
@@ -168,6 +171,7 @@ public sealed class TutorialOverlay : MonoBehaviour, ICanvasRaycastFilter, IPoin
                 max = Vector2.Max(max, p);
             }
         }
+        if (!any) return _hole; // nothing left to follow: the hole stays where it is
         return Rect.MinMaxRect(min.x - padding, min.y - padding, max.x + padding, max.y + padding);
     }
 
