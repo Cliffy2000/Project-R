@@ -86,6 +86,23 @@ public sealed class LocationDef
     public EnemyDef Boss => Waves[^1].Enemy; // the last enemy
 }
 
+// A conversation (Data/dialogue.json): how it looks and its lines.
+public sealed class DialogueDef
+{
+    public string Id;
+    public string Background; // a picture's name, or null: the screen behind shows through
+    public float Dim;         // how dark that screen gets (0 to 1)
+    public bool BoxTop;       // the dialogue box at the top instead of the bottom
+    public string Left, Right; // the characters on each side (null: none)
+    public DialogueLine[] Lines;
+}
+
+public sealed class DialogueLine
+{
+    public string Speaker; // Left or Right's character
+    public string Text;    // a key in Data/Text/<language>/dialogue.json
+}
+
 // The shop's numbers (Data/shop.json).
 public sealed class ShopRules
 {
@@ -107,6 +124,7 @@ public sealed class GameData
     public readonly Dictionary<string, EnemyDef> Enemies = new();
     public readonly Dictionary<string, LocationDef> Locations = new();
     public readonly List<LocationDef> LocationList = new(); // in file order
+    public readonly Dictionary<string, DialogueDef> Dialogues = new();
     public readonly List<string> KeywordIds = new(); // every keyword (combo, then the damage keywords), in file order
     public string ComboResets;   // turn | combat
     public Formula SwitchGain;
@@ -115,7 +133,7 @@ public sealed class GameData
     // The files after settings may be null when only the cards are needed (tests); locations
     // need the enemies.
     public static GameData Load(string cards, string keywords, string settings, string relics = null, string decks = null,
-        string enemies = null, string locations = null, string shop = null)
+        string enemies = null, string locations = null, string shop = null, string dialogue = null)
     {
         var data = new GameData();
         data.ReadSettings(JObject.Parse(settings));
@@ -126,6 +144,7 @@ public sealed class GameData
         if (enemies != null) data.ReadEnemies(JObject.Parse(enemies));
         if (locations != null) data.ReadLocations(JObject.Parse(locations));
         if (shop != null) data.ReadShop(JObject.Parse(shop));
+        if (dialogue != null) data.ReadDialogue(JObject.Parse(dialogue));
         return data;
     }
 
@@ -164,6 +183,9 @@ public sealed class GameData
             foreach (var l in LocationList)
                 foreach (var part in new[] { "name", "blurb" })
                     if (text(lang, $"locations.{l.Id}.{part}") == $"locations.{l.Id}.{part}") problems.Add($"{lang}: location {l.Id} has no {part}");
+            foreach (var d in Dialogues.Values)
+                foreach (var line in d.Lines)
+                    if (text(lang, line.Text) == line.Text) problems.Add($"{lang}: dialogue {d.Id} has no text for {line.Text}");
         }
         return problems.Distinct().ToList();
     }
@@ -388,6 +410,39 @@ public sealed class GameData
         foreach (var loc in LocationList)
             foreach (var r in loc.Requires)
                 if (!Locations.ContainsKey(r)) throw new FormatException($"location {loc.Id}: requires \"{r}\", which isn't a location");
+    }
+
+    void ReadDialogue(JObject o)
+    {
+        foreach (JObject d in o["dialogues"])
+        {
+            string id = (string)d["id"] ?? throw new FormatException("a dialogue has no id");
+            string box = (string)d["box"] ?? "bottom";
+            if (box != "bottom" && box != "top") throw new FormatException($"dialogue {id}: box should be \"bottom\" or \"top\"");
+            var def = new DialogueDef
+            {
+                Id = id,
+                Background = (string)d["background"],
+                Dim = (float?)d["dim"] ?? 0.6f,
+                BoxTop = box == "top",
+                Left = (string)d["left"],
+                Right = (string)d["right"],
+            };
+            def.Lines = d["lines"]?.Select((l, i) =>
+            {
+                var line = new DialogueLine
+                {
+                    Speaker = (string)l["speaker"] ?? throw new FormatException($"dialogue {id}, line {i + 1}: no speaker"),
+                    Text = (string)l["text"] ?? throw new FormatException($"dialogue {id}, line {i + 1}: no text"),
+                };
+                if (line.Speaker != def.Left && line.Speaker != def.Right)
+                    throw new FormatException($"dialogue {id}, line {i + 1}: {line.Speaker} isn't standing on either side (left or right)");
+                return line;
+            }).ToArray();
+            if (def.Lines == null || def.Lines.Length == 0) throw new FormatException($"dialogue {id}: no lines");
+            if (def.Dim < 0f || def.Dim > 1f) throw new FormatException($"dialogue {id}: dim should be 0 to 1");
+            if (!Dialogues.TryAdd(id, def)) throw new FormatException($"dialogue {id} is there twice");
+        }
     }
 
     void ReadShop(JObject o)

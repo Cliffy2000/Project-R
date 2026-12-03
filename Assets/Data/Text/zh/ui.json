@@ -1,5 +1,8 @@
 {
   "_about": "Interface text. Keys are grouped by screen (settings., map., deck., ...); {name} placeholders are filled in by the game.",
+  "menu.start": "开始游戏",
+  "dialogue.auto": "自动",
+  "dialogue.skip": "跳过",
   "settings.title": "设置",
   "page.title": "冒险卡组原型",
   "settings.fast": "快速模式",

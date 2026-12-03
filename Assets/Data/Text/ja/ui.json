@@ -1,5 +1,8 @@
 {
   "_about": "Interface text. Keys are grouped by screen (settings., map., deck., ...); {name} placeholders are filled in by the game. Only the text on screen so far is translated; anything missing shows in English.",
+  "menu.start": "ゲームを始める",
+  "dialogue.auto": "オート",
+  "dialogue.skip": "スキップ",
   "settings.title": "設定",
   "settings.language": "言語",
   "lang.en": "EN",

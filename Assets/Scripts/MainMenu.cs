@@ -1,0 +1,38 @@
+// The main menu, shown when the game opens: the title and Start game for now. Start game
+// fades the menu out and plays the opening conversation over the world map.
+
+using System.Collections;
+using UnityEngine;
+
+public sealed class MainMenu : MonoBehaviour
+{
+    [Tooltip("In the scene: the dialogue interface that plays the opening.")]
+    [SerializeField] DialogueView dialogue;
+    [Tooltip("The conversation Start game plays (an id in Data/dialogue.json).")]
+    [SerializeField] string opening = "intro";
+    [SerializeField] CanvasGroup group;
+    [Tooltip("Seconds for the menu to fade out.")]
+    [SerializeField] float fadeTime = 0.35f;
+
+    void Awake()
+    {
+        gameObject.SetActive(true);
+        group.alpha = 1f;
+        group.blocksRaycasts = true;
+    }
+
+    // Hooked to the Start game button.
+    public void StartGame()
+    {
+        if (!group.blocksRaycasts) return;
+        group.blocksRaycasts = false;
+        dialogue.Play(opening);
+        StartCoroutine(Leave());
+    }
+
+    IEnumerator Leave()
+    {
+        yield return WorldMap.Animate(fadeTime, WorldMap.FadeEase, t => group.alpha = 1f - t);
+        gameObject.SetActive(false);
+    }
+}

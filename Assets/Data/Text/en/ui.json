@@ -1,5 +1,8 @@
 {
   "_about": "Interface text. Keys are grouped by screen (settings., map., deck., ...); {name} placeholders are filled in by the game.",
+  "menu.start": "Start game",
+  "dialogue.auto": "Auto",
+  "dialogue.skip": "Skip",
   "settings.title": "Settings",
   "page.title": "Adventure Deck Prototype",
   "settings.fast": "Fast mode",
