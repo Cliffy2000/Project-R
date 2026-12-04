@@ -45,3 +45,31 @@ cards.json and keywords.json beside this one; each version's copy is in history/
 - **Runes** are kept, with their Combo thresholds retuned.
 
 **Starters**, 15 cards each: arrow + lightning, rune + lightning, sword + wind (with Iai Slash).
+
+### v1 results: the three simulations (reports in Design/Sim/a, b, c)
+
+**All three agree:**
+- **sword_wind deals 2.4 to 2.8 times the other starters.**
+  - Waves: A 1776 / 634 / 639, B (planner) 1811 / 655 / 663, C (typical) 1520 / 586 / 595.
+  - Swords reach red on turn 1 or 2 in every wave.
+  - Red then covers the whole turn, and every elf card at red gets the two bonus hits. A one-hit card is worth 5.5 times its printed damage there.
+- **The arrow decks almost never reach red** (2 to 12% of waves, and only on the last card of turn 3). Progress clears every turn, arrows fill at half speed, and half the deck is mage cards.
+- **Red is too strong under the default rule.** Variant B cuts sword by 18 to 25%, which isn't enough on its own.
+- **The biggest card outliers:**
+  - Iai Slash (+20 to 23% of the sword deck by itself);
+  - Cleave (its refund, with Iai Slash at red, gave the 2,700-damage turns);
+  - Discharge and Rune of Echo in the rune deck;
+  - Rune of Many.
+- **The weakest cards:**
+  - Jab;
+  - Insight Rune and Tally Rune (almost never played at cost 1);
+  - Spark, Storm Call and Conductor;
+  - Heaven's Wrath in the arrow deck.
+- **Enemy HP**, once parity is fixed: about ×1.3 to 1.45 on normal waves and ×1.45 to 1.65 on bosses.
+
+**Where they differ** (each one's rule package, which reaches an 11% to 2% spread):
+- **A:** arrows 2 points per hit; yellow-to-red 12; 1 red bonus hit; variant B; swords −20%; Iai Slash without vulnerable.
+- **B:** swords 1 point per hit; thresholds 5/5/7; no red bonus hits; keep the default red rule; Iai Slash without the free card, vulnerable 25%.
+- **C:** variant B, with the spent red dropping to none; progress kept between turns; thresholds 4/4/6; 1 red bonus hit; white and yellow also on mage attacks; swords −20%; Iai Slash vulnerable 25%.
+
+Their rule changes touch rules the user set, so nothing is adopted until the user decides.
