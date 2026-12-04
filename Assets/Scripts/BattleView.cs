@@ -161,12 +161,10 @@ public sealed class BattleView : MonoBehaviour
     [SerializeField] Color text = Hex("#ecebe8");
     [SerializeField] Color muted = Hex("#a3a8b0");
     [SerializeField] Color pipEmptyBorder = Hex("#ffffff38");
-    [SerializeField] Color panel = Hex("#101216");
-    [Tooltip("The zoomed card's side panel: its text size (a fraction of a tenth of the card's width), and the soft halo around it (its reach, in that text size, and its color).")]
+    [SerializeField] Color panel = Hex("#3d4245");
+    [Tooltip("The zoomed card's side panel: its text size (a fraction of a tenth of the card's width).")]
     [SerializeField] float keywordBoxTextSize = 0.56f;
-    [SerializeField] float keywordBoxHalo = 1.2f;
-    [SerializeField] Color keywordBoxHaloColor = Hex("#0a0b0eb3");
-    [Tooltip("The keyword explanations' font: Segoe UI Regular with a lighter Chinese weight (PuHuiTi Light) behind it.")]
+    [Tooltip("The side panel's tags and keyword explanations: Segoe UI Regular with a lighter Chinese weight (PuHuiTi Light) behind it.")]
     [SerializeField] TMP_FontAsset keywordBoxTextFont;
     [SerializeField] Color panelLine = Hex("#ffffff14");
 
@@ -999,13 +997,6 @@ public sealed class BattleView : MonoBehaviour
         }
         p.sizeDelta = new Vector2(width, y);
         p.anchoredPosition = new Vector2(cardWidth + 0.6f * em, 0f);
-
-        // One soft dark halo behind the whole column, so its edges don't sit sharply on the cards behind.
-        float spread = keywordBoxHalo * em;
-        var halo = Shape("Halo", p, keywordBoxHaloColor, 0.6f * em + spread);
-        halo.SetAsFirstSibling();
-        halo.GetComponent<UIShape>().Softness = spread;
-        Place(halo, -spread, -spread, width + 2f * spread, y + 2f * spread);
         return p;
     }
 
@@ -1017,7 +1008,7 @@ public sealed class BattleView : MonoBehaviour
         foreach (var t in tags)
         {
             var chip = Shape("Tag", box, Hex("#ffffff1a"), 999f);
-            var label = Text("Text", chip, Language.Get($"tag.{t}"), boldFont, chipEm, text, TextAlignmentOptions.Center);
+            var label = Text("Text", chip, Language.Get($"tag.{t}"), keywordBoxTextFont != null ? keywordBoxTextFont : regularFont, chipEm, text, TextAlignmentOptions.Center);
             label.fontStyle |= FontStyles.UpperCase;
             label.characterSpacing = 6f;
             var size = label.GetPreferredValues();
@@ -1041,7 +1032,7 @@ public sealed class BattleView : MonoBehaviour
         float inner = width - padX * 2f;
         float headH = head.GetPreferredValues(name, inner, 0f).y;
         Place(head.rectTransform, padX, padY, inner, headH);
-        var line = Text("Text", box, explanation, keywordBoxTextFont != null ? keywordBoxTextFont : regularFont, em, text, TextAlignmentOptions.TopLeft);
+        var line = Text("Text", box, explanation, keywordBoxTextFont != null ? keywordBoxTextFont : regularFont, em, Color.white, TextAlignmentOptions.TopLeft);
         line.lineSpacing = 12f;
         float lineH = line.GetPreferredValues(explanation, inner, 0f).y;
         Place(line.rectTransform, padX, padY + headH + 0.2f * em, inner, lineH);
