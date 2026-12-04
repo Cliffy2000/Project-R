@@ -88,6 +88,10 @@ for Unity, or that cost more than they should. Strike items off as they're done.
 - The first fight's speech bubble (drill_yard1) is played by Tutorial's firstFightTalk a
   second after the Drill Yard fight starts; the fight-event triggers come next.
 
+- The second tutorial fight (Sparring Ring) has its opening conversation (introduction4) but
+  no walkthrough yet, and tutorial2 is a first-draft deck. The closing conversation (demo_end)
+  mentions buttons at the bottom right to go back to the start or quit, which don't exist yet.
+
 ## Smaller things
 - Outside Play mode the battle's standees show old placeholder positions and sizes; a fight
   places and sizes them from the projection when it starts (BattleScene only keeps the

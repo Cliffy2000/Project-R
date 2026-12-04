@@ -442,6 +442,14 @@ public sealed class BattleView : MonoBehaviour
     // The shop between waves.
     public ShopView Shop => shopView;
 
+    // The play sequence: whether a card (by its HandCard's uid) is in it, how many are, the
+    // buttons that play or discard it, and whether something is still playing out.
+    public bool IsQueued(int uid) => _selection.Contains(uid);
+    public int Queued => _selection.Count;
+    public RectTransform PlaySequenceButton => (RectTransform)queueButtons.transform.Find("PlaySequence");
+    public RectTransform DiscardSequenceButton => (RectTransform)queueButtons.transform.Find("DiscardSelected");
+    public bool Busy => _busy || _walking;
+
     public RectTransform LeftPanel => leftPanel;
     public RectTransform DrawPileButton => drawPileButton;
     public RectTransform RightPanel => rightPanel;

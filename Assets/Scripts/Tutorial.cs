@@ -14,7 +14,12 @@
 // shows the discard area). From then on in this fight cards can only be dragged out and played:
 // play more to finish off the first dummy (the hole frames the hand, the field while a card
 // is held). Then the shop: the tokens fights drop (a click moves on), buying the first card
-// offer, and Continue to the second fight. (More steps come later.)
+// offer, and Continue to the second fight. There: right-click selects cards for a sequence;
+// select the 2nd, 3rd and 4th (one at a time) and discard them together, then select the 6th,
+// 1st and 4th in that order and play the sequence. Once the location is cleared and the
+// region map is back, the hole points at the second tutorial fight; entering it plays its
+// conversation, and clearing it plays the demo's closing conversation, then goes back to
+// the world map.
 
 using System.Collections;
 using UnityEngine;
@@ -45,6 +50,15 @@ public sealed class Tutorial : MonoBehaviour
     [SerializeField] string tokensNote = "tutorial1.12";
     [SerializeField] string buyNote = "tutorial1.13";
     [SerializeField] string continueNote = "tutorial1.14";
+    [SerializeField] string sequenceNote = "tutorial1.15";
+    [SerializeField] string selectNote = "tutorial1.16";
+    [SerializeField] string discardSequenceNote = "tutorial1.17";
+    [SerializeField] string orderNotes = "tutorial1.18,tutorial1.19,tutorial1.20";
+    [SerializeField] string playSequenceNote = "tutorial1.21";
+    [Tooltip("The second tutorial fight's pin (a location id, as the pin is named), its opening conversation, and the demo's closing conversation.")]
+    [SerializeField] string secondFight = "sparring_ring";
+    [SerializeField] string secondFightTalk = "introduction4";
+    [SerializeField] string closingTalk = "demo_end";
     [Tooltip("Where the hole shows the field while a card is held (x, y from the screen's top left, in 1920 x 1080 units).")]
     [SerializeField] Rect fieldSpot = new Rect(0f, 100f, 1920f, 560f);
 
@@ -238,6 +252,84 @@ public sealed class Tutorial : MonoBehaviour
         overlay.Note(continueNote);
         yield return new WaitUntil(() => !shop.Showing);
         overlay.Note(null);
+
+        // The second dummy: sequences. Right-click selects cards to play or discard together.
+        battle.Allowed = BattleView.HandActions.None;
+        yield return new WaitForSeconds(0.3f);
+        yield return new WaitUntil(() => !battle.Busy && battle.HandCards.Length > 0);
+        yield return new WaitForSeconds(0.6f); // the new hand flies in
+        overlay.Point(battle.HandCards, 16f);
+        overlay.PassClicks = false;
+        overlay.Note(sequenceNote, clickToContinue: true);
+        clicks = overlay.Clicks;
+        yield return new WaitUntil(() => overlay.Clicks > clicks);
+
+        // Select the 2nd, 3rd and 4th cards, then discard them all at once.
+        battle.Allowed = BattleView.HandActions.Queue;
+        var hand = battle.HandCards;
+        foreach (var i in new[] { 1, 2, 3 })
+            yield return Select(hand[i], selectNote);
+        battle.Allowed = BattleView.HandActions.None;
+        overlay.Point(new[] { battle.DiscardSequenceButton }, 12f);
+        overlay.Note(discardSequenceNote);
+        yield return new WaitUntil(() => battle.Queued == 0);
+        overlay.Note(null);
+        yield return new WaitForSeconds(0.3f);
+        yield return new WaitUntil(() => !battle.Busy);
+        yield return new WaitForSeconds(0.6f); // the new cards fly in
+
+        // Select the 6th, 1st and 4th in that order, then play the sequence.
+        battle.Allowed = BattleView.HandActions.Queue;
+        hand = battle.HandCards;
+        var notes = orderNotes.Split(',');
+        var order = new[] { 5, 0, 3 };
+        for (int k = 0; k < order.Length; k++)
+            yield return Select(hand[order[k]], notes[k]);
+        battle.Allowed = BattleView.HandActions.None;
+        overlay.Point(new[] { battle.PlaySequenceButton }, 12f);
+        overlay.Note(playSequenceNote);
+        yield return new WaitUntil(() => battle.Busy || battle.Queued == 0);
+        battle.Allowed = BattleView.HandActions.All;
+        overlay.Note(null);
         overlay.Hide();
+
+        // The location cleared, back on the region map: the second tutorial fight.
+        yield return new WaitUntil(() => !battle.InFight);
+        var progress = FindAnyObjectByType<Progress>(FindObjectsInactive.Include);
+        if (progress == null || !progress.IsCleared(firstFight.name)) yield break;
+        yield return new WaitUntil(() => region.gameObject.activeInHierarchy);
+        yield return new WaitForSeconds(0.8f); // the map zooms back out
+        var second = (RectTransform)region.transform.Find("Pins/" + secondFight);
+        PinHover.Paused = true;
+        overlay.Point(second);
+        yield return new WaitUntil(() => battle.InFight);
+        overlay.Hide();
+        PinHover.Paused = false;
+
+        // Its conversation, then (for now) the fight as it is.
+        var dialogue = FindAnyObjectByType<DialogueView>(FindObjectsInactive.Include);
+        yield return new WaitForSeconds(1f);
+        bool spoken = false;
+        dialogue.Play(secondFightTalk, () => spoken = true);
+        yield return new WaitUntil(() => spoken);
+
+        // Cleared: the demo's closing conversation, then the world map.
+        yield return new WaitUntil(() => !battle.InFight);
+        if (!progress.IsCleared(secondFight)) yield break;
+        yield return new WaitUntil(() => region.gameObject.activeInHierarchy);
+        yield return new WaitForSeconds(0.8f);
+        bool closed = false;
+        dialogue.Play(closingTalk, () => closed = true);
+        yield return new WaitUntil(() => closed);
+        region.Back();
+    }
+
+    // Points at one card until it's right-clicked into the sequence.
+    IEnumerator Select(RectTransform card, string note)
+    {
+        overlay.Point(new[] { card }, 16f);
+        overlay.Note(note);
+        int uid = card.GetComponent<HandCard>().Uid;
+        yield return new WaitUntil(() => battle.IsQueued(uid));
     }
 }

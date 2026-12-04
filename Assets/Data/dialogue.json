@@ -102,6 +102,64 @@
         { "speaker": "elf", "text": "dialogue.drill_yard1.1" },
         { "speaker": "elf", "text": "dialogue.drill_yard1.2" }
       ]
+    },
+    {
+      "id": "introduction4",
+      "_about": "When the second tutorial fight (Sparring Ring) starts, over the fight: the bandit leader arrives, and Freude draws her sword.",
+      "left": "elf",
+      "right": "mage",
+      "names": { "elf": "dialogue.name.freude", "mage": "dialogue.name.namiki" },
+      "lines": [
+        { "speaker": "mage", "text": "dialogue.introduction4.1" },
+        { "speaker": "elf", "text": "dialogue.introduction4.2" },
+        { "speaker": "mage", "text": "dialogue.introduction4.3" },
+        { "speaker": "player", "text": "dialogue.introduction4.4" },
+        { "speaker": "mage", "text": "dialogue.introduction4.5" },
+        { "speaker": "elf", "text": "dialogue.introduction4.6" },
+        { "speaker": "player", "text": "dialogue.introduction4.7" },
+        { "speaker": "mage", "text": "dialogue.introduction4.8" },
+        { "speaker": "elf", "text": "dialogue.introduction4.9" },
+        { "speaker": "mage", "text": "dialogue.introduction4.10" }
+      ]
+    },
+    {
+      "id": "demo_end",
+      "_about": "After the second tutorial fight is cleared, from a black screen, over the region map: the night, the demo's closing words and the story outline. Then the world map.",
+      "black": 1.5,
+      "left": "elf",
+      "right": "mage",
+      "names": { "elf": "dialogue.name.freude", "mage": "dialogue.name.namiki" },
+      "lines": [
+        { "text": "dialogue.demo_end.1" },
+        { "speaker": "elf", "text": "dialogue.demo_end.2" },
+        { "speaker": "mage", "text": "dialogue.demo_end.3" },
+        { "speaker": "mage", "text": "dialogue.demo_end.4" },
+        { "speaker": "elf", "text": "dialogue.demo_end.5" },
+        { "speaker": "mage", "text": "dialogue.demo_end.6" },
+        { "speaker": "mage", "text": "dialogue.demo_end.7" },
+        { "speaker": "elf", "text": "dialogue.demo_end.8" },
+        { "speaker": "mage", "text": "dialogue.demo_end.9" },
+        { "speaker": "elf", "text": "dialogue.demo_end.10" },
+        { "speaker": "mage", "text": "dialogue.demo_end.11" },
+        { "speaker": "elf", "text": "dialogue.demo_end.12" },
+        { "speaker": "mage", "text": "dialogue.demo_end.13" },
+        { "speaker": "elf", "text": "dialogue.demo_end.14" },
+        { "speaker": "mage", "text": "dialogue.demo_end.15" },
+        { "speaker": "elf", "text": "dialogue.demo_end.16" },
+        { "speaker": "elf", "text": "dialogue.demo_end.17" },
+        { "speaker": "elf", "text": "dialogue.demo_end.18" },
+        { "speaker": "mage", "text": "dialogue.demo_end.19" },
+        { "speaker": "mage", "text": "dialogue.demo_end.20" },
+        { "speaker": "elf", "text": "dialogue.demo_end.21" },
+        { "speaker": "elf", "text": "dialogue.demo_end.22" },
+        { "speaker": "mage", "text": "dialogue.demo_end.23" },
+        { "speaker": "elf", "text": "dialogue.demo_end.24" },
+        { "speaker": "mage", "text": "dialogue.demo_end.25" },
+        { "speaker": "mage", "text": "dialogue.demo_end.26" },
+        { "speaker": "elf", "text": "dialogue.demo_end.27" },
+        { "speaker": "mage", "text": "dialogue.demo_end.28" },
+        { "speaker": ["elf", "mage"], "text": "dialogue.demo_end.29" }
+      ]
     }
   ]
 }
