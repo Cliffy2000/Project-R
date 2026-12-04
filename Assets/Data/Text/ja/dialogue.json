@@ -70,5 +70,8 @@
   "tutorial1.4": "[jp]Hold left click on this card, drag it into the field and let go to play it.",
   "tutorial1.5": "[jp]This panel shows the current turn, the actions you have left this turn, and how many cards are left in your draw pile.",
   "tutorial1.6": "[jp]Click View to see your draw pile.\nYour draw pile is the cards you haven't drawn yet. Your deck is all of your cards: the draw pile, your hand and your discard pile.",
-  "tutorial1.7": "[jp]Click the X to close it."
+  "tutorial1.7": "[jp]Click the X to close it.",
+  "tutorial1.8": "[jp]This panel is where you discard: drag a card onto the discard area to throw it away and draw a new one, a limited number of times each wave. It also shows your discard pile and the End turn button.",
+  "tutorial1.9": "[jp]Click View to see your discard pile: the cards you have played or discarded.",
+  "tutorial1.10": "[jp]Hold left click on this card, drag it onto the discard area and let go to discard it and draw a new card."
 }

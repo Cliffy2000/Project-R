@@ -55,6 +55,9 @@ public sealed class BattleView : MonoBehaviour
     [Tooltip("The left panel's box (turn, actions, draw pile) and its draw pile View button, for the tutorial to point at.")]
     [SerializeField] RectTransform leftPanel;
     [SerializeField] RectTransform drawPileButton;
+    [Tooltip("The right panel's box (discard area, discard pile, end turn) and its discard pile View button.")]
+    [SerializeField] RectTransform rightPanel;
+    [SerializeField] RectTransform discardPileButton;
     [SerializeField] LocalizedText waveLabel;
     [SerializeField] LocalizedText enemyName;
     [SerializeField] TMP_Text turnValue;
@@ -282,7 +285,7 @@ public sealed class BattleView : MonoBehaviour
         _landingCost = 0;
         _zoom = _hover = 0;
         Allowed = HandActions.All;
-        CardsPlayed = 0;
+        CardsPlayed = CardsDiscarded = 0;
         _overlayShown = "";
         overlay.gameObject.SetActive(false);
         var art = backdrops.FirstOrDefault(b => b != null && b.name == loc.Backdrop);
@@ -434,6 +437,12 @@ public sealed class BattleView : MonoBehaviour
 
     public RectTransform LeftPanel => leftPanel;
     public RectTransform DrawPileButton => drawPileButton;
+    public RectTransform RightPanel => rightPanel;
+    public RectTransform DiscardPileButton => discardPileButton;
+    public RectTransform DiscardZone => discardZone;
+
+    // Cards dragged onto the discard area so far this fight.
+    public int CardsDiscarded { get; private set; }
 
     // Whether a pile (the draw pile or the discard pile) is open, and that view's panel.
     public bool PileOpen => _pileView != null && _pileView.gameObject.activeSelf;
@@ -487,6 +496,10 @@ public sealed class BattleView : MonoBehaviour
         {
             _pileView = Instantiate(pileViewPrefab, transform);
             _pileView.name = "Pile";
+            // Inside the battle's canvas it no longer fills the screen by itself: stretch it (and so its backdrop).
+            var r = (RectTransform)_pileView.transform;
+            r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one;
+            r.sizeDelta = Vector2.zero; r.anchoredPosition = Vector2.zero;
             var canvas = _pileView.GetComponent<Canvas>();
             if (canvas != null) { canvas.overrideSorting = true; canvas.sortingOrder = 50; }
         }
@@ -579,7 +592,7 @@ public sealed class BattleView : MonoBehaviour
         bool taken = InZone(screen)
             ? (Allowed & HandActions.Throw) != 0 && DiscardDrop(uid, ghost)
             : OutsideHand(screen) && (Allowed & HandActions.Play) != 0 && Drop(uid, ghost);
-        if (taken && !InZone(screen)) CardsPlayed++;
+        if (taken) { if (InZone(screen)) CardsDiscarded++; else CardsPlayed++; }
         if (!taken) { StartCoroutine(FlyHome(ghost, uid)); Redraw(); }
         else Chrome(); // the hand redraws when the play lands or the discard's draw comes
     }

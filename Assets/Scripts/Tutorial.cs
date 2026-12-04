@@ -9,7 +9,9 @@
 // a click anywhere zooms back out; then the same card can only be dragged out and played
 // (while it's held, the hole shows the field; let go too early and it points at the card
 // again). Then the left panel: what it shows (a click moves on), its View button for the
-// draw pile, and closing that view. (More steps come later.)
+// draw pile, and closing that view; then the right panel the same way with the discard
+// pile, and dragging the fourth card onto the discard area (while it's held, the hole
+// shows the discard area). (More steps come later.)
 
 using System.Collections;
 using UnityEngine;
@@ -33,8 +35,11 @@ public sealed class Tutorial : MonoBehaviour
     [SerializeField] string panelNote = "tutorial1.5";
     [SerializeField] string drawPileNote = "tutorial1.6";
     [SerializeField] string closePileNote = "tutorial1.7";
+    [SerializeField] string rightPanelNote = "tutorial1.8";
+    [SerializeField] string discardPileNote = "tutorial1.9";
+    [SerializeField] string discardNote = "tutorial1.10";
     [Tooltip("Where the hole shows the field while a card is held (x, y from the screen's top left, in 1920 x 1080 units).")]
-    [SerializeField] Rect fieldSpot = new Rect(0f, 100f, 1920f, 540f);
+    [SerializeField] Rect fieldSpot = new Rect(0f, 100f, 1920f, 560f);
 
     // Called when the opening conversation ends.
     public void Begin() => StartCoroutine(Steps());
@@ -124,6 +129,40 @@ public sealed class Tutorial : MonoBehaviour
         overlay.Point(new[] { battle.PilePanel }, 16f);
         overlay.Note(closePileNote);
         yield return new WaitUntil(() => !battle.PileOpen);
+
+        // The right panel: what it shows.
+        overlay.Point(new[] { battle.RightPanel }, 16f);
+        overlay.PassClicks = false;
+        overlay.Note(rightPanelNote, clickToContinue: true);
+        clicks = overlay.Clicks;
+        yield return new WaitUntil(() => overlay.Clicks > clicks);
+
+        // Its View button opens the discard pile (the card just played is in it).
+        overlay.Point(new[] { battle.DiscardPileButton }, 12f);
+        overlay.Note(discardPileNote);
+        yield return new WaitUntil(() => battle.PileOpen);
+        overlay.Note(null);
+        yield return null;
+        overlay.Point(new[] { battle.PilePanel }, 16f);
+        overlay.Note(closePileNote);
+        yield return new WaitUntil(() => !battle.PileOpen);
+
+        // Drag the fourth card onto the discard area.
+        var fourth = battle.HandCards[3];
+        battle.Allowed = BattleView.HandActions.Throw;
+        int discarded = battle.CardsDiscarded;
+        while (true)
+        {
+            overlay.Point(new[] { fourth }, 16f);
+            overlay.Note(discardNote);
+            yield return new WaitUntil(() => battle.Dragging || battle.CardsDiscarded > discarded);
+            if (battle.CardsDiscarded > discarded) break;
+            overlay.Point(new[] { battle.DiscardZone }, 16f); // held: the hole shows where to let go
+            yield return new WaitUntil(() => !battle.Dragging);
+            yield return null;
+            if (battle.CardsDiscarded > discarded) break;
+            yield return new WaitForSeconds(0.25f); // let go elsewhere: the card flies back
+        }
         battle.Allowed = BattleView.HandActions.All;
         overlay.Note(null);
         overlay.Hide();
