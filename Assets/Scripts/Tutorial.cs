@@ -65,9 +65,9 @@ public sealed class Tutorial : MonoBehaviour
     // Called when the opening conversation ends.
     public void Begin() => StartCoroutine(Steps());
 
-    // Dev mode: straight into the first fight (the main menu and conversations closed, the
-    // region open), with the fight's tutorial.
-    public void SkipToFirstFight()
+    // Dev mode: the whole tutorial skipped, to play freely: the main menu, any conversation and
+    // any fight closed, both tutorial fights cleared, and back on the world map.
+    public void SkipTutorial()
     {
         StopAllCoroutines();
         StartCoroutine(Skip());
@@ -76,6 +76,7 @@ public sealed class Tutorial : MonoBehaviour
     IEnumerator Skip()
     {
         if (battle.InFight) { battle.GiveUp(); yield return new WaitUntil(() => !battle.InFight); yield return new WaitForSeconds(0.6f); }
+        battle.LockDock(false);
         var menu = FindAnyObjectByType<MainMenu>(FindObjectsInactive.Include);
         if (menu != null) menu.Close();
         var dialogue = FindAnyObjectByType<DialogueView>(FindObjectsInactive.Include);
@@ -83,11 +84,10 @@ public sealed class Tutorial : MonoBehaviour
         overlay.Note(null);
         overlay.Hide();
         PinHover.Paused = false;
-        region.gameObject.SetActive(true);
-        yield return null;
-        firstFight.GetComponent<BattlePin>().Enter();
-        yield return new WaitUntil(() => battle.InFight);
-        yield return FightSteps();
+        var progress = FindAnyObjectByType<Progress>(FindObjectsInactive.Include);
+        progress.Clear(firstFight.name);
+        progress.Clear(secondFight);
+        if (region.gameObject.activeInHierarchy) FindAnyObjectByType<WorldMap>(FindObjectsInactive.Include).Return(region);
     }
 
     void OnDisable() => PinHover.Paused = false;

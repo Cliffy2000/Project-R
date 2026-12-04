@@ -27,7 +27,7 @@ public sealed class SettingsMenu : MonoBehaviour
 
     const float FastSpeed = 2f;
     const string FastModeKey = "fastMode";
-    const string Passkey = "surelythisworks";
+    const string Passkey = "rrd";
 
     static readonly Color SwitchOff = new Color(1f, 1f, 1f, 0.14f), KnobOff = Hex("#ecebe8");
     static readonly Color SwitchOn = Hex("#f2a65a"), KnobOn = Hex("#1b1208");
@@ -96,7 +96,7 @@ public sealed class SettingsMenu : MonoBehaviour
         passkeyRow.SetActive(false);
         panel.gameObject.SetActive(false);
         var tutorial = FindAnyObjectByType<Tutorial>(FindObjectsInactive.Include);
-        if (tutorial != null) tutorial.SkipToFirstFight();
+        if (tutorial != null) tutorial.SkipTutorial();
     }
 
     // Hooked to the give-up button's On Click in the prefab. Two clicks, to avoid accidents.
