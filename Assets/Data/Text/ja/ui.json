@@ -104,5 +104,8 @@
   "shop.reroll": "品揃えを入れ替え",
   "shop.sold": "売り切れ",
   "shop.noRelics": "レリックの在庫なし。",
-  "shop.full": "レリック枠がいっぱい"
+  "shop.full": "レリック枠がいっぱい",
+  "settings.passkey": "パスキー",
+  "settings.passkeyWrong": "パスキーが違います",
+  "settings.enter": "決定"
 }

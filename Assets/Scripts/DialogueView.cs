@@ -131,6 +131,20 @@ public sealed class DialogueView : MonoBehaviour
         StartCoroutine(Next());
     }
 
+    // Ends whatever is playing at once, without calling done (dev mode skipping ahead).
+    public void Stop()
+    {
+        StopAllCoroutines();
+        _playing = false;
+        _done = null;
+        _queue = Array.Empty<DialogueDef>();
+        ShowOthers();
+        group.alpha = 0f;
+        group.blocksRaycasts = false;
+        black.FillColor = Clear(black.FillColor, 0f);
+        gameObject.SetActive(false);
+    }
+
     // Moves on to the next conversation (fading through black if it asks), or ends.
     IEnumerator Next()
     {

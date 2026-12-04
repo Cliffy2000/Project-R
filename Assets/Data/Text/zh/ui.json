@@ -14,7 +14,7 @@
   "settings.volume": "音效音量",
   "settings.dev": "开发者模式",
   "settings.devHint": "需要密钥",
-  "settings.passkey": "密钥",
+  "settings.passkey": "通行密钥",
   "settings.passkeyLabel": "开发者模式密钥",
   "settings.devBadge": "开发",
   "settings.unlock": "解锁",
@@ -127,5 +127,7 @@
   "tag.support": "辅助",
   "hud.view": "查看",
   "hud.drawPile": "抽牌堆",
-  "shop.full": "遗物栏已满"
+  "shop.full": "遗物栏已满",
+  "settings.passkeyWrong": "密钥错误",
+  "settings.enter": "确定"
 }

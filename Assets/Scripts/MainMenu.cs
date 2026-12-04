@@ -50,6 +50,15 @@ public sealed class MainMenu : MonoBehaviour
         StartCoroutine(Leave());
     }
 
+    // Dev mode: gone at once, without the opening.
+    public void Close()
+    {
+        StopAllCoroutines();
+        group.blocksRaycasts = false;
+        ShowOthers();
+        gameObject.SetActive(false);
+    }
+
     IEnumerator Leave()
     {
         yield return WorldMap.Animate(fadeTime, WorldMap.FadeEase, t => group.alpha = 1f - t);

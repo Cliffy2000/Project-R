@@ -44,6 +44,31 @@ public sealed class Tutorial : MonoBehaviour
     // Called when the opening conversation ends.
     public void Begin() => StartCoroutine(Steps());
 
+    // Dev mode: straight into the first fight (the main menu and conversations closed, the
+    // region open), with the fight's tutorial.
+    public void SkipToFirstFight()
+    {
+        StopAllCoroutines();
+        StartCoroutine(Skip());
+    }
+
+    IEnumerator Skip()
+    {
+        if (battle.InFight) { battle.GiveUp(); yield return new WaitUntil(() => !battle.InFight); yield return new WaitForSeconds(0.6f); }
+        var menu = FindAnyObjectByType<MainMenu>(FindObjectsInactive.Include);
+        if (menu != null) menu.Close();
+        var dialogue = FindAnyObjectByType<DialogueView>(FindObjectsInactive.Include);
+        if (dialogue != null) dialogue.Stop();
+        overlay.Note(null);
+        overlay.Hide();
+        PinHover.Paused = false;
+        region.gameObject.SetActive(true);
+        yield return null;
+        firstFight.GetComponent<BattlePin>().Enter();
+        yield return new WaitUntil(() => battle.InFight);
+        yield return FightSteps();
+    }
+
     void OnDisable() => PinHover.Paused = false;
 
     IEnumerator Steps()
@@ -56,6 +81,11 @@ public sealed class Tutorial : MonoBehaviour
         yield return new WaitUntil(() => battle.InFight);
         overlay.Hide();
         PinHover.Paused = false;
+        yield return FightSteps();
+    }
+
+    IEnumerator FightSteps()
+    {
 
         // The fight: the dock stays locked while Freude talks.
         battle.LockDock(true);
@@ -69,7 +99,7 @@ public sealed class Tutorial : MonoBehaviour
         overlay.Point(battle.HandCards, 16f);
         overlay.PassClicks = false;
         overlay.Note(handNote, clickToContinue: true);
-        int clicks = overlay.Clicks;
+        var clicks = overlay.Clicks;
         yield return new WaitUntil(() => overlay.Clicks > clicks);
 
         // The third card: left-click it to see it in detail.

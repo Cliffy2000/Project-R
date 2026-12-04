@@ -127,5 +127,7 @@
   "tag.support": "Support",
   "hud.view": "View",
   "hud.drawPile": "Draw pile",
-  "shop.full": "Relic slots full"
+  "shop.full": "Relic slots full",
+  "settings.passkeyWrong": "Wrong passkey",
+  "settings.enter": "Enter"
 }
