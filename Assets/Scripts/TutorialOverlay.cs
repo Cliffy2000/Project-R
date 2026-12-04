@@ -5,7 +5,7 @@
 // plate) or at a fixed spot (a rect in screen units: 1920 x 1080 from the top left).
 // Moving to a new target slides the hole there, with clicks blocked until it lands; Hide
 // fades the overlay out. Note shows a line of text in a box just above where the hole is
-// headed (centred on it, kept on screen), optionally with a "click to continue" line under
+// headed (below it when there's no room above; centred on it, kept on screen), optionally with a "click to continue" line under
 // it; the box stays where it was put, so a card lifting on hover doesn't move it. With PassClicks
 // off, the hole only shows what's under it: clicks there are caught too. Every click the
 // overlay catches counts in Clicks (a step can wait for the next one).
@@ -114,7 +114,10 @@ public sealed class TutorialOverlay : MonoBehaviour, ICanvasRaycastFilter, IPoin
         var size = ((RectTransform)transform).rect.size;
         float half = note.rect.width / 2f;
         float x = Mathf.Clamp(hole.center.x, -size.x / 2f + noteMargin + half, size.x / 2f - noteMargin - half);
-        note.anchoredPosition = new Vector2(x, hole.yMax + noteGap);
+        float y = hole.yMax + noteGap;
+        // No room above (the hole is near the top): below the hole instead.
+        if (y + note.rect.height > size.y / 2f - noteMargin) y = hole.yMin - noteGap - note.rect.height;
+        note.anchoredPosition = new Vector2(x, y);
     }
 
     public void Hide()

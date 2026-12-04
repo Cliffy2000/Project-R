@@ -73,5 +73,9 @@
   "tutorial1.7": "Click the X to close it.",
   "tutorial1.8": "This panel is where you discard: drag a card onto the discard area to throw it away and draw a new one, a limited number of times each wave. It also shows your discard pile and the End turn button.",
   "tutorial1.9": "Click View to see your discard pile: the cards you have played or discarded.",
-  "tutorial1.10": "Hold left click on this card, drag it onto the discard area and let go to discard it and draw a new card."
+  "tutorial1.10": "Hold left click on this card, drag it onto the discard area and let go to discard it and draw a new card.",
+  "tutorial1.11": "Play more cards to finish off the enemy.",
+  "tutorial1.12": "Clearing a fight earns tokens. Spend them in the shop to strengthen your deck during this campaign; they're gone once it ends.",
+  "tutorial1.13": "Buy this card to add it to your deck.",
+  "tutorial1.14": "Click Continue to move on to the next fight."
 }

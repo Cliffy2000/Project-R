@@ -8,7 +8,7 @@
       "fixedDeck": "tutorial1",
       "backdrop": "assets/backdrops/training.svg",
       "waves": [
-        { "enemy": "training_dummy", "hp": 50 },
+        { "enemy": "training_dummy", "hp": 50, "drops": { "tokens": 6 } },
         { "enemy": "training_dummy", "hp": 100 }
       ]
     },

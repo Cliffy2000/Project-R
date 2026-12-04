@@ -439,6 +439,9 @@ public sealed class BattleView : MonoBehaviour
     // Whether a card is being dragged.
     public bool Dragging => _dragGhost != null;
 
+    // The shop between waves.
+    public ShopView Shop => shopView;
+
     public RectTransform LeftPanel => leftPanel;
     public RectTransform DrawPileButton => drawPileButton;
     public RectTransform RightPanel => rightPanel;
@@ -1008,7 +1011,7 @@ public sealed class BattleView : MonoBehaviour
         foreach (var t in tags)
         {
             var chip = Shape("Tag", box, Hex("#ffffff1a"), 999f);
-            var label = Text("Text", chip, Language.Get($"tag.{t}"), keywordBoxTextFont != null ? keywordBoxTextFont : regularFont, chipEm, text, TextAlignmentOptions.Center);
+            var label = Text("Text", chip, Language.Get($"tag.{t}"), keywordBoxTextFont != null ? keywordBoxTextFont : regularFont, chipEm, Color.white, TextAlignmentOptions.Center);
             label.fontStyle |= FontStyles.UpperCase;
             label.characterSpacing = 6f;
             var size = label.GetPreferredValues();

@@ -99,6 +99,13 @@ public sealed class ShopView : MonoBehaviour
         Draw();
     }
 
+    // For the tutorial: whether the shop is up, its parts, and the cards bought so far.
+    public bool Showing => gameObject.activeSelf;
+    public RectTransform Head => (RectTransform)reward.transform.parent.parent;
+    public RectTransform FirstCardOffer => cardsRow.Cast<Transform>().Where(t => t != cardTemplate && t.gameObject.activeSelf).Select(t => (RectTransform)t).FirstOrDefault();
+    public RectTransform ContinueButton => (RectTransform)continueButton.transform;
+    public int CardsBought { get; private set; }
+
     public void Hide()
     {
         EndZoom();
@@ -157,7 +164,7 @@ public sealed class ShopView : MonoBehaviour
             view.Show(def.Id, def.Owner, def.Rarity, Picture(def.Id), def.Cost, false, def.Numbers());
             Fade(view.transform, i == _zoom ? 0f : o.Sold ? soldAlpha : 1f);
             Clickable(holder, e => { if (e.button == PointerEventData.InputButton.Left) Zoom(i); });
-            Buy(row.Find("Buy"), o.Sold ? Language.Get("shop.sold") : Price(o.Price), _shop.CanBuyCard(i), () => { if (_shop.BuyCard(i)) Bought(); });
+            Buy(row.Find("Buy"), o.Sold ? Language.Get("shop.sold") : Price(o.Price), _shop.CanBuyCard(i), () => { if (_shop.BuyCard(i)) { CardsBought++; Bought(); } });
         });
 
         relicsLabel.text = (_shop.RelicSlots < 0 ? Language.Get("shop.relicsOwned") : Language.Get("shop.relics").Replace("{max}", _shop.RelicSlots.ToString())).Replace("{n}", c.Relics.Count.ToString());

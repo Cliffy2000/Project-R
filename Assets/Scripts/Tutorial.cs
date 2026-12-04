@@ -11,7 +11,10 @@
 // again). Then the left panel: what it shows (a click moves on), its View button for the
 // draw pile, and closing that view; then the right panel the same way with the discard
 // pile, and dragging the fourth card onto the discard area (while it's held, the hole
-// shows the discard area). (More steps come later.)
+// shows the discard area). From then on in this fight cards can only be dragged out and played:
+// play more to finish off the first dummy (the hole frames the hand, the field while a card
+// is held). Then the shop: the tokens fights drop (a click moves on), buying the first card
+// offer, and Continue to the second fight. (More steps come later.)
 
 using System.Collections;
 using UnityEngine;
@@ -38,6 +41,10 @@ public sealed class Tutorial : MonoBehaviour
     [SerializeField] string rightPanelNote = "tutorial1.8";
     [SerializeField] string discardPileNote = "tutorial1.9";
     [SerializeField] string discardNote = "tutorial1.10";
+    [SerializeField] string finishNote = "tutorial1.11";
+    [SerializeField] string tokensNote = "tutorial1.12";
+    [SerializeField] string buyNote = "tutorial1.13";
+    [SerializeField] string continueNote = "tutorial1.14";
     [Tooltip("Where the hole shows the field while a card is held (x, y from the screen's top left, in 1920 x 1080 units).")]
     [SerializeField] Rect fieldSpot = new Rect(0f, 100f, 1920f, 560f);
 
@@ -193,7 +200,43 @@ public sealed class Tutorial : MonoBehaviour
             if (battle.CardsDiscarded > discarded) break;
             yield return new WaitForSeconds(0.25f); // let go elsewhere: the card flies back
         }
-        battle.Allowed = BattleView.HandActions.All;
+
+        // Play more cards to finish off the first dummy (only dragging out to play, from here on).
+        battle.Allowed = BattleView.HandActions.Play;
+        overlay.Note(null);
+        yield return new WaitForSeconds(0.6f); // the new card is drawn
+        while (!battle.Shop.Showing)
+        {
+            overlay.Point(battle.HandCards, 16f);
+            overlay.Note(finishNote);
+            yield return new WaitUntil(() => battle.Dragging || battle.Shop.Showing || battle.HandCards.Length == 0);
+            if (battle.Shop.Showing) break;
+            if (!battle.Dragging) { yield return new WaitUntil(() => battle.Shop.Showing || battle.HandCards.Length > 0); continue; }
+            overlay.Point(fieldSpot, 24f); // held: the hole shows where to let go
+            yield return new WaitUntil(() => !battle.Dragging);
+            yield return new WaitForSeconds(0.25f);
+        }
+
+        // The shop: the tokens fights drop.
+        overlay.Note(null);
+        yield return new WaitForSeconds(0.4f); // the shop settles
+        var shop = battle.Shop;
+        overlay.Point(new[] { shop.Head }, 16f);
+        overlay.PassClicks = false;
+        overlay.Note(tokensNote, clickToContinue: true);
+        clicks = overlay.Clicks;
+        yield return new WaitUntil(() => overlay.Clicks > clicks);
+
+        // Buy the first card offered.
+        int bought = shop.CardsBought;
+        overlay.Point(new[] { shop.FirstCardOffer }, 16f);
+        overlay.Note(buyNote);
+        yield return new WaitUntil(() => shop.CardsBought > bought);
+
+        // On to the second fight.
+        overlay.Point(new[] { shop.ContinueButton }, 12f);
+        overlay.Note(continueNote);
+        yield return new WaitUntil(() => !shop.Showing);
         overlay.Note(null);
         overlay.Hide();
     }
