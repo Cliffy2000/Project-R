@@ -235,7 +235,7 @@ public sealed class Tutorial : MonoBehaviour
         overlay.Note(null);
         yield return new WaitForSeconds(0.4f); // the shop settles
         var shop = battle.Shop;
-        overlay.Point(new[] { shop.Head }, 16f);
+        overlay.Point(new[] { shop.Panel }, 16f);
         overlay.PassClicks = false;
         overlay.Note(tokensNote, clickToContinue: true);
         clicks = overlay.Clicks;
@@ -252,6 +252,7 @@ public sealed class Tutorial : MonoBehaviour
         overlay.Note(continueNote);
         yield return new WaitUntil(() => !shop.Showing);
         overlay.Note(null);
+        overlay.Hide(); // no overlay while the party walks on
 
         // The second dummy: sequences. Right-click selects cards to play or discard together.
         battle.Allowed = BattleView.HandActions.None;
@@ -297,8 +298,8 @@ public sealed class Tutorial : MonoBehaviour
         yield return new WaitUntil(() => !battle.InFight);
         var progress = FindAnyObjectByType<Progress>(FindObjectsInactive.Include);
         if (progress == null || !progress.IsCleared(firstFight.name)) yield break;
-        yield return new WaitUntil(() => region.gameObject.activeInHierarchy);
-        yield return new WaitForSeconds(0.8f); // the map zooms back out
+        // At once, so no pin can be clicked before the hole is on the second one (the hole
+        // closes in while the map zooms back out, and blocks clicks until it lands).
         var second = (RectTransform)region.transform.Find("Pins/" + secondFight);
         PinHover.Paused = true;
         overlay.Point(second);
@@ -306,12 +307,15 @@ public sealed class Tutorial : MonoBehaviour
         overlay.Hide();
         PinHover.Paused = false;
 
-        // Its conversation, then (for now) the fight as it is.
+        // A moment to look at the fight (the dock blocked, not grayed), its conversation, then
+        // (for now) the fight as it is.
         var dialogue = FindAnyObjectByType<DialogueView>(FindObjectsInactive.Include);
-        yield return new WaitForSeconds(1f);
+        battle.LockDock(true, gray: false);
+        yield return new WaitForSeconds(3f);
         bool spoken = false;
         dialogue.Play(secondFightTalk, () => spoken = true);
         yield return new WaitUntil(() => spoken);
+        battle.LockDock(false);
 
         // Cleared: the demo's closing conversation, then the world map.
         yield return new WaitUntil(() => !battle.InFight);

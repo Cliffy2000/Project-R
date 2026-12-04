@@ -3,9 +3,16 @@
 // size) then takes over and its pins fade in. Coming back runs it in reverse: the region's
 // pins fade, the world map zooms back out, and its pins fade in again.
 // Region pins call Travel from their On Click; a region's back button calls Return.
+// The title's count of cleared locations and each region pin's state come from the progress
+// (again whenever it changes): a region with an open or cleared location shows how many of
+// its locations are cleared, in the open look; otherwise "not yet open", in the locked look,
+// with the hint for its lowest tier. A pin is named by its country's id (Data/world.json).
 
 using System.Collections;
+using System.Linq;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public sealed class WorldMap : MonoBehaviour
 {
@@ -25,6 +32,74 @@ public sealed class WorldMap : MonoBehaviour
     const float ScreenWidth = 1920f, ScreenHeight = 1080f;
 
     bool _busy;
+    GameDataSource _data;
+    Progress _progress;
+
+    // The pins' looks (open, locked): the dot's fill and border, the flag, the status and the foot.
+    static readonly Color[] OpenLook = { Hex("#1f2228"), Hex("#f2a65a"), Hex("#f2a65a"), Hex("#f2a65a"), Hex("#f2a65a") };
+    static readonly Color[] LockedLook = { Hex("#3a3e45"), Hex("#8b9099"), Hex("#c9ccd1"), Hex("#9aa0a8"), Hex("#a3a8b0") };
+
+    void OnEnable()
+    {
+        if (_data == null) _data = FindAnyObjectByType<GameDataSource>(FindObjectsInactive.Include);
+        if (_progress == null) _progress = FindAnyObjectByType<Progress>(FindObjectsInactive.Include);
+        if (_data == null || _progress == null) return;
+        _progress.Changed += Draw;
+        Draw();
+    }
+
+    void OnDisable()
+    {
+        if (_progress != null) _progress.Changed -= Draw;
+        Place(1f, Vector2.zero);
+    }
+
+    void Draw()
+    {
+        var all = _data.Data.LocationList;
+        var title = transform.Find("MapTitle/Subtitle")?.GetComponent<LocalizedText>();
+        if (title != null)
+        {
+            title.SetValue("n", all.Count(l => _progress.IsCleared(l.Id)).ToString());
+            title.SetValue("total", all.Count.ToString());
+        }
+        var pins = transform.Find("Pins");
+        if (pins == null) return;
+        foreach (Transform pin in pins)
+        {
+            var locations = all.Where(l => l.Country == pin.name).ToList();
+            if (locations.Count == 0) continue;
+            bool open = locations.Any(l => _progress.IsCleared(l.Id) || _progress.IsOpen(l));
+            var look = open ? OpenLook : LockedLook;
+            var dot = pin.Find("Dot").GetComponent<UIShape>();
+            dot.FillColor = look[0];
+            dot.BorderColor = look[1];
+            pin.Find("Dot/Flag").GetComponent<Image>().color = look[2];
+            var status = pin.Find("Plate/Status").GetComponent<LocalizedText>();
+            if (open)
+            {
+                status.SetValue("n", locations.Count(l => _progress.IsCleared(l.Id)).ToString());
+                status.SetValue("total", locations.Count.ToString());
+                status.Key = "map.countryCleared";
+            }
+            else status.Key = "map.notOpen";
+            status.GetComponent<TMP_Text>().color = look[3];
+            var foot = pin.Find("Plate/Details/Foot")?.GetComponent<LocalizedText>();
+            if (foot != null)
+            {
+                if (open) foot.Key = "map.travel";
+                else
+                {
+                    int tier = locations.Min(l => l.Tier);
+                    foot.SetValue("hint", tier <= 0 ? "@map.unlockOpen" : tier == 1 ? "@map.unlockTier1" : tier == 2 ? "@map.unlockTier2" : "@map.unlockTier3");
+                    foot.Key = "map.lookAround";
+                }
+                foot.GetComponent<TMP_Text>().color = look[4];
+            }
+        }
+    }
+
+    static Color Hex(string s) => ColorUtility.TryParseHtmlString(s, out var c) ? c : Color.magenta;
 
     // Hooked to each region pin's On Click (in the scene).
     public void Travel(RegionMap region)
@@ -91,8 +166,6 @@ public sealed class WorldMap : MonoBehaviour
         map.localScale = new Vector3(scale, scale, 1f);
         map.anchoredPosition = position;
     }
-
-    void OnDisable() => Place(1f, Vector2.zero);
 
     // ---------- Shared with the region maps ----------
 

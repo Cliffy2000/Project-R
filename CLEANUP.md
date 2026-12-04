@@ -62,9 +62,9 @@ for Unity, or that cost more than they should. Strike items off as they're done.
 
 - Done: battle pins only hold their location and place; tier, waves, boss and state come
   from the data and Progress, and a cleared fight marks its pin.
-- The world map's country pins still have hand-typed copies: each lists its locations and
-  tiers, its cleared count, "Not yet open" and its locked or open colors, and the world
-  title's "0 of 11 cleared". A new region or location means retyping them.
+- The world map's country pins still list their locations and tiers by hand (their details
+  rows). Their cleared counts, "Not yet open", open or locked colors and the world title's
+  count are drawn from the progress (WorldMap.Draw).
 - The region maps are crops of the web version's world drawing, rendered to PNG with headless
   Edge (the crop is the inner viewBox); the Training Grounds crop is plain grassland, with no
   art of its own yet.

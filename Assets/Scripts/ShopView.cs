@@ -102,6 +102,7 @@ public sealed class ShopView : MonoBehaviour
     // For the tutorial: whether the shop is up, its parts, and the cards bought so far.
     public bool Showing => gameObject.activeSelf;
     public RectTransform Head => (RectTransform)reward.transform.parent.parent;
+    public RectTransform Panel => (RectTransform)panelGroup.transform;
     public RectTransform FirstCardOffer => cardsRow.Cast<Transform>().Where(t => t != cardTemplate && t.gameObject.activeSelf).Select(t => (RectTransform)t).FirstOrDefault();
     public RectTransform ContinueButton => (RectTransform)continueButton.transform;
     public int CardsBought { get; private set; }

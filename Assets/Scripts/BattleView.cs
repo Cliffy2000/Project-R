@@ -466,11 +466,12 @@ public sealed class BattleView : MonoBehaviour
     // The hand's cards on screen, left to right.
     public RectTransform[] HandCards => _slots.Where(s => s.Rect.gameObject.activeSelf).Select(s => s.Rect).OrderBy(r => r.position.x).ToArray();
 
-    // Grays out the dock (the hand and the side panels) and blocks it, or lifts that.
-    public void LockDock(bool locked)
+    // Grays out the dock (the hand and the side panels) and blocks it, or lifts that; with
+    // gray off it only blocks it (everything stays as it looks).
+    public void LockDock(bool locked, bool gray = true)
     {
         dockLock.blocksRaycasts = locked;
-        float from = dockLock.alpha, to = locked ? 1f : 0f;
+        float from = dockLock.alpha, to = locked && gray ? 1f : 0f;
         StartCoroutine(WorldMap.Animate(overlayFadeTime, WorldMap.FadeEase, k => dockLock.alpha = Mathf.Lerp(from, to, k)));
     }
 

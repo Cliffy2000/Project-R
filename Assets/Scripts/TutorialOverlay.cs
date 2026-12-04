@@ -3,9 +3,10 @@
 // pulses around the hole. Point it at an object on screen (the hole sits over it and
 // follows it, padded), at several (a rounded box around them all, e.g. a pin and its name
 // plate) or at a fixed spot (a rect in screen units: 1920 x 1080 from the top left).
-// Moving to a new target slides the hole there, with clicks blocked until it lands; Hide
+// Moving to a new target slides the hole there, with clicks blocked until it lands; shown
+// from nothing, the hole starts as the whole screen and closes in on its target. Hide
 // fades the overlay out. Note shows a line of text in a box just above where the hole is
-// headed (below it when there's no room above; centred on it, kept on screen), optionally with a "click to continue" line under
+// headed (below it when there's no room above, over its edge when there's room for neither; centred on it, kept on screen), optionally with a "click to continue" line under
 // it; the box stays where it was put, so a card lifting on hover doesn't move it. With PassClicks
 // off, the hole only shows what's under it: clicks there are caught too. Every click the
 // overlay catches counts in Clicks (a step can wait for the next one).
@@ -117,6 +118,8 @@ public sealed class TutorialOverlay : MonoBehaviour, ICanvasRaycastFilter, IPoin
         float y = hole.yMax + noteGap;
         // No room above (the hole is near the top): below the hole instead.
         if (y + note.rect.height > size.y / 2f - noteMargin) y = hole.yMin - noteGap - note.rect.height;
+        // No room either (a big hole): kept on screen, over the hole's edge.
+        y = Mathf.Clamp(y, -size.y / 2f + noteMargin, size.y / 2f - noteMargin - note.rect.height);
         note.anchoredPosition = new Vector2(x, y);
     }
 
@@ -136,8 +139,15 @@ public sealed class TutorialOverlay : MonoBehaviour, ICanvasRaycastFilter, IPoin
         var c = shade.FillColor;
         shade.BorderColor = new Color(c.r, c.g, c.b, DarkAlpha(darkness));
         var goal = Goal();
-        if (wasShowing) { _from = _hole; _slide = 0f; }
-        else { _hole = goal; _slide = 1f; }
+        if (wasShowing) _from = _hole;
+        else
+        {
+            // From nothing: the hole starts wider than the screen and closes in on the target.
+            var size = ((RectTransform)transform).rect.size * 1.2f;
+            _from = new Rect(-size / 2f, size);
+            _hole = _from;
+        }
+        _slide = 0f;
         Place(_hole);
         StartCoroutine(Fade(group.alpha, 1f, null));
     }
