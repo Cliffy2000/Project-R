@@ -467,11 +467,13 @@ public sealed class BattleView : MonoBehaviour
     public RectTransform[] HandCards => _slots.Where(s => s.Rect.gameObject.activeSelf).Select(s => s.Rect).OrderBy(r => r.position.x).ToArray();
 
     // Grays out the dock (the hand and the side panels) and blocks it, or lifts that; with
-    // gray off it only blocks it (everything stays as it looks).
+    // gray off it only blocks it (everything stays as it looks). With the battle closed it
+    // changes at once.
     public void LockDock(bool locked, bool gray = true)
     {
         dockLock.blocksRaycasts = locked;
         float from = dockLock.alpha, to = locked && gray ? 1f : 0f;
+        if (!isActiveAndEnabled) { dockLock.alpha = to; return; }
         StartCoroutine(WorldMap.Animate(overlayFadeTime, WorldMap.FadeEase, k => dockLock.alpha = Mathf.Lerp(from, to, k)));
     }
 
