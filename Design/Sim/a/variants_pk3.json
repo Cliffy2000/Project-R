@@ -1,0 +1,405 @@
+[
+{
+"name": "V2 core",
+"ov": {
+"rules": {
+"kw_fervor": {
+"arrow": 2,
+"sword": 2
+},
+"points": [
+6,
+6,
+12
+],
+"red_bonus_hits": 1,
+"red_bonus_frac": 0.75,
+"red_last_crit": true,
+"red_variant": "B"
+},
+"cards": {
+"iai_slash": {
+"values": {
+"v": 0.25
+}
+},
+"slash": {
+"values": {
+"d": 28
+}
+},
+"pursuit": {
+"values": {
+"d": 14
+}
+},
+"blade_dance": {
+"values": {
+"d": 12
+}
+},
+"cross_slash": {
+"values": {
+"d": 18
+}
+},
+"jab": {
+"values": {
+"d": 24
+}
+},
+"cleave": {
+"values": {
+"d": 70
+}
+},
+"afterimage": {
+"values": {
+"d": 18
+}
+},
+"gather_rune": {
+"values": {
+"n": 6
+}
+}
+}
+}
+},
+{
+"name": "V2 core+all extra",
+"ov": {
+"rules": {
+"kw_fervor": {
+"arrow": 2,
+"sword": 2
+},
+"points": [
+6,
+6,
+12
+],
+"red_bonus_hits": 1,
+"red_bonus_frac": 0.75,
+"red_last_crit": true,
+"red_variant": "B"
+},
+"cards": {
+"iai_slash": {
+"values": {
+"v": 0.25
+}
+},
+"slash": {
+"values": {
+"d": 28
+}
+},
+"pursuit": {
+"values": {
+"d": 14
+}
+},
+"blade_dance": {
+"values": {
+"d": 12
+}
+},
+"cross_slash": {
+"values": {
+"d": 18
+}
+},
+"jab": {
+"values": {
+"d": 24
+}
+},
+"cleave": {
+"values": {
+"d": 70
+}
+},
+"afterimage": {
+"values": {
+"d": 18
+}
+},
+"gather_rune": {
+"values": {
+"n": 6
+}
+},
+"discharge": {
+"values": {
+"m": 5
+}
+},
+"rune_of_many": {
+"values": {
+"per": 8
+}
+},
+"rune_of_echo": {
+"values": {
+"per": 20
+}
+},
+"insight_rune": {
+"cost": 0,
+"values": {
+"n": 4
+}
+},
+"tally_rune": {
+"cost": 0
+},
+"volley": {
+"values": {
+"d": 16
+}
+}
+}
+}
+},
+{
+"name": "V2 +discharge5",
+"ov": {
+"rules": {
+"kw_fervor": {
+"arrow": 2,
+"sword": 2
+},
+"points": [
+6,
+6,
+12
+],
+"red_bonus_hits": 1,
+"red_bonus_frac": 0.75,
+"red_last_crit": true,
+"red_variant": "B"
+},
+"cards": {
+"iai_slash": {
+"values": {
+"v": 0.25
+}
+},
+"slash": {
+"values": {
+"d": 28
+}
+},
+"pursuit": {
+"values": {
+"d": 14
+}
+},
+"blade_dance": {
+"values": {
+"d": 12
+}
+},
+"cross_slash": {
+"values": {
+"d": 18
+}
+},
+"jab": {
+"values": {
+"d": 24
+}
+},
+"cleave": {
+"values": {
+"d": 70
+}
+},
+"afterimage": {
+"values": {
+"d": 18
+}
+},
+"gather_rune": {
+"values": {
+"n": 6
+}
+},
+"discharge": {
+"values": {
+"m": 5
+}
+}
+}
+}
+},
+{
+"name": "V2 +discharge5 +volley16",
+"ov": {
+"rules": {
+"kw_fervor": {
+"arrow": 2,
+"sword": 2
+},
+"points": [
+6,
+6,
+12
+],
+"red_bonus_hits": 1,
+"red_bonus_frac": 0.75,
+"red_last_crit": true,
+"red_variant": "B"
+},
+"cards": {
+"iai_slash": {
+"values": {
+"v": 0.25
+}
+},
+"slash": {
+"values": {
+"d": 28
+}
+},
+"pursuit": {
+"values": {
+"d": 14
+}
+},
+"blade_dance": {
+"values": {
+"d": 12
+}
+},
+"cross_slash": {
+"values": {
+"d": 18
+}
+},
+"jab": {
+"values": {
+"d": 24
+}
+},
+"cleave": {
+"values": {
+"d": 70
+}
+},
+"afterimage": {
+"values": {
+"d": 18
+}
+},
+"gather_rune": {
+"values": {
+"n": 6
+}
+},
+"discharge": {
+"values": {
+"m": 5
+}
+},
+"volley": {
+"values": {
+"d": 16
+}
+}
+}
+}
+},
+{
+"name": "V2 +all -volley",
+"ov": {
+"rules": {
+"kw_fervor": {
+"arrow": 2,
+"sword": 2
+},
+"points": [
+6,
+6,
+12
+],
+"red_bonus_hits": 1,
+"red_bonus_frac": 0.75,
+"red_last_crit": true,
+"red_variant": "B"
+},
+"cards": {
+"iai_slash": {
+"values": {
+"v": 0.25
+}
+},
+"slash": {
+"values": {
+"d": 28
+}
+},
+"pursuit": {
+"values": {
+"d": 14
+}
+},
+"blade_dance": {
+"values": {
+"d": 12
+}
+},
+"cross_slash": {
+"values": {
+"d": 18
+}
+},
+"jab": {
+"values": {
+"d": 24
+}
+},
+"cleave": {
+"values": {
+"d": 70
+}
+},
+"afterimage": {
+"values": {
+"d": 18
+}
+},
+"gather_rune": {
+"values": {
+"n": 6
+}
+},
+"discharge": {
+"values": {
+"m": 5
+}
+},
+"rune_of_many": {
+"values": {
+"per": 8
+}
+},
+"rune_of_echo": {
+"values": {
+"per": 20
+}
+},
+"insight_rune": {
+"cost": 0,
+"values": {
+"n": 4
+}
+},
+"tally_rune": {
+"cost": 0
+}
+}
+}
+}
+]

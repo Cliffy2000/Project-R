@@ -1,0 +1,552 @@
+[
+{
+"name": "v2a",
+"ov": {
+"rules": {
+"kw_fervor": {
+"arrow": 2,
+"sword": 2
+},
+"points": [
+6,
+6,
+12
+],
+"red_bonus_hits": 1,
+"red_bonus_frac": 0.75,
+"red_last_crit": true,
+"red_variant": "B"
+},
+"cards": {
+"iai_slash": {
+"values": {
+"v": 0.25
+}
+},
+"slash": {
+"values": {
+"d": 28
+}
+},
+"pursuit": {
+"values": {
+"d": 14
+}
+},
+"blade_dance": {
+"values": {
+"d": 12
+}
+},
+"cross_slash": {
+"values": {
+"d": 18
+}
+},
+"jab": {
+"values": {
+"d": 24
+}
+},
+"cleave": {
+"values": {
+"d": 70
+}
+},
+"afterimage": {
+"values": {
+"d": 18
+}
+},
+"gather_rune": {
+"values": {
+"n": 6
+}
+},
+"discharge": {
+"values": {
+"m": 5
+}
+},
+"rune_of_echo": {
+"values": {
+"per": 20
+}
+},
+"insight_rune": {
+"cost": 0,
+"values": {
+"n": 4
+}
+},
+"tally_rune": {
+"cost": 0
+},
+"tailwind": {
+"effects": [
+{
+"op": "buff",
+"changes": "hits",
+"amount": 1,
+"appliesTo": "elf",
+"lasts": "thisTurn",
+"uses": 2
+}
+]
+}
+}
+}
+},
+{
+"name": "v2b: cleave56 iai.25 dis4 light+",
+"ov": {
+"rules": {
+"kw_fervor": {
+"arrow": 2,
+"sword": 2
+},
+"points": [
+6,
+6,
+12
+],
+"red_bonus_hits": 1,
+"red_bonus_frac": 0.75,
+"red_last_crit": true,
+"red_variant": "B"
+},
+"cards": {
+"iai_slash": {
+"values": {
+"v": 0.25
+}
+},
+"slash": {
+"values": {
+"d": 28
+}
+},
+"pursuit": {
+"values": {
+"d": 14
+}
+},
+"blade_dance": {
+"values": {
+"d": 12
+}
+},
+"cross_slash": {
+"values": {
+"d": 18
+}
+},
+"jab": {
+"values": {
+"d": 24
+}
+},
+"cleave": {
+"values": {
+"d": 56
+}
+},
+"afterimage": {
+"values": {
+"d": 18
+}
+},
+"gather_rune": {
+"values": {
+"n": 6
+}
+},
+"discharge": {
+"values": {
+"m": 4
+}
+},
+"rune_of_echo": {
+"values": {
+"per": 20
+}
+},
+"insight_rune": {
+"cost": 0,
+"values": {
+"n": 4
+}
+},
+"tally_rune": {
+"cost": 0
+},
+"tailwind": {
+"effects": [
+{
+"op": "buff",
+"changes": "hits",
+"amount": 1,
+"appliesTo": "elf",
+"lasts": "thisTurn",
+"uses": 2
+}
+]
+},
+"chain_lightning": {
+"values": {
+"d": 20
+}
+},
+"storm_call": {
+"values": {
+"d": 15
+}
+},
+"spark": {
+"values": {
+"d": 10
+}
+}
+}
+}
+},
+{
+"name": "v2c: cleave56 iai0 dis4 light+",
+"ov": {
+"rules": {
+"kw_fervor": {
+"arrow": 2,
+"sword": 2
+},
+"points": [
+6,
+6,
+12
+],
+"red_bonus_hits": 1,
+"red_bonus_frac": 0.75,
+"red_last_crit": true,
+"red_variant": "B"
+},
+"cards": {
+"iai_slash": {
+"values": {
+"v": 0
+}
+},
+"slash": {
+"values": {
+"d": 28
+}
+},
+"pursuit": {
+"values": {
+"d": 14
+}
+},
+"blade_dance": {
+"values": {
+"d": 12
+}
+},
+"cross_slash": {
+"values": {
+"d": 18
+}
+},
+"jab": {
+"values": {
+"d": 24
+}
+},
+"cleave": {
+"values": {
+"d": 56
+}
+},
+"afterimage": {
+"values": {
+"d": 18
+}
+},
+"gather_rune": {
+"values": {
+"n": 6
+}
+},
+"discharge": {
+"values": {
+"m": 4
+}
+},
+"rune_of_echo": {
+"values": {
+"per": 20
+}
+},
+"insight_rune": {
+"cost": 0,
+"values": {
+"n": 4
+}
+},
+"tally_rune": {
+"cost": 0
+},
+"tailwind": {
+"effects": [
+{
+"op": "buff",
+"changes": "hits",
+"amount": 1,
+"appliesTo": "elf",
+"lasts": "thisTurn",
+"uses": 2
+}
+]
+},
+"chain_lightning": {
+"values": {
+"d": 20
+}
+},
+"storm_call": {
+"values": {
+"d": 15
+}
+},
+"spark": {
+"values": {
+"d": 10
+}
+}
+}
+}
+},
+{
+"name": "v2d: cleave56 iai.25 dis5 light+",
+"ov": {
+"rules": {
+"kw_fervor": {
+"arrow": 2,
+"sword": 2
+},
+"points": [
+6,
+6,
+12
+],
+"red_bonus_hits": 1,
+"red_bonus_frac": 0.75,
+"red_last_crit": true,
+"red_variant": "B"
+},
+"cards": {
+"iai_slash": {
+"values": {
+"v": 0.25
+}
+},
+"slash": {
+"values": {
+"d": 28
+}
+},
+"pursuit": {
+"values": {
+"d": 14
+}
+},
+"blade_dance": {
+"values": {
+"d": 12
+}
+},
+"cross_slash": {
+"values": {
+"d": 18
+}
+},
+"jab": {
+"values": {
+"d": 24
+}
+},
+"cleave": {
+"values": {
+"d": 56
+}
+},
+"afterimage": {
+"values": {
+"d": 18
+}
+},
+"gather_rune": {
+"values": {
+"n": 6
+}
+},
+"discharge": {
+"values": {
+"m": 5
+}
+},
+"rune_of_echo": {
+"values": {
+"per": 20
+}
+},
+"insight_rune": {
+"cost": 0,
+"values": {
+"n": 4
+}
+},
+"tally_rune": {
+"cost": 0
+},
+"tailwind": {
+"effects": [
+{
+"op": "buff",
+"changes": "hits",
+"amount": 1,
+"appliesTo": "elf",
+"lasts": "thisTurn",
+"uses": 2
+}
+]
+},
+"chain_lightning": {
+"values": {
+"d": 20
+}
+},
+"storm_call": {
+"values": {
+"d": 15
+}
+},
+"spark": {
+"values": {
+"d": 10
+}
+}
+}
+}
+},
+{
+"name": "v2e: cleave56 iai0 dis5 light+ slash30",
+"ov": {
+"rules": {
+"kw_fervor": {
+"arrow": 2,
+"sword": 2
+},
+"points": [
+6,
+6,
+12
+],
+"red_bonus_hits": 1,
+"red_bonus_frac": 0.75,
+"red_last_crit": true,
+"red_variant": "B"
+},
+"cards": {
+"iai_slash": {
+"values": {
+"v": 0
+}
+},
+"slash": {
+"values": {
+"d": 30
+}
+},
+"pursuit": {
+"values": {
+"d": 14
+}
+},
+"blade_dance": {
+"values": {
+"d": 12
+}
+},
+"cross_slash": {
+"values": {
+"d": 18
+}
+},
+"jab": {
+"values": {
+"d": 24
+}
+},
+"cleave": {
+"values": {
+"d": 56
+}
+},
+"afterimage": {
+"values": {
+"d": 18
+}
+},
+"gather_rune": {
+"values": {
+"n": 6
+}
+},
+"discharge": {
+"values": {
+"m": 5
+}
+},
+"rune_of_echo": {
+"values": {
+"per": 20
+}
+},
+"insight_rune": {
+"cost": 0,
+"values": {
+"n": 4
+}
+},
+"tally_rune": {
+"cost": 0
+},
+"tailwind": {
+"effects": [
+{
+"op": "buff",
+"changes": "hits",
+"amount": 1,
+"appliesTo": "elf",
+"lasts": "thisTurn",
+"uses": 2
+}
+]
+},
+"chain_lightning": {
+"values": {
+"d": 20
+}
+},
+"storm_call": {
+"values": {
+"d": 15
+}
+},
+"spark": {
+"values": {
+"d": 10
+}
+}
+}
+}
+}
+]

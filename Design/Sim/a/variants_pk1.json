@@ -1,0 +1,362 @@
+[
+{
+"name": "A: R_A + iai25 + sw 32/16/14/20 jab24",
+"ov": {
+"rules": {
+"kw_fervor": {
+"arrow": 2,
+"sword": 2
+},
+"points": [
+6,
+6,
+12
+],
+"red_bonus_hits": 1,
+"red_bonus_frac": 0.75,
+"red_last_crit": true,
+"red_variant": "B"
+},
+"cards": {
+"iai_slash": {
+"values": {
+"v": 0.25
+}
+},
+"slash": {
+"values": {
+"d": 32
+}
+},
+"pursuit": {
+"values": {
+"d": 16
+}
+},
+"blade_dance": {
+"values": {
+"d": 14
+}
+},
+"cross_slash": {
+"values": {
+"d": 20
+}
+},
+"jab": {
+"values": {
+"d": 24
+}
+}
+}
+}
+},
+{
+"name": "A2: R_A + iai25 + sw 30/15/13/19 jab24",
+"ov": {
+"rules": {
+"kw_fervor": {
+"arrow": 2,
+"sword": 2
+},
+"points": [
+6,
+6,
+12
+],
+"red_bonus_hits": 1,
+"red_bonus_frac": 0.75,
+"red_last_crit": true,
+"red_variant": "B"
+},
+"cards": {
+"iai_slash": {
+"values": {
+"v": 0.25
+}
+},
+"slash": {
+"values": {
+"d": 30
+}
+},
+"pursuit": {
+"values": {
+"d": 15
+}
+},
+"blade_dance": {
+"values": {
+"d": 13
+}
+},
+"cross_slash": {
+"values": {
+"d": 19
+}
+},
+"jab": {
+"values": {
+"d": 24
+}
+}
+}
+}
+},
+{
+"name": "A3: R_A + iai25 + sw 28/14/12/18 jab22",
+"ov": {
+"rules": {
+"kw_fervor": {
+"arrow": 2,
+"sword": 2
+},
+"points": [
+6,
+6,
+12
+],
+"red_bonus_hits": 1,
+"red_bonus_frac": 0.75,
+"red_last_crit": true,
+"red_variant": "B"
+},
+"cards": {
+"iai_slash": {
+"values": {
+"v": 0.25
+}
+},
+"slash": {
+"values": {
+"d": 28
+}
+},
+"pursuit": {
+"values": {
+"d": 14
+}
+},
+"blade_dance": {
+"values": {
+"d": 12
+}
+},
+"cross_slash": {
+"values": {
+"d": 18
+}
+},
+"jab": {
+"values": {
+"d": 22
+}
+}
+}
+}
+},
+{
+"name": "B: R_B + iai25 + sw 30/15/13/18 jab22",
+"ov": {
+"rules": {
+"kw_fervor": {
+"arrow": 2,
+"sword": 3
+},
+"points": [
+8,
+8,
+12
+],
+"red_bonus_hits": 1,
+"red_bonus_frac": 0.75,
+"red_last_crit": true,
+"red_variant": "B"
+},
+"cards": {
+"iai_slash": {
+"values": {
+"v": 0.25
+}
+},
+"slash": {
+"values": {
+"d": 30
+}
+},
+"pursuit": {
+"values": {
+"d": 15
+}
+},
+"blade_dance": {
+"values": {
+"d": 13
+}
+},
+"cross_slash": {
+"values": {
+"d": 18
+}
+},
+"jab": {
+"values": {
+"d": 22
+}
+}
+}
+}
+},
+{
+"name": "B2: R_B + iai25 + sw 27/14/12/17 jab20",
+"ov": {
+"rules": {
+"kw_fervor": {
+"arrow": 2,
+"sword": 3
+},
+"points": [
+8,
+8,
+12
+],
+"red_bonus_hits": 1,
+"red_bonus_frac": 0.75,
+"red_last_crit": true,
+"red_variant": "B"
+},
+"cards": {
+"iai_slash": {
+"values": {
+"v": 0.25
+}
+},
+"slash": {
+"values": {
+"d": 27
+}
+},
+"pursuit": {
+"values": {
+"d": 14
+}
+},
+"blade_dance": {
+"values": {
+"d": 12
+}
+},
+"cross_slash": {
+"values": {
+"d": 17
+}
+},
+"jab": {
+"values": {
+"d": 20
+}
+}
+}
+}
+},
+{
+"name": "C: R_C + iai25 + sw 30/15/13/19 jab24",
+"ov": {
+"rules": {
+"kw_fervor": {
+"arrow": 2,
+"sword": 2
+},
+"points": [
+6,
+6,
+12
+],
+"red_variant": "B"
+},
+"cards": {
+"iai_slash": {
+"values": {
+"v": 0.25
+}
+},
+"slash": {
+"values": {
+"d": 30
+}
+},
+"pursuit": {
+"values": {
+"d": 15
+}
+},
+"blade_dance": {
+"values": {
+"d": 13
+}
+},
+"cross_slash": {
+"values": {
+"d": 19
+}
+},
+"jab": {
+"values": {
+"d": 24
+}
+}
+}
+}
+},
+{
+"name": "D: R_D + iai25 + sw 30/15/13/19 jab24",
+"ov": {
+"rules": {
+"kw_fervor": {
+"arrow": 2,
+"sword": 2
+},
+"points": [
+6,
+6,
+12
+],
+"red_bonus_hits": 1,
+"red_bonus_frac": 0.5,
+"red_last_crit": true
+},
+"cards": {
+"iai_slash": {
+"values": {
+"v": 0.25
+}
+},
+"slash": {
+"values": {
+"d": 30
+}
+},
+"pursuit": {
+"values": {
+"d": 15
+}
+},
+"blade_dance": {
+"values": {
+"d": 13
+}
+},
+"cross_slash": {
+"values": {
+"d": 19
+}
+},
+"jab": {
+"values": {
+"d": 24
+}
+}
+}
+}
+}
+]

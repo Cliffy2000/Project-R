@@ -1,0 +1,18 @@
+arrow_lightning  HP  130 turns  3 clear 100.0% kill turn 1.00 t1: 100%
+arrow_lightning  HP  195 turns  3 clear 100.0% kill turn 1.53 t1: 47%, t2: 53%
+arrow_lightning  HP  230 turns  3 clear 100.0% kill turn 1.88 t1: 12%, t2: 88%
+arrow_lightning  HP  260 turns  3 clear 100.0% kill turn 1.90 t1: 10%, t2: 90%
+arrow_lightning  HP  580 turns 10 clear 100.0% kill turn 2.96 t2: 12%, t3: 81%, t4: 7%
+arrow_lightning  HP  725 turns 10 clear 100.0% kill turn 3.44 t3: 56%, t4: 44%
+rune_lightning   HP  130 turns  3 clear 100.0% kill turn 1.00 t1: 100%
+rune_lightning   HP  195 turns  3 clear 100.0% kill turn 1.40 t1: 60%, t2: 40%
+rune_lightning   HP  230 turns  3 clear 100.0% kill turn 1.63 t1: 37%, t2: 63%
+rune_lightning   HP  260 turns  3 clear 100.0% kill turn 1.74 t1: 26%, t2: 74%
+rune_lightning   HP  580 turns 10 clear 100.0% kill turn 2.97 t2: 7%, t3: 88%, t4: 5%
+rune_lightning   HP  725 turns 10 clear 100.0% kill turn 3.46 t3: 53%, t4: 46%
+sword_wind       HP  130 turns  3 clear 100.0% kill turn 1.00 t1: 100%
+sword_wind       HP  195 turns  3 clear 100.0% kill turn 1.45 t1: 55%, t2: 45%
+sword_wind       HP  230 turns  3 clear 100.0% kill turn 1.64 t1: 36%, t2: 64%
+sword_wind       HP  260 turns  3 clear 100.0% kill turn 1.81 t1: 19%, t2: 81%
+sword_wind       HP  580 turns 10 clear 100.0% kill turn 2.93 t2: 7%, t3: 92%, t4: 1%
+sword_wind       HP  725 turns 10 clear 100.0% kill turn 3.31 t3: 69%, t4: 31%

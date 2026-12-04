@@ -1,0 +1,7 @@
+A3                                 3t   809   768   850 spread   10%  | 10t  2932  2755  2887 spread    6%  | red3  78  63 100
+A5 white15 yel20 sw32/16/14/20 j24 3t   761   726   897 spread   22%  | 10t  2730  2561  3027 spread   17%  | red3  76  61 100
+A6 white10 sw32/16/14/20 j24       3t   755   724   892 spread   21%  | 10t  2724  2569  3018 spread   16%  | red3  77  62 100
+A7 gale10 updraft-draw sw30/15/13/19 j24 3t   809   768   887 spread   14%  | 10t  2932  2755  3026 spread    9%  | red3  78  63 100
+A8 A3 + static 12                  3t   809   772   850 spread   10%  | 10t  2932  2769  2887 spread    6%  | red3  78  62 100
+A9 A3 + gather n6                  3t   809   783   850 spread    8%  | 10t  2932  2795  2887 spread    5%  | red3  78  64 100
+time 92

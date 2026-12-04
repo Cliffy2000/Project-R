@@ -1,0 +1,14 @@
+[
+ {"name": "v1", "ov": {}},
+ {"name": "redB", "ov": {"rules": {"red_variant": "B"}}},
+ {"name": "red 1 bonus hit", "ov": {"rules": {"red_bonus_hits": 1}}},
+ {"name": "red 1 bonus hit at 50%", "ov": {"rules": {"red_bonus_hits": 1, "red_bonus_frac": 0.5}}},
+ {"name": "red no forced crit", "ov": {"rules": {"red_last_crit": false}}},
+ {"name": "red 2x50% no forced crit", "ov": {"rules": {"red_bonus_frac": 0.5, "red_last_crit": false}}},
+ {"name": "points 6/8/12", "ov": {"rules": {"points": [6, 8, 12]}}},
+ {"name": "points 8/10/14", "ov": {"rules": {"points": [8, 10, 14]}}},
+ {"name": "sword fervor 1", "ov": {"rules": {"kw_fervor": {"sword": 1}}}},
+ {"name": "arrow fervor 2", "ov": {"rules": {"kw_fervor": {"arrow": 2}}}},
+ {"name": "arrow 2 + red 1 hit", "ov": {"rules": {"kw_fervor": {"arrow": 2}, "red_bonus_hits": 1}}},
+ {"name": "crit 200%", "ov": {"rules": {"crit_mult": 2.0}}}
+]

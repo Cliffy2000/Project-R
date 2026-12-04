@@ -1,0 +1,14 @@
+V tables: 3 computed in 18s
+[1/12] R3|arrow_lightning|naive|boss: turn 233.5, wave3 597.1, 0s
+[2/12] R3|rune_lightning|naive|boss: turn 204.6, wave3 514.9, 0s
+[3/12] R3|arrow_lightning|naive|wave: turn 199.2, wave3 597.6, 0s
+[4/12] R3|sword_wind|naive|boss: turn 222.9, wave3 532.5, 1s
+[5/12] R3|rune_lightning|naive|wave: turn 171.4, wave3 514.1, 1s
+[6/12] R3|sword_wind|naive|wave: turn 177.4, wave3 532.3, 1s
+[7/12] R3|arrow_lightning|planner|wave: turn 232.6, wave3 697.8, 25s
+[8/12] R3|arrow_lightning|planner|boss: turn 267.6, wave3 686.5, 25s
+[9/12] R3|rune_lightning|planner|boss: turn 276.9, wave3 745.0, 54s
+[10/12] R3|rune_lightning|planner|wave: turn 249.5, wave3 748.6, 61s
+[11/12] R3|sword_wind|planner|boss: turn 294.7, wave3 741.8, 68s
+[12/12] R3|sword_wind|planner|wave: turn 263.5, wave3 790.4, 76s
+done finalR3 in 95s

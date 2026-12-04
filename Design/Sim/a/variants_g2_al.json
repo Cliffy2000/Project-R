@@ -1,0 +1,306 @@
+[
+{
+"name": "a2 p6-6-12 r2x75c B",
+"ov": {
+"rules": {
+"points": [
+6,
+6,
+12
+],
+"red_bonus_hits": 2,
+"red_bonus_frac": 0.75,
+"red_last_crit": true,
+"red_variant": "B",
+"kw_fervor": {
+"arrow": 2
+}
+}
+}
+},
+{
+"name": "a2 p6-6-12 r1x75c B",
+"ov": {
+"rules": {
+"points": [
+6,
+6,
+12
+],
+"red_bonus_hits": 1,
+"red_bonus_frac": 0.75,
+"red_last_crit": true,
+"red_variant": "B",
+"kw_fervor": {
+"arrow": 2
+}
+}
+}
+},
+{
+"name": "a2 p6-6-12 r1x75c def",
+"ov": {
+"rules": {
+"points": [
+6,
+6,
+12
+],
+"red_bonus_hits": 1,
+"red_bonus_frac": 0.75,
+"red_last_crit": true,
+"red_variant": "default",
+"kw_fervor": {
+"arrow": 2
+}
+}
+}
+},
+{
+"name": "a2 p6-6-12 r1x50c def",
+"ov": {
+"rules": {
+"points": [
+6,
+6,
+12
+],
+"red_bonus_hits": 1,
+"red_bonus_frac": 0.5,
+"red_last_crit": true,
+"red_variant": "default",
+"kw_fervor": {
+"arrow": 2
+}
+}
+}
+},
+{
+"name": "a2 p6-6-16 r2x75c B",
+"ov": {
+"rules": {
+"points": [
+6,
+6,
+16
+],
+"red_bonus_hits": 2,
+"red_bonus_frac": 0.75,
+"red_last_crit": true,
+"red_variant": "B",
+"kw_fervor": {
+"arrow": 2
+}
+}
+}
+},
+{
+"name": "a2 p6-6-16 r1x75c B",
+"ov": {
+"rules": {
+"points": [
+6,
+6,
+16
+],
+"red_bonus_hits": 1,
+"red_bonus_frac": 0.75,
+"red_last_crit": true,
+"red_variant": "B",
+"kw_fervor": {
+"arrow": 2
+}
+}
+}
+},
+{
+"name": "a2 p6-6-16 r1x75c def",
+"ov": {
+"rules": {
+"points": [
+6,
+6,
+16
+],
+"red_bonus_hits": 1,
+"red_bonus_frac": 0.75,
+"red_last_crit": true,
+"red_variant": "default",
+"kw_fervor": {
+"arrow": 2
+}
+}
+}
+},
+{
+"name": "a2 p6-6-16 r1x50c def",
+"ov": {
+"rules": {
+"points": [
+6,
+6,
+16
+],
+"red_bonus_hits": 1,
+"red_bonus_frac": 0.5,
+"red_last_crit": true,
+"red_variant": "default",
+"kw_fervor": {
+"arrow": 2
+}
+}
+}
+},
+{
+"name": "a2 p8-8-16 r2x75c B",
+"ov": {
+"rules": {
+"points": [
+8,
+8,
+16
+],
+"red_bonus_hits": 2,
+"red_bonus_frac": 0.75,
+"red_last_crit": true,
+"red_variant": "B",
+"kw_fervor": {
+"arrow": 2
+}
+}
+}
+},
+{
+"name": "a2 p8-8-16 r1x75c B",
+"ov": {
+"rules": {
+"points": [
+8,
+8,
+16
+],
+"red_bonus_hits": 1,
+"red_bonus_frac": 0.75,
+"red_last_crit": true,
+"red_variant": "B",
+"kw_fervor": {
+"arrow": 2
+}
+}
+}
+},
+{
+"name": "a2 p8-8-16 r1x75c def",
+"ov": {
+"rules": {
+"points": [
+8,
+8,
+16
+],
+"red_bonus_hits": 1,
+"red_bonus_frac": 0.75,
+"red_last_crit": true,
+"red_variant": "default",
+"kw_fervor": {
+"arrow": 2
+}
+}
+}
+},
+{
+"name": "a2 p8-8-16 r1x50c def",
+"ov": {
+"rules": {
+"points": [
+8,
+8,
+16
+],
+"red_bonus_hits": 1,
+"red_bonus_frac": 0.5,
+"red_last_crit": true,
+"red_variant": "default",
+"kw_fervor": {
+"arrow": 2
+}
+}
+}
+},
+{
+"name": "a2 p6-6-20 r2x75c B",
+"ov": {
+"rules": {
+"points": [
+6,
+6,
+20
+],
+"red_bonus_hits": 2,
+"red_bonus_frac": 0.75,
+"red_last_crit": true,
+"red_variant": "B",
+"kw_fervor": {
+"arrow": 2
+}
+}
+}
+},
+{
+"name": "a2 p6-6-20 r1x75c B",
+"ov": {
+"rules": {
+"points": [
+6,
+6,
+20
+],
+"red_bonus_hits": 1,
+"red_bonus_frac": 0.75,
+"red_last_crit": true,
+"red_variant": "B",
+"kw_fervor": {
+"arrow": 2
+}
+}
+}
+},
+{
+"name": "a2 p6-6-20 r1x75c def",
+"ov": {
+"rules": {
+"points": [
+6,
+6,
+20
+],
+"red_bonus_hits": 1,
+"red_bonus_frac": 0.75,
+"red_last_crit": true,
+"red_variant": "default",
+"kw_fervor": {
+"arrow": 2
+}
+}
+}
+},
+{
+"name": "a2 p6-6-20 r1x50c def",
+"ov": {
+"rules": {
+"points": [
+6,
+6,
+20
+],
+"red_bonus_hits": 1,
+"red_bonus_frac": 0.5,
+"red_last_crit": true,
+"red_variant": "default",
+"kw_fervor": {
+"arrow": 2
+}
+}
+}
+}
+]

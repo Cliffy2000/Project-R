@@ -1,0 +1,15 @@
+Y none                                       sword_wind       3t   1481 (385 548 548) red by t1/2/3 53 100 100  share_red 50% | 10t   5033
+Y iai25                                      sword_wind       3t   1329 (342 494 493) red by t1/2/3 53 100 100  share_red 49% | 10t   4569
+Y sw-15%                                     sword_wind       3t   1257 (328 465 464) red by t1/2/3 52 100 100  share_red 49% | 10t   4281
+Y sw-15%+iai25                               sword_wind       3t   1121 (289 417 416) red by t1/2/3 52 100 100  share_red 48% | 10t   3869
+Y sw-25%+iai25                               sword_wind       3t   1031 (267 383 380) red by t1/2/3 52 100 100  share_red 47% | 10t   3552
+X none                                       sword_wind       3t   1429 (359 533 538) red by t1/2/3 52 100 100  share_red 66% | 10t   4860
+X iai25                                      sword_wind       3t   1279 (319 479 481) red by t1/2/3 53 100 100  share_red 65% | 10t   4398
+X sw-15%                                     sword_wind       3t   1215 (306 452 457) red by t1/2/3 51 100 100  share_red 65% | 10t   4137
+X sw-15%+iai25                               sword_wind       3t   1082 (270 405 407) red by t1/2/3 52 100 100  share_red 63% | 10t   3726
+X sw-25%+iai25                               sword_wind       3t   1001 (251 371 378) red by t1/2/3 52 100 100  share_red 65% | 10t   3450
+Z none                                       sword_wind       3t   1333 (360 489 484) red by t1/2/3 53 100 100  share_red 43% | 10t   4503
+Z iai25                                      sword_wind       3t   1199 (321 441 437) red by t1/2/3 53 100 100  share_red 42% | 10t   4096
+Z sw-15%                                     sword_wind       3t   1133 (307 415 411) red by t1/2/3 52 100 100  share_red 43% | 10t   3831
+Z sw-15%+iai25                               sword_wind       3t   1012 (271 373 369) red by t1/2/3 52 100 100  share_red 42% | 10t   3469
+Z sw-25%+iai25                               sword_wind       3t    934 (252 342 340) red by t1/2/3 52 100 100  share_red 40% | 10t   3198

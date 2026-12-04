@@ -1,0 +1,5 @@
+# Raw simulation output (large, reproducible by rerunning); the tables and reports are kept.
+b/results/*.json
+c/out/*.json
+node_modules/
+__pycache__/

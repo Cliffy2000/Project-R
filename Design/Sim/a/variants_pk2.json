@@ -1,0 +1,332 @@
+[
+{
+"name": "A3",
+"ov": {
+"rules": {
+"kw_fervor": {
+"arrow": 2,
+"sword": 2
+},
+"points": [
+6,
+6,
+12
+],
+"red_bonus_hits": 1,
+"red_bonus_frac": 0.75,
+"red_last_crit": true,
+"red_variant": "B"
+},
+"cards": {
+"iai_slash": {
+"values": {
+"v": 0.25
+}
+},
+"slash": {
+"values": {
+"d": 28
+}
+},
+"pursuit": {
+"values": {
+"d": 14
+}
+},
+"blade_dance": {
+"values": {
+"d": 12
+}
+},
+"cross_slash": {
+"values": {
+"d": 18
+}
+},
+"jab": {
+"values": {
+"d": 22
+}
+}
+}
+}
+},
+{
+"name": "A5 white15 yel20 sw32/16/14/20 j24",
+"ov": {
+"rules": {
+"kw_fervor": {
+"arrow": 2,
+"sword": 2
+},
+"points": [
+6,
+6,
+12
+],
+"red_bonus_hits": 1,
+"red_bonus_frac": 0.75,
+"red_last_crit": true,
+"red_variant": "B",
+"white_mult": 1.15,
+"yellow_crit": 0.2
+},
+"cards": {
+"iai_slash": {
+"values": {
+"v": 0.25
+}
+},
+"slash": {
+"values": {
+"d": 32
+}
+},
+"pursuit": {
+"values": {
+"d": 16
+}
+},
+"blade_dance": {
+"values": {
+"d": 14
+}
+},
+"cross_slash": {
+"values": {
+"d": 20
+}
+},
+"jab": {
+"values": {
+"d": 24
+}
+}
+}
+}
+},
+{
+"name": "A6 white10 sw32/16/14/20 j24",
+"ov": {
+"rules": {
+"kw_fervor": {
+"arrow": 2,
+"sword": 2
+},
+"points": [
+6,
+6,
+12
+],
+"red_bonus_hits": 1,
+"red_bonus_frac": 0.75,
+"red_last_crit": true,
+"red_variant": "B",
+"white_mult": 1.1
+},
+"cards": {
+"iai_slash": {
+"values": {
+"v": 0.25
+}
+},
+"slash": {
+"values": {
+"d": 32
+}
+},
+"pursuit": {
+"values": {
+"d": 16
+}
+},
+"blade_dance": {
+"values": {
+"d": 14
+}
+},
+"cross_slash": {
+"values": {
+"d": 20
+}
+},
+"jab": {
+"values": {
+"d": 24
+}
+}
+}
+}
+},
+{
+"name": "A7 gale10 updraft-draw sw30/15/13/19 j24",
+"ov": {
+"rules": {
+"kw_fervor": {
+"arrow": 2,
+"sword": 2
+},
+"points": [
+6,
+6,
+12
+],
+"red_bonus_hits": 1,
+"red_bonus_frac": 0.75,
+"red_last_crit": true,
+"red_variant": "B"
+},
+"cards": {
+"iai_slash": {
+"values": {
+"v": 0.25
+}
+},
+"slash": {
+"values": {
+"d": 30
+}
+},
+"pursuit": {
+"values": {
+"d": 15
+}
+},
+"blade_dance": {
+"values": {
+"d": 13
+}
+},
+"cross_slash": {
+"values": {
+"d": 19
+}
+},
+"jab": {
+"values": {
+"d": 24
+}
+},
+"gale": {
+"values": {
+"d": 10
+}
+}
+}
+}
+},
+{
+"name": "A8 A3 + static 12",
+"ov": {
+"rules": {
+"kw_fervor": {
+"arrow": 2,
+"sword": 2
+},
+"points": [
+6,
+6,
+12
+],
+"red_bonus_hits": 1,
+"red_bonus_frac": 0.75,
+"red_last_crit": true,
+"red_variant": "B"
+},
+"cards": {
+"iai_slash": {
+"values": {
+"v": 0.25
+}
+},
+"slash": {
+"values": {
+"d": 28
+}
+},
+"pursuit": {
+"values": {
+"d": 14
+}
+},
+"blade_dance": {
+"values": {
+"d": 12
+}
+},
+"cross_slash": {
+"values": {
+"d": 18
+}
+},
+"jab": {
+"values": {
+"d": 22
+}
+},
+"static_charge": {
+"values": {
+"d": 12
+}
+}
+}
+}
+},
+{
+"name": "A9 A3 + gather n6",
+"ov": {
+"rules": {
+"kw_fervor": {
+"arrow": 2,
+"sword": 2
+},
+"points": [
+6,
+6,
+12
+],
+"red_bonus_hits": 1,
+"red_bonus_frac": 0.75,
+"red_last_crit": true,
+"red_variant": "B"
+},
+"cards": {
+"iai_slash": {
+"values": {
+"v": 0.25
+}
+},
+"slash": {
+"values": {
+"d": 28
+}
+},
+"pursuit": {
+"values": {
+"d": 14
+}
+},
+"blade_dance": {
+"values": {
+"d": 12
+}
+},
+"cross_slash": {
+"values": {
+"d": 18
+}
+},
+"jab": {
+"values": {
+"d": 22
+}
+},
+"gather_rune": {
+"values": {
+"n": 6
+}
+}
+}
+}
+}
+]

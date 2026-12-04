@@ -1,0 +1,12 @@
+V tables: 2 computed in 15s
+[1/10] R3p|arrow_lightning|planner|wave: turn 232.3, wave3 697.0, 20s
+[2/10] R4p|arrow_lightning|planner|wave: turn 232.3, wave3 697.0, 24s
+[3/10] R3p|arrow_lightning+rune_of_many-longshot|planner|wave: turn 267.4, wave3 802.2, 31s
+[4/10] R4p|arrow_lightning+rune_of_many-longshot|planner|wave: turn 258.2, wave3 774.5, 36s
+[5/10] R3p|rune_lightning|planner|wave: turn 249.9, wave3 749.6, 46s
+[6/10] R4p|rune_lightning|planner|wave: turn 248.6, wave3 745.9, 52s
+[7/10] R3p|rune_lightning+conductor+discharge|planner|wave: turn 374.5, wave3 1123.4, 56s
+[8/10] R3p|rune_lightning+discharge-longshot|planner|wave: turn 340.3, wave3 1021.0, 57s
+[9/10] R4p|rune_lightning+conductor+discharge|planner|wave: turn 256.5, wave3 769.6, 58s
+[10/10] R4p|rune_lightning+discharge-longshot|planner|wave: turn 263.8, wave3 791.4, 64s
+done probeR4 in 78s

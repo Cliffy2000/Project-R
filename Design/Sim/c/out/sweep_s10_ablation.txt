@@ -1,0 +1,22 @@
+player typical: wave means AL/RL/SW, spread; boss means, spread; per deck T1/T2/T3, red reached by T3 (share of waves), xN = red turn / non-red turn damage (turns 2+)
+v2                               779   783   864   11% |  2649  2750  2913   10% | AL 193/247/339 r76% x1.41  RL 203/256/324 r46% x1.25  SW 268/293/303 r100% x1.50
+undo_redFinisher_redLastsTurn    839   797  1110   39% |  3397  3245  3992   23% | AL 193/247/399 r77% x1.71  RL 203/256/338 r47% x1.36  SW 277/415/418 r100% xNaN
+undo_spendToNone_spendToYellow   791   789   990   25% |  3187  3190  3494   10% | AL 193/247/351 r77% x1.47  RL 203/256/330 r47% x1.30  SW 269/360/362 r100% xNaN
+undo_keepProgress                731   762   860   18% |  2663  2806  2896    9% | AL 193/238/300 r31% x1.48  RL 203/250/309 r24% x1.29  SW 268/291/301 r100% x1.49
+undo_thresholds_6_6_8            661   664   788   19% |  2530  2616  2716    7% | AL 185/212/263 r6% x1.54  RL 195/211/259 r5% x1.40  SW 226/301/262 r100% x1.58
+undo_oneBonusHit_twoHits         820   799   930   16% |  2801  2814  3160   13% | AL 193/247/380 r78% x1.62  RL 203/256/340 r47% x1.37  SW 286/315/329 r100% x1.64
+undo_mageLevels                  733   703   817   16% |  2491  2459  2774   13% | AL 189/224/320 r85% x1.52  RL 200/218/285 r60% x1.48  SW 254/276/288 r100% x1.53
+undo_iai25_back_to_50            779   783   954   22% |  2649  2750  3215   21% | AL 193/247/339 r76% x1.41  RL 203/256/324 r46% x1.25  SW 294/323/337 r100% x1.55
+undo_sword_numbers               779   783  1023   31% |  2649  2750  3451   30% | AL 193/247/339 r76% x1.41  RL 203/256/324 r46% x1.25  SW 321/343/359 r100% x1.55
+draft_v1                         587   594  1517  159% |  2356  2322  5796  150% | AL 183/193/212 r2% x1.47  RL 191/193/209 r2% x1.58  SW 296/604/618 r100% x3.04
+player casual: wave means AL/RL/SW, spread; boss means, spread; per deck T1/T2/T3, red reached by T3 (share of waves), xN = red turn / non-red turn damage (turns 2+)
+v2                               749   645   673   16% |  2542  2311  2320   10% | AL 183/236/329 r94% x1.41  RL 168/207/270 r38% x1.36  SW 197/233/243 r100% x1.58
+undo_redFinisher_redLastsTurn    815   655   823   26% |  3191  2771  2992   15% | AL 183/236/395 r94% x1.70  RL 168/207/280 r38% x1.49  SW 197/318/309 r100% x1.64
+undo_spendToNone_spendToYellow   773   650   764   19% |  3053  2704  2814   13% | AL 183/236/353 r94% x1.52  RL 168/207/274 r38% x1.42  SW 197/279/288 r100% x1.52
+undo_keepProgress                681   597   669   14% |  2503  2288  2298    9% | AL 183/224/274 r31% x1.40  RL 168/191/239 r13% x1.50  SW 197/233/239 r100% x1.57
+undo_thresholds_6_6_8            626   552   592   14% |  2418  2217  2148   13% | AL 174/200/252 r4% x1.28  RL 162/174/215 r0% x1.22  SW 153/253/187 r100% x1.51
+undo_oneBonusHit_twoHits         792   654   733   21% |  2687  2388  2533   13% | AL 183/236/372 r94% x1.60  RL 168/207/279 r38% x1.47  SW 209/254/270 r100% x1.78
+undo_mageLevels                  722   584   644   24% |  2445  2117  2226   16% | AL 181/221/320 r95% x1.50  RL 165/183/236 r42% x1.52  SW 189/222/233 r100% x1.70
+undo_iai25_back_to_50            749   645   673   16% |  2542  2311  2320   10% | AL 183/236/329 r94% x1.41  RL 168/207/270 r38% x1.36  SW 197/233/243 r100% x1.58
+undo_sword_numbers               749   645   796   23% |  2542  2311  2747   19% | AL 183/236/329 r94% x1.41  RL 168/207/270 r38% x1.36  SW 231/277/288 r100% x1.69
+draft_v1                         550   490   885   81% |  2250  1957  3529   80% | AL 170/181/198 r1% x1.39  RL 158/159/173 r0% xNaN  SW 174/335/375 r100% x2.12

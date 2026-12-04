@@ -1,0 +1,62 @@
+{
+ "100": {
+  "live_kill_turn": 1,
+  "matched_hp": 100,
+  "draft_kill_turn": 1,
+  "per_deck": {
+   "arrow_lightning": 1,
+   "rune_lightning": 1,
+   "sword_wind": 1
+  }
+ },
+ "150": {
+  "live_kill_turn": 1.4881666666666669,
+  "matched_hp": 195,
+  "draft_kill_turn": 1.4734444444444443,
+  "per_deck": {
+   "arrow_lightning": 1.47,
+   "rune_lightning": 1.52,
+   "sword_wind": 1.43
+  }
+ },
+ "175": {
+  "live_kill_turn": 1.5111666666666665,
+  "matched_hp": 200,
+  "draft_kill_turn": 1.5205555555555557,
+  "per_deck": {
+   "arrow_lightning": 1.56,
+   "rune_lightning": 1.54,
+   "sword_wind": 1.46
+  }
+ },
+ "200": {
+  "live_kill_turn": 1.5778333333333334,
+  "matched_hp": 205,
+  "draft_kill_turn": 1.5721111111111112,
+  "per_deck": {
+   "arrow_lightning": 1.67,
+   "rune_lightning": 1.58,
+   "sword_wind": 1.47
+  }
+ },
+ "400": {
+  "live_kill_turn": 2.734,
+  "matched_hp": 515,
+  "draft_kill_turn": 2.7383333333333333,
+  "per_deck": {
+   "arrow_lightning": 2.76,
+   "rune_lightning": 2.77,
+   "sword_wind": 2.68
+  }
+ },
+ "500": {
+  "live_kill_turn": 3.3585000000000003,
+  "matched_hp": 715,
+  "draft_kill_turn": 3.3663333333333334,
+  "per_deck": {
+   "arrow_lightning": 3.4,
+   "rune_lightning": 3.44,
+   "sword_wind": 3.26
+  }
+ }
+}

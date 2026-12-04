@@ -1,0 +1,6 @@
+V2 core                            3t   809   783   855 spread    9%  | 10t  2932  2795  2908 spread    5%  | red3  78  64 100
+V2 core+all extra                  3t   782   701   855 spread   20%  | 10t  2852  2561  2908 spread   13%  | red3  79  57 100
+V2 +discharge5                     3t   800   783   855 spread    9%  | 10t  2914  2795  2908 spread    4%  | red3  79  64 100
+V2 +discharge5 +volley16           3t   782   767   855 spread   11%  | 10t  2852  2732  2908 spread    6%  | red3  79  64 100
+V2 +all -volley                    3t   800   718   855 spread   17%  | 10t  2914  2633  2908 spread   10%  | red3  79  58 100
+time 76

@@ -1,0 +1,56 @@
+Expected damage per action at each fervor level (combo 0; Steady Aim/Arrowstorm read Combo)
+
+== plain ==
+card                none   white  yellow     red  fervor pts  red/none
+longshot              40      48      66     120     1.0/act      3.00
+twin_shot             40      48      66      93     2.0/act      2.33
+piercing_arrow        50      60      60      60     2.0/act      1.20
+steady_aim            24      28      39      72     1.0/act      3.00
+heavy_shot            50      60      83     150     0.5/act      3.00
+volley                45      53      73      86     2.5/act      1.90
+arrowstorm            21      24      34      44     1.5/act      2.07
+slash                 34      40      56     102     1.0/act      3.00
+jab                   20      24      33      60     1.0/act      3.00
+pursuit               36      42      59      83     2.0/act      2.31
+cross_slash           44      52      72     102     2.0/act      2.32
+cleave                45      54      74     135     0.5/act      3.00
+blade_dance           40      48      66      77     2.5/act      1.91
+afterimage            48      56      78     222     2.0/act      4.63
+dragon_blade          45      54      74      95     1.5/act      2.10
+
+== +1 hit (Tailwind/Updraft/Gale) ==
+card                none   white  yellow     red  fervor pts  red/none
+longshot              80      96     132     186     1.0/act      2.33
+twin_shot             60      72      99     126     2.0/act      2.10
+piercing_arrow        75      90      90      90     2.0/act      1.20
+steady_aim            52      61      85     123     1.0/act      2.37
+heavy_shot           100     120     165     233     0.5/act      2.33
+volley                54      63      88     100     2.5/act      1.85
+arrowstorm            28      32      45      55     1.5/act      1.96
+slash                 68      80     111     158     1.0/act      2.32
+jab                   40      48      66      93     1.0/act      2.33
+pursuit               54      63      88     113     2.0/act      2.08
+cross_slash           66      78     108     138     2.0/act      2.09
+cleave                90     108     149     209     0.5/act      2.33
+blade_dance           48      57      79      90     2.5/act      1.87
+afterimage            72      84     117     300     2.0/act      4.17
+dragon_blade          60      72      99     119     1.5/act      1.99
+
+== Iai vulnerable (+50%) ==
+card                none   white  yellow     red  fervor pts  red/none
+longshot              60      72      99     180     1.0/act      3.00
+twin_shot             60      72      99     140     2.0/act      2.33
+piercing_arrow        74      90      90      90     2.0/act      1.22
+steady_aim            36      43      59     108     1.0/act      3.00
+heavy_shot            75      90     124     225     0.5/act      3.00
+volley                68      80     111     129     2.5/act      1.91
+arrowstorm            32      38      52      66     1.5/act      2.10
+slash                 51      61      84     153     1.0/act      3.00
+jab                   30      36      50      90     1.0/act      3.00
+pursuit               54      64      89     125     2.0/act      2.32
+cross_slash           66      78     108     153     2.0/act      2.32
+cleave                68      81     111     203     0.5/act      3.00
+blade_dance           60      70      98     114     2.5/act      1.90
+afterimage            72      86     119     335     2.0/act      4.65
+dragon_blade          68      81     111     142     1.5/act      2.10
+

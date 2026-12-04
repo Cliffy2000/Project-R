@@ -1,0 +1,8 @@
+A: R_A + iai25 + sw 32/16/14/20 jab24 3t   813   770   965 spread   23%  | 10t  2932  2755  3279 spread   18%  | red3  79  63 100
+A2: R_A + iai25 + sw 30/15/13/19 jab24 3t   813   770   907 spread   17%  | 10t  2932  2755  3088 spread   11%  | red3  79  63 100
+A3: R_A + iai25 + sw 28/14/12/18 jab22 3t   813   770   850 spread   10%  | 10t  2932  2755  2888 spread    6%  | red3  79  63 100
+B: R_B + iai25 + sw 30/15/13/18 jab22 3t   757   748  1011 spread   31%  | 10t  2895  2747  3469 spread   24%  | red3  65  47 100
+B2: R_B + iai25 + sw 27/14/12/17 jab20 3t   757   748   935 spread   23%  | 10t  2895  2747  3189 spread   15%  | red3  65  47 100
+C: R_C + iai25 + sw 30/15/13/19 jab24 3t   859   785   973 spread   22%  | 10t  3165  2840  3343 spread   16%  | red3  79  63 100
+D: R_D + iai25 + sw 30/15/13/19 jab24 3t   799   766  1013 spread   29%  | 10t  2869  2730  3480 spread   25%  | red3  79  63 100
+time 83

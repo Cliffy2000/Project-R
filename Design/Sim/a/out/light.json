@@ -1,0 +1,244 @@
+[
+ {
+  "v": "v2",
+  "deck": "arrow_lightning",
+  "add": [],
+  "wave": 802.2283333333334,
+  "turn_max": 588.0,
+  "turn_p999": 573.0,
+  "card_max": 285.0,
+  "card_max_id": "steady_aim"
+ },
+ {
+  "v": "v2",
+  "deck": "rune_lightning",
+  "add": [],
+  "wave": 787.9866666666667,
+  "turn_max": 666.0,
+  "turn_p999": 579.0,
+  "card_max": 528.0,
+  "card_max_id": "longshot"
+ },
+ {
+  "v": "v2",
+  "deck": "sword_wind",
+  "add": [],
+  "wave": 785.8903333333334,
+  "turn_max": 461.0,
+  "turn_p999": 443.0,
+  "card_max": 387.0,
+  "card_max_id": "slash"
+ },
+ {
+  "v": "v2",
+  "deck": "arrow_lightning",
+  "add": [
+   "conductor"
+  ],
+  "wave": 776.4043333333333,
+  "turn_max": 606.0,
+  "turn_p999": 570.0,
+  "card_max": 288.0,
+  "card_max_id": "steady_aim"
+ },
+ {
+  "v": "v2",
+  "deck": "arrow_lightning",
+  "add": [
+   "storm_call"
+  ],
+  "wave": 776.0566666666666,
+  "turn_max": 606.0,
+  "turn_p999": 573.0,
+  "card_max": 285.0,
+  "card_max_id": "steady_aim"
+ },
+ {
+  "v": "v2",
+  "deck": "arrow_lightning",
+  "add": [
+   "heavens_wrath"
+  ],
+  "wave": 773.893,
+  "turn_max": 606.0,
+  "turn_p999": 573.0,
+  "card_max": 285.0,
+  "card_max_id": "steady_aim"
+ },
+ {
+  "v": "v2",
+  "deck": "arrow_lightning",
+  "add": [
+   "chain_lightning",
+   "chain_lightning",
+   "discharge"
+  ],
+  "wave": 733.4733333333334,
+  "turn_max": 600.0,
+  "turn_p999": 555.0,
+  "card_max": 285.0,
+  "card_max_id": "steady_aim"
+ },
+ {
+  "v": "v2",
+  "deck": "arrow_lightning",
+  "add": [
+   "chain_lightning",
+   "storm_call",
+   "conductor",
+   "discharge"
+  ],
+  "wave": 722.8346666666666,
+  "turn_max": 588.0,
+  "turn_p999": 543.0,
+  "card_max": 288.0,
+  "card_max_id": "steady_aim"
+ },
+ {
+  "v": "v2",
+  "deck": "rune_lightning",
+  "add": [
+   "rune_of_echo",
+   "heavens_wrath"
+  ],
+  "wave": 949.114,
+  "turn_max": 2109.0,
+  "turn_p999": 1850.0,
+  "card_max": 2025.0,
+  "card_max_id": "heavens_wrath"
+ },
+ {
+  "v": "v2",
+  "deck": "rune_lightning",
+  "add": [
+   "conductor",
+   "discharge"
+  ],
+  "wave": 918.3343333333333,
+  "turn_max": 1680.0,
+  "turn_p999": 1165.0,
+  "card_max": 1650.0,
+  "card_max_id": "discharge"
+ },
+ {
+  "v": "v2+light",
+  "deck": "arrow_lightning",
+  "add": [],
+  "wave": 802.5026666666666,
+  "turn_max": 576.0,
+  "turn_p999": 555.0,
+  "card_max": 285.0,
+  "card_max_id": "steady_aim"
+ },
+ {
+  "v": "v2+light",
+  "deck": "rune_lightning",
+  "add": [],
+  "wave": 798.5486666666667,
+  "turn_max": 666.0,
+  "turn_p999": 579.0,
+  "card_max": 528.0,
+  "card_max_id": "longshot"
+ },
+ {
+  "v": "v2+light",
+  "deck": "sword_wind",
+  "add": [],
+  "wave": 785.8903333333334,
+  "turn_max": 461.0,
+  "turn_p999": 443.0,
+  "card_max": 387.0,
+  "card_max_id": "slash"
+ },
+ {
+  "v": "v2+light",
+  "deck": "arrow_lightning",
+  "add": [
+   "conductor"
+  ],
+  "wave": 838.8183333333334,
+  "turn_max": 688.0,
+  "turn_p999": 688.0,
+  "card_max": 528.0,
+  "card_max_id": "steady_aim"
+ },
+ {
+  "v": "v2+light",
+  "deck": "arrow_lightning",
+  "add": [
+   "storm_call"
+  ],
+  "wave": 784.2816666666666,
+  "turn_max": 606.0,
+  "turn_p999": 571.0,
+  "card_max": 285.0,
+  "card_max_id": "steady_aim"
+ },
+ {
+  "v": "v2+light",
+  "deck": "arrow_lightning",
+  "add": [
+   "heavens_wrath"
+  ],
+  "wave": 779.3816666666667,
+  "turn_max": 606.0,
+  "turn_p999": 573.0,
+  "card_max": 285.0,
+  "card_max_id": "steady_aim"
+ },
+ {
+  "v": "v2+light",
+  "deck": "arrow_lightning",
+  "add": [
+   "chain_lightning",
+   "chain_lightning",
+   "discharge"
+  ],
+  "wave": 727.3956666666667,
+  "turn_max": 606.0,
+  "turn_p999": 549.0,
+  "card_max": 285.0,
+  "card_max_id": "steady_aim"
+ },
+ {
+  "v": "v2+light",
+  "deck": "arrow_lightning",
+  "add": [
+   "chain_lightning",
+   "storm_call",
+   "conductor",
+   "discharge"
+  ],
+  "wave": 802.3626666666667,
+  "turn_max": 708.0,
+  "turn_p999": 688.0,
+  "card_max": 528.0,
+  "card_max_id": "steady_aim"
+ },
+ {
+  "v": "v2+light",
+  "deck": "rune_lightning",
+  "add": [
+   "rune_of_echo",
+   "heavens_wrath"
+  ],
+  "wave": 962.5163333333334,
+  "turn_max": 2024.0,
+  "turn_p999": 1742.0,
+  "card_max": 1940.0,
+  "card_max_id": "heavens_wrath"
+ },
+ {
+  "v": "v2+light",
+  "deck": "rune_lightning",
+  "add": [
+   "conductor",
+   "discharge"
+  ],
+  "wave": 1303.843,
+  "turn_max": 4250.0,
+  "turn_p999": 3448.0,
+  "card_max": 4160.0,
+  "card_max_id": "discharge"
+ }
+]

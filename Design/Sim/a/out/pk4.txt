@@ -1,0 +1,6 @@
+v2a                                3t   799   785   855 spread    9%  | 10t  2913  2793  2910 spread    4%  | red3  79  64 100
+v2b: cleave56 iai.25 dis4 light+   3t   801   789   855 spread    8%  | 10t  2901  2809  2910 spread    3%  | red3  80  63 100
+v2c: cleave56 iai0 dis4 light+     3t   801   789   759 spread    5%  | 10t  2901  2809  2599 spread   11%  | red3  80  63 100
+v2d: cleave56 iai.25 dis5 light+   3t   803   789   855 spread    8%  | 10t  2926  2809  2910 spread    4%  | red3  79  63 100
+v2e: cleave56 iai0 dis5 light+ slash30 3t   803   789   785 spread    2%  | 10t  2926  2809  2698 spread    8%  | red3  79  63 100
+time 95

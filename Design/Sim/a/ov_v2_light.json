@@ -1,0 +1,230 @@
+{
+ "rules": {
+  "kw_fervor": {
+   "arrow": 2,
+   "sword": 2
+  },
+  "points": [
+   6,
+   6,
+   12
+  ],
+  "red_bonus_hits": 1,
+  "red_bonus_frac": 0.75,
+  "red_last_crit": true,
+  "red_variant": "B"
+ },
+ "cards": {
+  "iai_slash": {
+   "values": {
+    "v": 0
+   },
+   "upgrade": {
+    "cost": 0
+   },
+   "text": [
+    "Iai Slash",
+    "Level up Fervor.",
+    "Your next sword card is free."
+   ],
+   "effects": [
+    {
+     "op": "levelUp"
+    },
+    {
+     "op": "buff",
+     "changes": "cost",
+     "amount": -9,
+     "appliesTo": "sword",
+     "lasts": "nextCard",
+     "uses": 1
+    }
+   ]
+  },
+  "slash": {
+   "values": {
+    "d": 30
+   },
+   "upgrade": {
+    "values": {
+     "d": 38
+    }
+   }
+  },
+  "pursuit": {
+   "values": {
+    "d": 14
+   },
+   "upgrade": {
+    "values": {
+     "d": 18
+    }
+   }
+  },
+  "blade_dance": {
+   "values": {
+    "d": 12
+   },
+   "upgrade": {
+    "values": {
+     "d": 16
+    }
+   }
+  },
+  "cross_slash": {
+   "values": {
+    "d": 18
+   },
+   "upgrade": {
+    "values": {
+     "d": 23
+    }
+   }
+  },
+  "jab": {
+   "values": {
+    "d": 24
+   },
+   "upgrade": {
+    "values": {
+     "d": 31
+    }
+   }
+  },
+  "cleave": {
+   "values": {
+    "d": 56
+   },
+   "upgrade": {
+    "values": {
+     "d": 72
+    }
+   }
+  },
+  "afterimage": {
+   "values": {
+    "d": 18
+   },
+   "upgrade": {
+    "values": {
+     "d": 23
+    }
+   }
+  },
+  "gather_rune": {
+   "values": {
+    "n": 6
+   },
+   "upgrade": {
+    "values": {
+     "n": 9
+    }
+   }
+  },
+  "discharge": {
+   "values": {
+    "m": 4
+   },
+   "upgrade": {
+    "values": {
+     "m": 5
+    }
+   }
+  },
+  "rune_of_echo": {
+   "values": {
+    "per": 20
+   },
+   "upgrade": {
+    "values": {
+     "per": 15
+    }
+   }
+  },
+  "insight_rune": {
+   "cost": 0,
+   "values": {
+    "n": 4
+   },
+   "upgrade": {
+    "values": {
+     "n": 6
+    }
+   }
+  },
+  "tally_rune": {
+   "cost": 0
+  },
+  "tailwind": {
+   "effects": [
+    {
+     "op": "buff",
+     "changes": "hits",
+     "amount": 1,
+     "appliesTo": "elf",
+     "lasts": "thisTurn",
+     "uses": 2
+    }
+   ],
+   "text": [
+    "Tailwind",
+    "Your next 2 elf attacks: +1 hit.",
+    "Lasts this turn."
+   ]
+  },
+  "chain_lightning": {
+   "values": {
+    "d": 20
+   },
+   "upgrade": {
+    "values": {
+     "d": 26
+    }
+   }
+  },
+  "storm_call": {
+   "values": {
+    "d": 18
+   },
+   "upgrade": {
+    "values": {
+     "d": 24
+    }
+   }
+  },
+  "spark": {
+   "values": {
+    "d": 10
+   },
+   "upgrade": {
+    "values": {
+     "d": 13
+    }
+   }
+  },
+  "conductor": {
+   "cost": 0
+  },
+  "heavens_wrath": {
+   "values": {
+    "d": 80,
+    "m": 4
+   },
+   "upgrade": {
+    "values": {
+     "d": 100
+    }
+   }
+  },
+  "thunderbolt": {
+   "values": {
+    "d": 28
+   },
+   "upgrade": {
+    "values": {
+     "d": 36
+    }
+   }
+  }
+ }
+}

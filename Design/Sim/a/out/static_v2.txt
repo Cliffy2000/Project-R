@@ -1,0 +1,15 @@
+        card         cost   fervor_pts         none        white       yellow          red    none+1hit   white+1hit  yellow+1hit     red+1hit
+    longshot            1            2           40           48           66          170           80           96          132          236
+   twin_shot            1            4           40           48           66          118           60           72           99          151
+piercing_arrow            1            4           50           60           60           72           75           90           90          102
+      volley            2           10           45           54           74           98           54           65           89          112
+  heavy_shot            2            2           50           60           82          212          100          120          165          294
+  arrowstorm            2            0           21           25           35           53           28           34           46           64
+       slash            1            2           30           36           50          127           60           72           99          177
+         jab            1            2           24           29           40          102           48           58           79          141
+     pursuit            1            4           28           34           46           82           70           84           69          106
+ cross_slash            1            4           36           43           59          106           54           65           89          136
+ blade_dance            2           10           30           36           49           65           36           43           59           75
+      cleave            2            2           28           34           46          119           56           67           92          165
+  afterimage            1            4           36           43           59          212           54           65           89          271
+dragon_blade            2            6           45           54           74          113           60           72           99          138

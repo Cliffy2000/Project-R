@@ -1,0 +1,82 @@
+[
+ {
+  "m": "m5",
+  "deck": "RL",
+  "wave": 787.9866666666667,
+  "turn_max": 666.0,
+  "turn_p999": 579.0,
+  "card_max": 528.0
+ },
+ {
+  "m": "m5",
+  "deck": "RL swap Thunderbolt->Discharge",
+  "wave": 980.5056666666667,
+  "turn_max": 1000.0,
+  "turn_p999": 1000.0,
+  "card_max": 950.0
+ },
+ {
+  "m": "m5",
+  "deck": "RL +Conductor+Discharge",
+  "wave": 918.3343333333333,
+  "turn_max": 1680.0,
+  "turn_p999": 1165.0,
+  "card_max": 1650.0
+ },
+ {
+  "m": "m5",
+  "deck": "AL",
+  "wave": 802.2283333333334,
+  "turn_max": 588.0,
+  "turn_p999": 573.0,
+  "card_max": 285.0
+ },
+ {
+  "m": "m5",
+  "deck": "AL +CL+CL+Discharge",
+  "wave": 733.4733333333334,
+  "turn_max": 600.0,
+  "turn_p999": 555.0,
+  "card_max": 285.0
+ },
+ {
+  "m": "m4",
+  "deck": "RL",
+  "wave": 787.9866666666667,
+  "turn_max": 666.0,
+  "turn_p999": 579.0,
+  "card_max": 528.0
+ },
+ {
+  "m": "m4",
+  "deck": "RL swap Thunderbolt->Discharge",
+  "wave": 904.0863333333333,
+  "turn_max": 1104.0,
+  "turn_p999": 810.0,
+  "card_max": 1044.0
+ },
+ {
+  "m": "m4",
+  "deck": "RL +Conductor+Discharge",
+  "wave": 849.1736666666667,
+  "turn_max": 1350.0,
+  "turn_p999": 940.0,
+  "card_max": 1320.0
+ },
+ {
+  "m": "m4",
+  "deck": "AL",
+  "wave": 799.802,
+  "turn_max": 576.0,
+  "turn_p999": 553.0,
+  "card_max": 285.0
+ },
+ {
+  "m": "m4",
+  "deck": "AL +CL+CL+Discharge",
+  "wave": 724.0166666666667,
+  "turn_max": 606.0,
+  "turn_p999": 549.0,
+  "card_max": 285.0
+ }
+]

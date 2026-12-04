@@ -1,0 +1,20 @@
+V tables: 9 computed in 98s
+[1/18] raw|arrow_lightning|naive|wave: turn 167.9, wave3 503.7, 0s
+[2/18] whiteOnly|arrow_lightning|naive|wave: turn 180.4, wave3 541.3, 0s
+[3/18] whiteOnly|sword_wind|naive|wave: turn 181.1, wave3 543.2, 0s
+[4/18] noRed|rune_lightning|naive|wave: turn 156.6, wave3 469.9, 1s
+[5/18] noRed|sword_wind|naive|wave: turn 217.6, wave3 652.8, 1s
+[6/18] raw|rune_lightning|naive|wave: turn 148.5, wave3 445.4, 1s
+[7/18] raw|sword_wind|naive|wave: turn 161.2, wave3 483.6, 1s
+[8/18] whiteOnly|rune_lightning|naive|wave: turn 156.1, wave3 468.2, 1s
+[9/18] noRed|arrow_lightning|naive|wave: turn 183.8, wave3 551.4, 1s
+[10/18] noRed|arrow_lightning|planner|wave: turn 219.2, wave3 657.6, 21s
+[11/18] whiteOnly|rune_lightning|planner|wave: turn 216.6, wave3 649.9, 28s
+[12/18] whiteOnly|arrow_lightning|planner|wave: turn 208.7, wave3 626.0, 30s
+[13/18] raw|arrow_lightning|planner|wave: turn 197.6, wave3 592.8, 33s
+[14/18] raw|rune_lightning|planner|wave: turn 210.7, wave3 632.1, 36s
+[15/18] noRed|rune_lightning|planner|wave: turn 219.1, wave3 657.4, 43s
+[16/18] whiteOnly|sword_wind|planner|wave: turn 289.8, wave3 869.4, 49s
+[17/18] raw|sword_wind|planner|wave: turn 252.8, wave3 758.4, 51s
+[18/18] noRed|sword_wind|planner|wave: turn 366.1, wave3 1098.4, 63s
+done decomp in 161s

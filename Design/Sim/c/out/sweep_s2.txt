@@ -1,0 +1,7 @@
+player typical
+config                        arrow  rune_  sword  spread |  arrow  rune_  sword bspread | sword T1/T2/T3   red% T1/T2/T3 (sword) | arrow red by T3 | redturn/normal (sword)
+nofervor                        540    567    672    24% |   1799   1870   2205    23% | 228/222/222   38/98/99 | 1%/1% |
+whiteOnly                       576    589    759    32% |   2005   2023   2521    26% | 251/254/254   41/100/100 | 1%/2% |
+whiteYellow                     587    593    949    62% |   2355   2319   3300    42% | 272/335/342   36/100/100 | 2%/2% |
+wyLastCrit                      587    593   1127    92% |   2355   2319   4098    77% | 281/418/427   36/100/100 | 2%/2% |
+nofervor_noVuln                 540    567    563     5% |   1799   1870   1854     4% | 190/187/185   36/98/98 | 1%/1% |
