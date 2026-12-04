@@ -148,6 +148,7 @@ public sealed class BattleFx : MonoBehaviour
             From = scene.AttackerPoint(hit.Card?.Def.Owner, space),
             To = scene.TargetPoint(wave, space),
             Head = scene.HeadPoint(wave, space),
+            Size = scene.EnemyHeight(wave, space),
         };
     }
 

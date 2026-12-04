@@ -13,10 +13,12 @@ using UnityEngine;
 public abstract class HitEffect : MonoBehaviour
 {
     // Where a hit happens, in the effect's parent's space: from the attacker's chest to the
-    // enemy's body, and the top of the enemy's head (for things that rise from it).
+    // enemy's body, the top of the enemy's head (for things that rise from it), and the enemy's
+    // height (head to feet).
     public struct Place
     {
         public Vector2 From, To, Head;
+        public float Size;
     }
 
     [Tooltip("The name an attack's fx uses, or a damage keyword's id (arrow, lightning) to be that keyword's default.")]

@@ -207,6 +207,11 @@ public sealed class BattleScene : MonoBehaviour
     public Vector2 TargetPoint(int wave, RectTransform space) =>
         wave < _enemies.Count ? (Vector2)space.InverseTransformPoint(Chest(_enemies[wave].Root, 0.42f)) : Vector2.zero;
 
+    // The enemy's height, head to feet, in space's units.
+    public float EnemyHeight(int wave, RectTransform space) => wave < _enemies.Count
+        ? Vector2.Distance(space.InverseTransformPoint(Chest(_enemies[wave].Root, 0f)), space.InverseTransformPoint(Chest(_enemies[wave].Root, 1f)))
+        : 0f;
+
     // A point down a standee's body: fromTop 0 is its head, 1 its feet.
     static Vector3 Chest(RectTransform unit, float fromTop)
     {

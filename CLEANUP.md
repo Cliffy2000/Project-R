@@ -32,9 +32,11 @@ for Unity, or that cost more than they should. Strike items off as they're done.
 
 - CastEffect (playing a card: an effect or a character animation, by the card's "cast" or
   its owner) and HitEffect (a hit's projectile by the attack's "fx" or its keyword, plus the
-  Every Hit effects such as DamageNumbers) are the slots. No casts or projectiles exist yet.
-- There's no example effect; the first real one should also show how to pool its pieces.
-- Thunderbolt names fx "thunder" (it was the web's sky strike); no effect has that name yet.
+  Every Hit effects such as DamageNumbers) are the slots. No casts exist yet.
+- Done: the web's hit effects, one per hit, under the battle's Effects layer: ArrowShot
+  (arrow), Bolt (lightning) and SkyStrike (thunder, Thunderbolt's), drawn with BoltLine and
+  Art/Fx; they pool their pieces with Unity's ObjectPool. The thunder's flash covers the
+  field only, under the top bar and the dock.
 - The Replay word still lives in BattleFx; it could be an effect too.
 - Cards will need to name their effects and animations (cast, fx, sounds) once real ones exist.
 
