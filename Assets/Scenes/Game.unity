@@ -2221,6 +2221,9 @@ MonoBehaviour:
     - font: {fileID: 11400000, guid: 8ab937e3206c60a40b973399d2dac62e, type: 2}
       fallbacks:
       - {fileID: 11400000, guid: d1a66dfaf55db0e46b011a487c8a43a8, type: 2}
+    - font: {fileID: 11400000, guid: fbcd294e2a777e54e8e79370ff029c78, type: 2}
+      fallbacks:
+      - {fileID: 11400000, guid: d523bc9e650817f4aa791090d19c125a, type: 2}
     textSizeOffset: 0
   - code: ja
     files:
@@ -2254,6 +2257,10 @@ MonoBehaviour:
       fallbacks:
       - {fileID: 11400000, guid: 5a2d1e569ee1b614e9c9ccc91f34a073, type: 2}
       - {fileID: 11400000, guid: d1a66dfaf55db0e46b011a487c8a43a8, type: 2}
+    - font: {fileID: 11400000, guid: fbcd294e2a777e54e8e79370ff029c78, type: 2}
+      fallbacks:
+      - {fileID: 11400000, guid: 90891b69d7dd9694fbe0ec0a75a4a040, type: 2}
+      - {fileID: 11400000, guid: d523bc9e650817f4aa791090d19c125a, type: 2}
     textSizeOffset: 1
   - code: zh
     files:
@@ -2282,6 +2289,9 @@ MonoBehaviour:
     - font: {fileID: 11400000, guid: 8ab937e3206c60a40b973399d2dac62e, type: 2}
       fallbacks:
       - {fileID: 11400000, guid: d1a66dfaf55db0e46b011a487c8a43a8, type: 2}
+    - font: {fileID: 11400000, guid: fbcd294e2a777e54e8e79370ff029c78, type: 2}
+      fallbacks:
+      - {fileID: 11400000, guid: d523bc9e650817f4aa791090d19c125a, type: 2}
     textSizeOffset: 1
 --- !u!1001 &1115760819
 PrefabInstance:
