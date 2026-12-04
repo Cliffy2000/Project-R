@@ -161,7 +161,11 @@ public sealed class BattleView : MonoBehaviour
     [SerializeField] Color text = Hex("#ecebe8");
     [SerializeField] Color muted = Hex("#a3a8b0");
     [SerializeField] Color pipEmptyBorder = Hex("#ffffff38");
-    [SerializeField] Color panel = Hex("#101216b8");
+    [SerializeField] Color panel = Hex("#101216");
+    [Tooltip("The zoomed card's side panel: its text size (a fraction of a tenth of the card's width), and the soft halo around it (its reach, in that text size, and its color).")]
+    [SerializeField] float keywordTextSize = 0.56f;
+    [SerializeField] float keywordHalo = 1.2f;
+    [SerializeField] Color keywordHaloColor = Hex("#0a0b0eb3");
     [SerializeField] Color panelLine = Hex("#ffffff14");
 
     // One card in the hand: its view and where it's heading (CSS transitions).
@@ -967,7 +971,7 @@ public sealed class BattleView : MonoBehaviour
     // normal size, so it scales with it). The shop's zoomed card uses it too.
     public RectTransform KeywordPanel(RectTransform card, CardDef def)
     {
-        float em = cardWidth / 10f * 0.47f; // the panel's font size
+        float em = cardWidth / 10f * keywordTextSize; // the panel's font size
         var p = new GameObject("Keywords", typeof(RectTransform)).GetComponent<RectTransform>();
         p.SetParent(card, false);
         p.anchorMin = p.anchorMax = p.pivot = new Vector2(0f, 1f);
@@ -993,6 +997,13 @@ public sealed class BattleView : MonoBehaviour
         }
         p.sizeDelta = new Vector2(width, y);
         p.anchoredPosition = new Vector2(cardWidth + 0.6f * em, 0f);
+
+        // One soft dark halo behind the whole column, so its edges don't sit sharply on the cards behind.
+        float spread = keywordHalo * em;
+        var halo = Shape("Halo", p, keywordHaloColor, 0.6f * em + spread);
+        halo.SetAsFirstSibling();
+        halo.GetComponent<UIShape>().Softness = spread;
+        Place(halo, -spread, -spread, width + 2f * spread, y + 2f * spread);
         return p;
     }
 
@@ -1039,7 +1050,7 @@ public sealed class BattleView : MonoBehaviour
 
     RectTransform Box(RectTransform parent, float width, float top)
     {
-        var b = Shape("Box", parent, panel, 0.6f * cardWidth / 10f * 0.47f);
+        var b = Shape("Box", parent, panel, 0.6f * cardWidth / 10f * keywordTextSize);
         b.GetComponent<UIShape>().BorderWidth = 1f;
         b.GetComponent<UIShape>().BorderColor = panelLine;
         Place(b, 0f, top, width, 0f);
