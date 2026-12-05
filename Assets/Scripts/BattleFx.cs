@@ -151,12 +151,14 @@ public sealed class BattleFx : MonoBehaviour
                     After(hitAt, () =>
                     {
                         bool finale = effect != null && effect.Finale(n);
+                        bool leadUp = !finale && effect != null && System.Linq.Enumerable.Any(System.Linq.Enumerable.Range(n + 1, 32), effect.Finale); // a finishing hit is still to come
                         if (effect != null) effect.Land(PlaceFor(effect, hit, wave), hit);
                         foreach (var always in everyHit)
                         {
                             if (always == null) continue;
                             var place = PlaceFor(always, hit, wave);
                             place.Finale = finale;
+                            place.LeadUp = leadUp;
                             always.Land(place, hit);
                         }
                         scene.Flinch(wave);

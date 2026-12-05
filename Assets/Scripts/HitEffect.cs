@@ -22,6 +22,7 @@ public abstract class HitEffect : MonoBehaviour
         public Vector2 From, To, Head;
         public float Size;
         public bool Finale; // the card's finishing hit (its picked effect says so: Finale)
+        public bool LeadUp; // a hit before its card's finishing hit
     }
 
     [Tooltip("The name an attack's fx uses, or a damage keyword's id (arrow, lightning) to be that keyword's default.")]

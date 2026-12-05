@@ -13,5 +13,5 @@
   "keywords.chain.name": "Chain",
   "keywords.chain.text": "Lightning cards played in a row before this one this turn. Another attack breaks it; other supports don't.",
   "keywords.fervor.name": "Fervor",
-  "keywords.fervor.text": "The elf's gauge, filled by her hits: white +20% damage, yellow a 25% crit chance, red two extra hits and a sure crit on the last. Red is spent by the next elf attack."
+  "keywords.fervor.text": "The elf's gauge, filled by her hits: white +20% damage, yellow a 25% crit chance, red three extra hits and a sure crit on the last. Red is spent by the next elf attack."
 }

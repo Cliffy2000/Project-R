@@ -8,6 +8,7 @@
 //   Where: a random point in a disc over the enemy's upper body, kept clear of the last few
 //     numbers so a quick run reads as a tight cluster of separate hits.
 //   A crit is larger and lands white-hot, cooling to crimson.
+//   The hits leading up to a finishing blow are a little smaller and thinner, so the finish stands out.
 //   A finishing blow is the big one: stamped at the disc's centre, far larger, white-hot with a
 //     shudder, held longer.
 // The design is fixed in code; the scene gives the number's font (the template).
@@ -35,6 +36,7 @@ public sealed class DamageNumbers : HitEffect
     // Timing (seconds) and sizes for a plain, a crit and a finishing number.
     const float Life = 0.6f, Hold = 0.3f, Rise = 10f, Punch = 0.06f, PunchFrom = 1.3f;
     const float RedScale = 0.95f, CritScale = 1.15f, HotTime = 0.08f;
+    const float LeadUpScale = 0.85f, LeadUpEdge = 0.7f, LeadUpThin = -0.12f; // size, edge width (a share) and face dilate
     const float FinaleLife = 1.3f, FinaleHold = 0.7f, FinaleScale = 2.4f, FinalePunchFrom = 1.6f, FinaleHot = 0.16f, FinaleShudder = 0.16f, ShudderPixels = 3f;
 
     readonly List<TMP_Text> _pool = new();
@@ -74,7 +76,11 @@ public sealed class DamageNumbers : HitEffect
             _recent.Add(spot);
             if (_recent.Count > Recent) _recent.RemoveAt(0);
         }
-        float size = finale ? FinaleScale : crit ? CritScale : RedScale;
+        float size = (finale ? FinaleScale : crit ? CritScale : RedScale) * (at.LeadUp ? LeadUpScale : 1f);
+        float edge = EdgeWidth * (at.LeadUp ? LeadUpEdge : 1f);
+        t.outlineWidth = edge;
+        t.fontMaterial.SetFloat(ShaderUtilities.ID_OutlineWidth, edge);
+        t.fontMaterial.SetFloat(ShaderUtilities.ID_FaceDilate, at.LeadUp ? LeadUpThin : 0f);
         StartCoroutine(Stamp(t, spot, size, crit || finale, finale));
     }
 
