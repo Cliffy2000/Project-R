@@ -5,5 +5,8 @@
   "decks.arrow-lightning.description": "稳定。箭矢伤害高并积累连击，闪电将其兑现。",
   "decks.rune-lightning.name": "符文 + 闪电",
   "decks.rune-lightning.pairing": "符文 + 闪电",
-  "decks.rune-lightning.description": "高风险。符文把一串闪电变成额外命中，打出一次巨大的爆发。"
+  "decks.rune-lightning.description": "高风险。符文把一串闪电变成额外命中，打出一次巨大的爆发。",
+  "decks.sword-wind.name": "剑 + 风",
+  "decks.sword-wind.pairing": "剑 + 风",
+  "decks.sword-wind.description": "爆发。剑迅速积累斗志，风增加命中，红色一击兑现一切。"
 }

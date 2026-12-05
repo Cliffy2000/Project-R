@@ -1,52 +1,46 @@
 {
-  "_about": "Starting decks. A deck with fixed true is never offered in the deck selector and is drawn in its listed order (the first listed first): a location names it as its fixedDeck (Data/locations.json) to always use it, e.g. the tutorial fights. list is the deck's cards (ids from data/cards.json, repeats allowed). directions decides which cards the shop offers (every card tagged with one of them). Both starters share 11 cards and differ in 3.",
+  "_about": "Starting decks. A deck with fixed true is never offered in the deck selector and is drawn in its listed order (the first listed first): a location names it as its fixedDeck (Data/locations.json) to always use it, e.g. the tutorial fights. list is the deck's cards (ids from data/cards.json, repeats allowed). directions decides which cards the shop offers (every card tagged with one of them). Starters are 15 cards with 1 or 2 uncommons and no rares.",
   "decks": [
     {
       "id": "arrow-lightning",
       "name": "Arrow + Lightning",
       "pairing": "Arrow + Lightning",
       "description": "Steady. Arrows hit hard and build Combo; lightning cashes it in.",
-      "zh": { "name": "箭矢 + 闪电", "pairing": "箭矢 + 闪电", "description": "稳定。箭矢伤害高并积累连击，闪电将其兑现。" },
+      "zh": {"name": "箭矢 + 闪电", "pairing": "箭矢 + 闪电", "description": "稳定。箭矢伤害高并积累连击，闪电将其兑现。"},
       "directions": ["arrow", "lightning"],
-      "list": [
-        "longshot", "longshot", "twin_shot", "twin_shot", "quick_shot",
-        "chain_lightning", "chain_lightning", "chain_lightning", "thunderbolt", "thunderbolt", "spark",
-        "steady_aim", "piercing_arrow", "discharge"
-      ]
+      "list": ["longshot", "longshot", "twin_shot", "twin_shot", "steady_aim", "steady_aim", "volley", "piercing_arrow", "spark", "spark", "chain_lightning", "chain_lightning", "thunderbolt", "thunderbolt", "discharge"]
     },
     {
       "id": "rune-lightning",
       "name": "Rune + Lightning",
       "pairing": "Rune + Lightning",
       "description": "Risky. Runes turn a lightning chain into extra hits for one huge strike.",
-      "zh": { "name": "符文 + 闪电", "pairing": "符文 + 闪电", "description": "高风险。符文把一串闪电变成额外命中，打出一次巨大的爆发。" },
+      "zh": {"name": "符文 + 闪电", "pairing": "符文 + 闪电", "description": "高风险。符文把一串闪电变成额外命中，打出一次巨大的爆发。"},
       "directions": ["rune", "lightning"],
-      "list": [
-        "longshot", "longshot", "twin_shot", "twin_shot", "quick_shot",
-        "chain_lightning", "chain_lightning", "chain_lightning", "thunderbolt", "thunderbolt", "spark",
-        "gather_rune", "rune_of_many", "rune_of_many"
-      ]
+      "list": ["longshot", "longshot", "twin_shot", "twin_shot", "volley", "spark", "spark", "chain_lightning", "chain_lightning", "thunderbolt", "thunderbolt", "static_charge", "gather_rune", "gather_rune", "rune_of_many"]
+    },
+    {
+      "id": "sword-wind",
+      "name": "Sword + Wind",
+      "pairing": "Sword + Wind",
+      "description": "Explosive. Swords build Fervor fast; wind adds hits, and red pays it all off.",
+      "zh": {"name": "剑 + 风", "pairing": "剑 + 风", "description": "爆发。剑迅速积累斗志，风增加命中，红色一击兑现一切。"},
+      "directions": ["sword", "wind"],
+      "list": ["slash", "slash", "slash", "jab", "jab", "pursuit", "pursuit", "blade_dance", "cross_slash", "iai_slash", "updraft", "updraft", "gale", "gale", "cutting_wind"]
     },
     {
       "id": "tutorial1",
       "fixed": true,
-      "_about": "The first tutorial fight (Drill Yard): Freude's arrows only. Its third card is Steady Aim, which the tutorial points at.",
-      "directions": ["arrow"],
-      "list": [
-        "longshot", "twin_shot", "steady_aim", "quick_shot", "piercing_arrow", "longshot",
-        "twin_shot", "quick_shot", "steady_aim", "longshot", "piercing_arrow", "twin_shot"
-      ]
+      "_about": "The first tutorial fight (Drill Yard). Its first hand is all arrows; the tutorial plays the third card (Twin Shot) and discards the fourth, which draws Chain Lightning. In the second wave, Conductor (bought in the shop) is to be the ninth card drawn, for the Conductor, Chain Lightning, Discharge sequence.",
+      "directions": ["arrow", "lightning"],
+      "list": ["longshot", "piercing_arrow", "twin_shot", "longshot", "steady_aim", "steady_aim", "chain_lightning", "discharge", "twin_shot", "longshot", "volley", "chain_lightning"]
     },
     {
       "id": "tutorial2",
       "fixed": true,
       "_about": "The second tutorial fight (Sparring Ring): arrows and lightning. A first draft, to set once its tutorial is planned.",
       "directions": ["arrow", "lightning"],
-      "list": [
-        "longshot", "twin_shot", "chain_lightning", "steady_aim", "thunderbolt", "quick_shot",
-        "chain_lightning", "spark", "longshot", "twin_shot", "piercing_arrow", "thunderbolt",
-        "chain_lightning", "discharge"
-      ]
+      "list": ["longshot", "twin_shot", "chain_lightning", "steady_aim", "thunderbolt", "longshot", "chain_lightning", "spark", "longshot", "twin_shot", "piercing_arrow", "thunderbolt", "chain_lightning", "discharge"]
     }
   ]
 }

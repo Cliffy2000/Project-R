@@ -5,5 +5,8 @@
   "decks.arrow-lightning.description": "Steady. Arrows hit hard and build Combo; lightning cashes it in.",
   "decks.rune-lightning.name": "Rune + Lightning",
   "decks.rune-lightning.pairing": "Rune + Lightning",
-  "decks.rune-lightning.description": "Risky. Runes turn a lightning chain into extra hits for one huge strike."
+  "decks.rune-lightning.description": "Risky. Runes turn a lightning chain into extra hits for one huge strike.",
+  "decks.sword-wind.name": "Sword + Wind",
+  "decks.sword-wind.pairing": "Sword + Wind",
+  "decks.sword-wind.description": "Explosive. Swords build Fervor fast; wind adds hits, and red pays it all off."
 }

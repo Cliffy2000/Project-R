@@ -1,9 +1,17 @@
 {
   "_about": "Keyword names and explanations, by keyword id (the rules live in Data/keywords.json). A card's text shows a keyword's name in bold, in the keyword color.",
   "keywords.combo.name": "连击",
-  "keywords.combo.text": "每次命中增长，每回合重置。在箭矢伤害和闪电伤害之间切换时+0。",
+  "keywords.combo.text": "两人共同积累：每次命中按伤害类型增加连击。每回合重置。",
   "keywords.arrow.name": "箭矢伤害",
-  "keywords.arrow.text": "物理。每次命中+2连击。",
+  "keywords.arrow.text": "物理，精灵的弓。每次命中+2连击、+1斗志。",
+  "keywords.sword.name": "剑伤害",
+  "keywords.sword.text": "物理，精灵的剑。每次命中+1连击、+2斗志。",
   "keywords.lightning.name": "闪电伤害",
-  "keywords.lightning.text": "魔法。连续命中依次+1、+2、+3……连击。"
+  "keywords.lightning.text": "魔法，魔法师。每次命中+2连击，每点连锁再+2。",
+  "keywords.wind.name": "风伤害",
+  "keywords.wind.text": "魔法，魔法师。每次命中+1连击。",
+  "keywords.chain.name": "连锁",
+  "keywords.chain.text": "本回合在这张牌之前连续打出的闪电牌数。其他攻击会打断它，其他辅助牌不会。",
+  "keywords.fervor.name": "斗志",
+  "keywords.fervor.text": "精灵的槽，由她的命中积累：白色伤害+20%，黄色25%暴击率，红色额外2次命中且最后一击必定暴击。红色由下一次精灵攻击消耗。"
 }

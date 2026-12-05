@@ -1,9 +1,17 @@
 {
   "_about": "Keyword names and explanations, by keyword id (the rules live in Data/keywords.json). A card's text shows a keyword's name in bold, in the keyword color.",
   "keywords.combo.name": "コンボ",
-  "keywords.combo.text": "命中ごとに増え、ターンごとにリセット。矢ダメージと雷ダメージを切り替えると+0。",
+  "keywords.combo.text": "二人で溜める：命中ごとにダメージの種類に応じて増える。ターンごとにリセット。",
   "keywords.arrow.name": "矢ダメージ",
-  "keywords.arrow.text": "物理。命中ごとにコンボ+2。",
+  "keywords.arrow.text": "物理、エルフの弓。命中ごとにコンボ+2、闘志+1。",
+  "keywords.sword.name": "剣ダメージ",
+  "keywords.sword.text": "物理、エルフの剣。命中ごとにコンボ+1、闘志+2。",
   "keywords.lightning.name": "雷ダメージ",
-  "keywords.lightning.text": "魔法。連続した命中でコンボ+1、+2、+3…。"
+  "keywords.lightning.text": "魔法、魔法使い。命中ごとにコンボ+2、連鎖1につきさらに+2。",
+  "keywords.wind.name": "風ダメージ",
+  "keywords.wind.text": "魔法、魔法使い。命中ごとにコンボ+1。",
+  "keywords.chain.name": "連鎖",
+  "keywords.chain.text": "このターン、このカードの前に続けて使った雷カードの数。他の攻撃で途切れ、他の補助カードでは途切れない。",
+  "keywords.fervor.name": "闘志",
+  "keywords.fervor.text": "エルフのゲージ、彼女の命中で溜まる：白はダメージ+20%、黄はクリティカル率25%、赤は追加2回命中と最後の一撃が必ずクリティカル。赤は次のエルフの攻撃で消費される。"
 }

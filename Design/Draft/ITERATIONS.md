@@ -134,3 +134,20 @@ Their rule changes touch rules the user set, so nothing is adopted until the use
 - **Single-card swaps** add 4 to 11%: Heavy Shot, Arrowstorm, Conductor, Rune of Echo, Storm Call, Heaven's Wrath, Afterimage, Tailwind.
   - Dragon Blade plus Cleave in place of Jab adds 19%.
 - **Turn 3 runs high** in the arrow decks because the player saves up to reach red on the wave's last turn. With real HP, most normal waves end before turn 3.
+
+## v2.1: into the game
+
+The user kept Dragon Blade at 22 and set Conductor to 3 Combo per hit (upgrade 4). Simulation B had asked for 2, and C for 4. Iai Slash's vulnerable is now written in percent (v 50, upgrade 75, amount v / 100), so its text can show {v}%.
+
+v2.1 is now the game's live data:
+- Assets/Data cards, keywords and decks;
+- the en, zh and ja card, keyword and deck text;
+- chain added to the formula names in combat_settings.
+
+The starters are arrow-lightning, rune-lightning and the new sword-wind. Quick Shot is gone. The tutorial decks are set to the plan:
+- tutorial1's first hand is all arrows. Twin Shot is the third card, and Chain Lightning and Discharge are its seventh and eighth.
+- tutorial2 has only had Quick Shot replaced.
+
+The other number changes the simulations asked for (Cleave, Rune of Many, Rune of Echo, Cross Slash, Arrowstorm, the arrow trims, the sword floor, Iai Slash unique) are not applied.
+
+The combat code doesn't run these rules yet. Until it does, the game rejects this data when it loads.

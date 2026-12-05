@@ -1,9 +1,17 @@
 {
   "_about": "Keyword names and explanations, by keyword id (the rules live in Data/keywords.json). A card's text shows a keyword's name in bold, in the keyword color.",
   "keywords.combo.name": "Combo",
-  "keywords.combo.text": "Grows with each hit, resets each turn. Switching between arrow and lightning damage adds 0.",
+  "keywords.combo.text": "Both characters build it: every hit adds Combo by its damage. Resets each turn.",
   "keywords.arrow.name": "arrow damage",
-  "keywords.arrow.text": "Physical. Each hit adds 2 Combo.",
+  "keywords.arrow.text": "Physical, the elf's bow. Each hit adds 2 Combo and 1 Fervor.",
+  "keywords.sword.name": "sword damage",
+  "keywords.sword.text": "Physical, the elf's blade. Each hit adds 1 Combo and 2 Fervor.",
   "keywords.lightning.name": "lightning damage",
-  "keywords.lightning.text": "Magical. Hits in a row add 1, 2, 3… Combo."
+  "keywords.lightning.text": "Magical, the mage. Each hit adds 2 Combo, +2 per Chain.",
+  "keywords.wind.name": "wind damage",
+  "keywords.wind.text": "Magical, the mage. Each hit adds 1 Combo.",
+  "keywords.chain.name": "Chain",
+  "keywords.chain.text": "Lightning cards played in a row before this one this turn. Another attack breaks it; other supports don't.",
+  "keywords.fervor.name": "Fervor",
+  "keywords.fervor.text": "The elf's gauge, filled by her hits: white +20% damage, yellow a 25% crit chance, red two extra hits and a sure crit on the last. Red is spent by the next elf attack."
 }

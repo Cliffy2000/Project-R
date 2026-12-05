@@ -1,5 +1,5 @@
 {
-  "_about": "DRAFT card set for the fervor / chain rework (not loaded by the game; the live cards are Assets/Data/cards.json). Same shape as the live file, plus each card's text inline and the new rules in Design/Draft/keywords.json. New actions and fields: attack.alwaysCrit (its hits always crit); onLevelUp (its steps run after the card's own hits, if one of them raised the fervor level); levelUp (raises fervor one level); buff changes vulnerable (the enemy takes that much more damage: 0.5 = +50%); replaysAtRed (played at red, it replays that many times); toHandOnFirstRed (the first time fervor reaches red in a wave, this card moves into the hand from wherever it is); unique (only one copy: buying another upgrades it instead). Buffs with appliesTo elf apply to elf attack cards. cost buffs never take a cost below 0. Version: see ITERATIONS.md.",
+  "_about": "DRAFT card set for the fervor / chain rework (not loaded by the game; the live cards are Assets/Data/cards.json). Same shape as the live file, plus each card's text inline and the new rules in Design/Draft/keywords.json. New actions and fields: attack.alwaysCrit (its hits always crit); onLevelUp (its steps run after the card's own hits, if one of them raised the fervor level); levelUp (raises fervor one level); buff changes vulnerable (the enemy takes that much more damage: 0.5 = +50%; Iai Slash writes it as v / 100); replaysAtRed (played at red, it replays that many times); toHandOnFirstRed (the first time fervor reaches red in a wave, this card moves into the hand from wherever it is); unique (only one copy: buying another upgrades it instead). Buffs with appliesTo elf apply to elf attack cards. cost buffs never take a cost below 0. Version: see ITERATIONS.md.",
   "cards": [
     {"_section": "Elf · Arrow"},
     {
@@ -103,14 +103,14 @@
     },
     {
       "id": "iai_slash", "owner": "elf", "rarity": "uncommon", "cost": 1, "tags": ["sword"],
-      "text": ["Iai Slash", "Level up Fervor. The enemy takes 50% more damage this turn.", "Your next sword card is free."],
-      "values": {"v": 0.5},
+      "text": ["Iai Slash", "Level up Fervor. The enemy takes {v}% more damage this turn.", "Your next sword card is free."],
+      "values": {"v": 50},
       "effects": [
         {"op": "levelUp"},
-        {"op": "buff", "changes": "vulnerable", "amount": "v", "lasts": "thisTurn"},
+        {"op": "buff", "changes": "vulnerable", "amount": "v / 100", "lasts": "thisTurn"},
         {"op": "buff", "changes": "cost", "amount": -9, "appliesTo": "sword", "lasts": "nextCard", "uses": 1}
       ],
-      "upgrade": {"values": {"v": 0.75}}
+      "upgrade": {"values": {"v": 75}}
     },
     {
       "id": "afterimage", "owner": "elf", "rarity": "rare", "cost": 1,
@@ -218,9 +218,9 @@
     {
       "id": "conductor", "owner": "mage", "rarity": "rare", "cost": 0, "tags": ["lightning"],
       "text": ["Conductor", "Lightning hits add +{n} Combo.", "Lasts this turn."],
-      "values": {"n": 4},
+      "values": {"n": 3},
       "effects": [{"op": "buff", "changes": "comboGain", "amount": "n", "appliesTo": "lightning", "lasts": "thisTurn"}],
-      "upgrade": {"values": {"n": 6}}
+      "upgrade": {"values": {"n": 4}}
     },
     {
       "id": "heavens_wrath", "owner": "mage", "rarity": "rare", "cost": 2,

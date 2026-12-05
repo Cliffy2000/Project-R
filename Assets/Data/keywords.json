@@ -1,8 +1,32 @@
 {
-  "_about": "Keywords: the rules behind the words shown bold and coloured on cards (their names and explanations, in each language, are in Data/Text/<language>/keywords.json). combo: what a hit adds to it is set by the hit's keyword; resets: turn (Combo starts at 0 each turn) or combat (it lasts the whole fight); switchGain: what a hit adds when its keyword differs from the last hit's (it also restarts the streak). A damage keyword (an attack's keyword: arrow, lightning) has a category (physical or magical, which buffs can pick) and comboGain: what each hit adds to Combo, a formula that can read streak (same-keyword hits in a row, this one included: 1, 2, 3...) and the game names in Data/combat_settings.json. A damage keyword without comboGain leaves Combo as it is. color: the Combo counter's color after a hit of that keyword (combo color: before any hit). Every keyword's name shows bold on cards; the zoomed card explains the ones its text names. A new keyword needs an entry here and its name and explanation in each language.",
-  "combo": { "resets": "turn", "switchGain": 0, "color": "#ffffff" },
+  "_about": "Keywords: the rules behind the words shown bold and coloured on cards (their names and explanations, in each language, are in Data/Text/<language>/keywords.json). combo: shared by both characters; every hit of a damage keyword adds that keyword's comboGain; resets: turn (Combo starts at 0 each turn) or combat (it lasts the whole fight). A damage keyword (an attack's keyword: arrow, sword, lightning, wind) has an owner (elf or mage), a category (physical or magical, which buffs can pick), comboGain (what each hit adds to Combo, a formula that can read chain and the game names in Data/combat_settings.json), fervor (the Fervor points each hit adds; only elf attacks fill Fervor) and color (the Combo counter's color after a hit of that keyword; combo color: before any hit). chain and fervor are the rules of those two words. Every keyword's name shows bold on cards; the zoomed card explains the ones its text names. A new keyword needs an entry here and its name and explanation in each language.",
+  "combo": {"resets": "turn", "color": "#ffffff"},
   "damage": [
-    { "id": "arrow", "category": "physical", "comboGain": 2, "color": "#a6ec7a" },
-    { "id": "lightning", "category": "magical", "comboGain": "streak", "color": "#7fdcff" }
-  ]
+    {"id": "arrow", "owner": "elf", "category": "physical", "comboGain": 2, "fervor": 1, "color": "#a6ec7a"},
+    {"id": "sword", "owner": "elf", "category": "physical", "comboGain": 1, "fervor": 2, "color": "#ffb36b"},
+    {"id": "lightning", "owner": "mage", "category": "magical", "comboGain": "2 + 2 * chain", "fervor": 0, "color": "#7fdcff"},
+    {"id": "wind", "owner": "mage", "category": "magical", "comboGain": 1, "fervor": 0, "color": "#c6f7e2"}
+  ],
+  "chain": {
+    "_about": "chain = how many lightning cards (attacks and supports alike: any card with the lightning keyword or tag) were played in a row before this one this turn. A non-lightning ATTACK breaks it (back to 0); a non-lightning SUPPORT card (runes, wind supports) neither adds to it nor breaks it. Starts at 0 each turn. A lightning hit gains 2 + 2 * chain Combo: 2 for the first lightning card of a run, 4 for the second, 6 for the third, 8 for the fourth. Formulas read it as chain (the value for the card being played)."
+  },
+  "fervor": {
+    "_about": "The elf's gauge. Only elf attacks (arrow and sword hits) fill it, by their keyword's fervor points per hit (arrow 1, sword 2); the mage never fills it directly (wind adds hits to elf cards, and those hits fill it). Levels in order: none, white, yellow, red. Points needed to go up from each level: none -> white 6, white -> yellow 6, yellow -> red 8 (3 / 3 / 4 sword hits; 6 / 6 / 8 arrow hits). Overflow carries into the next level. At red, hits add nothing more.",
+    "levels": ["none", "white", "yellow", "red"],
+    "pointsToNext": {"none": 6, "white": 6, "yellow": 8},
+    "timing": "A card's level is fixed when it is played: the gauge's level at that moment decides the card's bonuses (only elf attack cards get bonuses). Its hits then fill the gauge as they land; a level reached partway through a card first applies to the next card.",
+    "turnEnd": "At none, white and yellow, the level and the progress inside it both carry over to the next turn. Red never carries: an unspent red drops to yellow with 0 progress.",
+    "redSpent": "Red is spent by the first elf attack card played at red: after that card resolves, the gauge drops to yellow with 0 progress (red can be reached again in the same turn). At red the gauge shows full; progress means nothing there.",
+    "waveStart": "Cleared to none with 0 progress (every new enemy).",
+    "levelUp": "Raises the gauge one level at once (none -> white -> yellow -> red) with its progress cleared; at red it does nothing.",
+    "bonuses": {
+      "_about": "They stack: yellow keeps white's bonus, red keeps both.",
+      "white": "Every hit of the card deals 20% more.",
+      "yellow": "Every hit has a 25% chance to crit.",
+      "red": "Two extra hits are added in front of the card's hits, each dealing 50% of the card's first hit (they can crit, like any hit), and the card's last hit always crits. Order: bonus, bonus, the card's hits, the last one critting."
+    },
+    "crit": "A crit deals 250% damage.",
+    "damageOrder": "A hit's damage: its formula, then flat damage buffs, then x1.2 (white or higher), then x2.5 if it crits, then x1.5 if the enemy is vulnerable (Iai Slash), then rounded down once.",
+    "extraHits": "Extra hits from buffs (wind, runes) are added to the card's own hits, before the red bonus hits are put in front. They fill fervor and gain Combo like the card's hits."
+  }
 }

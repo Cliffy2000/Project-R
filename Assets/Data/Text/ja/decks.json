@@ -5,5 +5,8 @@
   "decks.arrow-lightning.description": "安定型。矢は強く当たってコンボを溜め、雷がそれを一気に放つ。",
   "decks.rune-lightning.name": "ルーン + 雷",
   "decks.rune-lightning.pairing": "ルーン + 雷",
-  "decks.rune-lightning.description": "ハイリスク型。ルーンが雷の連鎖を追加ヒットに変え、一撃の大技にする。"
+  "decks.rune-lightning.description": "ハイリスク型。ルーンが雷の連鎖を追加ヒットに変え、一撃の大技にする。",
+  "decks.sword-wind.name": "剣 + 風",
+  "decks.sword-wind.pairing": "剣 + 風",
+  "decks.sword-wind.description": "爆発型。剣は闘志を素早く溜め、風が命中を足し、赤で一気に放つ。"
 }

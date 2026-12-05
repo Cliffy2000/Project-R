@@ -32,6 +32,7 @@
   "_names": {
     "_about": "What a formula can read, besides its source's values (d, per, n...). Formulas: numbers, + - * / %, comparisons (== != < <= > >=, true is 1), && || !, brackets, and floor ceil round abs min max if(condition, then, else). The game checks every formula when it loads.",
     "combo": "current Combo",
+    "chain": "lightning cards (attacks and supports) played in a row before this one this turn (Data/keywords.json, chain)",
     "streak": "same-keyword hits in a row (the hit that switches keyword counts as 0; the next one makes it 1)",
     "hits": "hits dealt this turn",
     "turn": "turn number in this wave (1, 2, 3...)",
@@ -40,5 +41,5 @@
     "deck": "cards in your deck",
     "copies": "copies of this card in your deck"
   },
-  "_damageOrder": "A hit's damage: its formula, then flat damage buffs, then rounded down (never below 0)."
+  "_damageOrder": "A hit's damage: its formula, then flat damage buffs, then x1.2 at white Fervor or higher, then x2.5 if it crits, then the enemy's vulnerable (x1.5 for +50%), then rounded down once (never below 0)."
 }
