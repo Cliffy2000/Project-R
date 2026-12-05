@@ -13,7 +13,7 @@
 //     strong flash and a heavy shake; it gleams briefly and is gone.
 //   The hits land only once the cut has finished (Lead), one after another, each on its own beat
 //     (TickGap; DragonBladeHits times them), however many there are. The last is the finishing
-//     blow: a burst of light and sparks at the enemy's chest, a strong flash and a heavy shake,
+//     blow: a white and red burst with a few short sparks at the enemy's chest, a strong flash and a heavy shake,
 //     with the big finishing number (DamageNumbers).
 //   The return: after the last hit, she fades back in, sliding from the right into her place.
 // The shape and timing below are the effect's design, fixed in code; Size scales it all.
@@ -66,9 +66,12 @@ public sealed class DragonBlade : CastEffect
     const float CutWidth = 9f, CutGlow = 14f, CutGlint = 34f, CutDown = 0.95f, CutLean = 0f;
     const float CutFlash = 0.32f, CutFlashTime = 0.45f, CutShakeAmount = 14f, CutShakeTime = 0.35f;
 
-    // The finishing blow: the burst's size, its sparks, the flash and the shake.
-    const float FinaleBurst = 46f, FinaleSparkReach = 0.9f, FinaleFlash = 0.26f, FinaleFlashTime = 0.4f, FinaleShake = 12f, FinaleShakeTime = 0.32f;
-    const int FinaleSparks = 14;
+    // The finishing blow: the burst's size, its sparks (a few on each side, short), the flash and
+    // the shake; the burst is white and red: a white core in a red glow, the sparks red with white
+    // cores.
+    const float FinaleBurst = 46f, FinaleSparkReach = 0.45f, FinaleSparkTime = 0.32f, FinaleFlash = 0.26f, FinaleFlashTime = 0.4f, FinaleShake = 12f, FinaleShakeTime = 0.32f;
+    const int FinaleSparks = 4;
+    static readonly Color FinaleGlow = new(1f, 0.18f, 0.24f, 0.6f), FinaleSpark = new(1f, 0.3f, 0.32f, 1f);
 
     // The return: seconds after the last hit lands before she comes back, how long that takes, and how far right she appears.
     const float ReturnAfter = 0.6f, ReturnTime = 0.45f, ReturnFrom = 100f;
@@ -154,7 +157,7 @@ public sealed class DragonBlade : CastEffect
 
         // The gleam.
         yield return Until(GleamAt);
-        var gleam = _pool.Get("Gleam");
+        var gleam = Tinted(_pool.Get("Gleam"), line.glowColor, line.sparkColor);
         StartCoroutine(Release(gleam, gleam.Star(gleam.ToLocal(space, gleamAt), GleamSize * s, GleamRise, CutAt - GleamAt - GleamRise + 0.1f)));
 
         // The cut: a straight line, thin and quick.
@@ -172,14 +175,14 @@ public sealed class DragonBlade : CastEffect
         if (_hits > 0)
         {
             yield return Until(Lead + (_hits - 1) * TickGap);
-            var burst = _pool.Get("Finale");
+            var burst = Tinted(_pool.Get("Finale"), FinaleGlow, FinaleSpark);
             var chest = burst.ToLocal(space, at.To);
             StartCoroutine(Release(burst, burst.Star(chest, FinaleBurst * s, 0.04f, 0.4f)));
             foreach (var dir in new[] { new Vector2(1f, 0.25f), new Vector2(-1f, 0.25f) })
             {
-                var sp = _pool.Get("FinaleSparks");
+                var sp = Tinted(_pool.Get("FinaleSparks"), FinaleGlow, FinaleSpark);
                 var local = sp.ToLocal(space, at.To);
-                StartCoroutine(Release(sp, sp.Sparks(local, sp.ToLocal(space, at.To + dir) - local, FinaleSparks, FinaleSparkReach * h, 0.42f)));
+                StartCoroutine(Release(sp, sp.Sparks(local, sp.ToLocal(space, at.To + dir) - local, FinaleSparks, FinaleSparkReach * h, FinaleSparkTime)));
             }
             StartCoroutine(FieldFx.Flash(flash, FinaleFlash, FinaleFlashTime));
             StartCoroutine(FieldFx.Shake(shake, FinaleShake, FinaleShakeTime));
@@ -234,8 +237,17 @@ public sealed class DragonBlade : CastEffect
     {
         var path = new List<Vector2>();
         for (int i = 0; i <= 24; i++) path.Add(Vector2.Lerp(a, b, i / 24f));
-        var t = _pool.Get("Streak");
+        var t = Tinted(_pool.Get("Streak"), line.glowColor, line.sparkColor);
         StartCoroutine(Release(t, t.Sweep(t.ToLocal(space, path), look)));
+    }
+
+    // A copy in the given glow and spark colors (the core stays white).
+    SlashTrail Tinted(SlashTrail t, Color glow, Color spark)
+    {
+        t.glowColor = glow;
+        t.sparkColor = spark;
+        t.edgeColor = line.edgeColor;
+        return t;
     }
 
     IEnumerator After(float delay, System.Action action)
