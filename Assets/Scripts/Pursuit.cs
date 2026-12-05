@@ -1,16 +1,14 @@
 // Pursuit's hits (a HitEffect, id "pursuit", named by both its attacks), as a swordsman would move:
-//   the swallow return (tsubame gaeshi): one unbroken motion. A long cut comes down through the
-//     enemy from high left (the first hit), the blade turns at the bottom in a tight hook without
-//     stopping, and rises straight back up through its right side (the second hit). It's drawn as
-//     one ribbon in a V, opened wide enough that the two cuts never read as one line twice;
-//     heavier on the way down, quicker on the way up.
+//   the first two hits are one motion of two separate cuts: a long cut down through the enemy
+//     from high left, and the instant it finishes, a long rising cut back up through its right
+//     side, at a clearly different angle. Each is its own clean mark (one gentle bow); they read
+//     as one move by their timing, not by being joined.
 //   the pursuing thrust (tsuki), only when the card raised Fervor (its level-up hit): after a beat
 //     the elf lunges a step forward and a tight, bright line drives straight through the enemy's
 //     centre, with a burst of light at the point, sparks and a small jolt; she settles back.
-// The first hit plays the whole move; each hit lands on its own moment (LandAt).
+// The first hit plays the whole move; each hit lands as its cut passes through (LandAt).
 
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public sealed class Pursuit : HitEffect
@@ -23,22 +21,24 @@ public sealed class Pursuit : HitEffect
     [Tooltip("Scales the whole effect: its paths, widths and glints (1: as set).")]
     [SerializeField] float size = 1.15f;
 
-    [Header("The swallow return")]
-    [Tooltip("Seconds for the cut down (to the turn) and for the rise after it.")]
-    [SerializeField] float down = 0.12f;
-    [SerializeField] float up = 0.1f;
+    [Header("The two cuts")]
+    [Tooltip("Each cut: from, to (fractions of the enemy's height from its middle, up is +) and how far it bows.")]
+    [SerializeField] Vector2 downFrom = new Vector2(-0.62f, 0.60f);
+    [SerializeField] Vector2 downTo = new Vector2(0.28f, -0.55f);
+    [SerializeField] float downBow = 0.05f;
+    [SerializeField] Vector2 upFrom = new Vector2(-0.05f, -0.55f);
+    [SerializeField] Vector2 upTo = new Vector2(0.35f, 0.62f);
+    [SerializeField] float upBow = -0.04f;
+    [Tooltip("Seconds each cut takes, and the gap between them.")]
+    [SerializeField] float downSweep = 0.12f;
+    [SerializeField] float upSweep = 0.1f;
+    [SerializeField] float gap = 0.01f;
     [SerializeField] float width = 11f;
     [SerializeField] float glow = 9f;
     [SerializeField] float glint = 12f;
-    [Range(0f, 1f)] [SerializeField] float trail = 0.75f;
-    [SerializeField] float shine = 0.05f;
-    [SerializeField] float fade = 0.16f;
-    [Tooltip("The V's path from the enemy's middle, in fractions of its height (up is +): down through the enemy, a tight turn, straight back up.")]
-    [SerializeField] Vector2[] path =
-    {
-        new(-0.60f, 0.60f), new(-0.32f, 0.30f), new(0.00f, -0.04f), new(0.13f, -0.32f), new(0.19f, -0.46f),
-        new(0.23f, -0.52f), new(0.26f, -0.49f), new(0.25f, -0.38f), new(0.20f, -0.06f), new(0.17f, 0.32f), new(0.16f, 0.62f),
-    };
+    [Range(0f, 1f)] [SerializeField] float trail = 0.7f;
+    [SerializeField] float shine = 0.04f;
+    [SerializeField] float fade = 0.14f;
 
     [Header("The thrust (its level-up hit)")]
     [SerializeField] float beat = 0.1f;
@@ -63,53 +63,17 @@ public sealed class Pursuit : HitEffect
 
     TrailPool _pool;
     int _count; // hits in the current play
-    float _turnAt = -1f;
 
-    // Where along the V (0 to 1) the turn is (its lowest point): the cut down is the part before it.
-    float turnAt
-    {
-        get
-        {
-            if (_turnAt < 0f)
-            {
-                var v = SlashTrail.Through(path, 64);
-                int low = 0;
-                for (int i = 1; i < v.Count; i++) if (v[i].y < v[low].y) low = i;
-                _turnAt = (float)low / (v.Count - 1);
-            }
-            return _turnAt;
-        }
-    }
-
-    void OnValidate() => _turnAt = -1f;
-
-    float Sweep => down + up;
-    float ThrustStart => Sweep + beat;
-
-    // The head's place along the V (0 to 1) over the sweep (0 to 1): the cut down eases in and out
-    // into the turn; the rise snaps away from it.
-    float Motion(float k)
-    {
-        float split = down / Sweep;
-        if (k < split) { float x = k / split; return turnAt * x * x * (3f - 2f * x); }
-        float y = (k - split) / (1f - split);
-        return turnAt + (1f - turnAt) * (1f - (1f - y) * (1f - y));
-    }
-
-    // When the head reaches a point along the V (0 to 1), in seconds.
-    float TimeAt(float along)
-    {
-        float lo = 0f, hi = 1f;
-        for (int i = 0; i < 24; i++) { float mid = (lo + hi) / 2f; if (Motion(mid) < along) lo = mid; else hi = mid; }
-        return lo * Sweep;
-    }
+    float UpStart => downSweep + gap;
+    float ThrustStart => UpStart + upSweep + beat;
+    const float Pass = 0.55f; // how far through a cut (by time) it passes the enemy's middle
 
     public override float LandAt(Combat.Event hit, int nth, float gap)
     {
         _count = nth == 0 ? 1 : Mathf.Max(_count, nth + 1);
-        return nth == 0 ? TimeAt(turnAt * 0.62f)                  // the cut down, through the enemy
-            : nth == 1 ? TimeAt(turnAt + (1f - turnAt) * 0.45f)   // the rise, through its right side
-            : ThrustStart + thrustSweep * 0.6f + (nth - 2) * gap; // the thrust (and anything after)
+        return nth == 0 ? downSweep * Pass
+            : nth == 1 ? UpStart + upSweep * Pass
+            : ThrustStart + thrustSweep * 0.6f + (nth - 2) * gap;
     }
 
     public override void Launch(Place at, Combat.Event hit, int nth)
@@ -125,25 +89,11 @@ public sealed class Pursuit : HitEffect
         float h = at.Size * size, t0 = Time.time;
         Vector2 middle = at.To - new Vector2(0f, 0.08f * at.Size); // the target point sits at 42% down the body, the middle at 50%
 
-        // The swallow return.
-        var pts = new List<Vector2>();
-        foreach (var p in path) pts.Add(middle + p * h);
-        var v = SlashTrail.Through(pts, 64);
-        var cut = _pool.Get("SwallowReturn");
-        var look = new SlashTrail.Look
-        {
-            Width = width * size, Glow = glow * size, Glint = glint * size, Sweep = Sweep, Trail = trail, Shine = shine, Fade = fade, Alpha = 1f,
-            Motion = Motion,
-            // Widest where the blade is fastest, pinched through the turn.
-            Depth = a => (0.45f + 0.55f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(a))) * (1f - 0.6f * Mathf.Exp(-Mathf.Pow((a - turnAt) / 0.05f, 2f))),
-        };
-        StartCoroutine(Release(cut, cut.Sweep(cut.ToLocal(space, v), look)));
-        StartCoroutine(Later(TimeAt(turnAt * 0.62f), () => Sparks(space, PointAt(v, turnAt * 0.62f), Direction(v, turnAt * 0.62f), sparks, sparkReach * h)));
-        StartCoroutine(Later(TimeAt(turnAt + (1f - turnAt) * 0.45f), () =>
-            Sparks(space, PointAt(v, turnAt + (1f - turnAt) * 0.45f), Direction(v, turnAt + (1f - turnAt) * 0.45f), sparks, sparkReach * h)));
+        Cut(space, middle, h, downFrom, downTo, downBow, downSweep);
+        while (Time.time - t0 < UpStart) yield return null;
+        Cut(space, middle, h, upFrom, upTo, upBow, upSweep);
 
-        // The thrust, if the card raised Fervor (_count is complete by the frame after the hits are scheduled).
-        yield return null;
+        // The thrust, if the card raised Fervor (_count is complete well before this).
         if (_count < 3) yield break;
         while (Time.time - t0 < ThrustStart - lungeOut) yield return null;
         var elf = scene != null ? scene.Caster(CardView.Owner.Elf) : null;
@@ -151,17 +101,37 @@ public sealed class Pursuit : HitEffect
         while (Time.time - t0 < ThrustStart) yield return null;
         Vector2 a = middle + thrustFrom * h, b = middle + thrustTo * h;
         var thrust = _pool.Get("Thrust");
-        var tlook = new SlashTrail.Look
+        var look = new SlashTrail.Look
         {
             Width = thrustWidth * size, Glow = glow * size, Glint = thrustGlint * size, Sweep = thrustSweep, Trail = 0.9f, Shine = 0.04f, Fade = 0.14f, Alpha = 1f,
             Ease = 1f, Depth = s => 0.5f + 0.5f * s, // it thickens toward the point
         };
-        StartCoroutine(Release(thrust, thrust.Sweep(thrust.ToLocal(space, SlashTrail.Bend(a, (a + b) / 2f, b)), tlook)));
+        StartCoroutine(Release(thrust, thrust.Sweep(thrust.ToLocal(space, SlashTrail.Bend(a, (a + b) / 2f, b)), look)));
         StartCoroutine(Later(thrustSweep * 0.6f, () =>
         {
             Sparks(space, Vector2.Lerp(a, b, 0.72f), b - a, thrustSparks, thrustSparkReach * h);
             StartCoroutine(FieldFx.Shake(shake, thrustShake, 0.14f));
         }));
+    }
+
+    // One clean cut: two ends and a slight, even bow.
+    void Cut(RectTransform space, Vector2 middle, float h, Vector2 from, Vector2 to, float bow, float sweep)
+    {
+        Vector2 a = middle + from * h, b = middle + to * h;
+        Vector2 across = new Vector2(-(b - a).y, (b - a).x).normalized;
+        var path = SlashTrail.Bend(a, (a + b) / 2f + across * bow * h, b);
+        var cut = _pool.Get("Cut");
+        var look = new SlashTrail.Look
+        {
+            Width = width * size, Glow = glow * size, Glint = glint * size, Sweep = sweep, Trail = trail, Shine = shine, Fade = fade, Alpha = 1f,
+            Motion = k => k * k * (3f - 2f * k), Depth = s => 0.4f + 0.6f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(s)),
+        };
+        StartCoroutine(Release(cut, cut.Sweep(cut.ToLocal(space, path), look)));
+        // Sparks where it passes nearest the enemy's middle, thrown along its travel.
+        int best = 0;
+        for (int i = 1; i < path.Count; i++) if ((path[i] - middle).sqrMagnitude < (path[best] - middle).sqrMagnitude) best = i;
+        Vector2 at = path[best];
+        StartCoroutine(Later(sweep * Pass, () => Sparks(space, at, b - a, sparks, sparkReach * h)));
     }
 
     IEnumerator Lunge(RectTransform elf)
@@ -171,15 +141,6 @@ public sealed class Pursuit : HitEffect
         yield return WorldMap.Animate(lungeBack, WorldMap.FadeEase, x => elf.anchoredPosition = home + new Vector2(lunge * (1f - x), 0f));
         elf.anchoredPosition = home;
     }
-
-    static Vector2 PointAt(List<Vector2> p, float along)
-    {
-        float s = Mathf.Clamp01(along) * (p.Count - 1);
-        int i = Mathf.Min(Mathf.FloorToInt(s), p.Count - 2);
-        return Vector2.Lerp(p[i], p[i + 1], s - i);
-    }
-
-    static Vector2 Direction(List<Vector2> p, float along) => PointAt(p, along + 0.02f) - PointAt(p, along - 0.02f);
 
     void Sparks(RectTransform space, Vector2 at, Vector2 dir, int count, float reach)
     {
