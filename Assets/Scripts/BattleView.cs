@@ -207,6 +207,7 @@ public sealed class BattleView : MonoBehaviour
     readonly HashSet<int> _lifted = new();  // uids whose copy is out of the hand
     readonly HashSet<int> _left = new();    // uids an action just played or threw (they may be back already)
     bool _busy, _walking, _holdOverlay;
+    float _fxEnd; // when the last action's effects have played out (the next card waits)
     int _landingCost;   // actions of dropped cards still settling
     int _zoom, _hover;  // uids (0: none)
     CardView _dragGhost;
@@ -340,6 +341,7 @@ public sealed class BattleView : MonoBehaviour
             var ghost = Lift(slot);
             int u = uid;
             yield return board.StartCoroutine(board.Place(ghost, SequenceSpot(), () => Redraw(c.Play(u))));
+            while (Time.time < _fxEnd) yield return null; // the card's effects play out first
             yield return new WaitForSeconds(sequenceBeat);
         }
         _selection.Clear();
@@ -652,8 +654,20 @@ public sealed class BattleView : MonoBehaviour
         {
             _landingCost -= cost;
             Redraw(c.Play(uid));
+            StartCoroutine(HoldForFx());
         }));
         return true;
+    }
+
+    // A card played on its own: nothing else can be played until its effects have played out.
+    IEnumerator HoldForFx()
+    {
+        if (Time.time >= _fxEnd || _busy) yield break;
+        _busy = true;
+        Chrome();
+        while (Time.time < _fxEnd) yield return null;
+        _busy = false;
+        Redraw();
     }
 
     // Dropped on the discard area: throw it (uses a discard) and draw a replacement.
@@ -702,7 +716,7 @@ public sealed class BattleView : MonoBehaviour
         _holdOverlay = _busy || board.Active;
         scene.Sync(_combat);
         // Hits are scheduled before drawing, so the health bar knows they're on the way.
-        if (events != null && events.Count > 0) fx.Play(events, _combat.WaveIndex);
+        if (events != null && events.Count > 0) _fxEnd = Mathf.Max(_fxEnd, Time.time + fx.Play(events, _combat.WaveIndex));
         else fx.ShowCombo(_combat.Combo, _combat.ComboKeyword, pop: false);
         // While a sequence fires the hand keeps its layout, so each queued card rises from where it sat.
         if (_busy) Chrome();

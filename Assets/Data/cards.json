@@ -95,6 +95,7 @@
     },
     {
       "id": "iai_slash", "owner": "elf", "rarity": "uncommon", "cost": 1, "tags": ["sword"],
+      "cast": "iai_slash",
       "values": {"v": 50},
       "effects": [
         {"op": "levelUp"},
@@ -111,8 +112,9 @@
     },
     {
       "id": "dragon_blade", "owner": "elf", "rarity": "red", "cost": 2, "tags": [], "unique": true, "toHandOnFirstRed": true,
+      "cast": "dragon_blade",
       "values": {"d": 22},
-      "effects": [{"op": "attack", "hits": 3, "damage": "d", "keyword": "sword", "shows": "d"}],
+      "effects": [{"op": "attack", "hits": 3, "damage": "d", "keyword": "sword", "shows": "d", "fx": "dragon_blade"}],
       "upgrade": {"values": {"d": 29}}
     },
     {"_section": "Elf · Rune"},

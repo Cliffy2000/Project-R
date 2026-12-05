@@ -5,7 +5,7 @@
 // card's "cast" in Data/cards.json, else the card's owner (elf, mage), else none.
 //
 // Lead is how long it plays before the card's hits start (a bow is drawn before the arrow
-// flies); the hits wait for it.
+// flies); the hits wait for it. Length is how long it plays in all; the next card waits for it.
 
 using UnityEngine;
 
@@ -19,6 +19,10 @@ public abstract class CastEffect : MonoBehaviour
     // Seconds before the card's hits start.
     public virtual float Lead => 0f;
 
-    // caster: the party member's standee. play is the Combat event (its card).
-    public abstract void Play(RectTransform caster, Combat.Event play);
+    // Seconds it plays in all (at least Lead).
+    public virtual float Length => Lead;
+
+    // caster: the party member's standee. play is the Combat event (its card). at: the card's
+    // hit points (from the caster to the enemy), in this effect's parent's space.
+    public abstract void Play(RectTransform caster, Combat.Event play, HitEffect.Place at);
 }

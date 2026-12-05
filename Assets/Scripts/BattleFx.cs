@@ -8,7 +8,8 @@
 //   Combo: the counter above the party changes as the hit lands, in the color of the last hit's
 //     keyword (Data/keywords.json), hidden at 0, popping when it changes;
 //   a replay: "Replay" rises over the enemy.
-// With no effects listed, a card's hits start at once and land at once.
+// With no effects listed, a card's hits start at once and land at once. Play returns how long
+// the action takes to play out (its last hit landed, its casts done), for the next card to wait.
 
 using System.Collections;
 using System.Collections.Generic;
@@ -86,10 +87,11 @@ public sealed class BattleFx : MonoBehaviour
         return hit.Keyword != null && _effects.TryGetValue(hit.Keyword, out var byKeyword) ? byKeyword : null;
     }
 
-    // Plays one action's events. Hits are scheduled now, so the health bar knows they're coming.
-    public void Play(List<Combat.Event> events, int wave)
+    // Plays one action's events and returns the seconds until they've played out. Hits are
+    // scheduled now, so the health bar knows they're coming.
+    public float Play(List<Combat.Event> events, int wave)
     {
-        float delay = 0f, lastImpact = 0f;
+        float delay = 0f, lastImpact = 0f, castsDone = 0f;
         foreach (var e in events)
         {
             switch (e.Kind)
@@ -99,7 +101,8 @@ public sealed class BattleFx : MonoBehaviour
                     var cast = CastFor(e.Card);
                     if (cast == null) break;
                     var play = e;
-                    After(delay, () => cast.Play(scene.Caster(play.Card.Def.Owner), play));
+                    After(delay, () => cast.Play(scene.Caster(play.Card.Def.Owner), play, PlaceIn((RectTransform)cast.transform.parent, play.Card, wave)));
+                    castsDone = Mathf.Max(castsDone, delay + cast.Length);
                     delay += cast.Lead;
                     break;
                 }
@@ -137,15 +140,17 @@ public sealed class BattleFx : MonoBehaviour
                 }
             }
         }
+        return Mathf.Max(lastImpact, castsDone);
     }
 
     // A hit's points, in the effect's parent's space.
-    HitEffect.Place PlaceFor(HitEffect effect, Combat.Event hit, int wave)
+    HitEffect.Place PlaceFor(HitEffect effect, Combat.Event hit, int wave) => PlaceIn((RectTransform)effect.transform.parent, hit.Card, wave);
+
+    HitEffect.Place PlaceIn(RectTransform space, Combat.Card card, int wave)
     {
-        var space = (RectTransform)effect.transform.parent;
         return new HitEffect.Place
         {
-            From = scene.AttackerPoint(hit.Card?.Def.Owner, space),
+            From = scene.AttackerPoint(card?.Def.Owner, space),
             To = scene.TargetPoint(wave, space),
             Head = scene.HeadPoint(wave, space),
             Size = scene.EnemyHeight(wave, space),
