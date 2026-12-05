@@ -117,6 +117,7 @@ public sealed class BattleFx : MonoBehaviour
                         if (events[j].Kind == Combat.EventKind.Hit && events[j].Card == e.Card) hits++;
                     After(delay, () => cast.Play(scene.Caster(play.Card.Def.Owner), play, PlaceIn((RectTransform)cast.transform.parent, play.Card, wave), hits));
                     castsDone = Mathf.Max(castsDone, delay + cast.LengthWith(hits));
+                    if (cast.StrikeAt >= 0f) After(delay + cast.StrikeAt, () => scene.Flinch(wave)); // it strikes, dealing nothing
                     delay += cast.Lead;
                     break;
                 }

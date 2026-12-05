@@ -23,6 +23,10 @@ public abstract class CastEffect : MonoBehaviour
     public virtual float Length => Lead;
     public virtual float LengthWith(int hits) => Length;
 
+    // Seconds after it starts that it strikes the enemy (the enemy flinches then), for a cast that
+    // strikes though its card deals nothing (Iai Slash); below 0: it doesn't.
+    public virtual float StrikeAt => -1f;
+
     // caster: the party member's standee. play is the Combat event (its card). at: the card's
     // hit points (from the caster to the enemy), in this effect's parent's space.
     public abstract void Play(RectTransform caster, Combat.Event play, HitEffect.Place at);
