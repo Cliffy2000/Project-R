@@ -1,0 +1,17 @@
+HP scale matching mean kill turn (draft v2main/v2 vs live)
+planner wave live arrow-lightning -> arrow_lightning: 100hp (live kill 0.59) x1.03, 150hp (live kill 0.86) x1.01, 175hp (live kill 0.99) x1.01, 200hp (live kill 1.12) x1.02
+planner wave live rune-lightning -> rune_lightning: 100hp (live kill 0.37) x0.72, 150hp (live kill 0.54) x0.71, 175hp (live kill 0.63) x0.70, 200hp (live kill 0.71) x0.70
+planner wave live arrow-lightning -> sword_wind: 100hp (live kill 0.59) x1.23, 150hp (live kill 0.86) x1.49, 175hp (live kill 0.99) x1.54, 200hp (live kill 1.12) x1.58
+planner wave live rune-lightning -> sword_wind: 100hp (live kill 0.37) x0.70, 150hp (live kill 0.54) x0.73, 175hp (live kill 0.63) x0.78, 200hp (live kill 0.71) x0.83
+planner boss live arrow-lightning -> arrow_lightning: 400hp (live kill 2.60) x1.37, 500hp (live kill 3.23) x1.49
+planner boss live rune-lightning -> rune_lightning: 400hp (live kill 1.55) x0.69, 500hp (live kill 2.02) x0.73
+planner boss live arrow-lightning -> sword_wind: 400hp (live kill 2.60) x1.81, 500hp (live kill 3.23) x1.85
+planner boss live rune-lightning -> sword_wind: 400hp (live kill 1.55) x1.08, 500hp (live kill 2.02) x1.12
+naive wave live arrow-lightning -> arrow_lightning: 100hp (live kill 0.75) x1.18, 150hp (live kill 1.10) x1.19, 175hp (live kill 1.28) x1.20, 200hp (live kill 1.46) x1.21
+naive wave live rune-lightning -> rune_lightning: 100hp (live kill 0.86) x1.27, 150hp (live kill 1.27) x1.27, 175hp (live kill 1.50) x1.28, 200hp (live kill 1.72) x1.28
+naive wave live arrow-lightning -> sword_wind: 100hp (live kill 0.75) x0.85, 150hp (live kill 1.10) x0.91, 175hp (live kill 1.28) x0.97, 200hp (live kill 1.46) x1.03
+naive wave live rune-lightning -> sword_wind: 100hp (live kill 0.86) x0.98, 150hp (live kill 1.27) x1.13, 175hp (live kill 1.50) x1.21, 200hp (live kill 1.72) x1.28
+naive boss live arrow-lightning -> arrow_lightning: 400hp (live kill 2.93) x1.38, 500hp (live kill 3.65) x1.51
+naive boss live rune-lightning -> rune_lightning: 400hp (live kill 3.43) x1.43, 500hp (live kill 4.30) x1.54
+naive boss live arrow-lightning -> sword_wind: 400hp (live kill 2.93) x1.26, 500hp (live kill 3.65) x1.31
+naive boss live rune-lightning -> sword_wind: 400hp (live kill 3.43) x1.53, 500hp (live kill 4.30) x1.59

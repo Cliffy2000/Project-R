@@ -259,3 +259,73 @@ exports.probeR4 = () => {
   }
   return out;
 };
+
+// =====================================================================================
+// v2 (Design/Draft/history/v2-*.json; v2 rules: red spent by the first elf attack at red,
+// progress carries, red bonus hits at 50%, lightning Combo 2 + 2 x chain).
+// =====================================================================================
+const V2 = { mode: 'draft', version: 'v2' };
+function v2grid(tag, pkg, decks, policies, opts = {}) {
+  const out = [];
+  for (const d of decks) {
+    const [deck, add] = Array.isArray(d) ? d : [d, []];
+    const label = deck + (add.length ? '+' + add.join('+') : '');
+    for (const policy of policies) for (const turns of opts.waves || [3, 10]) {
+      out.push(Object.assign({}, V2, pkg, {
+        name: `${tag}|${label}|${policy}|${turns === 3 ? 'wave' : 'boss'}`, deck, add, policy, turns,
+        N: turns === 3 ? (opts.N || 3000) : (opts.NB || 800), seed: 5000 + turns, vKey: `${tag}|${label}`, vSamples: opts.vSamples || 100,
+      }));
+    }
+  }
+  return out;
+}
+exports.v2grid = v2grid;
+exports.v2main = () => v2grid('v2', {}, [...DRAFT, ['sword_wind', ['dragon_blade']]], ['planner', 'naive']);
+
+// Q4: every uncommon and rare swapped for one copy of the deck's plain card, plus calibration.
+const V2_UR_ARROW = ['piercing_arrow', 'heavy_shot', 'arrowstorm', 'rune_of_many', 'tally_rune', 'rune_of_echo', 'discharge', 'storm_call', 'conductor', 'heavens_wrath'];
+const V2_UR_SWORD = ['cross_slash', 'cleave', 'iai_slash', 'afterimage', 'dragon_blade', 'tailwind'];
+function v2swaps(tag, pkg, d0s, N = 2000) {
+  const out = [];
+  for (const deck of DRAFT) {
+    const ref = REF[deck], set = deck === 'sword_wind' ? V2_UR_SWORD : V2_UR_ARROW;
+    const base = Object.assign({}, V2, pkg, { mode: 'draft', deck, policy: 'planner', turns: 3, N, seed: 77, vKey: `${tag}|${deck}`, vSamples: 100 });
+    out.push(Object.assign({}, base, { name: `${tag}|${deck}|base` }));
+    for (const x of set) out.push(Object.assign({}, base, { name: `${tag}|${deck}|${x}`, remove: [ref], add: [x], test: x, ref }));
+    for (const dd of [-10, 10, 20]) {
+      const id = `${ref}_${dd > 0 ? 'p' : 'm'}${Math.abs(dd)}`;
+      out.push(Object.assign({}, base, { name: `${tag}|${deck}|${id}`, remove: [ref], add: [id], synth: [{ id, from: ref, values: { d: d0s[ref] + dd } }], test: id, ref, dd, cal: true }));
+    }
+  }
+  return out;
+}
+exports.v2swaps = v2swaps;
+exports.v2cards = () => v2swaps('v2', {}, { longshot: 36, slash: 22 });
+
+// Q4: builds of 2 to 3 bought cards.
+const V2_BUILDS = [
+  ['sword_wind', ['dragon_blade', 'cleave']], ['sword_wind', ['dragon_blade', 'cleave', 'iai_slash']], ['sword_wind', ['dragon_blade', 'afterimage']],
+  ['sword_wind', ['cleave', 'cleave']], ['sword_wind', ['afterimage', 'tailwind']], ['sword_wind', ['dragon_blade', 'tailwind', 'afterimage']],
+  ['arrow_lightning', ['heavy_shot', 'arrowstorm']], ['arrow_lightning', ['conductor', 'storm_call']], ['arrow_lightning', ['heavens_wrath', 'conductor', 'chain_lightning']],
+  ['arrow_lightning', ['rune_of_many', 'heavy_shot']],
+  ['rune_lightning', ['rune_of_echo', 'heavens_wrath']], ['rune_lightning', ['conductor', 'discharge']], ['rune_lightning', ['rune_of_echo', 'rune_of_echo']],
+  ['rune_lightning', ['storm_call', 'conductor', 'chain_lightning']],
+];
+exports.V2_BUILDS = V2_BUILDS;
+exports.v2builds = () => v2grid('v2', {}, V2_BUILDS, ['planner', 'naive'], { N: 1500, NB: 400, vSamples: 80 });
+
+// Q6 (v2): card-number candidates, starters plus the Dragon Blade deck and the spike builds.
+const V2A = {
+  steady_aim: { values: { d: 18 } }, twin_shot: { values: { d: 16 } }, piercing_arrow: { values: { d: 6 } },
+  conductor: { values: { n: 2 } }, arrowstorm: { values: { per: 10 } }, heavens_wrath: { values: { d: 80 } },
+  spark: { values: { d: 14 } }, thunderbolt: { values: { d: 32 } }, rune_of_many: { values: { per: 6 } },
+  pursuit: { values: { d: 13 } }, blade_dance: { values: { d: 11 } }, gale: { values: { d: 13 } }, cutting_wind: { values: { d: 48 } },
+  dragon_blade: { values: { d: 18 } }, cleave: { values: { d: 34 } },
+};
+const V2B = Object.assign({}, V2A, { pursuit: { values: { d: 14 } }, blade_dance: { values: { d: 12 } }, slash: { values: { d: 20 } }, longshot: { values: { d: 34 } } });
+exports.V2A = V2A; exports.V2B = V2B;
+const V2_FIX_DECKS = [...DRAFT, ['sword_wind', ['dragon_blade']], ['sword_wind', ['dragon_blade', 'cleave', 'iai_slash']], ['arrow_lightning', ['conductor']], ['rune_lightning', ['arrowstorm']]];
+exports.v2fix = () => [
+  ...v2grid('v2a', { patches: V2A }, V2_FIX_DECKS, ['planner', 'naive'], { N: 2000, NB: 500, vSamples: 80 }),
+  ...v2grid('v2b', { patches: V2B }, V2_FIX_DECKS, ['planner', 'naive'], { N: 2000, NB: 500, vSamples: 80 }),
+];

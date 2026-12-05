@@ -1,0 +1,18 @@
+V tables: 4 computed in 191s
+[1/16] v2|arrow_lightning|naive|wave: turn 190.4, wave3 571.2, 0s
+[2/16] v2|arrow_lightning|naive|boss: turn 246.6, wave3 576.3, 1s
+[3/16] v2|sword_wind|naive|boss: turn 199.0, wave3 522.9, 1s
+[4/16] v2|rune_lightning|naive|wave: turn 160.2, wave3 480.5, 1s
+[5/16] v2|sword_wind+dragon_blade|naive|wave: turn 185.8, wave3 557.4, 1s
+[6/16] v2|rune_lightning|naive|boss: turn 208.0, wave3 482.1, 2s
+[7/16] v2|sword_wind+dragon_blade|naive|boss: turn 208.2, wave3 556.5, 1s
+[8/16] v2|sword_wind|naive|wave: turn 175.4, wave3 526.1, 2s
+[9/16] v2|arrow_lightning|planner|boss: turn 271.9, wave3 678.2, 31s
+[10/16] v2|arrow_lightning|planner|wave: turn 230.0, wave3 690.1, 43s
+[11/16] v2|rune_lightning|planner|boss: turn 247.1, wave3 592.1, 71s
+[12/16] v2|rune_lightning|planner|wave: turn 204.3, wave3 612.8, 89s
+[13/16] v2|sword_wind+dragon_blade|planner|boss: turn 322.6, wave3 926.4, 171s
+[14/16] v2|sword_wind+dragon_blade|planner|wave: turn 320.5, wave3 961.6, 202s
+[15/16] v2|sword_wind|planner|boss: turn 303.0, wave3 862.3, 292s
+[16/16] v2|sword_wind|planner|wave: turn 295.5, wave3 886.5, 296s
+done v2main in 487s

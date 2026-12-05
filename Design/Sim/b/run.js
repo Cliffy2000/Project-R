@@ -26,6 +26,7 @@ if (!isMainThread) {
           name: job.cfg.name, cfg: r.cfg, deckList: r.deckList, turns: r.turns, N: r.N, V: r.V,
           summary: s, top: r.top, cardStats: r.cardStats, nodesPerTurn: r.nodesPerTurn, maxNodes: r.maxNodes, ms: r.ms,
           dmg: r.dmg, exp: r.exp.map((w) => w.map((x) => Math.round(x))),
+          lvl: r.lvl, pts: r.pts, maxl: r.maxl, rreach: r.rreach, rplay: r.rplay, rwaste: r.rwaste,
         },
       });
     } catch (e) { parentPort.postMessage({ id: job.id, error: String(e.stack || e) }); }
@@ -71,7 +72,7 @@ async function main() {
   const needV = new Map();
   for (const c of cfgs) {
     if ((c.policy || 'planner') === 'naive' || c.V) continue;
-    const key = c.vKey || JSON.stringify({ mode: c.mode, deck: c.deck, add: c.add, remove: c.remove, patches: c.patches, fervor: c.fervor, cardsFile: c.cardsFile, kwFervor: c.kwFervor, kwCombo: c.kwCombo, synth: c.synth });
+    const key = c.vKey || JSON.stringify({ mode: c.mode, deck: c.deck, add: c.add, remove: c.remove, patches: c.patches, fervor: c.fervor, cardsFile: c.cardsFile, kwFervor: c.kwFervor, kwCombo: c.kwCombo, synth: c.synth, version: c.version });
     c._vKey = key;
     if (!vCache[key] && !needV.has(key)) needV.set(key, c.vBase || c);
   }

@@ -12,7 +12,13 @@ function endValue(S, env) {
   if (k <= 0 || !env.V) return 0;
   const V = env.V, kk = Math.min(k, V.L.length - 1);
   let v = 0;
-  if (env.rules.fervor) v += V.L[kk][E.levelAfterTurnEnd(S.lvl, env.rules)];
+  if (env.rules.fervor) {
+    if (V.P) { // v2: value by total fervor points carried (none 0-5, white 6-11, yellow 12-19)
+      const g = E.gaugeAfterTurnEnd(S.lvl, S.prog, env.rules), need = env.rules.fervor.need;
+      let pts = g[1]; for (let i = 0; i < g[0]; i++) pts += need[i];
+      v += V.P[kk][Math.min(pts, V.P[kk].length - 1)];
+    } else v += V.L[kk][E.levelAfterTurnEnd(S.lvl, env.rules)];
+  }
   for (const b of S.buffs) {
     if (b.def.lasts !== 'nextCard') continue;
     if (b.def.changes === 'hits') v += V.H[kk] * b.def.amount(() => 0);
@@ -140,7 +146,7 @@ function plannerTurn(S, env, rng, opts = {}) {
     if (node.a < 0) break;
     if (opts.stats) { opts.stats.plays[node.a]++; opts.stats.act[node.a] += E.costOf(S, deck.cards[node.a], deck); }
     const res = E.play(S, node.a, rules, deck, rng);
-    if (opts.stats) opts.stats.dmg[node.a] += res.r;
+    if (opts.stats) { opts.stats.dmg[node.a] += res.r; opts.stats.byLvl[node.a * 4 + res.lvl] += res.r; opts.stats.playsLvl[node.a * 4 + res.lvl]++; }
     real += res.r; exp += res.e; line.push(deck.ids[node.a]);
     for (const d of res.draws) { if (d >= 0) E.drawSpecific(S, d, rules.handSize); else E.drawRandom(S, rng, rules.handSize); }
   }
@@ -163,7 +169,7 @@ function naiveTurn(S, env, rng, opts = {}) {
     if (bt < 0) break;
     if (opts.stats) { opts.stats.plays[bt]++; opts.stats.act[bt] += E.costOf(S, deck.cards[bt], deck); }
     const res = E.play(S, bt, rules, deck, rng);
-    if (opts.stats) opts.stats.dmg[bt] += res.r;
+    if (opts.stats) { opts.stats.dmg[bt] += res.r; opts.stats.byLvl[bt * 4 + res.lvl] += res.r; opts.stats.playsLvl[bt * 4 + res.lvl]++; }
     real += res.r; exp += res.e; line.push(deck.ids[bt]);
     for (const d of res.draws) { if (d >= 0) E.drawSpecific(S, d, rules.handSize); else E.drawRandom(S, rng, rules.handSize); }
   }
@@ -187,9 +193,19 @@ function estimateV(rules, deck, opts = {}) {
   const rng = E.mkRng(opts.seed || 12345);
   const V = { L: [[0, 0, 0]], H: [0], C: [0] };
   const hb = findBuff(deck, 'hits'), cb = findBuff(deck, 'cost');
-  const conds = rules.fervor ? [{ lvl: 0 }, { lvl: 1 }, { lvl: 2 }] : [{ lvl: 0 }];
-  if (hb && rules.fervor) conds.push({ lvl: 0, buff: hb });
-  if (cb && rules.fervor) conds.push({ lvl: 0, buff: cb });
+  const carry = rules.fervor && rules.fervor.progressCarries;
+  const need = rules.fervor ? rules.fervor.need : [6, 6, 8];
+  const NP = need[0] + need[1] + need[2];
+  const ptState = (pt) => (pt < need[0] ? [0, pt] : pt < need[0] + need[1] ? [1, pt - need[0]] : [2, Math.min(pt - need[0] - need[1], need[2] - 1)]);
+  let conds;
+  if (!rules.fervor) conds = [{ lvl: 0, prog: 0 }];
+  else if (carry) conds = Array.from({ length: NP }, (_, pt) => { const [l, p] = ptState(pt); return { lvl: l, prog: p }; });
+  else conds = [{ lvl: 0, prog: 0 }, { lvl: 1, prog: 0 }, { lvl: 2, prog: 0 }];
+  const nBase = conds.length;
+  const buffAt = carry ? need[0] + need[1] : 0; // v2 decks sit at yellow from turn 2: buffs are valued there
+  if (hb && rules.fervor) conds.push(Object.assign({}, conds[buffAt], { buff: hb }));
+  if (cb && rules.fervor) conds.push(Object.assign({}, conds[buffAt], { buff: cb }));
+  if (carry) V.P = [new Array(NP).fill(0)];
   if (!rules.fervor) {
     for (let k = 1; k <= K; k++) { V.L.push([0, 0, 0]); V.H.push(0); V.C.push(0); }
     return V;
@@ -201,17 +217,22 @@ function estimateV(rules, deck, opts = {}) {
       E.startTurn(S0, rules, rng);
       conds.forEach((c, i) => {
         const S = S0.clone();
-        S.lvl = c.lvl;
+        S.lvl = c.lvl; S.prog = c.prog || 0;
         if (c.buff) S.buffs.push({ def: c.buff.def, vals: c.buff.vals, u: c.buff.def.uses > 0 ? c.buff.def.uses : -1, fp: 0, up: 0 });
         const env = { rules, deck, V, k: k - 1, nodes: 0, drawValue: 0, proxyCache: new Map() };
         sums[i] += search(S, new Map(), env);
       });
     }
     const mean = sums.map((s) => s / N);
-    const L = [0, mean[1] - mean[0], mean[2] - mean[0]];
-    let i = 3;
-    const H = hb ? mean[i++] - mean[0] : 0;
-    const C = cb ? mean[i++] - mean[0] : 0;
+    let L;
+    if (carry) {
+      const P = mean.slice(0, nBase).map((m) => m - mean[0]);
+      V.P.push(P);
+      L = [0, P[need[0]], P[need[0] + need[1]]];
+    } else L = [0, mean[1] - mean[0], mean[2] - mean[0]];
+    let i = nBase;
+    const H = hb ? mean[i++] - mean[buffAt] : 0;
+    const C = cb ? mean[i++] - mean[buffAt] : 0;
     V.L.push(L); V.H.push(H); V.C.push(C);
   }
   return V;

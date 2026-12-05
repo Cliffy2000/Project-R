@@ -47,6 +47,14 @@ const DEFAULT_FERVOR = {
   variant: 'default',    // 'default': red lasts the turn; 'B': spent by the first elf attack at red
 };
 
+// Draft versions: their data files and the rules that changed between them.
+// v1: red lasts the turn, progress clears at turn end, red bonus hits at 75%.
+// v2: red is spent by the first elf attack at red, progress carries (red drops to yellow 0), bonus hits at 50%.
+const VERSIONS = {
+  v1: { cards: 'Design/Draft/history/v1-cards.json', keywords: 'Design/Draft/history/v1-keywords.json', fervor: {} },
+  v2: { cards: 'Design/Draft/history/v2-cards.json', keywords: 'Design/Draft/history/v2-keywords.json', fervor: { variant: 'B', redBonusFrac: 0.5, progressCarries: true } },
+};
+
 function loadRules(mode, overrides = {}) {
   const settings = readJson('Assets/Data/combat_settings.json');
   const rules = {
@@ -61,19 +69,21 @@ function loadRules(mode, overrides = {}) {
     rules.switchGain = compile(kw.combo.switchGain ?? 0);
     for (const k of kw.damage) rules.keywords[k.id] = { id: k.id, category: k.category, comboGain: compile(k.comboGain), fervor: 0 };
   } else {
-    const kw = readJson(overrides.keywordsFile || 'Design/Draft/keywords.json');
+    const ver = VERSIONS[overrides.version || 'v1'];
+    const kw = readJson(overrides.keywordsFile || ver.keywords);
     const kf = overrides.kwFervor || {}, kc = overrides.kwCombo || {};
     for (const k of kw.damage) rules.keywords[k.id] = { id: k.id, category: k.category, comboGain: compile(kc[k.id] ?? k.comboGain), fervor: kf[k.id] ?? (k.fervor || 0), owner: k.owner };
     const need = kw.fervor && kw.fervor.pointsToNext ? [kw.fervor.pointsToNext.none, kw.fervor.pointsToNext.white, kw.fervor.pointsToNext.yellow] : DEFAULT_FERVOR.need;
-    rules.fervor = Object.assign({}, DEFAULT_FERVOR, { need }, overrides.fervor || {});
+    rules.fervor = Object.assign({}, DEFAULT_FERVOR, { need }, ver.fervor, overrides.fervor || {});
+    rules.version = overrides.version || 'v1';
   }
   let i = 0; for (const k of Object.values(rules.keywords)) k.idx = i++;
   return rules;
 }
 
 // ---------- Cards ----------
-function loadCardDefs(mode, cardsFile) {
-  const file = cardsFile || (mode === 'live' ? 'Assets/Data/cards.json' : 'Design/Draft/cards.json');
+function loadCardDefs(mode, cardsFile, version) {
+  const file = cardsFile || (mode === 'live' ? 'Assets/Data/cards.json' : VERSIONS[version || 'v1'].cards);
   const j = readJson(file);
   const defs = {};
   for (const c of j.cards) if (c.id) defs[c.id] = c;
@@ -177,7 +187,7 @@ class State {
     this.act = 0; this.dis = 0; this.combo = 0; this.chain = 0; this.kw = -1; this.streak = 0; this.hits = 0;
     this.lvl = 0; this.prog = 0; this.red = 0; this.vuln = 0; this.turn = 0; this.playNo = 0;
     this.buffs = [];
-    this.redThisTurn = 0; this.maxLvl = 0;
+    this.redThisTurn = 0; this.maxLvl = 0; this.redReached = 0; this.redPlays = 0; this.redWasted = 0;
   }
   clone() {
     const s = new State();
@@ -188,7 +198,7 @@ class State {
     const b = this.buffs; const nb = new Array(b.length);
     for (let i = 0; i < b.length; i++) { const x = b[i]; nb[i] = { def: x.def, vals: x.vals, u: x.u, fp: x.fp, up: x.up }; }
     s.buffs = nb;
-    s.redThisTurn = this.redThisTurn; s.maxLvl = this.maxLvl;
+    s.redThisTurn = this.redThisTurn; s.maxLvl = this.maxLvl; s.redReached = this.redReached; s.redPlays = this.redPlays; s.redWasted = this.redWasted;
     return s;
   }
   key(readsHits) {
@@ -264,7 +274,7 @@ function costOf(S, card, deck) {
 
 // ---------- Fervor ----------
 function onRed(S, deck) {
-  S.redThisTurn = 1;
+  S.redThisTurn = 1; S.redReached++;
   if (S.red) return;
   S.red = 1;
   for (const t of deck.redCards) {
@@ -353,6 +363,7 @@ function play(S, t, rules, deck, rng) {
   const fv = rules.fervor;
   const elf = !!fv && card.elfAttack;
   const lvl = S.lvl;
+  if (elf && lvl === 3) S.redPlays++;
   const extra = cardBonus(S, 'hits', card, true, deck);
   let replays = cardBonus(S, 'replays', card, true, deck) + (elf && lvl === 3 ? card.replaysAtRed : 0);
   replays = Math.min(rules.maxReplays, replays);
@@ -377,7 +388,7 @@ function play(S, t, rules, deck, rng) {
     e += nc + p * (cr - nc); nh++;
     if (rng) r += p > 0 && rng() < p ? cr : nc;
   }
-  return { e, r, draws: ctx.draws, nh };
+  return { e, r, draws: ctx.draws, nh, lvl };
 }
 
 // ---------- Draws, turns, waves ----------
@@ -406,7 +417,7 @@ function newWave(deck, rules) {
 function startTurn(S, rules, rng) {
   S.turn++;
   S.act = rules.actionsPerTurn; S.hits = 0; S.combo = 0; S.kw = -1; S.streak = 0; S.chain = 0;
-  S.redThisTurn = S.lvl === 3 ? 1 : 0; S.maxLvl = S.lvl;
+  S.redThisTurn = S.lvl === 3 ? 1 : 0; S.maxLvl = S.lvl; S.redReached = 0; S.redPlays = 0; S.redWasted = 0;
   for (let i = 0; i < rules.handSize; i++) drawRandom(S, rng, rules.handSize);
 }
 function endTurn(S, rules) {
@@ -414,7 +425,18 @@ function endTurn(S, rules) {
   S.dn += S.hn; S.hn = 0;
   S.buffs = S.buffs.filter((b) => b.def.lasts !== 'thisTurn' && b.def.lasts !== 'nextTurn');
   S.vuln = 0;
-  if (rules.fervor) { S.prog = 0; S.lvl = levelAfterTurnEnd(S.lvl, rules); }
+  if (rules.fervor) {
+    if (S.lvl === 3) S.redWasted++;
+    const g = gaugeAfterTurnEnd(S.lvl, S.prog, rules); S.lvl = g[0]; S.prog = g[1];
+  }
+}
+// The gauge after turn end: red drops to fervor.redDropsTo (default yellow) with 0 progress; the other
+// levels keep their progress when fervor.progressCarries (v2), else progress clears (v1).
+function gaugeAfterTurnEnd(lvl, prog, rules) {
+  const fv = rules.fervor;
+  if (lvl === 3) return [fv.redDropsTo ?? 2, 0];
+  if (fv.progressCarries) return [lvl, prog];
+  return [Math.max(0, lvl - (fv.decay || 0)), 0];
 }
 // Red drops to fervor.redDropsTo (default yellow); fervor.decay (default 0) lowers the other levels.
 function levelAfterTurnEnd(lvl, rules) {
@@ -437,5 +459,5 @@ function mkRng(seed) {
 
 module.exports = {
   ROOT, readJson, compile, loadRules, loadCardDefs, liveDecks, patchDefs, buildDeck, State,
-  play, costOf, levelAfterTurnEnd, drawRandom, drawSpecific, moveDraw, reshuffle, newWave, startTurn, endTurn, mkRng, DEFAULT_FERVOR,
+  play, costOf, levelAfterTurnEnd, gaugeAfterTurnEnd, VERSIONS, drawRandom, drawSpecific, moveDraw, reshuffle, newWave, startTurn, endTurn, mkRng, DEFAULT_FERVOR,
 };

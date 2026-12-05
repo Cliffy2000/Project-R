@@ -8,8 +8,8 @@ const P = require('./planner');
 //        fervor: {...overrides}, cardsFile, keywordsFile, policy: 'planner'|'naive'|'planner-nd',
 //        turns: 3|10, N, seed, V, lambda, drawValue, vSamples }
 function build(cfg) {
-  const rules = E.loadRules(cfg.mode, { fervor: cfg.fervor, keywordsFile: cfg.keywordsFile, kwFervor: cfg.kwFervor, kwCombo: cfg.kwCombo });
-  const { defs, decks } = E.loadCardDefs(cfg.mode, cfg.cardsFile);
+  const rules = E.loadRules(cfg.mode, { fervor: cfg.fervor, keywordsFile: cfg.keywordsFile, kwFervor: cfg.kwFervor, kwCombo: cfg.kwCombo, version: cfg.version });
+  const { defs, decks } = E.loadCardDefs(cfg.mode, cfg.cardsFile, cfg.version);
   const pdefs = E.patchDefs(defs, cfg.patches);
   for (const sy of cfg.synth || []) { // synthetic copies of a card with other values (for calibration)
     pdefs[sy.id] = JSON.parse(JSON.stringify(pdefs[sy.from]));
@@ -39,18 +39,19 @@ function runWaves(cfg) {
   };
   const rng = E.mkRng(cfg.seed || 1);
   const T = deck.T;
-  const stats = { plays: new Float64Array(T), act: new Float64Array(T), dmg: new Float64Array(T) };
-  const dmg = [], exp = [], lvl = [], red = [], disc = [];
+  const stats = { plays: new Float64Array(T), act: new Float64Array(T), dmg: new Float64Array(T), byLvl: new Float64Array(T * 4), playsLvl: new Float64Array(T * 4) };
+  const dmg = [], exp = [], lvl = [], red = [], disc = [], pts = [], maxl = [], rreach = [], rplay = [], rwaste = [];
   const top = [];
   let nodes = 0, maxNodes = 0;
   const t0 = Date.now();
   for (let w = 0; w < N; w++) {
     const S = E.newWave(deck, rules);
-    const wd = [], we = [], wl = [], wr = [], wdisc = [];
+    const wd = [], we = [], wl = [], wr = [], wdisc = [], wpts = [], wmax = [], wrr = [], wrp = [], wrw = [];
     for (let t = 1; t <= turns; t++) {
       E.startTurn(S, rules, rng);
       env.k = turns - t;
       wl.push(S.lvl);
+      if (rules.fervor) { let p0 = S.prog; for (let i = 0; i < S.lvl; i++) p0 += rules.fervor.need[i]; wpts.push(p0); }
       const res = policy === 'naive' ? P.naiveTurn(S, env, rng, { stats })
         : P.plannerTurn(S, env, rng, { stats, noDiscard: policy === 'planner-nd' });
       wd.push(res.real); we.push(res.exp); wr.push(S.redThisTurn); wdisc.push(res.discards);
@@ -59,14 +60,18 @@ function runWaves(cfg) {
         top.push({ exp: Math.round(res.exp), real: res.real, turn: t, lvlStart: wl[wl.length - 1], line: res.line.join(' > ') });
         top.sort((a, b) => b.exp - a.exp); if (top.length > 12) top.pop();
       }
+      wmax.push(S.maxLvl); wrr.push(S.redReached); wrp.push(S.redPlays);
       E.endTurn(S, rules);
+      wrw.push(S.redWasted);
     }
-    dmg.push(wd); exp.push(we); lvl.push(wl); red.push(wr); disc.push(wdisc);
+    dmg.push(wd); exp.push(we); lvl.push(wl); red.push(wr); disc.push(wdisc); pts.push(wpts); maxl.push(wmax); rreach.push(wrr); rplay.push(wrp); rwaste.push(wrw);
   }
   return {
     cfg: Object.assign({}, cfg, { V: undefined }), deckList: deck.list, ids: deck.ids, V,
     turns, N, dmg, exp, lvl, red, disc, top,
-    cardStats: deck.ids.map((id, t) => ({ id, copies: deck.counts[t], plays: stats.plays[t] / N, act: stats.act[t] / N, dmg: stats.dmg[t] / N })),
+    cardStats: deck.ids.map((id, t) => ({ id, copies: deck.counts[t], plays: stats.plays[t] / N, act: stats.act[t] / N, dmg: stats.dmg[t] / N,
+      dmgLvl: [0, 1, 2, 3].map((l) => stats.byLvl[t * 4 + l] / N), playsLvl: [0, 1, 2, 3].map((l) => stats.playsLvl[t * 4 + l] / N) })),
+    pts, maxl, rreach, rplay, rwaste,
     nodesPerTurn: nodes / (N * turns), maxNodes, ms: Date.now() - t0,
   };
 }
