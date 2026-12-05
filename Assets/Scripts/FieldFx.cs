@@ -8,7 +8,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup] // the resting places are per play session
-public static class FieldFx
+public static partial class FieldFx
 {
     static readonly Dictionary<RectTransform, (Vector2 rest, int shakes)> Parts = new();
 
