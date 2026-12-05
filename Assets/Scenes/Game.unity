@@ -2035,6 +2035,34 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 273351516130812487, guid: 6c4fb24d74faabd4787a1a546077d0f6, type: 3}
+      propertyPath: m_fontSize
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 273351516130812487, guid: 6c4fb24d74faabd4787a1a546077d0f6, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 8ab937e3206c60a40b973399d2dac62e, type: 2}
+    - target: {fileID: 273351516130812487, guid: 6c4fb24d74faabd4787a1a546077d0f6, type: 3}
+      propertyPath: m_fontColor.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 273351516130812487, guid: 6c4fb24d74faabd4787a1a546077d0f6, type: 3}
+      propertyPath: m_fontColor.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 273351516130812487, guid: 6c4fb24d74faabd4787a1a546077d0f6, type: 3}
+      propertyPath: m_fontColor.r
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 273351516130812487, guid: 6c4fb24d74faabd4787a1a546077d0f6, type: 3}
+      propertyPath: m_fontSizeBase
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 273351516130812487, guid: 6c4fb24d74faabd4787a1a546077d0f6, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: -6599184857224065702, guid: 8ab937e3206c60a40b973399d2dac62e, type: 2}
     - target: {fileID: 377910876893560492, guid: 6c4fb24d74faabd4787a1a546077d0f6, type: 3}
       propertyPath: m_AnchorMax.x
       value: 0
