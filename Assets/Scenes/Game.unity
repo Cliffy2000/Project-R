@@ -1635,6 +1635,7 @@ MonoBehaviour:
   glowTexture: {fileID: 2800000, guid: d256e9bb32666034bbe9ca03d36dcf93, type: 3}
   edgeColor: {r: 1, g: 1, b: 1, a: 1}
   glowColor: {r: 0.72, g: 0.84, b: 1, a: 0.65}
+  sparkColor: {r: 1, g: 0.9, b: 0.62, a: 1}
 --- !u!222 &371623190
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -1754,6 +1755,7 @@ MonoBehaviour:
   glowTexture: {fileID: 2800000, guid: d256e9bb32666034bbe9ca03d36dcf93, type: 3}
   edgeColor: {r: 1, g: 1, b: 1, a: 1}
   glowColor: {r: 0.72, g: 0.84, b: 1, a: 0.65}
+  sparkColor: {r: 1, g: 0.9, b: 0.62, a: 1}
 --- !u!222 &411788051
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -2942,6 +2944,7 @@ MonoBehaviour:
   glowTexture: {fileID: 2800000, guid: d256e9bb32666034bbe9ca03d36dcf93, type: 3}
   edgeColor: {r: 1, g: 1, b: 1, a: 1}
   glowColor: {r: 0.72, g: 0.84, b: 1, a: 0.65}
+  sparkColor: {r: 1, g: 0.9, b: 0.62, a: 1}
 --- !u!222 &984049485
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -4848,6 +4851,7 @@ MonoBehaviour:
   glowTexture: {fileID: 2800000, guid: d256e9bb32666034bbe9ca03d36dcf93, type: 3}
   edgeColor: {r: 1, g: 1, b: 1, a: 1}
   glowColor: {r: 0.72, g: 0.84, b: 1, a: 0.65}
+  sparkColor: {r: 1, g: 0.9, b: 0.62, a: 1}
 --- !u!222 &1523504072
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -5341,17 +5345,31 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BladeDance
   id: blade_dance
   line: {fileID: 371623189}
-  travel: 0.08
-  sweep: 0.16
-  shine: 0.05
-  fade: 0.22
-  trail: 0.9
-  width: 18
+  shake:
+  - {fileID: 1733799140}
+  - {fileID: 204966873}
+  - {fileID: 1844909686}
+  width: 16
   glow: 14
   glint: 15
-  size: {x: 0.62, y: 0.5}
-  tilt: -18
-  stroke: 0.3
+  heavyWidth: 30
+  heavyGlow: 22
+  heavyGlint: 26
+  heavyShake: 6
+  heavyShakeTime: 0.18
+  trail: 0.9
+  shine: 0.05
+  fade: 0.22
+  sparks: 9
+  heavySparks: 16
+  sparkReach: 0.5
+  heavySparkReach: 0.7
+  sparkTime: 0.28
+  beat: 0.13
+  breath: 0.1
+  sweep: 0.09
+  heavySweep: 0.13
+  pace: 1.1
 --- !u!224 &1733799140 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6664061954862590686, guid: 6c4fb24d74faabd4787a1a546077d0f6, type: 3}
