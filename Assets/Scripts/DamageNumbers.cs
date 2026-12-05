@@ -54,7 +54,7 @@ public sealed class DamageNumbers : HitEffect
 
     public override void Land(Place at, Combat.Event hit)
     {
-        bool crit = hit.Crit, red = hit.Level >= Combat.Red, finale = at.Finale && hit.Crit; // the finishing look only for the crit that finishes
+        bool crit = hit.Crit, red = hit.Level >= Combat.Red, finale = at.Finale;
         if (!crit && !red && !finale) return; // only the hits that matter
 
         var t = Number();
