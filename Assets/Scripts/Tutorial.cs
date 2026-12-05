@@ -336,7 +336,7 @@ public sealed class Tutorial : MonoBehaviour
         // (for now) the fight as it is.
         var dialogue = FindAnyObjectByType<DialogueView>(FindObjectsInactive.Include);
         battle.LockDock(true, gray: false);
-        yield return new WaitForSeconds(3f);
+        yield return new WaitForSeconds(1.2f);
         bool spoken = false;
         dialogue.Play(secondFightTalk, () => spoken = true);
         yield return new WaitUntil(() => spoken);

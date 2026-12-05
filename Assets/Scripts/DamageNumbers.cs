@@ -2,8 +2,8 @@
 // that matter get one: a crit, a hit from a card played at red, or a card's finishing blow
 // (Dragon Blade's last hit). Everything else lands without a number.
 // The look: upright, tightly set crimson digits (bright crimson to deep wine, a dark edge and a
-// soft shadow). Each number jumps out of the point where its hit lands on the enemy, springing
-// up and out on a short arc to settle beside the head, holds for a moment, then drifts off a
+// soft shadow). Each number jumps out of the enemy's body, from a point on a ring round where the
+// hits land (on the side it settles toward), springing up and out on a short arc to settle beside the head, holds for a moment, then drifts off a
 // little (its own way, mostly upward) and fades.
 //   Where they settle: round four spots about the head in turn (left high, right high, left low,
 //     right low), so the numbers of a run never sit on each other.
@@ -24,7 +24,7 @@ public sealed class DamageNumbers : HitEffect
     [SerializeField] TMP_Text number;
 
     // The digits: crimson to deep wine, a dark edge, a soft shadow, set tight.
-    static readonly Color Top = new(0.93f, 0.17f, 0.2f), Bottom = new(0.4f, 0.03f, 0.06f);
+    static readonly Color Top = new(1f, 0.26f, 0.28f), Bottom = new(0.56f, 0.06f, 0.09f);
     static readonly Color Edge = new(0.07f, 0.01f, 0.02f, 0.95f), Shadow = new(0f, 0f, 0f, 0.55f);
     const float EdgeWidth = 0.14f, Spacing = -3f;
 
@@ -35,12 +35,13 @@ public sealed class DamageNumbers : HitEffect
 
     // Timing (seconds) and sizes for a plain, a crit and a finishing number.
     const float Life = 0.7f, Hold = 0.32f, Lift = 18f;
-    const float RedScale = 1.08f, CritScale = 1.3f, HotTime = 0.1f;
-    const float FinaleLife = 1.3f, FinaleHold = 0.7f, FinaleScale = 2.2f, FinaleHot = 0.16f, FinaleShudder = 0.16f, ShudderPixels = 3f;
+    const float RedScale = 0.95f, CritScale = 1.15f, HotTime = 0.1f;
+    const float FinaleLife = 1.3f, FinaleHold = 0.7f, FinaleScale = 2.4f, FinaleHot = 0.16f, FinaleShudder = 0.16f, ShudderPixels = 3f;
     const float FinaleAbove = 0.2f; // above the head, as a fraction of the enemy's height
     // The jump out of the hit: seconds, how high the arc bows (a fraction of the enemy's height),
-    // the size it starts at, and how far from the hit point it may start (a fraction of the height).
-    const float Jump = 0.16f, ArcHeight = 0.1f, JumpFrom = 0.35f, HitSpread = 0.06f;
+    // and the size it starts at. It starts on a ring round the hit point, RingMin to RingMax of
+    // the enemy's height out.
+    const float Jump = 0.16f, ArcHeight = 0.1f, JumpFrom = 0.35f, RingMin = 0.1f, RingMax = 0.18f;
 
     readonly List<TMP_Text> _pool = new();
     int _spot = -1;
@@ -60,8 +61,6 @@ public sealed class DamageNumbers : HitEffect
         var t = Number();
         t.text = hit.Amount.ToString();
 
-        // It jumps out of the hit point (the enemy's body where hits land) to where it settles.
-        var hitPoint = at.To + new Vector2(Random.Range(-HitSpread, HitSpread), Random.Range(-HitSpread, HitSpread)) * at.Size;
         Vector2 from;
         int side;
         if (finale) { from = at.Head + new Vector2(0f, FinaleAbove * at.Size); side = 1; }
@@ -74,6 +73,10 @@ public sealed class DamageNumbers : HitEffect
             side = s;
             from = at.Head + new Vector2((a + Random.Range(-Nudge, Nudge)) * s, u + Random.Range(-Nudge, Nudge)) * at.Size;
         }
+        // It jumps from a point on a ring round the hit point, on the side it settles toward (the
+        // finishing number from anywhere on the ring's upper half).
+        float angle = finale ? Random.Range(20f, 160f) : side > 0 ? Random.Range(-80f, 80f) : Random.Range(100f, 260f);
+        var hitPoint = at.To + (Vector2)(Quaternion.Euler(0f, 0f, angle) * Vector3.right) * (Random.Range(RingMin, RingMax) * at.Size);
         float size = finale ? FinaleScale : crit ? CritScale : RedScale;
         float tilt = finale ? 0f : Random.Range(-Tilt, Tilt);
         float turn = finale ? 0f : Random.Range(0f, DriftAngle) * side; // leaning outward, its own amount

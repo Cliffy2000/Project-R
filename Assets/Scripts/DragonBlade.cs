@@ -31,7 +31,7 @@ public sealed class DragonBlade : CastEffect
     [SerializeField] float size = 1.15f;
 
     // Seconds between the card's hits landing (DragonBladeHits uses it too).
-    public const float TickGap = 0.14f;
+    public const float TickGap = 0.1f;
 
     // The elf's figure parts that stay put and shown (by name).
     static readonly string[] Keep = { "FervorGauge" };
