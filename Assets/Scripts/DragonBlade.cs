@@ -52,7 +52,7 @@ public sealed class DragonBlade : CastEffect
     // strong) rising from the enemy's feet under where the thrust ended over LeapTime seconds,
     // speeding up, stretching to LeapStretch times her height and LeapNarrow of her width, fading
     // out as they go; each ends with its top at the gleam's height.
-    const float LeapAt = 0.52f, LeapTime = 0.2f, LeapEchoGap = 0.035f, LeapAlpha = 0.5f, LeapStretch = 2.4f, LeapNarrow = 0.6f;
+    const float LeapAt = 0.52f, LeapTime = 0.1f, LeapEchoGap = 0.02f, LeapAlpha = 0.5f, LeapStretch = 2.4f, LeapNarrow = 0.6f;
     const int LeapEchoes = 3;
 
     // The gleam: above the head (GleamX, a fraction of the enemy's height, to the right), GleamInset
@@ -63,7 +63,7 @@ public sealed class DragonBlade : CastEffect
     // enemy's height, from its head), leaning only CutLean to the left over its length; quick and
     // thin, at full speed to the end (CutEase), then gone fast.
     const float CutAt = 1.45f, CutSweep = 0.078f, CutShine = 0.12f, CutFade = 0.1f, CutEase = 0.3f;
-    const float CutWidth = 9f, CutGlow = 14f, CutGlint = 34f, CutDown = 0.95f, CutLean = 0.02f;
+    const float CutWidth = 9f, CutGlow = 14f, CutGlint = 34f, CutDown = 0.95f, CutLean = 0f;
     const float CutFlash = 0.32f, CutFlashTime = 0.45f, CutShakeAmount = 14f, CutShakeTime = 0.35f;
 
     // The finishing blow: the burst's size, its sparks, the flash and the shake.

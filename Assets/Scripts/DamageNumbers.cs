@@ -11,13 +11,15 @@
 //   The hits leading up to a finishing blow are a little smaller and thinner, so the finish stands out.
 //   A finishing blow is the big one: higher, by the top of the head, and it pops out rather than
 //     stamps: growing from small as it moves up and a little to the right into its place, far
-//     larger, white-hot, held longer.
+//     larger, held longer. It's white over red (white at the top of the digits, red at the foot),
+//     landing all white, and as it pops a few tiny sparks, white and red, flick out round it.
 // The design is fixed in code; the scene gives the number's font (the template).
 
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public sealed class DamageNumbers : HitEffect
 {
@@ -43,9 +45,16 @@ public sealed class DamageNumbers : HitEffect
     // FinaleLean along its pop), its pop (seconds, pixels travelled, the size it starts at) and the
     // pop's direction (degrees from straight up, to the right).
     const float FinaleBelow = 0.08f, FinaleLean = 0.05f, FinalePop = 0.16f, FinaleTravel = 16f, FinaleFrom = 0.55f, FinaleTurn = 20f;
+    // The finishing number's colors (white over red), and its sparks: how many, their length and
+    // thickness, how far out they start and end (pixels), how long they fly (seconds).
+    static readonly Color FinaleTop = new(1f, 0.95f, 0.94f), FinaleBottom = new(0.9f, 0.16f, 0.2f);
+    static readonly Color SparkWhite = new(1f, 0.97f, 0.95f), SparkRed = new(1f, 0.35f, 0.36f);
+    const int Sparks = 6;
+    const float SparkLength = 11f, SparkWidth = 2f, SparkFrom = 30f, SparkTo = 54f, SparkTime = 0.26f;
     static Vector2 PopDirection => new(Mathf.Sin(FinaleTurn * Mathf.Deg2Rad), Mathf.Cos(FinaleTurn * Mathf.Deg2Rad));
 
     readonly List<TMP_Text> _pool = new();
+    readonly List<Image> _sparks = new();
     readonly List<Vector2> _recent = new();
     float _last;
 
@@ -127,6 +136,8 @@ public sealed class DamageNumbers : HitEffect
         var r = t.rectTransform;
         float life = finale ? FinaleLife : Life, hold = finale ? FinaleHold : Hold;
         float hotTime = finale ? FinaleHot : HotTime;
+        Color top = finale ? FinaleTop : Top, bottom = finale ? FinaleBottom : Bottom;
+        if (finale) StartCoroutine(Flick(r, at));
         r.localRotation = Quaternion.identity;
         t.transform.SetAsLastSibling();
         t.gameObject.SetActive(true);
@@ -155,15 +166,59 @@ public sealed class DamageNumbers : HitEffect
             t.alpha = 1f - after * after;
             // Hot hits land white and cool to crimson.
             float heat = hot ? 1f - Mathf.Clamp01(s / hotTime) : 0f;
-            t.colorGradient = new VertexGradient(Color.Lerp(Top, Color.white, heat), Color.Lerp(Top, Color.white, heat),
-                Color.Lerp(Bottom, Color.white, heat * 0.8f), Color.Lerp(Bottom, Color.white, heat * 0.8f));
+            t.colorGradient = new VertexGradient(Color.Lerp(top, Color.white, heat), Color.Lerp(top, Color.white, heat),
+                Color.Lerp(bottom, Color.white, heat * 0.8f), Color.Lerp(bottom, Color.white, heat * 0.8f));
             yield return null;
         }
         t.gameObject.SetActive(false);
     }
 
+    // A few tiny sparks flicking out round the finishing number as it pops: short thin streaks,
+    // white and red by turns, each its own way, flying out and fading.
+    IEnumerator Flick(RectTransform number, Vector2 centre)
+    {
+        var flying = new List<(Image spark, Vector2 dir)>();
+        for (int i = 0; i < Sparks; i++)
+        {
+            var spark = _sparks.Find(x => !x.gameObject.activeSelf);
+            if (spark == null)
+            {
+                var go = new GameObject("Spark", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                go.layer = gameObject.layer;
+                spark = go.GetComponent<Image>();
+                spark.raycastTarget = false;
+                spark.rectTransform.SetParent(number.parent, false);
+                _sparks.Add(spark);
+            }
+            var sr = spark.rectTransform;
+            sr.anchorMin = number.anchorMin; sr.anchorMax = number.anchorMax; sr.pivot = new Vector2(0.5f, 0.5f);
+            sr.sizeDelta = new Vector2(SparkLength, SparkWidth);
+            spark.color = i % 2 == 0 ? SparkWhite : SparkRed;
+            // Spread round it, leaning up and out.
+            float angle = (i + Random.Range(-0.3f, 0.3f)) / Sparks * 360f + 15f;
+            var dir = new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad) * 0.8f + 0.15f).normalized;
+            sr.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
+            sr.SetAsLastSibling();
+            spark.gameObject.SetActive(true);
+            flying.Add((spark, dir));
+        }
+        for (float s = 0f; s < SparkTime; s += Time.deltaTime)
+        {
+            float k = s / SparkTime, go = 1f - (1f - k) * (1f - k);
+            foreach (var (spark, dir) in flying)
+            {
+                spark.rectTransform.anchoredPosition = centre + dir * Mathf.Lerp(SparkFrom, SparkTo, go);
+                spark.rectTransform.localScale = new Vector3(1f - 0.6f * k, 1f, 1f);
+                var c = spark.color; c.a = 1f - k; spark.color = c;
+            }
+            yield return null;
+        }
+        foreach (var (spark, _) in flying) spark.gameObject.SetActive(false);
+    }
+
     void OnDisable()
     {
+        foreach (var s in _sparks) s.gameObject.SetActive(false);
         foreach (var t in _pool) t.gameObject.SetActive(false);
     }
 }
