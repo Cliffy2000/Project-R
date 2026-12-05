@@ -19,10 +19,13 @@ public abstract class CastEffect : MonoBehaviour
     // Seconds before the card's hits start.
     public virtual float Lead => 0f;
 
-    // Seconds it plays in all (at least Lead).
+    // Seconds it plays in all (at least Lead); given how many hits its card's play has.
     public virtual float Length => Lead;
+    public virtual float LengthWith(int hits) => Length;
 
     // caster: the party member's standee. play is the Combat event (its card). at: the card's
     // hit points (from the caster to the enemy), in this effect's parent's space.
     public abstract void Play(RectTransform caster, Combat.Event play, HitEffect.Place at);
+    // The same, told how many hits its card's play has (for a cast that waits them out).
+    public virtual void Play(RectTransform caster, Combat.Event play, HitEffect.Place at, int hits) => Play(caster, play, at);
 }

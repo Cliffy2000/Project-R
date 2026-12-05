@@ -99,8 +99,9 @@ public sealed class BattleFx : MonoBehaviour
         float delay = 0f, lastImpact = 0f, castsDone = 0f;
         int nth = 0;          // the hit's number in its card's play (or replay)
         float cardStart = 0f; // when that play's first hit started
-        foreach (var e in events)
+        for (int index = 0; index < events.Count; index++)
         {
+            var e = events[index];
             switch (e.Kind)
             {
                 case Combat.EventKind.Play:
@@ -109,8 +110,11 @@ public sealed class BattleFx : MonoBehaviour
                     var cast = CastFor(e.Card);
                     if (cast == null) break;
                     var play = e;
-                    After(delay, () => cast.Play(scene.Caster(play.Card.Def.Owner), play, PlaceIn((RectTransform)cast.transform.parent, play.Card, wave)));
-                    castsDone = Mathf.Max(castsDone, delay + cast.Length);
+                    int hits = 0; // this play's hits (up to the next card played)
+                    for (int j = index + 1; j < events.Count && events[j].Kind != Combat.EventKind.Play; j++)
+                        if (events[j].Kind == Combat.EventKind.Hit && events[j].Card == e.Card) hits++;
+                    After(delay, () => cast.Play(scene.Caster(play.Card.Def.Owner), play, PlaceIn((RectTransform)cast.transform.parent, play.Card, wave), hits));
+                    castsDone = Mathf.Max(castsDone, delay + cast.LengthWith(hits));
                     delay += cast.Lead;
                     break;
                 }

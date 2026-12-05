@@ -460,6 +460,7 @@ public sealed class Combat
         var card = reader.Card;
         bool own = card != null && card == _playing;
         if (own && _held != null) Deal(false); // the held hit wasn't the last
+        if (EnemyHp <= 0) return;              // the enemy is down: the card's remaining hits don't happen
         int level = own ? _playLevel : None;
         double raw = (a.Damage.Eval(reader) + HitBonus(BuffDef.Damage, card, a.Keyword)) * scale;
         if (raw < 0) raw = 0;
