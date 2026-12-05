@@ -151,3 +151,22 @@ The starters are arrow-lightning, rune-lightning and the new sword-wind. Quick S
 The other number changes the simulations asked for (Cleave, Rune of Many, Rune of Echo, Cross Slash, Arrowstorm, the arrow trims, the sword floor, Iai Slash unique) are not applied.
 
 The combat code doesn't run these rules yet. Until it does, the game rejects this data when it loads.
+
+## v2.2: the rules in the code
+
+Card and data changes from the user:
+- Conductor goes back to 4 Combo per hit (upgrade 6).
+- Dragon Blade gets a new rarity, red, for the harder-to-reach playstyle. Red has its own ribbon, comes up in the shop as often as rare (weight 10) and costs the same (6).
+- The sword keyword is silver (#c9d1db).
+- Iai Slash stays uncommon. The simulations' other number changes wait.
+
+The keyword rules now run in the combat code (Combat.cs, with CardEffects.cs and GameData.cs):
+- Fervor, chain, crits and vulnerable.
+- levelUp and onLevelUp.
+- alwaysCrit, replaysAtRed, toHandOnFirstRed, and unique in the shop.
+
+Fervor's numbers are fields in keywords.json: whiteDamage, yellowCritChance, critDamage, redBonusHits, redBonusDamage. The prose notes became _ fields.
+
+Combo no longer has switchGain or a streak; chain replaces streak among the formula names.
+
+The scripts compile. The screen doesn't show the Fervor gauge, crits or the red rarity's look beyond its ribbon yet.

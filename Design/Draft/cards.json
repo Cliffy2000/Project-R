@@ -122,7 +122,7 @@
       "upgrade": {"values": {"d": 17}}
     },
     {
-      "id": "dragon_blade", "owner": "elf", "rarity": "rare", "cost": 2, "unique": true, "toHandOnFirstRed": true,
+      "id": "dragon_blade", "owner": "elf", "rarity": "red", "cost": 2, "unique": true, "toHandOnFirstRed": true,
       "text": ["Dragon Blade", "Deal {d} sword damage 3 times.", "Comes to your hand when Fervor first turns red."],
       "values": {"d": 22},
       "effects": [{"op": "attack", "hits": 3, "damage": "d", "keyword": "sword"}],
@@ -218,9 +218,9 @@
     {
       "id": "conductor", "owner": "mage", "rarity": "rare", "cost": 0, "tags": ["lightning"],
       "text": ["Conductor", "Lightning hits add +{n} Combo.", "Lasts this turn."],
-      "values": {"n": 3},
+      "values": {"n": 4},
       "effects": [{"op": "buff", "changes": "comboGain", "amount": "n", "appliesTo": "lightning", "lasts": "thisTurn"}],
-      "upgrade": {"values": {"n": 4}}
+      "upgrade": {"values": {"n": 6}}
     },
     {
       "id": "heavens_wrath", "owner": "mage", "rarity": "rare", "cost": 2,

@@ -5,7 +5,8 @@
 //
 // Open rolls fresh offers for this gap between waves: each card offer rolls a rarity by the
 // odds, then a card of that rarity from the deck's directions not already offered (any
-// rarity if that one's used up); relic offers are relics not owned.
+// rarity if that one's used up); relic offers are relics not owned. A unique card is never
+// offered once its only copy is upgraded; buying it while owning it upgrades that copy.
 
 using System;
 using System.Collections.Generic;
@@ -55,7 +56,9 @@ public sealed class Shop
     {
         if (!CanBuyCard(i) || !_c.SpendTokens(_cards[i].Price)) return false;
         _cards[i].Sold = true;
-        _c.AddCard(_cards[i].Id);
+        var owned = _c.Data.Cards[_cards[i].Id].Unique ? _c.Deck.FirstOrDefault(d => d.Def.Id == _cards[i].Id) : null;
+        if (owned != null) _c.UpgradeCard(owned.Uid); // unique: one copy only
+        else _c.AddCard(_cards[i].Id);
         return true;
     }
 
@@ -101,7 +104,7 @@ public sealed class Shop
     {
         _cards.Clear();
         _relics.Clear();
-        var left = new List<CardDef>(_pool);
+        var left = _pool.Where(d => !(d.Unique && _c.Deck.Any(o => o.Def.Id == d.Id && o.Def.Upgraded))).ToList();
         for (int n = 0; n < _rules.CardOffers && left.Count > 0; n++)
         {
             var rarity = RollRarity();

@@ -1,0 +1,288 @@
+{
+  "_about": "DRAFT card set for the fervor / chain rework (not loaded by the game; the live cards are Assets/Data/cards.json). Same shape as the live file, plus each card's text inline and the new rules in Design/Draft/keywords.json. New actions and fields: attack.alwaysCrit (its hits always crit); onLevelUp (its steps run after the card's own hits, if one of them raised the fervor level); levelUp (raises fervor one level); buff changes vulnerable (the enemy takes that much more damage: 0.5 = +50%; Iai Slash writes it as v / 100); replaysAtRed (played at red, it replays that many times); toHandOnFirstRed (the first time fervor reaches red in a wave, this card moves into the hand from wherever it is); unique (only one copy: buying another upgrades it instead). Buffs with appliesTo elf apply to elf attack cards. cost buffs never take a cost below 0. Version: see ITERATIONS.md.",
+  "cards": [
+    {"_section": "Elf · Arrow"},
+    {
+      "id": "longshot", "owner": "elf", "rarity": "common", "cost": 1,
+      "text": ["Longshot", "Deal {d} arrow damage.", ""],
+      "values": {"d": 36},
+      "effects": [{"op": "attack", "damage": "d", "keyword": "arrow"}],
+      "upgrade": {"values": {"d": 47}}
+    },
+    {
+      "id": "twin_shot", "owner": "elf", "rarity": "common", "cost": 1,
+      "text": ["Twin Shot", "Deal {d} arrow damage 2 times.", ""],
+      "values": {"d": 18},
+      "effects": [{"op": "attack", "hits": 2, "damage": "d", "keyword": "arrow"}],
+      "upgrade": {"values": {"d": 23}}
+    },
+    {
+      "id": "steady_aim", "owner": "elf", "rarity": "common", "cost": 1,
+      "text": ["Steady Aim", "Deal {d} arrow damage.", "+{m} per Combo."],
+      "values": {"d": 22, "m": 1},
+      "effects": [{"op": "attack", "damage": "d + m * combo", "keyword": "arrow"}],
+      "upgrade": {"values": {"d": 28, "m": 2}}
+    },
+    {
+      "id": "piercing_arrow", "owner": "elf", "rarity": "uncommon", "cost": 1,
+      "text": ["Piercing Arrow", "Deal {d} arrow damage 3 times.", "Its hits always crit."],
+      "values": {"d": 7},
+      "effects": [{"op": "attack", "hits": 3, "damage": "d", "keyword": "arrow", "alwaysCrit": true}],
+      "upgrade": {"values": {"d": 9}}
+    },
+    {
+      "id": "volley", "owner": "elf", "rarity": "common", "cost": 2,
+      "text": ["Volley", "Deal {d} arrow damage 7 times.", ""],
+      "values": {"d": 9},
+      "effects": [{"op": "attack", "hits": 7, "damage": "d", "keyword": "arrow"}],
+      "upgrade": {"values": {"d": 12}}
+    },
+    {
+      "id": "heavy_shot", "owner": "elf", "rarity": "uncommon", "cost": 2,
+      "text": ["Heavy Shot", "Deal {d} arrow damage.", ""],
+      "values": {"d": 85},
+      "effects": [{"op": "attack", "damage": "d", "keyword": "arrow"}],
+      "upgrade": {"values": {"d": 110}}
+    },
+    {
+      "id": "arrowstorm", "owner": "elf", "rarity": "rare", "cost": 2,
+      "text": ["Arrowstorm", "Deal {d} arrow damage 4 times.", "Repeat once per {per} Combo."],
+      "values": {"d": 11, "per": 8},
+      "effects": [{"op": "repeat", "times": "1 + floor(combo / per)", "steps": [{"op": "attack", "hits": 4, "damage": "d", "keyword": "arrow"}]}],
+      "upgrade": {"values": {"d": 14}}
+    },
+
+    {"_section": "Elf · Sword"},
+    {
+      "id": "slash", "owner": "elf", "rarity": "common", "cost": 1,
+      "text": ["Slash", "Deal {d} sword damage.", ""],
+      "values": {"d": 22},
+      "effects": [{"op": "attack", "damage": "d", "keyword": "sword"}],
+      "upgrade": {"values": {"d": 28}}
+    },
+    {
+      "id": "jab", "owner": "elf", "rarity": "common", "cost": 1,
+      "text": ["Jab", "Deal {d} sword damage.", "Draw a card."],
+      "values": {"d": 18},
+      "effects": [{"op": "attack", "damage": "d", "keyword": "sword"}, {"op": "draw"}],
+      "upgrade": {"values": {"d": 24}}
+    },
+    {
+      "id": "pursuit", "owner": "elf", "rarity": "common", "cost": 1,
+      "text": ["Pursuit", "Deal {d} sword damage 2 times.", "Level-up: 1 more hit."],
+      "values": {"d": 11},
+      "effects": [
+        {"op": "attack", "hits": 2, "damage": "d", "keyword": "sword"},
+        {"op": "onLevelUp", "steps": [{"op": "attack", "damage": "d", "keyword": "sword"}]}
+      ],
+      "upgrade": {"values": {"d": 14}}
+    },
+    {
+      "id": "blade_dance", "owner": "elf", "rarity": "common", "cost": 2,
+      "text": ["Blade Dance", "Deal {d} sword damage 5 times.", ""],
+      "values": {"d": 9},
+      "effects": [{"op": "attack", "hits": 5, "damage": "d", "keyword": "sword"}],
+      "upgrade": {"values": {"d": 12}}
+    },
+    {
+      "id": "cross_slash", "owner": "elf", "rarity": "uncommon", "cost": 1,
+      "text": ["Cross Slash", "Deal {d} sword damage 2 times.", ""],
+      "values": {"d": 14},
+      "effects": [{"op": "attack", "hits": 2, "damage": "d", "keyword": "sword"}],
+      "upgrade": {"values": {"d": 18}}
+    },
+    {
+      "id": "cleave", "owner": "elf", "rarity": "uncommon", "cost": 2,
+      "text": ["Cleave", "Deal {d} sword damage.", "Level-up: refund 1 action."],
+      "values": {"d": 42},
+      "effects": [
+        {"op": "attack", "damage": "d", "keyword": "sword"},
+        {"op": "onLevelUp", "steps": [{"op": "gainActions", "amount": 1}]}
+      ],
+      "upgrade": {"values": {"d": 54}}
+    },
+    {
+      "id": "iai_slash", "owner": "elf", "rarity": "uncommon", "cost": 1, "tags": ["sword"],
+      "text": ["Iai Slash", "Level up Fervor. The enemy takes {v}% more damage this turn.", "Your next sword card is free."],
+      "values": {"v": 50},
+      "effects": [
+        {"op": "levelUp"},
+        {"op": "buff", "changes": "vulnerable", "amount": "v / 100", "lasts": "thisTurn"},
+        {"op": "buff", "changes": "cost", "amount": -9, "appliesTo": "sword", "lasts": "nextCard", "uses": 1}
+      ],
+      "upgrade": {"values": {"v": 75}}
+    },
+    {
+      "id": "afterimage", "owner": "elf", "rarity": "rare", "cost": 1,
+      "text": ["Afterimage", "Deal {d} sword damage 2 times.", "At red, play it twice."],
+      "values": {"d": 13},
+      "replaysAtRed": 1,
+      "effects": [{"op": "attack", "hits": 2, "damage": "d", "keyword": "sword"}],
+      "_note": "replaysAtRed: played at red, it plays once more (a replay, as Rune of Echo's: the second play gets its own red bonus hits).",
+      "upgrade": {"values": {"d": 17}}
+    },
+    {
+      "id": "dragon_blade", "owner": "elf", "rarity": "red", "cost": 2, "unique": true, "toHandOnFirstRed": true,
+      "text": ["Dragon Blade", "Deal {d} sword damage 3 times.", "Comes to your hand when Fervor first turns red."],
+      "values": {"d": 22},
+      "effects": [{"op": "attack", "hits": 3, "damage": "d", "keyword": "sword"}],
+      "upgrade": {"values": {"d": 29}}
+    },
+
+    {"_section": "Elf · Rune"},
+    {
+      "id": "gather_rune", "owner": "elf", "rarity": "common", "cost": 0, "tags": ["rune"],
+      "text": ["Gather Rune", "Gain {n} Combo.", "Draw a Chain Lightning."],
+      "values": {"n": 5},
+      "effects": [{"op": "gainCombo", "amount": "n"}, {"op": "draw", "card": "chain_lightning"}],
+      "upgrade": {"values": {"n": 8}}
+    },
+    {
+      "id": "insight_rune", "owner": "elf", "rarity": "common", "cost": 0, "tags": ["rune"],
+      "text": ["Insight Rune", "Gain {n} Combo.", "Draw a card."],
+      "values": {"n": 3},
+      "effects": [{"op": "gainCombo", "amount": "n"}, {"op": "draw"}],
+      "upgrade": {"values": {"n": 5}}
+    },
+    {
+      "id": "rune_of_many", "owner": "elf", "rarity": "uncommon", "cost": 1, "tags": ["rune"],
+      "text": ["Rune of Many", "Gain {n} Combo.", "Next elf attack: +1 hit per {per} Combo."],
+      "values": {"n": 5, "per": 10},
+      "effects": [
+        {"op": "gainCombo", "amount": "n"},
+        {"op": "buff", "changes": "hits", "amount": "floor(combo / per)", "appliesTo": "elf", "lasts": "thisTurn", "uses": 1}
+      ],
+      "upgrade": {"values": {"per": 8}}
+    },
+    {
+      "id": "tally_rune", "owner": "elf", "rarity": "uncommon", "cost": 0, "tags": ["rune"],
+      "text": ["Tally Rune", "Gain {n} Combo per hit.", "Counts this turn's hits."],
+      "values": {"n": 2},
+      "effects": [{"op": "gainCombo", "amount": "n * hits"}],
+      "upgrade": {"values": {"n": 3}}
+    },
+    {
+      "id": "rune_of_echo", "owner": "elf", "rarity": "rare", "cost": 0, "tags": ["rune"],
+      "text": ["Rune of Echo", "Replay your next Attack.", "Once per {per} Combo (max 2). Gain {n} Combo."],
+      "values": {"per": 30, "n": 3},
+      "effects": [
+        {"op": "gainCombo", "amount": "n"},
+        {"op": "buff", "changes": "replays", "amount": "floor(combo / per)", "appliesTo": "damage", "lasts": "thisTurn", "uses": 1}
+      ],
+      "upgrade": {"values": {"per": 25}}
+    },
+
+    {"_section": "Mage · Lightning"},
+    {
+      "id": "spark", "owner": "mage", "rarity": "common", "cost": 1,
+      "text": ["Spark", "Deal {d} lightning damage 2 times.", "Draw a card."],
+      "values": {"d": 12},
+      "effects": [{"op": "attack", "hits": 2, "damage": "d", "keyword": "lightning"}, {"op": "draw"}],
+      "upgrade": {"values": {"d": 15}}
+    },
+    {
+      "id": "chain_lightning", "owner": "mage", "rarity": "common", "cost": 1,
+      "text": ["Chain Lightning", "Deal {d} lightning damage.", "+1 hit per Chain."],
+      "values": {"d": 22},
+      "effects": [{"op": "attack", "hits": "1 + chain", "damage": "d", "keyword": "lightning"}],
+      "upgrade": {"values": {"d": 28}}
+    },
+    {
+      "id": "static_charge", "owner": "mage", "rarity": "common", "cost": 1,
+      "text": ["Static Charge", "Deal {d} lightning damage 3 times.", "+{per} per other copy you own (max +{max})."],
+      "values": {"d": 12, "per": 4, "max": 12},
+      "effects": [{"op": "attack", "hits": 3, "damage": "d + min(max, per * max(0, copies - 1))", "keyword": "lightning"}],
+      "upgrade": {"values": {"d": 15}}
+    },
+    {
+      "id": "thunderbolt", "owner": "mage", "rarity": "common", "cost": 1,
+      "text": ["Thunderbolt", "Deal {d} lightning damage.", "+1 per Combo."],
+      "values": {"d": 30},
+      "effects": [{"op": "attack", "damage": "d + combo", "keyword": "lightning"}],
+      "upgrade": {"values": {"d": 38}}
+    },
+    {
+      "id": "discharge", "owner": "mage", "rarity": "uncommon", "cost": 1,
+      "text": ["Discharge", "Deal {m} lightning damage per Combo.", "Then reset Combo to 0."],
+      "values": {"m": 4},
+      "effects": [{"op": "attack", "damage": "m * combo", "keyword": "lightning"}, {"op": "setCombo", "value": 0}],
+      "upgrade": {"values": {"m": 6}}
+    },
+    {
+      "id": "storm_call", "owner": "mage", "rarity": "uncommon", "cost": 2,
+      "text": ["Storm Call", "Deal {d} lightning damage 6 times.", ""],
+      "values": {"d": 20},
+      "effects": [{"op": "attack", "hits": 6, "damage": "d", "keyword": "lightning"}],
+      "upgrade": {"values": {"d": 26}}
+    },
+    {
+      "id": "conductor", "owner": "mage", "rarity": "rare", "cost": 0, "tags": ["lightning"],
+      "text": ["Conductor", "Lightning hits add +{n} Combo.", "Lasts this turn."],
+      "values": {"n": 4},
+      "effects": [{"op": "buff", "changes": "comboGain", "amount": "n", "appliesTo": "lightning", "lasts": "thisTurn"}],
+      "upgrade": {"values": {"n": 6}}
+    },
+    {
+      "id": "heavens_wrath", "owner": "mage", "rarity": "rare", "cost": 2,
+      "text": ["Heaven's Wrath", "Deal {d} lightning damage.", "+{m} per Combo."],
+      "values": {"d": 60, "m": 5},
+      "effects": [{"op": "attack", "damage": "d + m * combo", "keyword": "lightning"}],
+      "upgrade": {"values": {"d": 80}}
+    },
+
+    {"_section": "Mage · Wind"},
+    {
+      "id": "updraft", "owner": "mage", "rarity": "common", "cost": 1, "tags": ["wind"],
+      "text": ["Updraft", "Next elf attack: +1 hit.", "Draw a card."],
+      "values": {},
+      "effects": [
+        {"op": "buff", "changes": "hits", "amount": 1, "appliesTo": "elf", "lasts": "nextCard", "uses": 1},
+        {"op": "draw"}
+      ],
+      "upgrade": {"cost": 0}
+    },
+    {
+      "id": "gale", "owner": "mage", "rarity": "common", "cost": 1,
+      "text": ["Gale", "Deal {d} wind damage 2 times.", "Next elf attack: +1 hit."],
+      "values": {"d": 10},
+      "effects": [
+        {"op": "attack", "hits": 2, "damage": "d", "keyword": "wind"},
+        {"op": "buff", "changes": "hits", "amount": 1, "appliesTo": "elf", "lasts": "nextCard", "uses": 1}
+      ],
+      "upgrade": {"values": {"d": 14}}
+    },
+    {
+      "id": "cutting_wind", "owner": "mage", "rarity": "common", "cost": 1,
+      "text": ["Cutting Wind", "Deal {d} wind damage.", ""],
+      "values": {"d": 42},
+      "effects": [{"op": "attack", "damage": "d", "keyword": "wind"}],
+      "upgrade": {"values": {"d": 56}}
+    },
+    {
+      "id": "tailwind", "owner": "mage", "rarity": "uncommon", "cost": 1, "tags": ["wind"],
+      "text": ["Tailwind", "Elf attacks: +1 hit.", "Lasts this turn."],
+      "values": {},
+      "effects": [{"op": "buff", "changes": "hits", "amount": 1, "appliesTo": "elf", "lasts": "thisTurn"}],
+      "upgrade": {"cost": 0}
+    }
+  ],
+
+  "decks": {
+    "_about": "Draft starting decks: about 15 cards, 1 or 2 uncommons, no rares. Dragon Blade is never in a starter (it has to be found in the shop).",
+    "arrow_lightning": [
+      "longshot", "longshot", "twin_shot", "twin_shot", "steady_aim", "steady_aim", "volley", "piercing_arrow",
+      "spark", "spark", "chain_lightning", "chain_lightning", "thunderbolt", "thunderbolt", "discharge"
+    ],
+    "rune_lightning": [
+      "longshot", "longshot", "twin_shot", "twin_shot", "volley",
+      "spark", "spark", "chain_lightning", "chain_lightning", "thunderbolt", "thunderbolt", "static_charge",
+      "gather_rune", "gather_rune", "rune_of_many"
+    ],
+    "sword_wind": [
+      "slash", "slash", "slash", "jab", "jab", "pursuit", "pursuit", "blade_dance", "cross_slash", "iai_slash",
+      "updraft", "updraft", "gale", "gale", "cutting_wind"
+    ]
+  },
+
+  "_newNames": "Pending approval: card ids/names pursuit (Pursuit), blade_dance (Blade Dance), cleave (Cleave), afterimage (Afterimage), gale (Gale), cutting_wind (Cutting Wind); and the deck ids above."
+}

@@ -24,7 +24,7 @@ public sealed class CardView : MonoBehaviour
     static readonly Dictionary<string, Regex> Patterns = new();
 
     public enum Owner { Elf, Mage }
-    public enum Rarity { Common, Uncommon, Rare }
+    public enum Rarity { Common, Uncommon, Rare, Red }
 
     [Serializable]
     public struct Number
@@ -68,12 +68,12 @@ public sealed class CardView : MonoBehaviour
     [SerializeField] Sprite mageFrame;
     [SerializeField] Sprite elfOrb;
     [SerializeField] Sprite mageOrb;
-    [Tooltip("Common, uncommon, rare.")]
-    [SerializeField] Sprite[] ribbons = new Sprite[3];
+    [Tooltip("Common, uncommon, rare, red.")]
+    [SerializeField] Sprite[] ribbons = new Sprite[4];
     [Tooltip("The name's color, on every ribbon.")]
     [SerializeField] Color titleInk = Color.white;
-    [Tooltip("The + of an upgraded card on each ribbon: common, uncommon, rare.")]
-    [SerializeField] Color[] plusInk = { Hex("#b3550f"), Hex("#f2a65a"), Hex("#f2a65a") };
+    [Tooltip("The + of an upgraded card on each ribbon: common, uncommon, rare, red.")]
+    [SerializeField] Color[] plusInk = { Hex("#b3550f"), Hex("#f2a65a"), Hex("#f2a65a"), Hex("#ffd27a") };
     [Tooltip("Name sizes by length (letters; CJK count 2): up to 13, up to 17, longer.")]
     [SerializeField] float[] titleSizes = { 12.66f, 11.39f, 10.55f };
     [SerializeField] Color elfInk = Hex("#1d2128");

@@ -8,10 +8,22 @@
 // discards per wave, each throwing one card and drawing a replacement. Running out of
 // turns loses; defeating the last wave clears the location.
 //
-// A HIT works out its damage (its formula, then flat damage buffs, rounded down), then
-// adds to Combo by its keyword's rule (Data/keywords.json): a hit of the same keyword as
-// the last one (or the first since Combo was cleared) adds comboGain and grows the
-// streak; a different keyword adds switchGain and restarts the streak.
+// A HIT works out its damage: its formula, then flat damage buffs, then +20% (whiteDamage)
+// if its card was played at white Fervor or higher, then x2.5 (critDamage) if it crits, then
+// the enemy's vulnerable, rounded down once. Then it adds its keyword's comboGain (plus
+// comboGain buffs) to Combo, and an elf attack card's hit adds its keyword's Fervor points.
+// The numbers are in Data/keywords.json.
+//
+// FERVOR is the elf's gauge: none, white, yellow, red. Points carry over from level to level
+// (none to white 6, white to yellow 6, yellow to red 8) and from turn to turn; at red it holds
+// no points. An elf attack card's level is fixed when it's played: white +20% damage, yellow
+// also a 25% crit chance per hit, red also two bonus hits in front (each half of its first
+// attack's hit) and a sure crit on its last hit. The elf attack played at red spends it: the
+// gauge drops to yellow with no points after it. An unspent red drops the same way at turn
+// end; a new wave starts at none. The first red of a wave brings toHandOnFirstRed cards to the hand.
+//
+// CHAIN counts the lightning cards (attacks or supports) played in a row this turn before the
+// one being played. Any other attack breaks it; other supports leave it as it is.
 //
 // BUFFS come from cards, relics (while owned) and, later, map upgrades. Each changes one
 // number (damage, comboGain, hits, replays, cost or a setting), applies to a tag (or
@@ -44,19 +56,21 @@ public sealed class Combat
         public Buff Clone() => (Buff)MemberwiseClone();
     }
 
-    public enum EventKind { Play, Hit, Combo, Draw, Discard, Replay, NewTurn, Defeated, Lost }
+    public enum EventKind { Play, Hit, Combo, Fervor, Draw, Discard, Replay, NewTurn, Defeated, Lost }
 
     public readonly struct Event
     {
         public readonly EventKind Kind;
         public readonly Card Card;     // Play, Hit (null from a relic), Draw, Discard, Replay
-        public readonly int Amount;    // Hit: damage; Combo: the new value
-        public readonly int From;      // Combo: the old value
+        public readonly int Amount;    // Hit: damage; Combo: the new value; Fervor: the new level
+        public readonly int From;      // Combo: the old value; Fervor: the old level
         public readonly string Keyword; // Hit: its keyword; Combo: the last hit's keyword
         public readonly string Shows;  // Hit: the value in the card's text this hit's damage shows in
         public readonly string Fx;     // Hit: its visual effect's name (null: its keyword's)
-        public Event(EventKind kind, Card card = null, int amount = 0, int from = 0, string keyword = null, string shows = null, string fx = null)
-        { Kind = kind; Card = card; Amount = amount; From = from; Keyword = keyword; Shows = shows; Fx = fx; }
+        public readonly bool Crit;     // Hit: it crit
+        public readonly int Level;     // Hit: its card's Fervor level (red hits and crits show their numbers)
+        public Event(EventKind kind, Card card = null, int amount = 0, int from = 0, string keyword = null, string shows = null, string fx = null, bool crit = false, int level = 0)
+        { Kind = kind; Card = card; Amount = amount; From = from; Keyword = keyword; Shows = shows; Fx = fx; Crit = crit; Level = level; }
     }
 
     public sealed class Reward
@@ -79,7 +93,11 @@ public sealed class Combat
     public int DiscardsLeft { get; private set; }
     public int Combo { get; private set; }
     public string ComboKeyword { get; private set; } // the last hit's keyword; null when cleared
-    public int Streak { get; private set; }
+    public const int None = 0, White = 1, Yellow = 2, Red = 3; // Fervor levels
+    public int Fervor { get; private set; }
+    public int FervorPoints { get; private set; }    // inside the level (always 0 at red)
+    public int FervorToNext => Fervor < Red ? Data.FervorToNext[Fervor] : 0;
+    public int Chain { get; private set; }           // lightning cards played in a row this turn
     public int HitsThisTurn { get; private set; }
     public int Score { get; private set; }  // damage this wave, overkill included
     public int Tokens { get; private set; }
@@ -104,6 +122,27 @@ public sealed class Combat
     int _playNo;     // card plays so far (the one being played, during a play)
     int _fireDepth;  // triggers inside triggers, capped
     bool _shuffle;   // false: the deck is drawn in its listed order (scripted fights)
+    bool _noRolls;   // a preview copy: chance crits never happen (sure crits still do)
+
+    // The card being played: its hits get its Fervor level and fill Fervor.
+    Card _playing;
+    int _playLevel;    // its Fervor level, fixed when it was played
+    int _chainNow;     // Chain for it
+    int _levelAtStart; // Fervor when this play of it began (onLevelUp)
+    bool _redSeen;     // Fervor has turned red this wave
+    bool _toHand;      // ...for the first time during this card: its toHandOnFirstRed cards come after it
+
+    // A hit worked out but not yet dealt: at red a card's last hit crits, so each hit waits
+    // until the next one shows it wasn't the last.
+    struct HeldHit
+    {
+        public Card Card;
+        public AttackStep Step;
+        public double Damage; // before the crit
+        public int Level;
+        public bool Bonus;    // a red bonus hit
+    }
+    HeldHit? _held;
 
     public Combat(GameData data, IEnumerable<(string id, bool upgraded)> deck, WaveDef[] waves,
         IEnumerable<string> relics = null, IEnumerable<Buff> permanent = null, int seed = 0, bool shuffle = true)
@@ -212,6 +251,7 @@ public sealed class Combat
             return;
         }
         Fire(Trigger.TurnEnd);
+        if (Fervor == Red) DropToYellow(); // red never carries over
         foreach (var card in _hand) _events.Add(new Event(EventKind.Discard, card));
         _discard.AddRange(_hand);
         _hand.Clear();
@@ -285,6 +325,11 @@ public sealed class Combat
         _hand.Clear();
         _discard.Clear();
         ClearCombo();
+        int fervorWas = Fervor;
+        Fervor = None;
+        FervorPoints = 0;
+        _redSeen = false;
+        FervorChanged(fervorWas);
         Fire(Trigger.CombatStart);
         StartTurn();
     }
@@ -293,6 +338,7 @@ public sealed class Combat
     {
         Actions = Setting("actionsPerTurn");
         HitsThisTurn = 0;
+        Chain = 0;
         if (Data.ComboResets == "turn") ClearCombo();
         Draw(Setting("handSize"));
         Fire(Trigger.TurnStart);
@@ -308,12 +354,35 @@ public sealed class Combat
         _events.Add(new Event(EventKind.Play, card));
 
         int extraHits = CardBonus(BuffDef.Hits, card, _playNo, true);
-        int replays = Math.Min(Setting("maxReplays"), CardBonus(BuffDef.Replays, card, _playNo, true));
+        int level = card.Def.ElfAttack ? Fervor : None;
+        int replays = CardBonus(BuffDef.Replays, card, _playNo, true);
+        if (level == Red) replays += card.Def.ReplaysAtRed;
+        replays = Math.Min(Setting("maxReplays"), replays);
         var reader = new Reader(this, card.Def.Values, card);
+        _playing = card;
+        _playLevel = level;
+        _chainNow = Chain;
         for (int i = 0; i <= replays; i++)
         {
             if (i > 0) _events.Add(new Event(EventKind.Replay, card));
+            _levelAtStart = Fervor;
+            // Red: the bonus hits come first, each a share of the card's first attack.
+            if (level == Red && card.Def.FirstAttack != null)
+                for (int b = 0; b < Data.RedBonusHits; b++) Hit(card.Def.FirstAttack, reader, Data.RedBonusDamage, bonus: true);
             Run(card.Def.Effects, reader, extraHits);
+            if (_held != null) Deal(true); // the card's last hit
+        }
+        _playing = null;
+
+        // Chain: a lightning card adds to it, any other attack breaks it, other supports leave it.
+        if (card.Def.Tags.Contains("lightning")) Chain++;
+        else if (card.Def.Tags.Contains("damage")) Chain = 0;
+        // The elf attack played at red spends it.
+        if (level == Red) DropToYellow();
+        if (_toHand)
+        {
+            _toHand = false;
+            ToHandOnFirstRed();
         }
         int play = _playNo;
         _buffs.RemoveAll(b => b.Def.Lasts == Lasts.NextCard && b.UsedOnPlay == play);
@@ -371,39 +440,132 @@ public sealed class Combat
                 case IfStep f:
                     Run(f.If.Eval(reader) != 0 ? f.Then : f.Else, reader, extraHits);
                     break;
+                case LevelUpStep:
+                    LevelUp();
+                    break;
+                case OnLevelUpStep o:
+                    if (Fervor > _levelAtStart) Run(o.Steps, reader, extraHits);
+                    break;
             }
         }
     }
 
-    void Hit(AttackStep a, Reader reader)
+    // scale: a share of the hit (red bonus hits). A hit of the card being played at red is held
+    // (Deal) until the next one, or the card's end, shows whether it was the last.
+    void Hit(AttackStep a, Reader reader, double scale = 1, bool bonus = false)
     {
         var card = reader.Card;
-        double raw = a.Damage.Eval(reader) + HitBonus(BuffDef.Damage, card, a.Keyword);
-        int dealt = Math.Max(0, (int)Math.Floor(raw + 1e-9));
+        bool own = card != null && card == _playing;
+        if (own && _held != null) Deal(false); // the held hit wasn't the last
+        int level = own ? _playLevel : None;
+        double raw = (a.Damage.Eval(reader) + HitBonus(BuffDef.Damage, card, a.Keyword)) * scale;
+        if (raw < 0) raw = 0;
+        if (level >= White) raw *= 1 + Data.WhiteDamage;
+        raw *= 1 + Vulnerable();
+        var hit = new HeldHit { Card = card, Step = a, Damage = raw, Level = level, Bonus = bonus };
+        if (own && level == Red && !bonus) _held = hit;
+        else Deal(hit, false);
+    }
+
+    void Deal(bool last)
+    {
+        var hit = _held.Value;
+        _held = null;
+        Deal(hit, last);
+    }
+
+    // last: the card's last hit (a sure crit at red).
+    void Deal(HeldHit hit, bool last)
+    {
+        var a = hit.Step;
+        var card = hit.Card;
+        bool crit = (a.AlwaysCrit && !hit.Bonus)
+            || (last && hit.Level == Red)
+            || (hit.Level >= Yellow && !_noRolls && _rng.NextDouble() < Data.YellowCritChance);
+        int dealt = (int)Math.Floor(hit.Damage * (crit ? Data.CritDamage : 1) + 1e-9);
         EnemyHp = Math.Max(0, EnemyHp - dealt);
         Score += dealt;
         HitsThisTurn++;
-        _events.Add(new Event(EventKind.Hit, card, dealt, keyword: a.Keyword, shows: card != null ? a.Shows : null, fx: a.Fx));
+        _events.Add(new Event(EventKind.Hit, card, dealt, keyword: a.Keyword, shows: card != null && !hit.Bonus ? a.Shows : null,
+            fx: a.Fx, crit: crit, level: hit.Level));
 
         var keyword = a.Keyword != null ? Data.DamageKeywords[a.Keyword] : null;
         if (keyword?.ComboGain != null)
         {
-            var plain = new Reader(this, null, null);
-            int gain;
-            if (ComboKeyword == null || ComboKeyword == keyword.Id)
-            {
-                Streak++;
-                gain = keyword.ComboGain.EvalInt(plain) + (int)Math.Floor(HitBonus(BuffDef.ComboGain, card, a.Keyword) + 1e-9);
-            }
-            else
-            {
-                Streak = 0;
-                gain = Data.SwitchGain.EvalInt(plain);
-            }
+            int gain = keyword.ComboGain.EvalInt(new Reader(this, null, null)) + (int)Math.Floor(HitBonus(BuffDef.ComboGain, card, a.Keyword) + 1e-9);
             ComboKeyword = keyword.Id;
             SetCombo(Combo + gain);
         }
+        // Only the played elf attack's own hits fill Fervor (not red's bonus hits, not relics).
+        if (keyword != null && !hit.Bonus && card != null && card == _playing && card.Def.ElfAttack) AddFervor(keyword.Fervor);
         Fire(Trigger.Hit, dealt);
+    }
+
+    // The enemy takes this much more damage (0.5: +50%).
+    double Vulnerable()
+    {
+        double sum = 0;
+        foreach (var b in _buffs)
+            if (b.Def.Changes == BuffDef.Vulnerable && Active(b)) sum += b.Def.Amount.Eval(BuffReader(b.Values));
+        return sum;
+    }
+
+    // ---------- Fervor ----------
+
+    // Points carry over into the next level; at red they stop.
+    void AddFervor(int points)
+    {
+        if (Fervor >= Red || points <= 0) return;
+        int from = Fervor;
+        FervorPoints += points;
+        while (Fervor < Red && FervorPoints >= Data.FervorToNext[Fervor])
+        {
+            FervorPoints -= Data.FervorToNext[Fervor];
+            Fervor++;
+        }
+        if (Fervor == Red) FervorPoints = 0;
+        FervorChanged(from);
+    }
+
+    void LevelUp()
+    {
+        if (Fervor >= Red) return;
+        int from = Fervor;
+        Fervor++;
+        FervorPoints = 0;
+        FervorChanged(from);
+    }
+
+    void DropToYellow()
+    {
+        int from = Fervor;
+        Fervor = Yellow;
+        FervorPoints = 0;
+        FervorChanged(from);
+    }
+
+    void FervorChanged(int from)
+    {
+        _events?.Add(new Event(EventKind.Fervor, amount: Fervor, from: from));
+        if (Fervor == Red && from < Red && !_redSeen)
+        {
+            _redSeen = true;
+            _toHand = true;
+        }
+    }
+
+    // The wave's first red: these cards move into the hand from the draw and discard piles (even past the hand size).
+    void ToHandOnFirstRed()
+    {
+        foreach (var pile in new[] { _drawPile, _discard })
+            for (int i = pile.Count - 1; i >= 0; i--)
+            {
+                var card = pile[i];
+                if (!card.Def.ToHandOnFirstRed) continue;
+                pile.RemoveAt(i);
+                _hand.Add(card);
+                _events.Add(new Event(EventKind.Draw, card));
+            }
     }
 
     // Per-hit buffs (damage, comboGain) on this hit; spends their uses.
@@ -466,7 +628,6 @@ public sealed class Combat
         int from = Combo;
         Combo = 0;
         ComboKeyword = null;
-        Streak = 0;
         if (from != 0) _events?.Add(new Event(EventKind.Combo, amount: 0, from: from));
     }
 
@@ -575,6 +736,7 @@ public sealed class Combat
         c._relics = new List<RelicDef>(_relics);
         c._rng = new Random(1);
         c._events = null;
+        c._noRolls = true;
         c._buffReader = null; // its own, reading the copy
         return c;
     }
@@ -597,7 +759,7 @@ public sealed class Combat
             switch (name)
             {
                 case "combo": return _c.Combo;
-                case "streak": return _c.Streak;
+                case "chain": return _c._playing != null ? _c._chainNow : _c.Chain;
                 case "hits": return _c.HitsThisTurn;
                 case "turn": return _c.Turn;
                 case "actions": return _c.Actions;

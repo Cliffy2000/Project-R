@@ -1,5 +1,5 @@
 {
-  "_about": "Every card in the game; a new card needs only an entry here, its picture (Art/CardFace/Art/<id>.png) and its text in Data/Text/<language>/cards.json. owner: elf | mage. rarity: common | uncommon | rare. cost: actions to play it. tags: extra tags (rune, wind, sword, lightning...). The game adds the rest itself: the keyword of each attack (arrow, sword, lightning, wind) and its category (physical, magical), damage when the card attacks, support when it does anything else, and the card's id. Buffs pick what they apply to by tag. values: the card's numbers, used by its formulas and shown in its text as {name}. effects: what playing it does, a list of actions run in order (Data/combat_settings.json explains each action, buff and formula name). upgrade: replaces values (and optionally cost or effects) on the upgraded card, whose name gets a +. sfx: sounds (not used yet). cast (optional): the effect or animation of playing it, by name (a CastEffect); left out, its owner's. An attack's fx (optional) names its hits' effect (a HitEffect); left out, its keyword's. Fervor and Chain (Data/keywords.json) add these: an attack's alwaysCrit (its hits always crit); the actions levelUp (raises Fervor one level) and onLevelUp (its steps run after the card's own hits, if one of them raised the Fervor level); the buff change vulnerable (the enemy takes that much more damage: 0.5 = +50%); and the card fields replaysAtRed (played at red, it plays that many more times), toHandOnFirstRed (the first time Fervor turns red in a wave, it moves into the hand from wherever it is) and unique (one copy only: buying another upgrades it instead). Buffs with appliesTo elf apply to elf attack cards. A cost buff never takes a cost below 0.",
+  "_about": "Every card in the game; a new card needs only an entry here, its picture (Art/CardFace/Art/<id>.png) and its text in Data/Text/<language>/cards.json. owner: elf | mage. rarity: common | uncommon | rare | red (the harder-to-reach payoff cards). cost: actions to play it. tags: extra tags (rune, wind, sword, lightning...). The game adds the rest itself: the keyword of each attack (arrow, sword, lightning, wind) and its category (physical, magical), damage when the card attacks, support when it does anything else, and the card's id. Buffs pick what they apply to by tag. values: the card's numbers, used by its formulas and shown in its text as {name}. effects: what playing it does, a list of actions run in order (Data/combat_settings.json explains each action, buff and formula name). upgrade: replaces values (and optionally cost or effects) on the upgraded card, whose name gets a +. sfx: sounds (not used yet). cast (optional): the effect or animation of playing it, by name (a CastEffect); left out, its owner's. An attack's fx (optional) names its hits' effect (a HitEffect); left out, its keyword's. Fervor and Chain (Data/keywords.json) add these: an attack's alwaysCrit (its hits always crit); the actions levelUp (raises Fervor one level) and onLevelUp (its steps run after the card's own hits, if one of them raised the Fervor level); the buff change vulnerable (the enemy takes that much more damage: 0.5 = +50%); and the card fields replaysAtRed (played at red, it plays that many more times), toHandOnFirstRed (the first time Fervor turns red in a wave, it moves into the hand from wherever it is) and unique (one copy only: buying another upgrades it instead). Buffs with appliesTo elf apply to elf attack cards. A cost buff never takes a cost below 0.",
   "cards": [
     {"_section": "Elf · Arrow"},
     {
@@ -110,7 +110,7 @@
       "upgrade": {"values": {"d": 17}}
     },
     {
-      "id": "dragon_blade", "owner": "elf", "rarity": "rare", "cost": 2, "tags": [], "unique": true, "toHandOnFirstRed": true,
+      "id": "dragon_blade", "owner": "elf", "rarity": "red", "cost": 2, "tags": [], "unique": true, "toHandOnFirstRed": true,
       "values": {"d": 22},
       "effects": [{"op": "attack", "hits": 3, "damage": "d", "keyword": "sword", "shows": "d"}],
       "upgrade": {"values": {"d": 29}}
@@ -194,9 +194,9 @@
     },
     {
       "id": "conductor", "owner": "mage", "rarity": "rare", "cost": 0, "tags": ["lightning"],
-      "values": {"n": 3},
+      "values": {"n": 4},
       "effects": [{"op": "buff", "changes": "comboGain", "amount": "n", "appliesTo": "lightning", "lasts": "thisTurn"}],
-      "upgrade": {"values": {"n": 4}}
+      "upgrade": {"values": {"n": 6}}
     },
     {
       "id": "heavens_wrath", "owner": "mage", "rarity": "rare", "cost": 2, "tags": [],

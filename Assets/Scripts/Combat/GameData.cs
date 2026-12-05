@@ -23,6 +23,11 @@ public sealed class CardDef
     public string[] OwnTags;      // only the ones written on the card (per-hit buffs check these)
     public CardDef Upgrade;       // the upgraded card (null on an upgraded one)
     public string Cast;           // its cast effect's name (null: its owner's)
+    public bool ElfAttack;        // an elf card that attacks: Fervor gives it bonuses, and its hits fill Fervor
+    public AttackStep FirstAttack; // its first attack (red Fervor's bonus hits copy it), or null
+    public bool Unique;           // one copy only: buying another upgrades it instead
+    public bool ToHandOnFirstRed; // the first time Fervor turns red in a wave, it moves into the hand
+    public int ReplaysAtRed;      // played at red, it plays this many more times
 
     // The card's numbers, for its face.
     public CardView.Number[] Numbers() =>
@@ -33,6 +38,8 @@ public sealed class DamageKeyword
 {
     public string Id;
     public string Category;   // physical | magical
+    public string Owner;      // elf | mage
+    public int Fervor;        // Fervor points each hit adds (only from elf attack cards)
     public Formula ComboGain; // null: its hits leave Combo alone
     public UnityEngine.Color Color; // the Combo counter after its hits
 }
@@ -140,8 +147,15 @@ public sealed class GameData
     public readonly Dictionary<string, DialogueDef> Dialogues = new();
     public readonly List<string> KeywordIds = new(); // every keyword (combo, then the damage keywords), in file order
     public string ComboResets;   // turn | combat
-    public Formula SwitchGain;
     public UnityEngine.Color ComboColor; // the Combo counter before any hit
+
+    // Fervor (Data/keywords.json, fervor): the levels are none, white, yellow, red (0 to 3).
+    public int[] FervorToNext;        // points to go up from none, white, yellow
+    public double WhiteDamage;        // white or higher: hits deal this much more (0.2: +20%)
+    public double YellowCritChance;   // yellow or higher: each hit's chance to crit
+    public double CritDamage;         // a crit deals this many times the damage
+    public int RedBonusHits;          // red: extra hits put in front of the card's own
+    public double RedBonusDamage;     // each one deals this much of the card's first hit
 
     // The files after settings may be null when only the cards are needed (tests); locations
     // need the enemies.
@@ -245,7 +259,6 @@ public sealed class GameData
         var combo = o["combo"] as JObject ?? throw new FormatException("keywords: missing \"combo\"");
         ComboResets = (string)combo["resets"] ?? "turn";
         if (ComboResets is not ("turn" or "combat")) throw new FormatException("keywords: combo resets is turn or combat");
-        SwitchGain = CardEffects.CompileFormula(combo["switchGain"] ?? new JValue(0), Context("keyword combo switchGain", null, null), "keyword combo switchGain");
         ComboColor = ReadColor(combo["color"], "keyword combo");
         KeywordIds.Add("combo");
 
@@ -255,15 +268,31 @@ public sealed class GameData
             string where = $"keyword {id}";
             string category = (string)k["category"];
             if (category is not ("physical" or "magical")) throw new FormatException($"{where}: category is physical or magical");
+            string owner = (string)k["owner"];
+            if (owner is not ("elf" or "mage")) throw new FormatException($"{where}: owner is elf or mage");
             DamageKeywords[id] = new DamageKeyword
             {
                 Id = id,
                 Category = category,
+                Owner = owner,
+                Fervor = (int?)k["fervor"] ?? 0,
                 ComboGain = k["comboGain"] == null ? null : CardEffects.CompileFormula(k["comboGain"], Context(where, null, null), $"{where} comboGain"),
                 Color = ReadColor(k["color"], where),
             };
             KeywordIds.Add(id);
         }
+
+        var f = o["fervor"] as JObject ?? throw new FormatException("keywords: missing \"fervor\"");
+        double Num(string field) => (double?)f[field] ?? throw new FormatException($"keywords: fervor needs \"{field}\"");
+        var toNext = f["pointsToNext"] as JObject ?? throw new FormatException("keywords: fervor needs \"pointsToNext\"");
+        FervorToNext = new[] { "none", "white", "yellow" }
+            .Select(l => (int?)toNext[l] ?? throw new FormatException($"keywords: fervor pointsToNext has no {l}")).ToArray();
+        if (FervorToNext.Any(n => n <= 0)) throw new FormatException("keywords: fervor pointsToNext should all be above 0");
+        WhiteDamage = Num("whiteDamage");
+        YellowCritChance = Num("yellowCritChance");
+        CritDamage = Num("critDamage");
+        RedBonusHits = (int)Num("redBonusHits");
+        RedBonusDamage = Num("redBonusDamage");
     }
 
     void ReadCards(JObject o)
@@ -299,17 +328,26 @@ public sealed class GameData
         var steps = CardEffects.Compile(effects, Context(where, values, drawn));
         var own = (c["tags"] as JArray)?.Select(t => (string)t).ToArray() ?? Array.Empty<string>();
         var tags = new HashSet<string>(own) { id };
+        AttackStep first = null;
         foreach (var s in CardEffects.All(steps))
         {
             if (s is AttackStep a)
             {
                 tags.Add("damage");
+                first ??= a;
                 if (a.Keyword != null) { tags.Add(a.Keyword); tags.Add(DamageKeywords[a.Keyword].Category); }
             }
-            else if (s is not (RepeatStep or IfStep)) tags.Add("support");
+            else if (s is not (RepeatStep or IfStep or OnLevelUpStep)) tags.Add("support");
         }
+        bool elfAttack = (string)c["owner"] == "elf" && first != null;
+        if (elfAttack) tags.Add("elf"); // buffs with appliesTo elf apply to elf attack cards
         return new CardDef
         {
+            ElfAttack = elfAttack,
+            FirstAttack = first,
+            Unique = (bool?)c["unique"] ?? false,
+            ToHandOnFirstRed = (bool?)c["toHandOnFirstRed"] ?? false,
+            ReplaysAtRed = (int?)c["replaysAtRed"] ?? 0,
             Id = id,
             Owner = (string)c["owner"] switch
             {
@@ -322,7 +360,8 @@ public sealed class GameData
                 "common" => CardView.Rarity.Common,
                 "uncommon" => CardView.Rarity.Uncommon,
                 "rare" => CardView.Rarity.Rare,
-                var x => throw new FormatException($"{where}: rarity \"{x}\" is common, uncommon or rare"),
+                "red" => CardView.Rarity.Red,
+                var x => throw new FormatException($"{where}: rarity \"{x}\" is common, uncommon, rare or red"),
             },
             Cost = cost,
             Upgraded = upgraded,
@@ -500,7 +539,7 @@ public sealed class GameData
         Dictionary<CardView.Rarity, int> ByRarity(string f)
         {
             var map = new Dictionary<CardView.Rarity, int>();
-            foreach (var r in new[] { ("common", CardView.Rarity.Common), ("uncommon", CardView.Rarity.Uncommon), ("rare", CardView.Rarity.Rare) })
+            foreach (var r in new[] { ("common", CardView.Rarity.Common), ("uncommon", CardView.Rarity.Uncommon), ("rare", CardView.Rarity.Rare), ("red", CardView.Rarity.Red) })
                 map[r.Item2] = (int?)o[f]?[r.Item1] ?? throw new FormatException($"shop: {f} has no {r.Item1}");
             return map;
         }

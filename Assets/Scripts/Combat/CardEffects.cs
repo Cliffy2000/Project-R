@@ -20,6 +20,7 @@ public sealed class AttackStep : Step
     public string Keyword; // a damage keyword id, or null
     public string Shows;   // the value in the card's text that shows one hit's real damage, or null
     public string Fx;      // the visual effect of its hits, by name, or null for its keyword's
+    public bool AlwaysCrit; // its hits always crit
 }
 
 public sealed class GainComboStep : Step { public Formula Amount; }
@@ -33,6 +34,16 @@ public sealed class DrawStep : Step
 }
 
 public sealed class BuffStep : Step { public BuffDef Buff; }
+
+// Fervor (Data/keywords.json): raise it one level at once.
+public sealed class LevelUpStep : Step { }
+
+// Runs its steps if one of the card's own hits so far raised the Fervor level.
+public sealed class OnLevelUpStep : Step
+{
+    public Step[] Steps;
+    public override IEnumerable<Step[]> Children { get { yield return Steps; } }
+}
 
 public sealed class RepeatStep : Step
 {
@@ -54,7 +65,8 @@ public enum Lasts { NextCard, ThisTurn, NextTurn, Combat, Campaign, Permanent }
 public sealed class BuffDef
 {
     // What it changes: one of these, or a combat setting's name.
-    public const string Damage = "damage", ComboGain = "comboGain", Hits = "hits", Replays = "replays", Cost = "cost";
+    public const string Damage = "damage", ComboGain = "comboGain", Hits = "hits", Replays = "replays", Cost = "cost",
+        Vulnerable = "vulnerable"; // the enemy takes this much more damage (0.5: +50%), from every hit
 
     public string Changes;
     public Formula Amount;
@@ -70,7 +82,7 @@ public sealed class BuffDef
 public static class CardEffects
 {
     // Names every formula can read, besides its source's values (Data/combat_settings.json, _names).
-    public static readonly string[] GameNames = { "combo", "streak", "hits", "turn", "actions", "hand", "deck", "copies" };
+    public static readonly string[] GameNames = { "combo", "chain", "hits", "turn", "actions", "hand", "deck", "copies" };
 
     static readonly Dictionary<string, Lasts> LastsByName = new()
     {
@@ -118,6 +130,7 @@ public static class CardEffects
                     Keyword = keyword,
                     Shows = shows,
                     Fx = (string)o["fx"],
+                    AlwaysCrit = (bool?)o["alwaysCrit"] ?? false,
                 };
             }
             case "gainCombo": return new GainComboStep { Amount = Required(o, "amount", c, at) };
@@ -130,6 +143,8 @@ public static class CardEffects
                 return new DrawStep { Count = Optional(o, "count", 1, c, at) };
             }
             case "buff": return new BuffStep { Buff = CompileBuff(o, c, at, needsLasts: true) };
+            case "levelUp": return new LevelUpStep();
+            case "onLevelUp": return new OnLevelUpStep { Steps = Compile(Need(o, "steps", at), c, $"{at} (steps)") };
             case "repeat":
                 return new RepeatStep { Times = Required(o, "times", c, at), Steps = Compile(Need(o, "steps", at), c, $"{at} (steps)") };
             case "if":
@@ -149,8 +164,8 @@ public static class CardEffects
     {
         string changes = (string)o["changes"];
         if (changes == null) throw new FormatException($"{at}: a buff needs \"changes\"");
-        bool known = changes is BuffDef.Damage or BuffDef.ComboGain or BuffDef.Hits or BuffDef.Replays or BuffDef.Cost;
-        if (!known && !c.IsSetting(changes)) throw new FormatException($"{at}: a buff can't change \"{changes}\" (damage, comboGain, hits, replays, cost or a combat setting)");
+        bool known = changes is BuffDef.Damage or BuffDef.ComboGain or BuffDef.Hits or BuffDef.Replays or BuffDef.Cost or BuffDef.Vulnerable;
+        if (!known && !c.IsSetting(changes)) throw new FormatException($"{at}: a buff can't change \"{changes}\" (damage, comboGain, hits, replays, cost, vulnerable or a combat setting)");
 
         var lasts = Lasts.Campaign;
         string lastsName = (string)o["lasts"];
