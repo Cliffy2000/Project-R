@@ -1,6 +1,6 @@
 // The main menu, shown when the game opens: the title and Start game for now. Start game
 // fades the menu out and plays the opening conversations one after another (the captioned
-// prologue, then introduction1 to introduction3 over the world map), then the tutorial's first steps.
+// prologue after introduction1, then introduction2 to introduction5 over the world map), then the tutorial's first steps.
 // Things outside the menu (hideWhileShowing, e.g. the gem counter) are hidden while it shows.
 
 using System.Collections;
@@ -11,7 +11,7 @@ public sealed class MainMenu : MonoBehaviour
     [Tooltip("In the scene: the dialogue interface that plays the opening.")]
     [SerializeField] DialogueView dialogue;
     [Tooltip("The conversations Start game plays, in order (ids in Data/dialogue.json).")]
-    [SerializeField] string[] opening = { "prologue", "introduction1", "introduction2", "introduction3" };
+    [SerializeField] string[] opening = { "introduction1", "prologue", "introduction2", "introduction3", "introduction4", "introduction5" };
     [Tooltip("In the scene: the tutorial, begun when the opening ends.")]
     [SerializeField] Tutorial tutorial;
     [SerializeField] CanvasGroup group;

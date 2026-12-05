@@ -61,7 +61,7 @@ public sealed class Tutorial : MonoBehaviour
     [SerializeField] string playSequenceNote = "tutorial1.21";
     [Tooltip("The second tutorial fight's pin (a location id, as the pin is named), its opening conversation, and the demo's closing conversation.")]
     [SerializeField] string secondFight = "sparring_ring";
-    [SerializeField] string secondFightTalk = "introduction4";
+    [SerializeField] string secondFightTalk = "sparring_ring1";
     [SerializeField] string closingTalk = "demo_end";
     [Tooltip("Where the hole shows the field while a card is held (x, y from the screen's top left, in 1920 x 1080 units).")]
     [SerializeField] Rect fieldSpot = new Rect(0f, 100f, 1920f, 560f);
