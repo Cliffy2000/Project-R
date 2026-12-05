@@ -2045,7 +2045,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2155372860308972704, guid: 6c4fb24d74faabd4787a1a546077d0f6, type: 3}
       propertyPath: effects.Array.size
-      value: 6
+      value: 7
       objectReference: {fileID: 0}
     - target: {fileID: 2155372860308972704, guid: 6c4fb24d74faabd4787a1a546077d0f6, type: 3}
       propertyPath: 'casts.Array.data[0]'
@@ -2067,6 +2067,10 @@ PrefabInstance:
       propertyPath: 'effects.Array.data[5]'
       value: 
       objectReference: {fileID: 1730454626}
+    - target: {fileID: 2155372860308972704, guid: 6c4fb24d74faabd4787a1a546077d0f6, type: 3}
+      propertyPath: 'effects.Array.data[6]'
+      value: 
+      objectReference: {fileID: 2079998440}
     - target: {fileID: 7059103771436818270, guid: 6c4fb24d74faabd4787a1a546077d0f6, type: 3}
       propertyPath: data
       value: 
@@ -2207,6 +2211,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 4258461427372447966, guid: 6c4fb24d74faabd4787a1a546077d0f6, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1730454625}
+    - targetCorrespondingSourceObject: {fileID: 4258461427372447966, guid: 6c4fb24d74faabd4787a1a546077d0f6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2079998439}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 6c4fb24d74faabd4787a1a546077d0f6, type: 3}
 --- !u!114 &525631110 stripped
@@ -3252,6 +3259,76 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 658e733c1cad63f4294941f818aae653, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TutorialOverlay
+--- !u!1 &1142720370
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1142720371}
+  - component: {fileID: 1142720373}
+  - component: {fileID: 1142720372}
+  m_Layer: 0
+  m_Name: Slash
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!224 &1142720371
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1142720370}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2079998439}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1142720372
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1142720370}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0438dd22a3cfc9447a50ad0dbb554ef3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SlashTrail
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.88, g: 0.92, b: 0.98, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  glowTexture: {fileID: 2800000, guid: d256e9bb32666034bbe9ca03d36dcf93, type: 3}
+  edgeColor: {r: 1, g: 1, b: 1, a: 1}
+  glowColor: {r: 0.72, g: 0.84, b: 1, a: 0.65}
+  sparkColor: {r: 1, g: 0.9, b: 0.62, a: 1}
+--- !u!222 &1142720373
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1142720370}
+  m_CullTransparentMesh: 1
 --- !u!1001 &1264648006
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4633,6 +4710,7 @@ MonoBehaviour:
   - {fileID: 1733799140}
   - {fileID: 204966873}
   - {fileID: 1844909686}
+  size: 1.15
   drawTime: 0.1
   drawGlint: 22
   sweep: 0.26
@@ -4991,6 +5069,7 @@ MonoBehaviour:
   shine: 0.08
   fade: 0.16
   trail: 0.6
+  size: 1.15
   width: 22
   glow: 16
   glint: 18
@@ -5345,6 +5424,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BladeDance
   id: blade_dance
   line: {fileID: 371623189}
+  size: 1.15
   shake:
   - {fileID: 1733799140}
   - {fileID: 204966873}
@@ -5352,23 +5432,23 @@ MonoBehaviour:
   width: 8
   glow: 7
   glint: 9
-  heavyWidth: 14
-  heavyGlow: 12
-  heavyGlint: 18
-  heavyShake: 6
+  heavyWidth: 10
+  heavyGlow: 8.5
+  heavyGlint: 11
+  heavyShake: 3
   heavyShakeTime: 0.18
   trail: 0.9
   shine: 0.05
   fade: 0.22
   sparks: 9
-  heavySparks: 16
+  heavySparks: 11
   sparkReach: 0.5
-  heavySparkReach: 0.7
+  heavySparkReach: 0.52
   sparkTime: 0.28
   beat: 0.115
-  breath: 0.08
+  breath: 0.05
   sweep: 0.078
-  heavySweep: 0.113
+  heavySweep: 0.09
   pace: 1.1
 --- !u!224 &1733799140 stripped
 RectTransform:
@@ -5948,6 +6028,110 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!114 &2066213737 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1802869962491944985, guid: 6c4fb24d74faabd4787a1a546077d0f6, type: 3}
+  m_PrefabInstance: {fileID: 525631109}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 833063013686d5b4e8f4d7112c435d6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BattleScene
+--- !u!1 &2079998438
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2079998439}
+  - component: {fileID: 2079998440}
+  m_Layer: 0
+  m_Name: Pursuit
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &2079998439
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2079998438}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1142720371}
+  m_Father: {fileID: 1844909686}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &2079998440
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2079998438}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b231d730c8ca32458244466747d904e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Pursuit
+  id: pursuit
+  line: {fileID: 1142720372}
+  scene: {fileID: 2066213737}
+  shake:
+  - {fileID: 1733799140}
+  - {fileID: 204966873}
+  - {fileID: 1844909686}
+  size: 1.15
+  down: 0.12
+  up: 0.1
+  width: 11
+  glow: 9
+  glint: 12
+  trail: 0.75
+  shine: 0.05
+  fade: 0.16
+  path:
+  - {x: -0.6, y: 0.6}
+  - {x: -0.32, y: 0.3}
+  - {x: 0, y: -0.04}
+  - {x: 0.13, y: -0.32}
+  - {x: 0.19, y: -0.46}
+  - {x: 0.23, y: -0.52}
+  - {x: 0.26, y: -0.49}
+  - {x: 0.25, y: -0.38}
+  - {x: 0.2, y: -0.06}
+  - {x: 0.17, y: 0.32}
+  - {x: 0.16, y: 0.62}
+  beat: 0.1
+  thrustSweep: 0.06
+  thrustWidth: 7
+  thrustGlint: 18
+  thrustFrom: {x: -0.8, y: 0.1}
+  thrustTo: {x: 0.45, y: 0.08}
+  thrustSparks: 12
+  thrustSparkReach: 0.5
+  thrustShake: 3
+  lunge: 22
+  lungeOut: 0.07
+  lungeBack: 0.25
+  sparks: 8
+  sparkReach: 0.45
+  sparkTime: 0.26
 --- !u!1 &2086020806
 GameObject:
   m_ObjectHideFlags: 0
@@ -6007,6 +6191,7 @@ MonoBehaviour:
   - {fileID: 1844909686}
   keep:
   - FervorGauge
+  size: 1.15
   dashTime: 0.16
   dashDistance: 70
   thrustAt: 0.2
