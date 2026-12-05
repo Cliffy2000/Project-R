@@ -42,8 +42,9 @@ public sealed class DragonBlade : CastEffect
     static readonly Vector2 ThrustFrom = new(-1f, 0.02f), ThrustTo = new(0.4f, 0f);
 
     // The leap (from the enemy's target point to above its head).
-    const float LeapAt = 0.85f, LeapSweep = 0.16f, LeapWidth = 5f, LeapAlpha = 0.22f;
-    static readonly Vector2 LeapFrom = new(0.05f, 0f), LeapTo = new(0.1f, 2f);
+    // The leap follows straight on from the thrust, rising from where it ended.
+    const float LeapAt = 0.52f, LeapSweep = 0.16f, LeapWidth = 5f, LeapAlpha = 0.22f;
+    static readonly Vector2 LeapFrom = new(0.4f, 0f), LeapTo = new(0.16f, 2f);
 
     // The gleam (above the head).
     const float GleamAt = 1.1f, GleamRise = 0.25f, GleamSize = 26f;
