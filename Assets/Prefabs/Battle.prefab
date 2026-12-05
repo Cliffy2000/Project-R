@@ -6370,6 +6370,7 @@ MonoBehaviour:
   outline: 0.16
   labelOutline: 0.1
   outlineColor: {r: 0.04, g: 0.047, b: 0.063, a: 0.85}
+  fervor: {fileID: 0}
   callout: {fileID: 5472270822022467387}
   calloutGap: 11.25
   calloutTime: 0.8
@@ -6387,10 +6388,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DamageNumbers
   id: damage
   number: {fileID: 273351516130812487}
-  gap: 11.25
-  time: 0.8
-  rise: {x: -9, y: 6.75, z: 54}
-  scale: {x: 0.7, y: 1.1, z: 1}
 --- !u!1 &3502319054529239819
 GameObject:
   m_ObjectHideFlags: 0
@@ -17406,6 +17403,18 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 60dc173e1453f284d8b247217676936f, type: 3}
   - {fileID: 21300000, guid: 04f49fc9d207968448dc525249b0d393, type: 3}
   - {fileID: 21300000, guid: 699551501a1737e408857a165cc8b4fc, type: 3}
+  - {fileID: 21300000, guid: f32d824b1edb42e4e88da25175d185fc, type: 3}
+  - {fileID: 21300000, guid: 7f5226cd0f68ee841aadc46f9a9207ae, type: 3}
+  - {fileID: 21300000, guid: 7c3d6cbf63f51394bb4d74447f21a0f0, type: 3}
+  - {fileID: 21300000, guid: b8ba7ac29af0d2348babd255f7f9888b, type: 3}
+  - {fileID: 21300000, guid: f12bc084195f28e4dbbdaa392dc6b8cc, type: 3}
+  - {fileID: 21300000, guid: 2658dae4358bf6742a45748dd79a708d, type: 3}
+  - {fileID: 21300000, guid: 06c96b77041724f45958c8f53910a616, type: 3}
+  - {fileID: 21300000, guid: e0b39a97d880778409efeaaffe3e1c59, type: 3}
+  - {fileID: 21300000, guid: 7a48dffbb288dcf4bbf89f891e84f7ad, type: 3}
+  - {fileID: 21300000, guid: f74e3fe742df58547b1ceb34835d7217, type: 3}
+  - {fileID: 21300000, guid: d075377a21f78b7499c763c14f09d6ee, type: 3}
+  - {fileID: 21300000, guid: c87fed9fd6ff473449b3517550fbc875, type: 3}
   backdrops: []
   cardPrefab: {fileID: 467284537524103943, guid: 5ff7f9d499a40364d95be08d64b803a8, type: 3}
   startLocation: 

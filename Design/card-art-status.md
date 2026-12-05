@@ -3,33 +3,33 @@
 Card art lives in `Assets/Art/CardFace/Art/`, one PNG per card, named exactly after the card's id
 (for example `slash.png`). The game finds a card's art by that name. Each new file also has to be
 added to the Pictures list on the battle view in `Assets/Prefabs/Battle.prefab` and on the gallery
-in `Assets/Prefabs/CardGallery.prefab`. The existing 22 files are all hooked up in both.
+in `Assets/Prefabs/CardGallery.prefab`. All 34 files are hooked up in both.
 
 Card text is the English text with the base (not upgraded) numbers filled in.
 
-33 cards in all: 21 have art and 12 are missing it.
+33 cards in all, and every one has art. The sword art is revision 6 of the sword pack; Static Charge, Gale and Cutting Wind were drawn in the same style on the mage palette.
 
-## Missing art (12)
+## Added (12)
 
 Sword (elf):
-- [ ] slash — Slash (common, cost 1): "Deal 22 sword damage."
-- [ ] jab — Jab (common, cost 1): "Deal 18 sword damage. Draw a card."
-- [ ] pursuit — Pursuit (common, cost 1): "Deal 11 sword damage 2 times. Level-up: 1 more hit."
-- [ ] blade_dance — Blade Dance (common, cost 2): "Deal 9 sword damage 5 times."
-- [ ] cross_slash — Cross Slash (uncommon, cost 1): "Deal 14 sword damage 2 times."
-- [ ] cleave — Cleave (uncommon, cost 2): "Deal 42 sword damage. Level-up: refund 1 action."
-- [ ] iai_slash — Iai Slash (uncommon, cost 1): "Level up Fervor. The enemy takes 50% more damage this turn. Your next sword card is free."
-- [ ] afterimage — Afterimage (rare, cost 1): "Deal 13 sword damage 2 times. At red, play it twice."
-- [ ] dragon_blade — Dragon Blade (red, cost 2): "Deal 22 sword damage 3 times. Comes to your hand when Fervor first turns red."
+- [x] slash — Slash (common, cost 1): "Deal 22 sword damage."
+- [x] jab — Jab (common, cost 1): "Deal 18 sword damage. Draw a card."
+- [x] pursuit — Pursuit (common, cost 1): "Deal 11 sword damage 2 times. Level-up: 1 more hit."
+- [x] blade_dance — Blade Dance (common, cost 2): "Deal 9 sword damage 5 times."
+- [x] cross_slash — Cross Slash (uncommon, cost 1): "Deal 14 sword damage 2 times."
+- [x] cleave — Cleave (uncommon, cost 2): "Deal 42 sword damage. Level-up: refund 1 action."
+- [x] iai_slash — Iai Slash (uncommon, cost 1): "Level up Fervor. The enemy takes 50% more damage this turn. Your next sword card is free."
+- [x] afterimage — Afterimage (rare, cost 1): "Deal 13 sword damage 2 times. At red, play it twice."
+- [x] dragon_blade — Dragon Blade (red, cost 2): "Deal 22 sword damage 3 times. Comes to your hand when Fervor first turns red."
 
 Lightning (mage):
-- [ ] static_charge — Static Charge (common, cost 1): "Deal 12 lightning damage 3 times. +4 per other copy you own (max +12)."
+- [x] static_charge — Static Charge (common, cost 1): "Deal 12 lightning damage 3 times. +4 per other copy you own (max +12)."
 
 Wind (mage):
-- [ ] gale — Gale (common, cost 1): "Deal 10 wind damage 2 times. Next elf attack: +1 hit."
-- [ ] cutting_wind — Cutting Wind (common, cost 1): "Deal 42 wind damage."
+- [x] gale — Gale (common, cost 1): "Deal 10 wind damage 2 times. Next elf attack: +1 hit."
+- [x] cutting_wind — Cutting Wind (common, cost 1): "Deal 42 wind damage."
 
-## Has art (21)
+## Earlier art (21)
 
 Arrow (elf):
 - [x] longshot — Longshot (common, cost 1): "Deal 36 arrow damage."
