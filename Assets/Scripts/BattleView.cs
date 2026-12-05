@@ -215,7 +215,7 @@ public sealed class BattleView : MonoBehaviour
     Vector2 _dragOffset, _dragHome;
     bool _overZone;
     RectTransform _keywordPanel;
-    string _overlayShown = "";
+    string _overlayShown = "", _overlaySounded = "";
     Ease _walkFade, _walkMove, _sideFade;
     Color _leftColor, _zoneFill, _zoneBorder;
     CardGallery _pileView;
@@ -643,7 +643,7 @@ public sealed class BattleView : MonoBehaviour
         var card = CardOf(uid);
         if (_busy || card == null) return false;
         int cost = c.Cost(card);
-        if (!c.CanPlay(card) || c.Actions - _landingCost < cost) return false;
+        if (!c.CanPlay(card) || c.Actions - _landingCost < cost) { Sfx.Play("denied"); return false; }
         _landingCost += cost;
         _zoom = 0;
         // The card's previewed damage drains away with the health as its hits land.
@@ -853,6 +853,7 @@ public sealed class BattleView : MonoBehaviour
             {
                 var s = added[i];
                 s.DrawStart = Time.time + i * drawStagger;
+                Sfx.Play("card_draw", delay: i * drawStagger, vary: 0.04f);
                 s.DrawFrom = from - new Vector2(s.X, s.Rect.rect.height / 2f);
             }
         }
@@ -1236,6 +1237,15 @@ public sealed class BattleView : MonoBehaviour
         };
         if (state != "") state += Language.Current;
         if (state == _overlayShown) return;
+        // Its sound once per panel (not again for a change of language): tokens on the way to the
+        // shop, the reward bells for the location cleared.
+        string sounded = state == "" ? "" : state[..^Language.Current.Length];
+        if (sounded != _overlaySounded && sounded != "")
+        {
+            if (c.State == Combat.Phase.Between) Sfx.Play("coins");
+            else if (c.State == Combat.Phase.Cleared) Sfx.Play("reward");
+        }
+        _overlaySounded = sounded;
         _overlayShown = state;
         if (state == "") { overlay.gameObject.SetActive(false); return; }
 

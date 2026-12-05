@@ -41,6 +41,9 @@ public abstract class HitEffect : MonoBehaviour
     // Asked as the hit lands, when every hit of the play is known.
     public virtual bool Finale(int nth) => false;
 
+    // The nth hit's sound, if this effect picks it (null: the card's, else its keyword's).
+    public virtual string HitSound(int nth) => null;
+
     // hit is the Combat event: its card, damage and keyword.
     public virtual void Launch(Place at, Combat.Event hit) { }
     public virtual void Launch(Place at, Combat.Event hit, int nth) => Launch(at, hit);

@@ -64,11 +64,13 @@ public sealed class IaiSlash : CastEffect
         Vector2 Arc(float deg) => c + new Vector2(Mathf.Cos(deg * Mathf.Deg2Rad) * Radius.x, Mathf.Sin(deg * Mathf.Deg2Rad) * Radius.y) * h;
 
         // The draw.
+        Sfx.Play("iai_ring");
         var flash = _pool.Get("Draw");
         StartCoroutine(Release(flash, flash.Star(flash.ToLocal(space, at.From + DrawAt), DrawShine * size, DrawRise, DrawFade, DrawAlpha)));
         yield return new WaitForSeconds(CutAfter);
 
         // The cut, and the stillness after it.
+        Sfx.Play("iai_slash");
         var cut = _pool.Get("Cut");
         // The arc's points spaced evenly along its length (so the tip's speed is its real speed),
         // each with its angle round the enemy.

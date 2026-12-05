@@ -107,6 +107,8 @@ public sealed class BattleFx : MonoBehaviour
                 case Combat.EventKind.Play:
                 {
                     nth = 0;
+                    string playSound = Sfx.CardSound(e.Card?.Def, "play");
+                    if (playSound != null) After(delay, () => Sfx.Play(playSound, vary: 0.03f));
                     var cast = CastFor(e.Card);
                     if (cast == null) break;
                     var play = e;
@@ -135,7 +137,7 @@ public sealed class BattleFx : MonoBehaviour
                     After(lastImpact, () => ShowCombo(0, null));
                     break;
                 case Combat.EventKind.Replay:
-                    After(delay, () => Callout(wave));
+                    After(delay, () => { Callout(wave); Sfx.Play("replay"); });
                     delay += hitGap;
                     nth = 0;
                     break;
@@ -151,6 +153,8 @@ public sealed class BattleFx : MonoBehaviour
                     After(hitAt, () =>
                     {
                         bool finale = effect != null && effect.Finale(n);
+                        // Its sound: the effect's, else the card's, else its keyword's; a finishing hit a little louder.
+                        Sfx.Play(effect?.HitSound(n) ?? Sfx.CardSound(hit.Card?.Def, "hit", hit.Keyword), volume: finale ? 1.15f : 1f, vary: 0.05f);
                         bool leadUp = !finale && effect != null && System.Linq.Enumerable.Any(System.Linq.Enumerable.Range(n + 1, 32), effect.Finale); // a finishing hit is still to come
                         if (effect != null) effect.Land(PlaceFor(effect, hit, wave), hit);
                         foreach (var always in everyHit)

@@ -165,6 +165,7 @@ public sealed class BattleScene : MonoBehaviour
             {
                 e.Defeated = true;
                 e.Fade = StartCoroutine(FadeOut(e, holdDefeat));
+                if (i == c.WaveIndex) Sfx.Play(i == _enemies.Count - 1 ? "boss_defeated" : "defeated", delay: holdDefeat);
             }
         }
     }

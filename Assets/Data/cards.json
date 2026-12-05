@@ -60,6 +60,7 @@
     {
       "id": "jab", "owner": "elf", "rarity": "common", "cost": 1, "tags": [],
       "values": {"d": 18},
+      "sfx": {"hit": "sword_thrust"},
       "effects": [{"op": "attack", "damage": "d", "keyword": "sword", "fx": "jab", "shows": "d"}, {"op": "draw"}],
       "upgrade": {"values": {"d": 24}}
     },
@@ -87,6 +88,7 @@
     {
       "id": "cleave", "owner": "elf", "rarity": "uncommon", "cost": 2, "tags": [],
       "values": {"d": 42},
+      "sfx": {"hit": "sword_heavy"},
       "effects": [
         {"op": "attack", "damage": "d", "keyword": "sword", "fx": "cleave", "shows": "d"},
         {"op": "onLevelUp", "steps": [{"op": "gainActions", "amount": 1}]}

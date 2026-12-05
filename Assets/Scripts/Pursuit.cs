@@ -64,6 +64,9 @@ public sealed class Pursuit : HitEffect
     TrailPool _pool;
     int _count; // hits in the current play
 
+    // The third hit is the pursuing thrust.
+    public override string HitSound(int nth) => nth >= 2 ? "sword_thrust" : null;
+
     float UpStart => downSweep + gap;
     float ThrustStart => UpStart + upSweep + beat;
     const float Pass = 0.55f; // how far through a cut (by time) it passes the enemy's middle

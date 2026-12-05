@@ -5735,32 +5735,108 @@ MonoBehaviour:
   - {fileID: 1733799140}
   - {fileID: 204966873}
   - {fileID: 1844909686}
-  width: 8
-  glow: 7
-  glint: 9
-  heavyWidth: 10
-  heavyGlow: 8.5
-  heavyGlint: 11
-  heavyShake: 3
-  heavyShakeTime: 0.18
-  trail: 0.9
-  shine: 0.05
-  fade: 0.22
-  sparks: 9
-  heavySparks: 11
-  sparkReach: 0.5
-  heavySparkReach: 0.52
-  sparkTime: 0.28
-  beat: 0.115
-  breath: 0.05
-  sweep: 0.078
-  heavySweep: 0.09
-  pace: 1.1
 --- !u!224 &1733799140 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6664061954862590686, guid: 6c4fb24d74faabd4787a1a546077d0f6, type: 3}
   m_PrefabInstance: {fileID: 525631109}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1790119809
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1790119811}
+  - component: {fileID: 1790119810}
+  m_Layer: 0
+  m_Name: Sfx
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1790119810
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1790119809}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e164516a90949246b25b8ab76f7f5cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Sfx
+  list: {fileID: 4900000, guid: 789c36bb866d0854fb5ecafafbd46e6c, type: 3}
+  clips:
+  - {fileID: 8300000, guid: 6f23ee1ec96357f46b84caad5e0b9f61, type: 3}
+  - {fileID: 8300000, guid: c877cab6b7d83ff43b45c7af9b77ffbc, type: 3}
+  - {fileID: 8300000, guid: 3c54cc96f79837b4ba8e823d4c599bbf, type: 3}
+  - {fileID: 8300000, guid: 7bb04a68611bed1489a5b83bfa6eae58, type: 3}
+  - {fileID: 8300000, guid: 8b99b5fc6cfcc58438d90ff450440f3a, type: 3}
+  - {fileID: 8300000, guid: 559c9c363a209d642991a9ed673c0c8f, type: 3}
+  - {fileID: 8300000, guid: 013f66903a211e844a6b9e82a09b421f, type: 3}
+  - {fileID: 8300000, guid: 44b6e829576dd944d950e3103ed0958e, type: 3}
+  - {fileID: 8300000, guid: 3c7a4c6153f7dcc499f6410e196a6fe6, type: 3}
+  - {fileID: 8300000, guid: f5ee8e14276fd9842ab981c53a65a2a1, type: 3}
+  - {fileID: 8300000, guid: 9d94d99723be5f54e95334bea32e80a1, type: 3}
+  - {fileID: 8300000, guid: 6d951297b6179f34ebdd1450f4901953, type: 3}
+  - {fileID: 8300000, guid: bbed4b40366548f4f8119211787aeb72, type: 3}
+  - {fileID: 8300000, guid: aa113ca62d1014c43afbd2447589efc3, type: 3}
+  - {fileID: 8300000, guid: d5e4904b0587ced4f9521b63dc61d3bf, type: 3}
+  - {fileID: 8300000, guid: 5b620d0d33bd3924b8da58beff9337cf, type: 3}
+  - {fileID: 8300000, guid: b3cf88a71c29d64419266c48444521a9, type: 3}
+  - {fileID: 8300000, guid: bd9718eafd333434b859fdc14a47b7de, type: 3}
+  - {fileID: 8300000, guid: a485d0813acce684b89c15e543264edc, type: 3}
+  - {fileID: 8300000, guid: 19dabcd2d0a313a4490e7f4370fecf10, type: 3}
+  - {fileID: 8300000, guid: cdedbb2778ae70242bcf6a5d812ff90c, type: 3}
+  - {fileID: 8300000, guid: 61cc8b7fcd0acbf4189a6009e2db492a, type: 3}
+  - {fileID: 8300000, guid: 4c223c8a8ad8868478d0409499eb6e1d, type: 3}
+  - {fileID: 8300000, guid: 6722d666687f25a4d8ecd1e633b886e0, type: 3}
+  - {fileID: 8300000, guid: b89abce7fa13b0d40b009d1eb29e317e, type: 3}
+  - {fileID: 8300000, guid: 3e28e96ccd1345143a91ab9360ae3c72, type: 3}
+  - {fileID: 8300000, guid: bdc1892b6e04f224381dff9736b47f65, type: 3}
+  - {fileID: 8300000, guid: 17e3484073b010f46b8740d6f87606a7, type: 3}
+  - {fileID: 8300000, guid: d33f9b8be6a996b4d8763d6f2dc67073, type: 3}
+  - {fileID: 8300000, guid: c0074d892dda9524bb38924c02470e42, type: 3}
+  - {fileID: 8300000, guid: 203d8dcc039aa354a95e7fce30786ca2, type: 3}
+  - {fileID: 8300000, guid: 3f0bf1668d4c51f488909c2d0ba4c6d9, type: 3}
+  - {fileID: 8300000, guid: 685e893814f052347b9bf1e7d4461580, type: 3}
+  - {fileID: 8300000, guid: 8b5ff8b8faf64bc4fb17b6500a9d82ec, type: 3}
+  - {fileID: 8300000, guid: 584e4a52064150f40bf238223b3acc18, type: 3}
+  - {fileID: 8300000, guid: 7fbde31f7f8c6d74f990c5612e1b2b04, type: 3}
+  - {fileID: 8300000, guid: 1ee610c2ff7ce1c43aadaae123c1f820, type: 3}
+  - {fileID: 8300000, guid: 961c1d4714e29c341aa5189ce737043d, type: 3}
+  - {fileID: 8300000, guid: aa44f3717069db84a972ccab338d093f, type: 3}
+  - {fileID: 8300000, guid: 5eb35957f99bb2d4f9ee3608cd3fb2a6, type: 3}
+  - {fileID: 8300000, guid: 427879fa6fbd7154fae11767a8f88659, type: 3}
+  - {fileID: 8300000, guid: 05518e7889c9abb4fb2cc9a4db919e26, type: 3}
+  - {fileID: 8300000, guid: d57719e85a6f1a447b3f0e683d5517d7, type: 3}
+  - {fileID: 8300000, guid: 1e9dd2f5f6ad12f469be2c77330d1298, type: 3}
+  - {fileID: 8300000, guid: 7da91ac0e5fc7f248ac6e84413dca397, type: 3}
+  - {fileID: 8300000, guid: 5b9ffbd82aefd234da2c3be6ace494d2, type: 3}
+  - {fileID: 8300000, guid: fa220c20587fabe44bfbd6efcfb89586, type: 3}
+  - {fileID: 8300000, guid: 38928ce0e2812014589863a45731f254, type: 3}
+  - {fileID: 8300000, guid: 3a0e90a27742dd54f8fa660e25741311, type: 3}
+  - {fileID: 8300000, guid: 4721f06a2e2942948824c559445a759e, type: 3}
+  - {fileID: 8300000, guid: 9f590037ea1e83b46bca665df30dc5b0, type: 3}
+--- !u!4 &1790119811
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1790119809}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1836390295
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6370,36 +6446,6 @@ MonoBehaviour:
   - {fileID: 204966873}
   - {fileID: 1844909686}
   size: 1.15
-  downFrom: {x: -0.24, y: 0.27}
-  downTo: {x: 0.14, y: -0.21}
-  downBow: 0.05
-  upFrom: {x: 0.11, y: -0.17}
-  upTo: {x: 0.19, y: 0.31}
-  upBow: -0.04
-  downSweep: 0.12
-  upSweep: 0.1
-  gap: 0.01
-  width: 11
-  glow: 9
-  glint: 12
-  trail: 0.75
-  shine: 0.05
-  fade: 0.16
-  beat: 0.1
-  thrustSweep: 0.06
-  thrustWidth: 7
-  thrustGlint: 18
-  thrustFrom: {x: -0.8, y: 0.1}
-  thrustTo: {x: 0.45, y: 0.08}
-  thrustSparks: 12
-  thrustSparkReach: 0.5
-  thrustShake: 3
-  lunge: 22
-  lungeOut: 0.07
-  lungeBack: 0.25
-  sparks: 8
-  sparkReach: 0.45
-  sparkTime: 0.26
 --- !u!1 &2086020806
 GameObject:
   m_ObjectHideFlags: 0
@@ -6581,3 +6627,4 @@ SceneRoots:
   - {fileID: 1907510610}
   - {fileID: 1406461112}
   - {fileID: 2090148714}
+  - {fileID: 1790119811}

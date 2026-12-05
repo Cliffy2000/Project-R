@@ -133,6 +133,7 @@ public sealed class HpBar : MonoBehaviour
         float to = Mathf.Max(0f, before - amount);
         _tween = (_shown, to, Time.time, hitTime);
         Impact(before, to);
+        Sfx.Play("hp_chunk", vary: 0.06f);
     }
 
     void Update()

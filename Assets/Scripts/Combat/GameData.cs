@@ -28,6 +28,7 @@ public sealed class CardDef
     public bool Unique;           // one copy only: buying another upgrades it instead
     public bool ToHandOnFirstRed; // the first time Fervor turns red in a wave, it moves into the hand
     public int ReplaysAtRed;      // played at red, it plays this many more times
+    public IReadOnlyDictionary<string, string> Sfx; // its own sounds by kind (play, hit); others by default (Sfx.CardSound)
 
     // The card's numbers, for its face.
     public CardView.Number[] Numbers() =>
@@ -370,6 +371,7 @@ public sealed class GameData
             Cost = cost,
             Upgraded = upgraded,
             Cast = (string)c["cast"],
+            Sfx = c["sfx"] is JObject sfx ? sfx.Properties().ToDictionary(p => p.Name, p => (string)p.Value) : new Dictionary<string, string>(),
             Values = values,
             Effects = steps,
             Tags = tags,

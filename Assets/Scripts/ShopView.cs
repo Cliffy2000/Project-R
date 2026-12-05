@@ -129,6 +129,7 @@ public sealed class ShopView : MonoBehaviour
 
     void Bought()
     {
+        Sfx.Play("coins");
         _changed?.Invoke();
         Draw();
     }

@@ -139,6 +139,7 @@ public sealed class DragonBlade : CastEffect
 
         // The cut: a straight line, thin and quick.
         yield return Until(CutAt);
+        Sfx.Play("db_slash");
         Streak(space, gleamAt, new Vector2(gleamAt.x - CutLean * h, at.Head.y - CutDown * at.Size),
             new SlashTrail.Look { Width = CutWidth * s, Glow = CutGlow * s, Glint = CutGlint * s, Sweep = CutSweep, Trail = 0.95f, Shine = CutShine, Fade = CutFade, Alpha = 1f, Ease = CutEase });
         StartCoroutine(After(CutSweep * 0.6f, () =>

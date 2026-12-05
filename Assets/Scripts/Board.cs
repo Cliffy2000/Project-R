@@ -132,7 +132,11 @@ public sealed class Board : MonoBehaviour
         foreach (var g in batch) _cards.Remove(g);
         _resting -= batch.Count;
         var target = (Vector2)table.InverseTransformPoint(discardPile.TransformPoint(discardPile.rect.center));
-        for (int i = 0; i < batch.Count; i++) StartCoroutine(SweepOne(batch[i], target, i * sweepStagger, _gen, arc));
+        for (int i = 0; i < batch.Count; i++)
+        {
+            StartCoroutine(SweepOne(batch[i], target, i * sweepStagger, _gen, arc));
+            Sfx.Play("card_toss", delay: i * sweepStagger, vary: 0.05f);
+        }
     }
 
     IEnumerator SweepOne(CardView g, Vector2 target, float delay, int gen, bool arc)

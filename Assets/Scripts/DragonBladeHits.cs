@@ -18,4 +18,7 @@ public sealed class DragonBladeHits : HitEffect
 
     // The last hit is the finishing blow.
     public override bool Finale(int nth) => nth == _count - 1;
+
+    // Its hits land after the cut (the cast plays the slash's sound): each only a hit.
+    public override string HitSound(int nth) => "blade_hit";
 }

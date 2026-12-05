@@ -78,5 +78,32 @@
   ],
   "denied": [
     "denied.wav"
+  ],
+  "sword_slash": [
+    "sword_slash_1.wav",
+    "sword_slash_2.wav",
+    "sword_slash_3.wav"
+  ],
+  "sword_heavy": [
+    "sword_heavy_1.wav",
+    "sword_heavy_2.wav"
+  ],
+  "sword_thrust": [
+    "sword_thrust_1.wav",
+    "sword_thrust_2.wav"
+  ],
+  "blade_hit": [
+    "blade_hit_1.wav",
+    "blade_hit_2.wav",
+    "blade_hit_3.wav"
+  ],
+  "iai_ring": [
+    "iai_ring.wav"
+  ],
+  "iai_slash": [
+    "iai_slash.wav"
+  ],
+  "db_slash": [
+    "db_slash.wav"
   ]
 }
