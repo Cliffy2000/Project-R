@@ -1,4 +1,5 @@
 // Dragon Blade's cast (a CastEffect, id "dragon_blade"): the payoff, given time to land.
+//   A beat first (StartDelay): nothing moves for a moment as the card lands.
 //   The dash: the elf darts forward fast, all the way to where the thrust starts, fading as she
 //     goes and gone the instant the thrust begins, there (her figure only; the Fervor gauge stays).
 //   The thrust: a bright streak drives rightward into the enemy, with a glint, a flash and a
@@ -82,8 +83,12 @@ public sealed class DragonBlade : CastEffect
     readonly List<(RectTransform part, Vector2 home, CanvasGroup group)> _parts = new();
     int _hits;
 
-    // The hits wait for the whole cut, gleam and fade included.
-    public override float Lead => CutAt + CutSweep + CutShine + CutFade;
+    // The beat before anything moves (seconds); every time below counts from its end.
+    const float StartDelay = 0.25f;
+
+    // When the hits start, from the end of the beat: once the whole cut, gleam and fade are done.
+    const float HitsAt = CutAt + CutSweep + CutShine + CutFade;
+    public override float Lead => StartDelay + HitsAt;
     public override float Length => LengthWith(3);
     public override float LengthWith(int hits) => Lead + Mathf.Max(0, hits - 1) * TickGap + ReturnAfter + ReturnTime;
 
@@ -122,7 +127,7 @@ public sealed class DragonBlade : CastEffect
         var gleamAt = new Vector2(at.Head.x + GleamX * h, top - GleamInset * screen);
         float thrustY = at.Head.y - (1f - ThrustHeight) * at.Size;
         var thrustEnd = new Vector2(at.To.x + ThrustTo * h, thrustY);
-        float t0 = Time.time;
+        float t0 = Time.time + StartDelay;
         IEnumerator Until(float time) { while (Time.time - t0 < time) yield return null; }
 
         // The dash: from her place to the thrust's start (in her own units), speeding up, fading out
@@ -174,7 +179,7 @@ public sealed class DragonBlade : CastEffect
         // The hits land from Lead, one per TickGap (BattleFx); the last is the finishing blow.
         if (_hits > 0)
         {
-            yield return Until(Lead + (_hits - 1) * TickGap);
+            yield return Until(HitsAt + (_hits - 1) * TickGap);
             var burst = Tinted(_pool.Get("Finale"), FinaleGlow, FinaleSpark);
             var chest = burst.ToLocal(space, at.To);
             StartCoroutine(Release(burst, burst.Star(chest, FinaleBurst * s, 0.04f, 0.4f)));
@@ -189,7 +194,7 @@ public sealed class DragonBlade : CastEffect
         }
 
         // After the last hit, the return.
-        yield return Until(Lead + Mathf.Max(0, _hits - 1) * TickGap + ReturnAfter);
+        yield return Until(HitsAt + Mathf.Max(0, _hits - 1) * TickGap + ReturnAfter);
         yield return WorldMap.Animate(ReturnTime, x => 1f - (1f - x) * (1f - x), x => Move(ReturnFrom * (1f - x), x));
         Restore();
     }
