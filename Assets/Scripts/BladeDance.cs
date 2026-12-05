@@ -25,7 +25,7 @@ public sealed class BladeDance : HitEffect
     // The quick cuts' width at their fastest, glow and tip glint, in pixels.
     const float width = 8f;
     const float glow = 7f;
-    const float glint = 9f;
+    const float glint = 0f; // none: the quick cuts' light is their sparks
     // The heavy cut's.
     const float heavyWidth = 10f;
     const float heavyGlow = 8.5f;

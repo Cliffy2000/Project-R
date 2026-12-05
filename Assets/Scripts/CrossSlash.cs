@@ -1,7 +1,8 @@
 // Cross Slash's hits (a HitEffect, id "cross_slash", named by its attack): the two cuts of an X,
 // each its own mark. The first comes down to the right; a beat later the second comes down to the
-// left, a touch heavier, and as it lands a glint sparks where the two lines cross. Each cut is a
-// thin, nearly straight line whose tip bursts out, is fastest early and is reined in at the end.
+// left, a touch heavier. The cuts carry no light of their own: the only light is the burst where
+// the two lines cross, as the second lands. Each cut is a thin, nearly straight line whose tip
+// bursts out, is fastest early and is reined in at the end.
 // Further hits (extra hits) keep alternating the two directions.
 // The design is fixed in code; Size scales it all.
 
@@ -20,10 +21,10 @@ public sealed class CrossSlash : HitEffect
     static readonly Vector2 From = new(-0.36f, 0.38f), To = new(0.34f, -0.34f);
     const float Bow = 0.03f;
     // Seconds: between the cuts' starts, each cut's sweep, gleam and fade; the tail's share.
-    const float Beat = 0.17f, Sweep = 0.1f, Shine = 0.05f, Fade = 0.1f, Trail = 0.8f;
-    // Widths and glints in pixels: the first cut, then the heavier second.
-    const float Width = 9f, Glow = 9f, Glint = 18f;
-    const float HeavyWidth = 11f, HeavyGlow = 11f, HeavyGlint = 22f;
+    const float Beat = 0.17f, Sweep = 0.1f, Fade = 0.1f, Trail = 0.8f;
+    // Widths and glows in pixels: the first cut, then the heavier second.
+    const float Width = 9f, Glow = 9f;
+    const float HeavyWidth = 11f, HeavyGlow = 11f;
     // The glint where the lines cross, and its sparks.
     const float CrossGlint = 24f, CrossRise = 0.03f, CrossFall = 0.18f, SparkReach = 0.4f, SparkTime = 0.24f;
     const int Sparks = 10;
@@ -58,8 +59,8 @@ public sealed class CrossSlash : HitEffect
         var cut = _pool.Get("Cut");
         var look = new SlashTrail.Look
         {
-            Width = (heavy ? HeavyWidth : Width) * size, Glow = (heavy ? HeavyGlow : Glow) * size, Glint = (heavy ? HeavyGlint : Glint) * size,
-            Sweep = Sweep, Trail = Trail, Shine = Shine, Fade = Fade, Alpha = 1f, Motion = Tip,
+            Width = (heavy ? HeavyWidth : Width) * size, Glow = (heavy ? HeavyGlow : Glow) * size, Glint = 0f,
+            Sweep = Sweep, Trail = Trail, Shine = 0f, Fade = Fade, Alpha = 1f, Motion = Tip,
         };
         StartCoroutine(Release(cut, cut.Sweep(cut.ToLocal(space, path), look)));
         if (!heavy) yield break;

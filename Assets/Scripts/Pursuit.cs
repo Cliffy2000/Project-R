@@ -35,7 +35,7 @@ public sealed class Pursuit : HitEffect
     const float gap = 0.01f;
     const float width = 11f;
     const float glow = 9f;
-    const float glint = 12f;
+    const float glint = 0f; // none on the cuts: the thrust's point burst is the move's light
     const float trail = 0.75f;
     const float shine = 0.05f;
     const float fade = 0.16f;

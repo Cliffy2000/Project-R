@@ -1,8 +1,9 @@
 // A sword hit (a HitEffect, id "sword": Slash's, and any sword attack that names no effect of
 // its own): one clean diagonal cut, kesa-giri, from above the enemy's shoulder down through the
 // body and out past the hip. A thin, nearly straight line of light: the tip bursts out, is at its
-// fastest early, then is reined in, stopping hard just past the far side; it gleams for an
-// instant and is gone, throwing a few sparks where it crosses the body.
+// fastest early, then is reined in, stopping hard just past the far side, throwing a few sparks
+// where it crosses the body. No star at the tip: as it stops, a thin bright highlight runs down
+// the whole line, end to end, like light catching the blade's edge; then it's gone.
 // Further hits in a row come back the other way (down to the left), so no two lie on one line.
 // The design is fixed in code; Size scales it all.
 
@@ -21,8 +22,8 @@ public sealed class SwordSlash : HitEffect
     static readonly Vector2 From = new(-0.42f, 0.40f), To = new(0.40f, -0.38f);
     const float Bow = 0.03f;
     // Seconds: the sweep, the gleam and the fade; the tail's share; widths and glints in pixels.
-    const float Sweep = 0.12f, Shine = 0.05f, Fade = 0.1f, Trail = 0.8f;
-    const float Width = 10f, Glow = 10f, Glint = 20f;
+    const float Sweep = 0.12f, Shine = 0.1f, Fade = 0.1f, Trail = 0.8f;
+    const float Width = 10f, Glow = 10f;
     // Sparks where it crosses the body: how many, how far (a share of the height), how long.
     const int Sparks = 8;
     const float SparkReach = 0.45f, SparkTime = 0.24f;
@@ -44,7 +45,7 @@ public sealed class SwordSlash : HitEffect
         Vector2 a = middle + new Vector2(From.x * side, From.y) * h, b = middle + new Vector2(To.x * side, To.y) * h;
         var path = SlashTrail.Bend(a, (a + b) / 2f + Across(a, b) * Bow * h * side, b);
         var cut = _pool.Get("Cut");
-        var look = new SlashTrail.Look { Width = Width * size, Glow = Glow * size, Glint = Glint * size, Sweep = Sweep, Trail = Trail, Shine = Shine, Fade = Fade, Alpha = 1f, Motion = Tip };
+        var look = new SlashTrail.Look { Width = Width * size, Glow = Glow * size, Glint = 0f, Sweep = Sweep, Trail = Trail, Shine = Shine, Fade = Fade, Alpha = 1f, Motion = Tip };
         StartCoroutine(Release(cut, cut.Sweep(cut.ToLocal(space, path), look)));
         StartCoroutine(Later(Travel, () => Spray(space, middle, path, Sparks, SparkReach * h)));
     }
