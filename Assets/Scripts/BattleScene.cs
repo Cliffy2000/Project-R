@@ -153,7 +153,8 @@ public sealed class BattleScene : MonoBehaviour
     float ViewAt(int wave) => Mathf.Clamp(SpotOf(wave) - _enemyX0, 0f, Mathf.Max(0f, MapLength() - W));
 
     // Who is current and who is beaten (after every action).
-    public void Sync(Combat c)
+    // holdDefeat: seconds before a just-beaten enemy starts to fade (its card's effects still playing).
+    public void Sync(Combat c, float holdDefeat = 0f)
     {
         for (int i = 0; i < _enemies.Count; i++)
         {
@@ -163,7 +164,7 @@ public sealed class BattleScene : MonoBehaviour
             if (beaten && !e.Defeated)
             {
                 e.Defeated = true;
-                e.Fade = StartCoroutine(FadeOut(e));
+                e.Fade = StartCoroutine(FadeOut(e, holdDefeat));
             }
         }
     }
@@ -248,9 +249,9 @@ public sealed class BattleScene : MonoBehaviour
         e.Flinch = null;
     }
 
-    IEnumerator FadeOut(Enemy e)
+    IEnumerator FadeOut(Enemy e, float hold)
     {
-        yield return new WaitForSeconds(fadeDelay);
+        yield return new WaitForSeconds(hold + fadeDelay);
         yield return WorldMap.Animate(fadeTime, WorldMap.FadeEase, k => e.Group.alpha = 1f - k);
     }
 

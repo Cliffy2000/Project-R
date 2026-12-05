@@ -68,7 +68,7 @@ public sealed class Combat
         public readonly string Shows;  // Hit: the value in the card's text this hit's damage shows in
         public readonly string Fx;     // Hit: its visual effect's name (null: its keyword's)
         public readonly bool Crit;     // Hit: it crit
-        public readonly int Level;     // Hit: its card's Fervor level (red hits and crits show their numbers)
+        public readonly int Level;     // Hit: its card's Fervor level (red hits and crits show their numbers); Fervor: the points inside the new level
         public Event(EventKind kind, Card card = null, int amount = 0, int from = 0, string keyword = null, string shows = null, string fx = null, bool crit = false, int level = 0)
         { Kind = kind; Card = card; Amount = amount; From = from; Keyword = keyword; Shows = shows; Fx = fx; Crit = crit; Level = level; }
     }
@@ -549,7 +549,7 @@ public sealed class Combat
 
     void FervorChanged(int from)
     {
-        _events?.Add(new Event(EventKind.Fervor, amount: Fervor, from: from));
+        _events?.Add(new Event(EventKind.Fervor, amount: Fervor, from: from, level: FervorPoints));
         if (Fervor == Red && from < Red && !_redSeen)
         {
             _redSeen = true;

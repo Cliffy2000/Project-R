@@ -7,7 +7,8 @@
 //     the Every Hit effects (the damage number) play, the enemy flinches, the health bar drops;
 //   Combo: the counter above the party changes as the hit lands, in the color of the last hit's
 //     keyword (Data/keywords.json), hidden at 0, popping when it changes;
-//   a replay: "Replay" rises over the enemy.
+//   a replay: "Replay" rises over the enemy;
+//   Fervor: the elf's gauge changes as the hit that filled it lands.
 // With no effects listed, a card's hits start at once and land at once. Play returns how long
 // the action takes to play out (its last hit landed, its casts done), for the next card to wait.
 
@@ -42,6 +43,10 @@ public sealed class BattleFx : MonoBehaviour
     [SerializeField] float outline = 0.16f;
     [SerializeField] float labelOutline = 0.1f;
     [SerializeField] Color outlineColor = new Color(0.04f, 0.047f, 0.063f, 0.85f);
+
+    [Header("Fervor")]
+    [Tooltip("The elf's Fervor gauge.")]
+    [SerializeField] FervorGauge fervor;
 
     [Header("Replay")]
     [Tooltip("The Replay word (copied each time; hidden itself).")]
@@ -113,6 +118,12 @@ public sealed class BattleFx : MonoBehaviour
                     After(Mathf.Max(lastImpact, delay), () => ShowCombo(value, kw));
                     break;
                 }
+                case Combat.EventKind.Fervor:
+                {
+                    int level = e.Amount, points = e.Level;
+                    After(Mathf.Max(lastImpact, delay), () => ShowFervor(level, points));
+                    break;
+                }
                 case Combat.EventKind.NewTurn:
                     After(lastImpact, () => ShowCombo(0, null));
                     break;
@@ -178,6 +189,13 @@ public sealed class BattleFx : MonoBehaviour
             if (_pop != null) StopCoroutine(_pop);
             _pop = StartCoroutine(WorldMap.Animate(popTime, WorldMap.FadeEase, x => comboNumber.rectTransform.localScale = Vector3.one * Mathf.Lerp(popScale, 1f, x)));
         }
+    }
+
+    // The Fervor gauge: level 0 (none) to 3 (red), and the points inside it.
+    public void ShowFervor(int level, int points, bool animate = true)
+    {
+        if (fervor == null || _data == null) return;
+        fervor.Show(level, points, level < 3 ? _data.FervorToNext[level] : 0, animate);
     }
 
     // "Replay" rises over the enemy like a damage number.

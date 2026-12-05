@@ -713,11 +713,17 @@ public sealed class BattleView : MonoBehaviour
                 }
         if (!_busy) PruneSelection();
         if (_combat.State == Combat.Phase.Cleared && progress != null) progress.Clear(_location);
-        _holdOverlay = _busy || board.Active;
-        scene.Sync(_combat);
         // Hits are scheduled before drawing, so the health bar knows they're on the way.
-        if (events != null && events.Count > 0) _fxEnd = Mathf.Max(_fxEnd, Time.time + fx.Play(events, _combat.WaveIndex));
-        else fx.ShowCombo(_combat.Combo, _combat.ComboKeyword, pop: false);
+        bool played = events != null && events.Count > 0;
+        if (played) _fxEnd = Mathf.Max(_fxEnd, Time.time + fx.Play(events, _combat.WaveIndex));
+        // The wave's panel and the beaten enemy's fade wait for the effects to play out.
+        _holdOverlay = _busy || board.Active || Time.time < _fxEnd;
+        scene.Sync(_combat, Mathf.Max(0f, _fxEnd - Time.time));
+        if (!played)
+        {
+            fx.ShowCombo(_combat.Combo, _combat.ComboKeyword, pop: false);
+            fx.ShowFervor(_combat.Fervor, _combat.FervorPoints, animate: false);
+        }
         // While a sequence fires the hand keeps its layout, so each queued card rises from where it sat.
         if (_busy) Chrome();
         else { DrawHand(); Chrome(); }
@@ -1126,7 +1132,7 @@ public sealed class BattleView : MonoBehaviour
     void Chrome()
     {
         if (_combat == null || !Language.Ready) return;
-        _holdOverlay = _busy || board.Active;
+        _holdOverlay = _busy || board.Active || Time.time < _fxEnd;
         DrawTop();
         DrawHud();
         DrawOverlay();

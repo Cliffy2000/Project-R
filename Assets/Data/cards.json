@@ -75,7 +75,7 @@
     {
       "id": "blade_dance", "owner": "elf", "rarity": "common", "cost": 2, "tags": [],
       "values": {"d": 9},
-      "effects": [{"op": "attack", "hits": 5, "damage": "d", "keyword": "sword", "shows": "d"}],
+      "effects": [{"op": "attack", "hits": 5, "damage": "d", "keyword": "sword", "shows": "d", "fx": "blade_dance"}],
       "upgrade": {"values": {"d": 12}}
     },
     {
