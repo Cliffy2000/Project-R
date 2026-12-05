@@ -9,8 +9,9 @@
 //     numbers so a quick run reads as a tight cluster of separate hits.
 //   A crit is larger and lands white-hot, cooling to crimson.
 //   The hits leading up to a finishing blow are a little smaller and thinner, so the finish stands out.
-//   A finishing blow is the big one: stamped at the disc's centre, far larger, white-hot with a
-//     shudder, held longer.
+//   A finishing blow is the big one: higher, by the top of the head, and it pops out rather than
+//     stamps: growing from small as it moves up and a little to the right into its place, far
+//     larger, white-hot, held longer.
 // The design is fixed in code; the scene gives the number's font (the template).
 
 using System.Collections;
@@ -37,7 +38,12 @@ public sealed class DamageNumbers : HitEffect
     const float Life = 0.6f, Hold = 0.3f, Rise = 10f, Punch = 0.06f, PunchFrom = 1.3f;
     const float RedScale = 0.95f, CritScale = 1.15f, HotTime = 0.08f;
     const float LeadUpScale = 0.85f, LeadUpEdge = 0.7f, LeadUpThin = -0.12f; // size, edge width (a share) and face dilate
-    const float FinaleLife = 1.3f, FinaleHold = 0.7f, FinaleScale = 2.4f, FinalePunchFrom = 1.6f, FinaleHot = 0.16f, FinaleShudder = 0.16f, ShudderPixels = 3f;
+    const float FinaleLife = 1.3f, FinaleHold = 0.7f, FinaleScale = 2.4f, FinaleHot = 0.16f;
+    // The finishing number's place (below the head's top, a fraction of the enemy's height, then
+    // FinaleLean along its pop), its pop (seconds, pixels travelled, the size it starts at) and the
+    // pop's direction (degrees from straight up, to the right).
+    const float FinaleBelow = 0.08f, FinaleLean = 0.05f, FinalePop = 0.16f, FinaleTravel = 16f, FinaleFrom = 0.55f, FinaleTurn = 20f;
+    static Vector2 PopDirection => new(Mathf.Sin(FinaleTurn * Mathf.Deg2Rad), Mathf.Cos(FinaleTurn * Mathf.Deg2Rad));
 
     readonly List<TMP_Text> _pool = new();
     readonly List<Vector2> _recent = new();
@@ -60,7 +66,7 @@ public sealed class DamageNumbers : HitEffect
         var centre = at.Head - new Vector2(0f, Below * at.Size);
         if (Time.time - _last > Life) _recent.Clear();
         _last = Time.time;
-        Vector2 spot = centre;
+        Vector2 spot = at.Head + (new Vector2(0f, -FinaleBelow) + PopDirection * FinaleLean) * at.Size;
         if (!finale)
         {
             // A random point in the disc, the first that's clear of the last few (or the clearest tried).
@@ -120,19 +126,30 @@ public sealed class DamageNumbers : HitEffect
     {
         var r = t.rectTransform;
         float life = finale ? FinaleLife : Life, hold = finale ? FinaleHold : Hold;
-        float hotTime = finale ? FinaleHot : HotTime, punchFrom = finale ? FinalePunchFrom : PunchFrom;
+        float hotTime = finale ? FinaleHot : HotTime;
         r.localRotation = Quaternion.identity;
         t.transform.SetAsLastSibling();
         t.gameObject.SetActive(true);
         for (float s = 0f; s < life; s += Time.deltaTime)
         {
-            // The stamp: a quick punch down from a touch larger, right on the spot.
-            float k = Mathf.Clamp01(s / Punch);
-            float scale = Mathf.Lerp(punchFrom, 1f, 1f - (1f - k) * (1f - k));
+            float scale;
+            var pos = at;
+            if (finale)
+            {
+                // The pop: growing from small with a little overshoot as it moves out into its place.
+                float k = Mathf.Clamp01(s / FinalePop), go = 1f - (1f - k) * (1f - k) * (1f - k);
+                scale = Mathf.Lerp(FinaleFrom, 1f, go) + 0.08f * Mathf.Sin(Mathf.PI * k);
+                pos -= PopDirection * (FinaleTravel * (1f - go));
+            }
+            else
+            {
+                // The stamp: a quick punch down from a touch larger, right on the spot.
+                float k = Mathf.Clamp01(s / Punch);
+                scale = Mathf.Lerp(PunchFrom, 1f, 1f - (1f - k) * (1f - k));
+            }
             // Held, then rising a little as it fades.
             float after = Mathf.Clamp01((s - hold) / (life - hold));
-            var pos = at + new Vector2(0f, Rise * after);
-            if (finale && s < FinaleShudder) pos += new Vector2(Random.Range(-1f, 1f), Random.Range(-1f, 1f)) * ShudderPixels;
+            pos += new Vector2(0f, Rise * after);
             r.anchoredPosition = pos;
             r.localScale = Vector3.one * scale * size;
             t.alpha = 1f - after * after;

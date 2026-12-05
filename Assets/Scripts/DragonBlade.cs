@@ -1,5 +1,6 @@
 // Dragon Blade's cast (a CastEffect, id "dragon_blade"): the payoff, given time to land.
-//   The dash: the elf darts forward, fading out (her figure only; the Fervor gauge stays).
+//   The dash: the elf darts forward fast, all the way to where the thrust starts, fading as she
+//     goes and gone the instant the thrust begins, there (her figure only; the Fervor gauge stays).
 //   The thrust: a bright streak drives rightward into the enemy, with a glint, a flash and a
 //     jolt. It deals nothing.
 //   The leap: a very faint streak rises straight up from where the thrust ended toward the gleam's
@@ -36,8 +37,8 @@ public sealed class DragonBlade : CastEffect
     // The elf's figure parts that stay put and shown (by name).
     static readonly string[] Keep = { "FervorGauge" };
 
-    // The dash: seconds and how far forward (her own units).
-    const float DashTime = 0.3f, DashDistance = 80f;
+    // The dash: seconds (it ends as the thrust starts, where the thrust starts).
+    const float DashTime = 0.22f;
 
     // The thrust (seconds from the start): it runs level at ThrustHeight of the enemy's height above
     // its feet, from ThrustFrom to ThrustTo (across, from the enemy's target point, in fractions of
@@ -68,6 +69,7 @@ public sealed class DragonBlade : CastEffect
     const float ReturnAfter = 0.6f, ReturnTime = 0.45f, ReturnFrom = 100f;
 
     TrailPool _pool;
+    RectTransform _caster;
     readonly List<(RectTransform part, Vector2 home, CanvasGroup group)> _parts = new();
     int _hits;
 
@@ -83,6 +85,7 @@ public sealed class DragonBlade : CastEffect
         _pool ??= new TrailPool(line);
         Restore();
         _hits = hits;
+        _caster = caster;
         foreach (RectTransform part in caster)
         {
             if (System.Array.IndexOf(Keep, part.name) >= 0) continue;
@@ -113,12 +116,17 @@ public sealed class DragonBlade : CastEffect
         float t0 = Time.time;
         IEnumerator Until(float time) { while (Time.time - t0 < time) yield return null; }
 
-        // The dash.
-        StartCoroutine(WorldMap.Animate(DashTime, x => x * x, x => Move(DashDistance * x, 1f - x)));
+        // The dash: from her place to the thrust's start (in her own units), speeding up, fading out
+        // as she arrives.
+        var thrustStart = new Vector2(at.To.x + ThrustFrom * h, thrustY);
+        Vector2 her = space.InverseTransformPoint(_caster.position);
+        float dash = _caster.InverseTransformVector(space.TransformVector(new Vector3(thrustStart.x - her.x, 0f, 0f))).x;
+        yield return Until(ThrustAt - DashTime);
+        StartCoroutine(WorldMap.Animate(DashTime, x => x * x, x => Move(dash * x, 1f - x * x)));
 
         // The thrust.
         yield return Until(ThrustAt);
-        Streak(space, new Vector2(at.To.x + ThrustFrom * h, thrustY), thrustEnd,
+        Streak(space, thrustStart, thrustEnd,
             new SlashTrail.Look { Width = ThrustWidth * s, Glow = 10f * s, Glint = 22f * s, Sweep = ThrustSweep, Trail = 0.8f, Shine = 0.08f, Fade = 0.2f, Alpha = 1f, Ease = 1f, Depth = k => 0.5f + 0.5f * k });
         StartCoroutine(After(ThrustSweep * 0.7f, () =>
         {
