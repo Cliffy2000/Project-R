@@ -485,7 +485,7 @@ public sealed class Combat
         var card = hit.Card;
         bool crit = (a.AlwaysCrit && !hit.Bonus)
             || (last && hit.Level == Red)
-            || (hit.Level == Yellow && !_noRolls && _rng.NextDouble() < Data.YellowCritChance); // red hits don't roll: only the last one crits
+            || (hit.Level >= Yellow && !_noRolls && _rng.NextDouble() < Data.YellowCritChance);
         int dealt = (int)Math.Floor(hit.Damage * (crit ? Data.CritDamage : 1) + 1e-9);
         EnemyHp = Math.Max(0, EnemyHp - dealt);
         Score += dealt;
