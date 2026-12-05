@@ -60,7 +60,7 @@
     {
       "id": "jab", "owner": "elf", "rarity": "common", "cost": 1, "tags": [],
       "values": {"d": 18},
-      "effects": [{"op": "attack", "damage": "d", "keyword": "sword", "shows": "d"}, {"op": "draw"}],
+      "effects": [{"op": "attack", "damage": "d", "keyword": "sword", "fx": "jab", "shows": "d"}, {"op": "draw"}],
       "upgrade": {"values": {"d": 24}}
     },
     {
@@ -81,14 +81,14 @@
     {
       "id": "cross_slash", "owner": "elf", "rarity": "uncommon", "cost": 1, "tags": [],
       "values": {"d": 14},
-      "effects": [{"op": "attack", "hits": 2, "damage": "d", "keyword": "sword", "shows": "d"}],
+      "effects": [{"op": "attack", "hits": 2, "damage": "d", "keyword": "sword", "fx": "cross_slash", "shows": "d"}],
       "upgrade": {"values": {"d": 18}}
     },
     {
       "id": "cleave", "owner": "elf", "rarity": "uncommon", "cost": 2, "tags": [],
       "values": {"d": 42},
       "effects": [
-        {"op": "attack", "damage": "d", "keyword": "sword", "shows": "d"},
+        {"op": "attack", "damage": "d", "keyword": "sword", "fx": "cleave", "shows": "d"},
         {"op": "onLevelUp", "steps": [{"op": "gainActions", "amount": 1}]}
       ],
       "upgrade": {"values": {"d": 54}}
@@ -107,7 +107,7 @@
     {
       "id": "afterimage", "owner": "elf", "rarity": "rare", "cost": 1, "tags": [], "replaysAtRed": 1,
       "values": {"d": 13},
-      "effects": [{"op": "attack", "hits": 2, "damage": "d", "keyword": "sword", "shows": "d"}],
+      "effects": [{"op": "attack", "hits": 2, "damage": "d", "keyword": "sword", "fx": "afterimage", "shows": "d"}],
       "upgrade": {"values": {"d": 17}}
     },
     {
