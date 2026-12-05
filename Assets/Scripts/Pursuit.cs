@@ -23,11 +23,11 @@ public sealed class Pursuit : HitEffect
 
     [Header("The two cuts")]
     [Tooltip("Each cut: from, to (fractions of the enemy's height from its middle, up is +) and how far it bows.")]
-    [SerializeField] Vector2 downFrom = new Vector2(-0.42f, 0.42f);
-    [SerializeField] Vector2 downTo = new Vector2(0.20f, -0.38f);
+    [SerializeField] Vector2 downFrom = new Vector2(-0.24f, 0.27f);
+    [SerializeField] Vector2 downTo = new Vector2(0.14f, -0.21f);
     [SerializeField] float downBow = 0.05f;
-    [SerializeField] Vector2 upFrom = new Vector2(0.12f, -0.37f);
-    [SerializeField] Vector2 upTo = new Vector2(0.26f, 0.44f);
+    [SerializeField] Vector2 upFrom = new Vector2(0.11f, -0.17f);
+    [SerializeField] Vector2 upTo = new Vector2(0.19f, 0.31f);
     [SerializeField] float upBow = -0.04f;
     [Tooltip("Seconds each cut takes, and the gap between them.")]
     [SerializeField] float downSweep = 0.12f;
