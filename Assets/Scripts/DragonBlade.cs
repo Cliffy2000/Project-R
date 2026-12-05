@@ -4,8 +4,9 @@
 //   The thrust: a bright streak drives rightward into the enemy, with a glint, a flash and a
 //     jolt. It deals nothing.
 //   The leap: her own figure, as a blur of motion, shoots straight up from where the thrust ended:
-//     a few see-through copies of her, one just behind another, each stretching tall and thin as
-//     it speeds up and fading before it reaches the gleam's height. It's her moving, not a cut.
+//     a few see-through copies of her figure (its shape only), one just behind another, each
+//     stretching tall and thin as it speeds up, its top reaching the gleam's height just as it
+//     fades out there. It's her moving, not a cut.
 //   The gleam: near the top of the screen, above the enemy, a star of light swells: the blade
 //     catching the light.
 //   The cut: from the gleam, one straight, sharp, near-vertical line of light comes down through the enemy in an instant, with a
@@ -48,20 +49,20 @@ public sealed class DragonBlade : CastEffect
     const float ThrustHeight = 0.2f, ThrustFrom = -1f, ThrustTo = -0.19f;
 
     // The leap: copies of her figure (LeapEchoes, LeapEchoGap seconds apart, the first LeapAlpha
-    // strong) rising from the enemy's feet under where the thrust ended to LeapReach of the way to
-    // the gleam's height over LeapTime seconds, speeding up, stretching to LeapStretch times her
-    // height and LeapNarrow of her width, fading out as they go.
-    const float LeapAt = 0.52f, LeapTime = 0.2f, LeapEchoGap = 0.035f, LeapAlpha = 0.5f, LeapReach = 0.75f, LeapStretch = 3f, LeapNarrow = 0.6f;
+    // strong) rising from the enemy's feet under where the thrust ended over LeapTime seconds,
+    // speeding up, stretching to LeapStretch times her height and LeapNarrow of her width, fading
+    // out as they go; each ends with its top at the gleam's height.
+    const float LeapAt = 0.52f, LeapTime = 0.2f, LeapEchoGap = 0.035f, LeapAlpha = 0.5f, LeapStretch = 2.4f, LeapNarrow = 0.6f;
     const int LeapEchoes = 3;
 
     // The gleam: above the head (GleamX, a fraction of the enemy's height, to the right), GleamInset
     // of the screen's height below its top.
-    const float GleamAt = 1.1f, GleamRise = 0.25f, GleamSize = 26f, GleamX = -0.05f, GleamInset = 0.1f;
+    const float GleamAt = 1.1f, GleamRise = 0.25f, GleamSize = 26f, GleamX = -0.05f, GleamInset = 0.06f;
 
     // The cut: straight down from the gleam, stopping hard just short of the feet (CutDown of the
     // enemy's height, from its head), leaning only CutLean to the left over its length; quick and
     // thin, at full speed to the end (CutEase), then gone fast.
-    const float CutAt = 1.45f, CutSweep = 0.07f, CutShine = 0.12f, CutFade = 0.1f, CutEase = 0.3f;
+    const float CutAt = 1.45f, CutSweep = 0.078f, CutShine = 0.12f, CutFade = 0.1f, CutEase = 0.3f;
     const float CutWidth = 9f, CutGlow = 14f, CutGlint = 34f, CutDown = 0.95f, CutLean = 0.02f;
     const float CutFlash = 0.32f, CutFlashTime = 0.45f, CutShakeAmount = 14f, CutShakeTime = 0.35f;
 
@@ -145,7 +146,9 @@ public sealed class DragonBlade : CastEffect
         if (body != null)
         {
             var feet = new Vector2(thrustEnd.x, at.Head.y - at.Size);
-            var high = new Vector2(feet.x, Mathf.Lerp(feet.y, gleamAt.y, LeapReach));
+            // Her height in space's units: stretched, her top ends at the gleam's height.
+            float tall = space.InverseTransformVector(body.TransformVector(new Vector3(0f, body.rect.height, 0f))).y;
+            var high = new Vector2(feet.x, gleamAt.y - tall * LeapStretch);
             for (int i = 0; i < LeapEchoes; i++) StartCoroutine(Blur(body, space, feet, high, i * LeapEchoGap, LeapAlpha * (1f - i / (float)LeapEchoes)));
         }
 
@@ -205,6 +208,9 @@ public sealed class DragonBlade : CastEffect
         if (delay > 0f) yield return new WaitForSeconds(delay);
         var ghost = Instantiate(body.gameObject, body.parent);
         _blurs.Add(ghost);
+        // Her shape only: no lettering on it.
+        foreach (var text in ghost.GetComponentsInChildren<TMPro.TMP_Text>(true))
+            if (text.gameObject == ghost) text.enabled = false; else Destroy(text.gameObject);
         var r = (RectTransform)ghost.transform;
         r.SetParent(space, true);
         r.SetAsLastSibling();
