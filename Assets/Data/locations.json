@@ -24,7 +24,7 @@
       "waves": [
         {
           "enemy": "training_dummy",
-          "hp": 250
+          "hp": 280
         }
       ]
     },

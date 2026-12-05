@@ -69,8 +69,9 @@ public sealed class Tutorial : MonoBehaviour
     // Called when the opening conversation ends.
     public void Begin() => StartCoroutine(Steps());
 
-    // Dev mode: the whole tutorial skipped, to play freely: the main menu, any conversation and
-    // any fight closed, both tutorial fights cleared, and back on the world map.
+    // Dev mode: straight to the second tutorial fight: the main menu, any conversation and any
+    // fight closed, the first tutorial fight cleared, the Training Grounds opened and the second
+    // fight entered, then its conversation and the rest of the tutorial as usual.
     public void SkipTutorial()
     {
         StopAllCoroutines();
@@ -90,8 +91,15 @@ public sealed class Tutorial : MonoBehaviour
         PinHover.Paused = false;
         var progress = FindAnyObjectByType<Progress>(FindObjectsInactive.Include);
         progress.Clear(firstFight.name);
-        progress.Clear(secondFight);
-        if (region.gameObject.activeInHierarchy) FindAnyObjectByType<WorldMap>(FindObjectsInactive.Include).Return(region);
+        if (!region.gameObject.activeInHierarchy)
+        {
+            FindAnyObjectByType<WorldMap>(FindObjectsInactive.Include).Travel(region);
+            yield return new WaitUntil(() => region.gameObject.activeInHierarchy);
+            yield return new WaitForSeconds(0.6f); // the zoom settles
+        }
+        region.Enter(region.transform.Find("Pins/" + secondFight).GetComponent<BattlePin>()); // past its lock, whatever the pin last drew
+        yield return new WaitUntil(() => battle.InFight);
+        yield return SecondFightSteps(progress);
     }
 
     void OnDisable() => PinHover.Paused = false;
@@ -318,7 +326,12 @@ public sealed class Tutorial : MonoBehaviour
         yield return new WaitUntil(() => battle.InFight);
         overlay.Hide();
         PinHover.Paused = false;
+        yield return SecondFightSteps(progress);
+    }
 
+    // The second tutorial fight, once it's on, to the demo's end.
+    IEnumerator SecondFightSteps(Progress progress)
+    {
         // A moment to look at the fight (the dock blocked, not grayed), its conversation, then
         // (for now) the fight as it is.
         var dialogue = FindAnyObjectByType<DialogueView>(FindObjectsInactive.Include);

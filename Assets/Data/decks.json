@@ -42,9 +42,9 @@
     {
       "id": "tutorial2",
       "fixed": true,
-      "_about": "The second tutorial fight (Sparring Ring): arrows and lightning. A first draft, to set once its tutorial is planned.",
-      "directions": ["arrow", "lightning"],
-      "list": ["longshot", "twin_shot", "chain_lightning", "steady_aim", "thunderbolt", "longshot", "chain_lightning", "spark", "longshot", "twin_shot", "piercing_arrow", "thunderbolt", "chain_lightning", "discharge"]
+      "_about": "The second tutorial fight (Sparring Ring): the sword deck, one turn. The first hand is Blade Dance, Pursuit, Iai Slash, Slash, Updraft, Gale; Dragon Blade is the last card, pulled into the hand when Fervor first turns red. The sequence: Blade Dance (45, Fervor to white), Pursuit (39 with its level-up hit, to yellow), Iai Slash (to red: Dragon Blade comes to the hand, free, and the enemy takes 50% more), Dragon Blade (at least 215 at red). The first two cards can't crit, so 84 comes before Dragon Blade, and the 280 HP enemy (Data/locations.json) always falls to it.",
+      "directions": ["sword", "wind"],
+      "list": ["blade_dance", "pursuit", "iai_slash", "slash", "updraft", "gale", "slash", "jab", "cross_slash", "cutting_wind", "jab", "pursuit", "updraft", "gale", "slash", "dragon_blade"]
     }
   ]
 }
