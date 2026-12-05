@@ -1,7 +1,7 @@
 // Pursuit's hits (a HitEffect, id "pursuit", named by both its attacks), as a swordsman would move:
-//   the first two hits are one motion of two separate cuts: a long cut down through the enemy
-//     from high left, and the instant it finishes, a long rising cut back up through its right
-//     side, at a clearly different angle. Each is its own clean mark (one gentle bow); they read
+//   the first two hits are one motion of two separate cuts: a cut down through the enemy from
+//     high left, and the instant it finishes, a rising cut starting close to where the first
+//     ended, back up through its right side at a clearly different angle. Each is its own clean mark (one gentle bow); they read
 //     as one move by their timing, not by being joined.
 //   the pursuing thrust (tsuki), only when the card raised Fervor (its level-up hit): after a beat
 //     the elf lunges a step forward and a tight, bright line drives straight through the enemy's
@@ -23,11 +23,11 @@ public sealed class Pursuit : HitEffect
 
     [Header("The two cuts")]
     [Tooltip("Each cut: from, to (fractions of the enemy's height from its middle, up is +) and how far it bows.")]
-    [SerializeField] Vector2 downFrom = new Vector2(-0.62f, 0.60f);
-    [SerializeField] Vector2 downTo = new Vector2(0.28f, -0.55f);
+    [SerializeField] Vector2 downFrom = new Vector2(-0.42f, 0.42f);
+    [SerializeField] Vector2 downTo = new Vector2(0.20f, -0.38f);
     [SerializeField] float downBow = 0.05f;
-    [SerializeField] Vector2 upFrom = new Vector2(-0.05f, -0.55f);
-    [SerializeField] Vector2 upTo = new Vector2(0.35f, 0.62f);
+    [SerializeField] Vector2 upFrom = new Vector2(0.12f, -0.37f);
+    [SerializeField] Vector2 upTo = new Vector2(0.26f, 0.44f);
     [SerializeField] float upBow = -0.04f;
     [Tooltip("Seconds each cut takes, and the gap between them.")]
     [SerializeField] float downSweep = 0.12f;
