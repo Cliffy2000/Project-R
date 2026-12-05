@@ -6,7 +6,8 @@
 // Data/Text/<language>/cards.json and follows the language; keyword names are bold (every
 // keyword in Data/keywords.json: whoever loads the game data sets Keywords).
 // The card is a fixed size with fixed parts (no layout groups); the only layout is the two
-// text lines, centred together under the ribbon, each cut to two lines with "...".
+// text lines, centred together under the ribbon, cut with "..." beyond their room (the first
+// three lines tall, the second four).
 
 using System;
 using System.Collections.Generic;
@@ -246,8 +247,8 @@ public sealed class CardView : MonoBehaviour
         return s;
     }
 
-    // The two lines sit centred together in the text area, the gap between them; each is at
-    // most two lines tall, cut with "..." beyond that.
+    // The two lines sit centred together in the text area, the gap between them; the first is at
+    // most three lines tall and the second four (its fuller rules), cut with "..." beyond that.
     string _laid1, _laid2;
     float _laidWidth;
 
@@ -257,25 +258,25 @@ public sealed class CardView : MonoBehaviour
         // Measuring is the slow part: skip it when the lines and the room are as they were.
         if (line1.text == _laid1 && line2.text == _laid2 && Mathf.Approximately(width, _laidWidth)) return;
         _laid1 = line1.text; _laid2 = line2.text; _laidWidth = width;
-        float h1 = LineHeight(line1, width);
+        float h1 = LineHeight(line1, width, 3);
         bool second = line2.text.Length > 0;
         line2.gameObject.SetActive(second);
-        float h2 = second ? LineHeight(line2, width) : 0f;
+        float h2 = second ? LineHeight(line2, width, 4) : 0f;
         float total = h1 + (second ? lineGap + h2 : 0f);
         float top = (textArea.rect.height - total) * 0.5f;
         Place(line1, top, h1);
         if (second) Place(line2, top + h1 + lineGap, h2);
     }
 
-    static float LineHeight(TMP_Text t, float width)
+    static float LineHeight(TMP_Text t, float width, int lines)
     {
         float full = t.GetPreferredValues(t.text, width, 0f).y;
-        // Two lines' height in the text's own script (CJK fallback fonts have taller lines).
+        // That many lines' height in the text's own script (CJK fallback fonts have taller lines).
         char sample = 'A';
         foreach (char c in t.text) if (c >= '　') { sample = c; break; }
-        float two = t.GetPreferredValues($"{sample}\n{sample}", width, 0f).y;
+        float most = t.GetPreferredValues(string.Join("\n", System.Linq.Enumerable.Repeat(sample.ToString(), lines)), width, 0f).y;
         // A little room: mixed scripts measure a fraction taller than the sample.
-        return Mathf.Min(full, two + 2f);
+        return Mathf.Min(full, most + 2f);
     }
 
     static void Place(TMP_Text t, float top, float height)
