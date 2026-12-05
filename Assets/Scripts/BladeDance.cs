@@ -2,7 +2,7 @@
 // cuts on a rhythm (quick, quick, quick, quick, a breath, heavy), each at its own angle:
 //   1 down to the right; 2 rising to the right (crossing the first in an X); 3 a steep cut
 //   down, leaning the other way; 4 a shallow cut back to the left; 5 the heavy one: a long flat
-//   cut straight across, broader and brighter, with more sparks and a jolt. No two cuts in a
+//   cut straight across, a little broader and brighter than the rest, with a few more sparks. No two cuts in a
 //   row lie on the same line.
 // Further hits (wind's extra hits) repeat the four quick cuts in turn before the heavy one
 // would come. The cuts are short and nearly straight (a slight bow), so they read as quick
@@ -59,7 +59,7 @@ public sealed class BladeDance : HitEffect
         (new(-0.10f, 0.42f), new(0.12f, -0.38f), 0.05f),   // steep, down
         (new(0.40f, 0.18f), new(-0.38f, -0.10f), 0.06f),   // shallow, back to the left
     };
-    static readonly (Vector2 from, Vector2 to, float bow) Heavy = (new(-0.58f, 0.02f), new(0.58f, -0.04f), -0.05f); // flat, straight across
+    static readonly (Vector2 from, Vector2 to, float bow) Heavy = (new(-0.44f, 0.02f), new(0.44f, -0.03f), -0.05f); // flat, straight across
 
     TrailPool _pool;
     int _count; // hits in the current play
