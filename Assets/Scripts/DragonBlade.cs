@@ -3,8 +3,9 @@
 //     goes and gone the instant the thrust begins, there (her figure only; the Fervor gauge stays).
 //   The thrust: a bright streak drives rightward into the enemy, with a glint, a flash and a
 //     jolt. It deals nothing.
-//   The leap: a very faint streak rises straight up from where the thrust ended toward the gleam's
-//     height, a blur of motion that fades out halfway up: she went up, unseen.
+//   The leap: her own figure, as a blur of motion, shoots straight up from where the thrust ended:
+//     a few see-through copies of her, one just behind another, each stretching tall and thin as
+//     it speeds up and fading before it reaches the gleam's height. It's her moving, not a cut.
 //   The gleam: near the top of the screen, above the enemy, a star of light swells: the blade
 //     catching the light.
 //   The cut: from the gleam, one straight, sharp, near-vertical line of light comes down through the enemy in an instant, with a
@@ -46,9 +47,12 @@ public sealed class DragonBlade : CastEffect
     const float ThrustAt = 0.4f, ThrustSweep = 0.09f, ThrustWidth = 10f;
     const float ThrustHeight = 0.2f, ThrustFrom = -1f, ThrustTo = -0.19f;
 
-    // The leap: straight up from where the thrust ended to the gleam's height, gone by LeapFadeBy of
-    // the way up.
-    const float LeapAt = 0.52f, LeapSweep = 0.16f, LeapWidth = 4f, LeapAlpha = 0.15f, LeapFadeBy = 0.5f;
+    // The leap: copies of her figure (LeapEchoes, LeapEchoGap seconds apart, the first LeapAlpha
+    // strong) rising from the enemy's feet under where the thrust ended to LeapReach of the way to
+    // the gleam's height over LeapTime seconds, speeding up, stretching to LeapStretch times her
+    // height and LeapNarrow of her width, fading out as they go.
+    const float LeapAt = 0.52f, LeapTime = 0.2f, LeapEchoGap = 0.035f, LeapAlpha = 0.5f, LeapReach = 0.75f, LeapStretch = 3f, LeapNarrow = 0.6f;
+    const int LeapEchoes = 3;
 
     // The gleam: above the head (GleamX, a fraction of the enemy's height, to the right), GleamInset
     // of the screen's height below its top.
@@ -70,6 +74,7 @@ public sealed class DragonBlade : CastEffect
 
     TrailPool _pool;
     RectTransform _caster;
+    readonly List<GameObject> _blurs = new();
     readonly List<(RectTransform part, Vector2 home, CanvasGroup group)> _parts = new();
     int _hits;
 
@@ -136,9 +141,13 @@ public sealed class DragonBlade : CastEffect
 
         // The leap.
         yield return Until(LeapAt);
-        Streak(space, thrustEnd, new Vector2(thrustEnd.x, gleamAt.y),
-            new SlashTrail.Look { Width = LeapWidth * s, Glow = 6f * s, Sweep = LeapSweep, Trail = 1f, Shine = 0f, Fade = 0.2f, Alpha = LeapAlpha, Ease = 1f,
-                Depth = k => Mathf.SmoothStep(1f, 0f, k / LeapFadeBy) });
+        var body = _caster.Find("Body") as RectTransform;
+        if (body != null)
+        {
+            var feet = new Vector2(thrustEnd.x, at.Head.y - at.Size);
+            var high = new Vector2(feet.x, Mathf.Lerp(feet.y, gleamAt.y, LeapReach));
+            for (int i = 0; i < LeapEchoes; i++) StartCoroutine(Blur(body, space, feet, high, i * LeapEchoGap, LeapAlpha * (1f - i / (float)LeapEchoes)));
+        }
 
         // The gleam.
         yield return Until(GleamAt);
@@ -189,6 +198,31 @@ public sealed class DragonBlade : CastEffect
         return (top, top - bottom);
     }
 
+    // One copy of her figure shooting up from `from` to `to` (her feet's path, in space's units):
+    // speeding up, stretching tall and thin, fading.
+    IEnumerator Blur(RectTransform body, RectTransform space, Vector2 from, Vector2 to, float delay, float alpha)
+    {
+        if (delay > 0f) yield return new WaitForSeconds(delay);
+        var ghost = Instantiate(body.gameObject, body.parent);
+        _blurs.Add(ghost);
+        var r = (RectTransform)ghost.transform;
+        r.SetParent(space, true);
+        r.SetAsLastSibling();
+        var scale = r.localScale;
+        if (!ghost.TryGetComponent<CanvasGroup>(out var group)) group = ghost.AddComponent<CanvasGroup>();
+        group.blocksRaycasts = false;
+        for (float t = 0f; t < LeapTime; t += Time.deltaTime)
+        {
+            float k = t / LeapTime, go = k * k;
+            r.position = space.TransformPoint(Vector2.Lerp(from, to, go));
+            r.localScale = new Vector3(scale.x * Mathf.Lerp(1f, LeapNarrow, k), scale.y * Mathf.Lerp(1f, LeapStretch, go), scale.z);
+            group.alpha = alpha * (1f - k);
+            yield return null;
+        }
+        _blurs.Remove(ghost);
+        Destroy(ghost);
+    }
+
     // A straight streak between two points (in the effect's parent's space).
     void Streak(RectTransform space, Vector2 a, Vector2 b, SlashTrail.Look look)
     {
@@ -225,6 +259,8 @@ public sealed class DragonBlade : CastEffect
     void OnDisable()
     {
         StopAllCoroutines();
+        foreach (var b in _blurs) if (b != null) Destroy(b);
+        _blurs.Clear();
         Restore();
         _pool?.ReleaseAll();
     }
