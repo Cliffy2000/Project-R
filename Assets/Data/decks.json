@@ -31,9 +31,13 @@
     {
       "id": "tutorial1",
       "fixed": true,
-      "_about": "The first tutorial fight (Drill Yard). Its first hand is all arrows; the tutorial plays the third card (Twin Shot) and discards the fourth, which draws Chain Lightning. In the second wave, Conductor (bought in the shop) is to be the ninth card drawn, for the Conductor, Chain Lightning, Discharge sequence.",
+      "_about": "The first tutorial fight (Drill Yard). waveOrders: its draw order in each wave (each id takes a copy from list; ids with no copy, like a card not bought, are skipped; unnamed cards go last). Wave 1 is all arrows up front: the tutorial plays the third card (Twin Shot, 36) and discards the fourth, and any card then finishes the 50 HP dummy. Wave 2: discarding the 2nd to 4th draws Chain Lightning, Discharge and the bought Conductor (6th place); Conductor, Chain Lightning (2 hits of 22, 16 Combo), Discharge (64) deal 108 against 100 HP, and no three cards left reach 100 without Conductor (86 at best).",
       "directions": ["arrow", "lightning"],
-      "list": ["longshot", "piercing_arrow", "twin_shot", "longshot", "steady_aim", "steady_aim", "chain_lightning", "discharge", "twin_shot", "longshot", "volley", "chain_lightning"]
+      "list": ["longshot", "longshot", "longshot", "twin_shot", "twin_shot", "steady_aim", "steady_aim", "piercing_arrow", "volley", "chain_lightning", "chain_lightning", "spark", "discharge"],
+      "waveOrders": [
+        ["longshot", "piercing_arrow", "twin_shot", "longshot", "steady_aim", "steady_aim", "twin_shot", "longshot", "volley", "chain_lightning", "spark", "chain_lightning", "discharge"],
+        ["longshot", "piercing_arrow", "twin_shot", "volley", "steady_aim", "steady_aim", "chain_lightning", "discharge", "conductor", "twin_shot", "longshot", "longshot", "chain_lightning", "spark"]
+      ]
     },
     {
       "id": "tutorial2",

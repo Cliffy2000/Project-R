@@ -28,6 +28,7 @@ public sealed class Shop
     readonly List<Offer> _cards = new(), _relics = new();
     readonly int _relicSlots;
     int _removed;
+    int _rolls; // rolls in this gap between waves (a wave's shopOffers fixes them in turn)
 
     public IReadOnlyList<Offer> Cards => _cards;
     public IReadOnlyList<Offer> Relics => _relics;
@@ -48,7 +49,11 @@ public sealed class Shop
         _rng = seed == 0 ? new Random() : new Random(seed);
     }
 
-    public void Open() => Roll();
+    public void Open()
+    {
+        _rolls = 0;
+        Roll();
+    }
 
     public bool CanBuyCard(int i) => _c.Between && i >= 0 && i < _cards.Count && !_cards[i].Sold && _c.Tokens >= _cards[i].Price;
 
@@ -104,6 +109,15 @@ public sealed class Shop
     {
         _cards.Clear();
         _relics.Clear();
+        var fixedOffers = _c.Wave.ShopOffers;
+        if (fixedOffers != null && _rolls < fixedOffers.Length)
+        {
+            foreach (var id in fixedOffers[_rolls]) _cards.Add(new Offer { Id = id, Price = _rules.CardPrice[_c.Data.Cards[id].Rarity] });
+            _rolls++;
+            RollRelics();
+            return;
+        }
+        _rolls++;
         var left = _pool.Where(d => !(d.Unique && _c.Deck.Any(o => o.Def.Id == d.Id && o.Def.Upgraded))).ToList();
         for (int n = 0; n < _rules.CardOffers && left.Count > 0; n++)
         {
@@ -113,6 +127,11 @@ public sealed class Shop
             left.Remove(pick);
             _cards.Add(new Offer { Id = pick.Id, Price = _rules.CardPrice[pick.Rarity] });
         }
+        RollRelics();
+    }
+
+    void RollRelics()
+    {
         var owned = new HashSet<string>(_c.Relics.Select(r => r.Id));
         var relics = _c.Data.Relics.Values.Where(r => !owned.Contains(r.Id)).OrderBy(_ => _rng.Next()).Take(_rules.RelicOffers);
         foreach (var r in relics) _relics.Add(new Offer { Id = r.Id, Price = r.Price });

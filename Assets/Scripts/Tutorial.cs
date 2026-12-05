@@ -13,10 +13,13 @@
 // pile, and dragging the fourth card onto the discard area (while it's held, the hole
 // shows the discard area). From then on in this fight cards can only be dragged out and played:
 // play more to finish off the first dummy (the hole frames the hand, the field while a card
-// is held). Then the shop: the tokens fights drop (a click moves on), buying the first card
-// offer, and Continue to the second fight. There: right-click selects cards for a sequence;
-// select the 2nd, 3rd and 4th (one at a time) and discard them together, then select the 6th,
-// 1st and 4th in that order and play the sequence. Once the location is cleared and the
+// is held). Then the shop: the tokens fights drop (a click moves on), rerolling its three
+// fixed commons, buying the rare that comes first after the reroll (Conductor; the offers are
+// the wave's shopOffers in Data/locations.json), and Continue to the second fight. There:
+// right-click selects cards for a sequence; select the 2nd, 3rd and 4th (one at a time) and
+// discard them together, which draws the bought card into the 6th place (the deck's
+// waveOrders in Data/decks.json), then select the 6th, 4th and 5th in that order and play
+// the sequence. Once the location is cleared and the
 // region map is back, the hole points at the second tutorial fight; entering it plays its
 // conversation, and clearing it plays the demo's closing conversation, then goes back to
 // the world map.
@@ -48,7 +51,8 @@ public sealed class Tutorial : MonoBehaviour
     [SerializeField] string discardNote = "tutorial1.10";
     [SerializeField] string finishNote = "tutorial1.11";
     [SerializeField] string tokensNote = "tutorial1.12";
-    [SerializeField] string buyNote = "tutorial1.13";
+    [SerializeField] string rerollNote = "tutorial1.22";
+    [SerializeField] string buyNote = "tutorial1.23";
     [SerializeField] string continueNote = "tutorial1.14";
     [SerializeField] string sequenceNote = "tutorial1.15";
     [SerializeField] string selectNote = "tutorial1.16";
@@ -241,7 +245,15 @@ public sealed class Tutorial : MonoBehaviour
         clicks = overlay.Clicks;
         yield return new WaitUntil(() => overlay.Clicks > clicks);
 
-        // Buy the first card offered.
+        // Reroll the offers.
+        int rerolls = shop.Rerolls;
+        overlay.Point(new[] { shop.RerollButton }, 12f);
+        overlay.Note(rerollNote);
+        yield return new WaitUntil(() => shop.Rerolls > rerolls);
+        overlay.Note(null);
+        yield return null; // the new offers are drawn
+
+        // Buy the rare that comes first.
         int bought = shop.CardsBought;
         overlay.Point(new[] { shop.FirstCardOffer }, 16f);
         overlay.Note(buyNote);
@@ -279,11 +291,11 @@ public sealed class Tutorial : MonoBehaviour
         yield return new WaitUntil(() => !battle.Busy);
         yield return new WaitForSeconds(0.6f); // the new cards fly in
 
-        // Select the 6th, 1st and 4th in that order, then play the sequence.
+        // Select the 6th, 4th and 5th in that order (Conductor, Chain Lightning, Discharge), then play the sequence.
         battle.Allowed = BattleView.HandActions.Queue;
         hand = battle.HandCards;
         var notes = orderNotes.Split(',');
-        var order = new[] { 5, 0, 3 };
+        var order = new[] { 5, 3, 4 };
         for (int k = 0; k < order.Length; k++)
             yield return Select(hand[order[k]], notes[k]);
         battle.Allowed = BattleView.HandActions.None;

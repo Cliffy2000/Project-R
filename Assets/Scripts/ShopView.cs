@@ -105,6 +105,8 @@ public sealed class ShopView : MonoBehaviour
     public RectTransform Panel => (RectTransform)panelGroup.transform;
     public RectTransform FirstCardOffer => cardsRow.Cast<Transform>().Where(t => t != cardTemplate && t.gameObject.activeSelf).Select(t => (RectTransform)t).FirstOrDefault();
     public RectTransform ContinueButton => (RectTransform)continueButton.transform;
+    public RectTransform RerollButton => (RectTransform)reroll.transform;
+    public int Rerolls { get; private set; }
     public int CardsBought { get; private set; }
 
     public void Hide()
@@ -122,7 +124,7 @@ public sealed class ShopView : MonoBehaviour
 
     public void Reroll()
     {
-        if (_shop.Reroll()) Bought();
+        if (_shop.Reroll()) { Rerolls++; Bought(); }
     }
 
     void Bought()

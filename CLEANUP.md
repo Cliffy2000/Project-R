@@ -56,8 +56,8 @@ for Unity, or that cost more than they should. Strike items off as they're done.
 ## Shop
 
 - In the shop's upgrade and remove picker, cards can't be zoomed (a click there picks the card).
-- Offers are random every time; the tutorial's fixed fights will need a fixed shop (a seed
-  or set offers in the data).
+- Done: a wave can fix the shop's offers after it, roll by roll (shopOffers in Data/locations.json);
+  the tutorial's shop uses it. Other offers are still random.
 - The relic bar (owned relics on screen during a fight) isn't there yet.
 
 ## Maps

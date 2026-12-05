@@ -278,7 +278,7 @@ public sealed class BattleView : MonoBehaviour
         // A fight with a fixed deck always uses it, drawn in its listed order.
         string deckId = loc.FixedDeck ?? (string.IsNullOrEmpty(deck) ? _data.DeckOrder[0] : deck);
         _combat = new Combat(_data, _data.Decks[deckId].Select(id => (id, false)), loc.Waves, startRelics,
-            shuffle: loc.FixedDeck == null);
+            shuffle: loc.FixedDeck == null, waveOrders: loc.FixedDeck != null && _data.DeckWaveOrders.TryGetValue(deckId, out var orders) ? orders : null);
         _shop = new Shop(_combat, _data.DeckDirections[deckId], loc.RelicSlots); // its changes last this location
         _shopWave = -1;
         shopView.Hide();

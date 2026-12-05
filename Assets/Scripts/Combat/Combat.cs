@@ -122,6 +122,7 @@ public sealed class Combat
     int _playNo;     // card plays so far (the one being played, during a play)
     int _fireDepth;  // triggers inside triggers, capped
     bool _shuffle;   // false: the deck is drawn in its listed order (scripted fights)
+    IReadOnlyList<string[]> _waveOrders; // scripted fights: the draw order in each wave, by card id (null: the listed order)
     bool _noRolls;   // a preview copy: chance crits never happen (sure crits still do)
 
     // The card being played: its hits get its Fervor level and fill Fervor.
@@ -145,9 +146,11 @@ public sealed class Combat
     HeldHit? _held;
 
     public Combat(GameData data, IEnumerable<(string id, bool upgraded)> deck, WaveDef[] waves,
-        IEnumerable<string> relics = null, IEnumerable<Buff> permanent = null, int seed = 0, bool shuffle = true)
+        IEnumerable<string> relics = null, IEnumerable<Buff> permanent = null, int seed = 0, bool shuffle = true,
+        IReadOnlyList<string[]> waveOrders = null)
     {
         _shuffle = shuffle;
+        _waveOrders = waveOrders;
         Data = data;
         _waves = waves;
         int uid = 0;
@@ -320,8 +323,8 @@ public sealed class Combat
         EnemyHp = Wave.Hp;
         _buffs.RemoveAll(b => b.Def.Lasts <= Lasts.Combat);
         DiscardsLeft = Setting("discardsPerWave");
-        _drawPile = new List<Card>(_deck);
-        if (_shuffle) Shuffle(_drawPile); else _drawPile.Reverse(); // the first listed is drawn first
+        _drawPile = _shuffle ? Shuffle(new List<Card>(_deck)) : ScriptedOrder();
+        _drawPile.Reverse(); // the top is the last: the first in order is drawn first
         _hand.Clear();
         _discard.Clear();
         ClearCombo();
@@ -704,6 +707,25 @@ public sealed class Combat
             }
         }
         _fireDepth--;
+    }
+
+    // A scripted fight's deck for this wave: its waveOrders list if it has one (each id takes the
+    // first unused copy; an id with no copy left, like a card not bought, is skipped), then any
+    // cards that list doesn't name (cards bought) in the order they were added. With no list: the deck's order.
+    List<Card> ScriptedOrder()
+    {
+        var left = new List<Card>(_deck);
+        if (_waveOrders == null || WaveIndex >= _waveOrders.Count) return left;
+        var order = new List<Card>();
+        foreach (var id in _waveOrders[WaveIndex])
+        {
+            int i = left.FindIndex(c => c.Def.Id == id);
+            if (i < 0) continue;
+            order.Add(left[i]);
+            left.RemoveAt(i);
+        }
+        order.AddRange(left);
+        return order;
     }
 
     List<Card> Shuffle(List<Card> cards)

@@ -123,5 +123,7 @@
   "tutorial1.18": "[zh]Right-click cards in the order you want to play them. First, this one.",
   "tutorial1.19": "[zh]Next, this one.",
   "tutorial1.20": "[zh]Last, this one.",
-  "tutorial1.21": "[zh]Click this button to play the selected cards in that order."
+  "tutorial1.21": "[zh]Click this button to play the selected cards in that order.",
+  "tutorial1.22": "[zh]Click Reroll offers to swap these cards for new ones. It costs a token.",
+  "tutorial1.23": "[zh]A rare card! Buy it to add it to your deck."
 }

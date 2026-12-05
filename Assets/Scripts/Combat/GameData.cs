@@ -78,6 +78,7 @@ public sealed class WaveDef
     public int Hp;
     public int Tokens;
     public int Gems;
+    public string[][] ShopOffers; // the shop after this wave: the cards offered by each roll in turn (then random), or null
     public bool Boss => Enemy.Boss;
 }
 
@@ -138,6 +139,7 @@ public sealed class GameData
     public readonly Dictionary<string, RelicDef> Relics = new();
     public readonly Dictionary<string, string[]> Decks = new();
     public readonly Dictionary<string, string[]> DeckDirections = new(); // the tags the shop offers cards from
+    public readonly Dictionary<string, string[][]> DeckWaveOrders = new(); // a fixed deck's draw order in each wave (waveOrders)
     public ShopRules Shop;
     public readonly List<string> DeckOrder = new();          // the decks the selector offers (fixed decks aren't)
     public readonly HashSet<string> FixedDecks = new();      // decks drawn in their listed order, never offered
@@ -416,6 +418,12 @@ public sealed class GameData
             Decks[id] = list;
             DeckDirections[id] = d["directions"]?.Select(t => (string)t).ToArray() ?? Array.Empty<string>();
             if ((bool?)d["fixed"] ?? false) FixedDecks.Add(id);
+            if (d["waveOrders"] is JArray orders)
+            {
+                DeckWaveOrders[id] = orders.Select(w => w.Select(t => (string)t).ToArray()).ToArray();
+                foreach (var card in DeckWaveOrders[id].SelectMany(w => w))
+                    if (!Cards.ContainsKey(card)) throw new FormatException($"deck {id}: waveOrders lists \"{card}\", which isn't a card");
+            }
             else DeckOrder.Add(id);
         }
     }
@@ -450,9 +458,12 @@ public sealed class GameData
                     Hp = (int?)w["hp"] ?? throw new FormatException($"location {id}, wave {i + 1}: no hp"),
                     Tokens = (int?)w["drops"]?["tokens"] ?? 0,
                     Gems = (int?)w["drops"]?["gems"] ?? 0,
+                    ShopOffers = (w["shopOffers"] as JArray)?.Select(r => r.Select(t => (string)t).ToArray()).ToArray(),
                 };
             }).ToArray();
             if (waves == null || waves.Length == 0) throw new FormatException($"location {id}: no waves");
+            foreach (var card in waves.Where(w => w.ShopOffers != null).SelectMany(w => w.ShopOffers.SelectMany(r => r)))
+                if (!Cards.ContainsKey(card)) throw new FormatException($"location {id}: shopOffers lists \"{card}\", which isn't a card");
             var loc = new LocationDef
             {
                 Id = id,
