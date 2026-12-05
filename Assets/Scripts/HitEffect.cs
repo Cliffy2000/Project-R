@@ -21,6 +21,7 @@ public abstract class HitEffect : MonoBehaviour
     {
         public Vector2 From, To, Head;
         public float Size;
+        public bool Finale; // the card's finishing hit (its picked effect says so: Finale)
     }
 
     [Tooltip("The name an attack's fx uses, or a damage keyword's id (arrow, lightning) to be that keyword's default.")]
@@ -34,6 +35,10 @@ public abstract class HitEffect : MonoBehaviour
     // When the nth hit of a card's play lands, in seconds after its first hit starts (hits start
     // gap seconds apart).
     public virtual float LandAt(Combat.Event hit, int nth, float gap) => nth * gap + Travel;
+
+    // Whether the nth hit is the card's finishing blow, shown bigger (Dragon Blade's last hit).
+    // Asked as the hit lands, when every hit of the play is known.
+    public virtual bool Finale(int nth) => false;
 
     // hit is the Combat event: its card, damage and keyword.
     public virtual void Launch(Place at, Combat.Event hit) { }

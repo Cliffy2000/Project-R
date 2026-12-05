@@ -7,7 +7,9 @@
 //   The cut: one straight, sharp line of light comes down through the enemy in an instant, with a
 //     strong flash and a heavy shake; it gleams briefly and is gone.
 //   The hits land only once the cut has finished (Lead), one after another, each on its own beat
-//     (TickGap; DragonBladeHits times them), however many there are.
+//     (TickGap; DragonBladeHits times them), however many there are. The last is the finishing
+//     blow: a burst of light and sparks at the enemy's chest, a strong flash and a heavy shake,
+//     with the big finishing number (DamageNumbers).
 //   The return: after the last hit, she fades back in, sliding from the right into her place.
 // The shape and timing below are the effect's design, fixed in code; Size scales it all.
 
@@ -53,8 +55,12 @@ public sealed class DragonBlade : CastEffect
     static readonly Vector2 CutFrom = new(0.06f, 0.95f), CutTo = new(-0.04f, -0.8f);
     const float CutFlash = 0.32f, CutFlashTime = 0.45f, CutShakeAmount = 14f, CutShakeTime = 0.35f;
 
+    // The finishing blow: the burst's size, its sparks, the flash and the shake.
+    const float FinaleBurst = 46f, FinaleSparkReach = 0.9f, FinaleFlash = 0.26f, FinaleFlashTime = 0.4f, FinaleShake = 12f, FinaleShakeTime = 0.32f;
+    const int FinaleSparks = 14;
+
     // The return: seconds after the last hit lands before she comes back, how long that takes, and how far right she appears.
-    const float ReturnAfter = 0.25f, ReturnTime = 0.45f, ReturnFrom = 100f;
+    const float ReturnAfter = 0.6f, ReturnTime = 0.45f, ReturnFrom = 100f;
 
     TrailPool _pool;
     readonly List<(RectTransform part, Vector2 home, CanvasGroup group)> _parts = new();
@@ -131,7 +137,24 @@ public sealed class DragonBlade : CastEffect
             StartCoroutine(FieldFx.Shake(shake, CutShakeAmount, CutShakeTime));
         }));
 
-        // The hits land from Lead, one per TickGap (BattleFx); after the last, the return.
+        // The hits land from Lead, one per TickGap (BattleFx); the last is the finishing blow.
+        if (_hits > 0)
+        {
+            yield return Until(Lead + (_hits - 1) * TickGap);
+            var burst = _pool.Get("Finale");
+            var chest = burst.ToLocal(space, at.To);
+            StartCoroutine(Release(burst, burst.Star(chest, FinaleBurst * s, 0.04f, 0.4f)));
+            foreach (var dir in new[] { new Vector2(1f, 0.25f), new Vector2(-1f, 0.25f) })
+            {
+                var sp = _pool.Get("FinaleSparks");
+                var local = sp.ToLocal(space, at.To);
+                StartCoroutine(Release(sp, sp.Sparks(local, sp.ToLocal(space, at.To + dir) - local, FinaleSparks, FinaleSparkReach * h, 0.42f)));
+            }
+            StartCoroutine(FieldFx.Flash(flash, FinaleFlash, FinaleFlashTime));
+            StartCoroutine(FieldFx.Shake(shake, FinaleShake, FinaleShakeTime));
+        }
+
+        // After the last hit, the return.
         yield return Until(Lead + Mathf.Max(0, _hits - 1) * TickGap + ReturnAfter);
         yield return WorldMap.Animate(ReturnTime, x => 1f - (1f - x) * (1f - x), x => Move(ReturnFrom * (1f - x), x));
         Restore();

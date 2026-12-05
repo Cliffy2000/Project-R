@@ -150,8 +150,15 @@ public sealed class BattleFx : MonoBehaviour
                     if (effect != null) After(delay, () => effect.Launch(PlaceFor(effect, hit, wave), hit, n));
                     After(hitAt, () =>
                     {
+                        bool finale = effect != null && effect.Finale(n);
                         if (effect != null) effect.Land(PlaceFor(effect, hit, wave), hit);
-                        foreach (var always in everyHit) if (always != null) always.Land(PlaceFor(always, hit, wave), hit);
+                        foreach (var always in everyHit)
+                        {
+                            if (always == null) continue;
+                            var place = PlaceFor(always, hit, wave);
+                            place.Finale = finale;
+                            always.Land(place, hit);
+                        }
                         scene.Flinch(wave);
                         hpBar.Hit(hit.Amount, token);
                     });
