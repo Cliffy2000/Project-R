@@ -32,7 +32,7 @@
     {"id": "folded_steel", "price": 4, "values": {"n": 2}, "buffs": [{"changes": "damage", "amount": "n", "appliesTo": "sword"}]},
     {"id": "keen_edge", "price": 6, "values": {"n": 0.5}, "buffs": [{"changes": "critDamage", "amount": "n"}]},
     {"id": "lodestone", "price": 5, "values": {"n": 1}, "buffs": [{"changes": "chainStart", "amount": "n"}]},
-    {"id": "kite_string", "price": 6, "values": {"n": 1}, "triggers": [{"when": "turnStart", "do": [{"op": "buff", "changes": "hits", "amount": "n", "appliesTo": "elf", "lasts": "nextCard"}]}]},
+    {"id": "kite_string", "price": 6, "values": {"n": 1}, "triggers": [{"when": "turnStart", "do": [{"op": "buff", "changes": "hits", "amount": "n", "appliesTo": "elf", "lasts": "thisTurn", "uses": 1}]}]},
     {"id": "whittling_knife", "price": 5, "values": {"n": 1}, "triggers": [{"when": "turnStart", "do": [{"op": "gainCombo", "amount": "n * discards"}]}]},
     {"id": "coin_purse", "price": 4, "values": {"n": 1}, "buffs": [{"changes": "tokensPerUnusedTurn", "amount": "n"}]},
     {"id": "war_drum", "price": 6, "values": {"every": 10, "n": 1}, "triggers": [{"when": "hit", "if": "hits % every == every - 1", "do": [{"op": "buff", "changes": "multiplier", "amount": "n", "lasts": "thisTurn", "uses": 1}]}]},
