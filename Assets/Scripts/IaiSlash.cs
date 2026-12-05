@@ -1,6 +1,6 @@
 // Iai Slash's cast (a CastEffect, id "iai_slash"): the draw and the cut, in the flow of an iai.
-//   The draw: a faint shine swells at the elf's waist, the blade in its scabbard catching the
-//     light; as it peaks, the cut begins.
+//   The draw: after a brief beat (DrawDelay), a faint shine swells at the elf's waist, the blade
+//     in its scabbard catching the light; a moment after it peaks (CutPause), the cut begins.
 //   The cut: a wide arc sweeps in one unbroken motion: in along the far side, round, and back
 //     along the near side to the left (a flat ellipse seen from slightly above), placed so that
 //     its turn, the blade's furthest reach, passes through the enemy's middle. The tip moves the way a drawn blade's does: it bursts out of the
@@ -28,11 +28,13 @@ public sealed class IaiSlash : CastEffect
     [Tooltip("Scales the whole effect: the arc's size, its width and the glints (1: as designed).")]
     [SerializeField] float size = 1.15f;
 
-    // The draw: where (from the elf's chest, in pixels: her waist, at her front), the shine's size,
-    // its strength, how long it swells (the cut starts as it peaks) and how long it then fades (seconds).
+    // The draw: the beat before it (seconds), where (from the elf's chest, in pixels: her waist,
+    // at her front), the shine's size, its strength, how long it swells and then fades (seconds),
+    // and the pause from its peak to the cut.
+    const float DrawDelay = 0.1f;
     static readonly Vector2 DrawAt = new(40f, -52f);
-    const float DrawShine = 24f, DrawAlpha = 0.55f, DrawRise = 0.2f, DrawFade = 0.2f;
-    const float CutAfter = DrawRise; // seconds from the draw to the cut
+    const float DrawShine = 24f, DrawAlpha = 0.55f, DrawRise = 0.2f, DrawFade = 0.2f, CutPause = 0.1f;
+    const float CutAfter = DrawDelay + DrawRise + CutPause; // seconds from the start to the cut
 
     // The arc: its centre from the enemy's middle and its half-width and half-height (fractions of the
     // enemy's height); where it starts and ends, in degrees round it (90 the far side, -90 the near side).
@@ -106,11 +108,12 @@ public sealed class IaiSlash : CastEffect
         Vector2 c = middle + Centre * h;
         Vector2 Arc(float deg) => c + new Vector2(Mathf.Cos(deg * Mathf.Deg2Rad) * Radius.x, Mathf.Sin(deg * Mathf.Deg2Rad) * Radius.y) * h;
 
-        // The draw.
+        // The draw, after a beat.
+        yield return new WaitForSeconds(DrawDelay);
         Sfx.Play("iai_ring");
         var flash = Plain(_pool.Get("Draw"));
         StartCoroutine(Release(flash, flash.Star(flash.ToLocal(space, at.From + DrawAt), DrawShine * size, DrawRise, DrawFade, DrawAlpha)));
-        yield return new WaitForSeconds(CutAfter);
+        yield return new WaitForSeconds(DrawRise + CutPause);
 
         // The cut, and the stillness after it.
         Sfx.Play("iai_slash");
