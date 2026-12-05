@@ -2,15 +2,14 @@
 // that matter get one: a crit, a hit from a card played at red, or a card's finishing blow
 // (Dragon Blade's last hit). Everything else lands without a number.
 // The look: upright, tightly set crimson digits (bright crimson to deep wine, a dark edge and a
-// soft shadow). Each number jumps out of the enemy's body, from a point on a ring round where the
-// hits land (on the side it settles toward), springing up and out on a short arc to settle beside the head, holds for a moment, then drifts off a
-// little (its own way, mostly upward) and fades.
-//   Where they settle: round four spots about the head in turn (left high, right high, left low,
-//     right low), so the numbers of a run never sit on each other.
+// soft shadow), stamped right onto the enemy where the hit lands, the way a struck spot reads.
+// Each one snaps in at the spot (a quick punch from a touch larger), holds, then rises a few
+// pixels as it fades. Nothing flies or arcs.
+//   Where: a random point in a disc over the enemy's upper body, kept clear of the last few
+//     numbers so a quick run reads as a tight cluster of separate hits.
 //   A crit is larger and lands white-hot, cooling to crimson.
-//   A finishing blow is the big one: it jumps from the hit straight up to centre above the head,
-//     growing far larger, white-hot with a shudder, held longer.
-// Each number's spot, tilt and drift are nudged at random so no two land alike.
+//   A finishing blow is the big one: stamped at the disc's centre, far larger, white-hot with a
+//     shudder, held longer.
 // The design is fixed in code; the scene gives the number's font (the template).
 
 using System.Collections;
@@ -28,23 +27,18 @@ public sealed class DamageNumbers : HitEffect
     static readonly Color Edge = new(0.07f, 0.01f, 0.02f, 0.95f), Shadow = new(0f, 0f, 0f, 0.55f);
     const float EdgeWidth = 0.14f, Spacing = -3f;
 
-    static readonly (int side, float across, float up)[] Spots = { (-1, 0.1f, 0.1f), (1, 0.11f, 0.08f), (-1, 0.09f, -0.01f), (1, 0.1f, -0.03f) }; // close in: they may cover the enemy
-    const float Nudge = 0.03f;         // the spot's random nudge, as a fraction of the enemy's height
-    const float Tilt = 6f;             // degrees of random tilt
-    const float DriftAngle = 30f;      // degrees the drift may turn from straight up, outward-leaning
+    // Where they're stamped: a disc over the upper body (its centre below the head, and its
+    // radius, as fractions of the enemy's height), each at least Apart from the last Recent ones.
+    const float Below = 0.22f, Radius = 0.2f, Apart = 0.11f;
+    const int Recent = 3, Tries = 12;
 
     // Timing (seconds) and sizes for a plain, a crit and a finishing number.
-    const float Life = 0.7f, Hold = 0.32f, Lift = 18f;
-    const float RedScale = 0.95f, CritScale = 1.15f, HotTime = 0.1f;
-    const float FinaleLife = 1.3f, FinaleHold = 0.7f, FinaleScale = 2.4f, FinaleHot = 0.16f, FinaleShudder = 0.16f, ShudderPixels = 3f;
-    const float FinaleAbove = 0.2f; // above the head, as a fraction of the enemy's height
-    // The jump out of the hit: seconds, how high the arc bows (a fraction of the enemy's height),
-    // and the size it starts at. It starts on a ring round the hit point, RingMin to RingMax of
-    // the enemy's height out.
-    const float Jump = 0.16f, ArcHeight = 0.1f, JumpFrom = 0.35f, RingMin = 0.1f, RingMax = 0.18f;
+    const float Life = 0.6f, Hold = 0.3f, Rise = 10f, Punch = 0.06f, PunchFrom = 1.3f;
+    const float RedScale = 0.95f, CritScale = 1.15f, HotTime = 0.08f;
+    const float FinaleLife = 1.3f, FinaleHold = 0.7f, FinaleScale = 2.4f, FinalePunchFrom = 1.6f, FinaleHot = 0.16f, FinaleShudder = 0.16f, ShudderPixels = 3f;
 
     readonly List<TMP_Text> _pool = new();
-    int _spot = -1;
+    readonly List<Vector2> _recent = new();
     float _last;
 
     // A few numbers made ready ahead (their materials set up), so the first one never shows a blank frame.
@@ -61,27 +55,27 @@ public sealed class DamageNumbers : HitEffect
         var t = Number();
         t.text = hit.Amount.ToString();
 
-        Vector2 from;
-        int side;
-        if (finale) { from = at.Head + new Vector2(0f, FinaleAbove * at.Size); side = 1; }
-        else
+        var centre = at.Head - new Vector2(0f, Below * at.Size);
+        if (Time.time - _last > Life) _recent.Clear();
+        _last = Time.time;
+        Vector2 spot = centre;
+        if (!finale)
         {
-            if (Time.time - _last > Life) _spot = -1;
-            _last = Time.time;
-            _spot = (_spot + 1) % Spots.Length;
-            var (s, a, u) = Spots[_spot];
-            side = s;
-            from = at.Head + new Vector2((a + Random.Range(-Nudge, Nudge)) * s, u + Random.Range(-Nudge, Nudge)) * at.Size;
+            // A random point in the disc, the first that's clear of the last few (or the clearest tried).
+            float best = -1f;
+            for (int i = 0; i < Tries; i++)
+            {
+                var p = centre + Random.insideUnitCircle * (Radius * at.Size);
+                float near = float.MaxValue;
+                foreach (var q in _recent) near = Mathf.Min(near, Vector2.Distance(p, q));
+                if (near > best) { best = near; spot = p; }
+                if (near >= Apart * at.Size) break;
+            }
+            _recent.Add(spot);
+            if (_recent.Count > Recent) _recent.RemoveAt(0);
         }
-        // It jumps from a point on a ring round the hit point, on the side it settles toward (the
-        // finishing number from anywhere on the ring's upper half).
-        float angle = finale ? Random.Range(20f, 160f) : side > 0 ? Random.Range(-80f, 80f) : Random.Range(100f, 260f);
-        var hitPoint = at.To + (Vector2)(Quaternion.Euler(0f, 0f, angle) * Vector3.right) * (Random.Range(RingMin, RingMax) * at.Size);
         float size = finale ? FinaleScale : crit ? CritScale : RedScale;
-        float tilt = finale ? 0f : Random.Range(-Tilt, Tilt);
-        float turn = finale ? 0f : Random.Range(0f, DriftAngle) * side; // leaning outward, its own amount
-        var drift = (Vector2)(Quaternion.Euler(0f, 0f, -turn) * Vector3.up);
-        StartCoroutine(Strike(t, hitPoint, from, drift, tilt, size, crit || finale, finale, ArcHeight * at.Size));
+        StartCoroutine(Stamp(t, spot, size, crit || finale, finale));
     }
 
     TMP_Text Number()
@@ -116,27 +110,26 @@ public sealed class DamageNumbers : HitEffect
         return t;
     }
 
-    IEnumerator Strike(TMP_Text t, Vector2 hitPoint, Vector2 at, Vector2 drift, float tilt, float size, bool hot, bool finale, float arc)
+    IEnumerator Stamp(TMP_Text t, Vector2 at, float size, bool hot, bool finale)
     {
         var r = t.rectTransform;
         float life = finale ? FinaleLife : Life, hold = finale ? FinaleHold : Hold;
-        float hotTime = finale ? FinaleHot : HotTime;
-        r.localRotation = Quaternion.Euler(0f, 0f, tilt);
+        float hotTime = finale ? FinaleHot : HotTime, punchFrom = finale ? FinalePunchFrom : PunchFrom;
+        r.localRotation = Quaternion.identity;
         t.transform.SetAsLastSibling();
         t.gameObject.SetActive(true);
         for (float s = 0f; s < life; s += Time.deltaTime)
         {
-            // The jump: out of the hit point on a short arc, growing past full size and settling.
-            float k = Mathf.Clamp01(s / Jump), go = 1f - (1f - k) * (1f - k) * (1f - k);
-            float scale = k < 1f ? Mathf.Lerp(JumpFrom, 1.12f, go) : Mathf.Lerp(1.12f, 1f, Mathf.Clamp01((s - Jump) / 0.08f));
-            var jump = Vector2.Lerp(hitPoint, at, go) + new Vector2(0f, arc * Mathf.Sin(Mathf.PI * go));
-            // Held, then drifting off a little its own way as it fades.
+            // The stamp: a quick punch down from a touch larger, right on the spot.
+            float k = Mathf.Clamp01(s / Punch);
+            float scale = Mathf.Lerp(punchFrom, 1f, 1f - (1f - k) * (1f - k));
+            // Held, then rising a little as it fades.
             float after = Mathf.Clamp01((s - hold) / (life - hold));
-            var pos = jump + drift * (Lift * after * after);
+            var pos = at + new Vector2(0f, Rise * after);
             if (finale && s < FinaleShudder) pos += new Vector2(Random.Range(-1f, 1f), Random.Range(-1f, 1f)) * ShudderPixels;
             r.anchoredPosition = pos;
             r.localScale = Vector3.one * scale * size;
-            t.alpha = 1f - after;
+            t.alpha = 1f - after * after;
             // Hot hits land white and cool to crimson.
             float heat = hot ? 1f - Mathf.Clamp01(s / hotTime) : 0f;
             t.colorGradient = new VertexGradient(Color.Lerp(Top, Color.white, heat), Color.Lerp(Top, Color.white, heat),
