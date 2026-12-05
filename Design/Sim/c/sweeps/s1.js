@@ -14,3 +14,4 @@ module.exports = {
   arrow2: { keywordFervor: { arrow: 2 } },
   B_drop1: { rules: { redRule: 'B', turnEndDrop: 1 } },
 };
+module.exports.__ruleset = 'v1'; // run on the v1 draft (history copies)

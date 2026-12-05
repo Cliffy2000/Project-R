@@ -17,3 +17,4 @@ module.exports = {
   S2_th668: { rules: R(B0, K, M), cards: C(iai25, sw(0.75)) },
   S2_bonus1: { rules: R(B0, K, M, T, { redBonusHits: 1 }), cards: C(iai25, sw(0.75)) },
 };
+module.exports.__ruleset = 'v1'; // run on the v1 draft (history copies)

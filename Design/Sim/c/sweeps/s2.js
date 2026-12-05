@@ -6,3 +6,4 @@ module.exports = {
   wyLastCrit: { rules: Object.assign({}, off, { whiteMult: 1.2, critChance: 0.25, redLastCrit: true }) },
   nofervor_noVuln: { rules: off, cards: { iai_slash: { values: { v: 0 } } } },
 };
+module.exports.__ruleset = 'v1'; // run on the v1 draft (history copies)

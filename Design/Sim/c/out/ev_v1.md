@@ -95,11 +95,11 @@ Value = EV(with the support) - EV(without), divided by the support's cost (a 0-c
 | rune_of_many | before Thunderbolt, Combo 13 first | 137 | 137 | 137 | 137 |
 | rune_of_echo | before Heavy Shot, Combo 15 | 100 | 120 | 165 | 547.5 |
 | rune_of_echo | before Volley, Combo 30 | 180 | 210 | 292.5 | 430 |
-| gather_rune | +5 Combo into Thunderbolt | 5 | 5 | 5 | 5 |
-| gather_rune | +5 Combo into Discharge | 30 | 30 | 30 | 30 |
-| insight_rune | +6 Combo into Discharge | 36 | 36 | 36 | 36 |
-| tally_rune | after Volley (5 hits), into Discharge | 60 | 60 | 60 | 84 |
-| tally_rune | after Volley (5 hits), into Thunderbolt | 10 | 10 | 10 | 14 |
+| gather_rune | Gather Rune into Thunderbolt | 5 | 5 | 5 | 5 |
+| gather_rune | Gather Rune into Discharge | 30 | 30 | 30 | 30 |
+| insight_rune | Insight Rune into Discharge | 36 | 36 | 36 | 36 |
+| tally_rune | after Volley, into Discharge | 60 | 60 | 60 | 84 |
+| tally_rune | after Volley, into Thunderbolt | 10 | 10 | 10 | 14 |
 | conductor | Conductor CL CL Discharge vs CL CL CL Discharge | 66 | 66 | 66 | 66 |
 
 ## 3. Single big hits against streams of hits (damage per action)

@@ -16,3 +16,4 @@ module.exports = {
   S1_C: { rules: R(B0, K, { mageLevels: 2 }), keywordFervor: { arrow: 2 }, cards: C(iai25, sw(0.9)) },
   S1_C_bonus1: { rules: R(B0, K, { mageLevels: 2, redBonusHits: 1 }), keywordFervor: { arrow: 2 }, cards: C(iai25, sw(0.9)) },
 };
+module.exports.__ruleset = 'v1'; // run on the v1 draft (history copies)

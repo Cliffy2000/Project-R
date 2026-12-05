@@ -1,9 +1,9 @@
 'use strict';
-// Quick look: node quick.js <live|draft> <deck> <player> [n] [turns] [redRule]
-const { loadSet } = require('./lib/data');
+// Quick look: node quick.js <variant: live|v1|v2|c2> <deck> <player> [n] [turns] [redRule]
+const { variantSet } = require('./lib/variants');
 const { runDeck } = require('./lib/sim');
-const [kind = 'draft', deck = 'sword_wind', player = 'typical', n = '500', turns = '3', red = 'default'] = process.argv.slice(2);
-const set = loadSet(kind);
+const [kind = 'v2', deck = 'sword_wind', player = 'typical', n = '500', turns = '3', red = 'default'] = process.argv.slice(2);
+const set = variantSet(kind);
 const t0 = Date.now();
 const s = runDeck(set, set.decks[deck], { n: +n, turns: +turns, player, redRule: red });
 const f = (x) => x.toFixed(1);

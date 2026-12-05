@@ -37,7 +37,9 @@ function group(def) {
 }
 
 function isRedPayoff(def, P) {
-  return def.isElfAttack && !def.readsCombo && (def.baseFirstHit >= P.bigThr || def.replaysAtRed > 0 || def.toHandOnFirstRed);
+  // big hits held for red: single-hit elf attacks that don't draw (Longshot, Slash, Heavy Shot,
+  // Cleave), plus replay-at-red and come-back-at-red cards
+  return def.isElfAttack && !def.readsCombo && ((def.baseHits === 1 && !def.draws) || def.replaysAtRed > 0 || def.toHandOnFirstRed);
 }
 
 function within(a, b, g) {
@@ -141,7 +143,10 @@ function redOrder(cards, P, eng) {
 function endLevelValue(c, eng, P) {
   if (!P.levelValue || !eng.R.fervor || eng.turn >= eng.turnsInWave) return 0;
   const lvl = c.level === 3 ? eng.R.redDropTo : c.level;
-  return P.levelValue[lvl] || 0;
+  let v = P.levelValue[lvl] || 0;
+  // progress that carries (v2 rules) is worth its share of the way to the next level
+  if (eng.R.keepProgress && c.level < 3 && P.levelValue[lvl + 1] !== undefined) v += (c.prog / eng.R.pointsToNext[lvl]) * (P.levelValue[lvl + 1] - v);
+  return v;
 }
 
 function simSeq(eng, seq, P) {
@@ -264,8 +269,8 @@ function casualPick(eng) {
 const PRESETS = {
   casual: { kind: 'casual' },
   typical: { kind: 'subset', order: 'typical', drawBonus: 0.25, deadFrac: 0.5, levelValue: null, holdForRed: false },
-  red: { kind: 'subset', order: 'red', drawBonus: 0.25, deadFrac: 0.5, levelValue: [0, 0.3, 0.75], holdForRed: true, bigThr: 28 },
-  expert: { kind: 'expert', drawBonus: 0.25, deadFrac: 0.5, levelValue: [0, 0.3, 0.75] },
+  red: { kind: 'subset', order: 'red', drawBonus: 0.25, deadFrac: 0.5, levelValue: [0, 0.3, 0.75, 1.5], holdForRed: true },
+  expert: { kind: 'expert', drawBonus: 0.25, deadFrac: 0.5, levelValue: [0, 0.3, 0.75, 1.5] },
 };
 
 // Values are given per "ref" (the basic 1-action card's damage) and scaled to the rule set.

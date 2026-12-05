@@ -8,12 +8,15 @@ const { killFromQuant, slim } = require('./lib/sim');
 const file = process.argv[2];
 const n = +(process.argv[3] || 1500);
 const players = (process.argv[4] || 'typical').split(',');
-const configs = require(path.resolve(file));
+const loaded = require(path.resolve(file));
+const ruleset = loaded.__ruleset || 'v2';
+const configs = {};
+for (const [k, v] of Object.entries(loaded)) if (!k.startsWith('__')) configs[k] = v;
 const DECKS = ['arrow_lightning', 'rune_lightning', 'sword_wind'];
 (async () => {
   const jobs = [];
   for (const [name, def] of Object.entries(configs)) for (const deck of DECKS) for (const p of players) for (const boss of [false, true]) {
-    jobs.push({ key: `${name}|${deck}|${p}|${boss ? 'boss' : 'wave'}`, variant: name, variantDef: Object.assign({ kind: 'draft' }, def), deck, player: p, n: boss ? Math.round(n / 2) : n, turns: boss ? 10 : 3, boss, seed: 1, chunk: 125 });
+    jobs.push({ key: `${name}|${deck}|${p}|${boss ? 'boss' : 'wave'}`, variant: name, variantDef: Object.assign({ kind: 'draft', ruleset }, def), deck, player: p, n: boss ? Math.round(n / 2) : n, turns: boss ? 10 : 3, boss, seed: 1, chunk: 125 });
   }
   const res = await runJobs(jobs, { log: false });
   const out = res.map((r) => { const s = slim(r); s.key = r.job.key; return s; });

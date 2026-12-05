@@ -44,8 +44,9 @@ function mergeSummaries(parts) {
   for (let t = 0; t < turns; t++) firstRed.push(w((p) => p.firstRed[t]));
   const cards = {};
   for (const p of parts) for (const [id, c] of Object.entries(p.cards)) {
-    const a = cards[id] || (cards[id] = { plays: 0, dmg: 0, actions: 0, max: 0, atRed: 0 });
+    const a = cards[id] || (cards[id] = { plays: 0, dmg: 0, actions: 0, max: 0, atRed: 0, lvDmg: [0, 0, 0, 0], lvN: [0, 0, 0, 0], lvAct: [0, 0, 0, 0] });
     a.plays += c.plays; a.dmg += c.dmg; a.actions += c.actions; a.atRed += c.atRed; if (c.max > a.max) a.max = c.max;
+    for (let k = 0; k < 4; k++) { a.lvDmg[k] += c.lvDmg[k]; a.lvN[k] += c.lvN[k]; a.lvAct[k] += c.lvAct[k]; }
   }
   for (const a of Object.values(cards)) { a.perPlay = a.dmg / a.plays; a.playsPerWave = a.plays / n; a.redShare = a.atRed / a.plays; }
   const allTurns = [];
@@ -54,11 +55,17 @@ function mergeSummaries(parts) {
   for (const p of parts) for (const [id, v] of Object.entries(p.comboAt)) { const b = comboAt[id] || (comboAt[id] = [0, 0]); b[0] += v * p.cards[id].plays; b[1] += p.cards[id].plays; }
   for (const k of Object.keys(comboAt)) comboAt[k] = comboAt[k][0] / comboAt[k][1];
   const turnOver = {};
-  for (const th of [300, 500, 750, 1000, 1500, 2000]) turnOver[th] = allTurns.filter((x) => x >= th).length / allTurns.length;
+  for (const th of [300, 400, 500, 600, 750, 1000, 1500, 2000]) turnOver[th] = allTurns.filter((x) => x >= th).length / allTurns.length;
+  const turnUnder = {};
+  for (const th of [100, 125, 150]) turnUnder[th] = allTurns.filter((x) => x <= th).length / allTurns.length;
   const rt = { redSum: 0, redN: 0, nonSum: 0, nonN: 0 };
   for (const p of parts) for (const k of Object.keys(rt)) rt[k] += p.rt[k];
+  const firstYellow = [];
+  for (let t = 0; t < turns; t++) firstYellow.push(w((p) => p.firstYellow[t]));
+  const fv = {};
+  for (const k of Object.keys(parts[0].fv)) fv[k] = w((p) => p.fv[k]);
   return {
-    rt, turnOver,
+    rt, turnOver, turnUnder, firstYellow, fv,
     n, turns, perTurn, levelStart, redBy, firstRed,
     redEver: w((p) => p.redEver),
     wave: stats(cum.map((c) => c[Math.min(turns, 3) - 1])),

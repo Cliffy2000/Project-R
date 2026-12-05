@@ -55,8 +55,9 @@ function summarize(waves, turns, set) {
   for (let t = 1; t <= turns; t++) firstRed.push(waves.filter((w) => w.firstRed === t).length / n);
   const cards = {};
   for (const w of waves) for (const [id, c] of Object.entries(w.cards)) {
-    const a = cards[id] || (cards[id] = { plays: 0, dmg: 0, actions: 0, max: 0, atRed: 0 });
+    const a = cards[id] || (cards[id] = { plays: 0, dmg: 0, actions: 0, max: 0, atRed: 0, lvDmg: [0, 0, 0, 0], lvN: [0, 0, 0, 0], lvAct: [0, 0, 0, 0] });
     a.plays += c.plays; a.dmg += c.dmg; a.actions += c.actions; a.atRed += c.atRed; if (c.max > a.max) a.max = c.max;
+    for (let k = 0; k < 4; k++) { a.lvDmg[k] += c.lvDmg[k]; a.lvN[k] += c.lvN[k]; a.lvAct[k] += c.lvAct[k]; }
   }
   for (const a of Object.values(cards)) { a.perPlay = a.dmg / a.plays; a.playsPerWave = a.plays / n; a.redShare = a.atRed / a.plays; }
   const allTurns = [];
@@ -75,8 +76,13 @@ function summarize(waves, turns, set) {
     if (w.turnDmg[t] === undefined) continue;
     if (w.redTurn[t]) { rt.redSum += w.turnDmg[t]; rt.redN++; } else { rt.nonSum += w.turnDmg[t]; rt.nonN++; }
   }
+  const firstYellow = [];
+  for (let t = 1; t <= turns; t++) firstYellow.push(waves.filter((w) => w.firstYellow === t).length / n);
+  const fv = { redReaches: 0, redWasted: 0, redPlays: 0 };
+  for (const w of waves) { fv.redReaches += w.redReaches; fv.redWasted += w.redWasted; fv.redPlays += w.playLevels[3]; }
+  for (const k of Object.keys(fv)) fv[k] /= n;
   return {
-    rt,
+    rt, firstYellow, fv,
     n, turns, perTurn, levelStart, redBy, firstRed,
     redEver: waves.filter((w) => w.firstRed).length / n,
     wave: stats(cum.map((c) => c[Math.min(turns, 3) - 1])),

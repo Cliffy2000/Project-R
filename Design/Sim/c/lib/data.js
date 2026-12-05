@@ -18,13 +18,23 @@ function loadSettings() {
   };
 }
 
-// Draft defaults for the rules Design/Draft/keywords.json states in prose.
+// Rules Design/Draft/keywords.json states in prose, by draft version. ruleset 'v2' (the default)
+// reads Design/Draft/*.json; 'v1' reads the v1 copies in Design/Draft/history/.
 const DRAFT_FERVOR = {
   whiteMult: 1.2, critChance: 0.25, critMult: 2.5,
-  redBonusHits: 2, redBonusFrac: 0.75, redLastCrit: true, redRule: 'default',
+  redBonusHits: 2, redLastCrit: true,
   // turn end: red drops to this level (2 = yellow); other levels drop by turnEndDrop (0: they stay)
   redDropTo: 2,
   turnEndDrop: 0,
+};
+const RULESETS = {
+  // v1: red lasts the turn; progress clears at turn end (level stays); bonus hits 75%
+  v1: { redRule: 'default', redBonusFrac: 0.75, keepProgress: false,
+    cardsFile: ['Design', 'Draft', 'history', 'v1-cards.json'], keywordsFile: ['Design', 'Draft', 'history', 'v1-keywords.json'] },
+  // v2: red is spent by the first elf attack at red (gauge -> yellow, 0 progress); none/white/yellow
+  // keep level and progress at turn end, unspent red -> yellow; bonus hits 50%
+  v2: { redRule: 'B', redSpendTo: 2, redBonusFrac: 0.5, keepProgress: true,
+    cardsFile: ['Design', 'Draft', 'cards.json'], keywordsFile: ['Design', 'Draft', 'keywords.json'] },
 };
 
 function compileSteps(list, values, info) {
@@ -154,9 +164,12 @@ function loadSet(kind, opts = {}) {
     const dj = readJson(P('Assets', 'Data', 'decks.json'));
     for (const d of dj.decks) decks[d.id] = d.list;
   } else {
-    const kw = loadKeywordsDraft(opts.keywordsFile);
-    rules = Object.assign({ name: 'draft', fervor: true, comboMode: 'flat', keywords: kw.keywords, pointsToNext: kw.pointsToNext, ref: 40 }, DRAFT_FERVOR);
-    const cj = readJson(opts.cardsFile || P('Design', 'Draft', 'cards.json'));
+    const rs = RULESETS[opts.ruleset || 'v2'];
+    if (!rs) throw new Error(`no ruleset ${opts.ruleset}`);
+    const { cardsFile, keywordsFile, ...rsRules } = rs;
+    const kw = loadKeywordsDraft(opts.keywordsFile || P(...keywordsFile));
+    rules = Object.assign({ name: `draft-${opts.ruleset || 'v2'}`, fervor: true, comboMode: 'flat', keywords: kw.keywords, pointsToNext: kw.pointsToNext, ref: 40 }, DRAFT_FERVOR, rsRules);
+    const cj = readJson(opts.cardsFile || P(...cardsFile));
     rawCards = cj.cards.filter((c) => c.id);
     for (const [id, list] of Object.entries(cj.decks)) if (Array.isArray(list)) decks[id] = list;
   }
@@ -170,4 +183,4 @@ function loadSet(kind, opts = {}) {
   return { kind, rules, settings, cards, decks, raw: rawCards, opts };
 }
 
-module.exports = { loadSet, ROOT, P, readJson, DRAFT_FERVOR };
+module.exports = { loadSet, ROOT, P, readJson, DRAFT_FERVOR, RULESETS };

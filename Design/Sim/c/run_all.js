@@ -76,6 +76,61 @@ function swapJobs() {
   return jobs;
 }
 
+// Draft v2 design (Q3/Q4 of the v2 report): every uncommon and rare into each of the three starters,
+// commons into their home deck; typical for all, red-chaser and casual for the sword deck.
+function swapJobsAll() {
+  const set = variantSet(variant);
+  const D = set.decks;
+  const jobs = [];
+  const basic = { arrow_lightning: 'longshot', rune_lightning: 'longshot', sword_wind: 'slash' };
+  const fam = (c) => (c.tags.includes('rune') ? 'rune' : c.kws.includes('sword') || c.tags.includes('sword') ? 'sword' : c.kws.includes('arrow') ? 'arrow' : c.kws.includes('wind') || c.tags.includes('wind') ? 'wind' : 'lightning');
+  const home = { arrow: ['arrow_lightning'], sword: ['sword_wind'], wind: ['sword_wind'], rune: ['rune_lightning'], lightning: ['arrow_lightning', 'rune_lightning'] };
+  for (const p of ['typical', 'red', 'casual']) {
+    for (const deck of draftDecks()) jobs.push(job(`base|${deck}|${p}`, { deck, player: p }));
+    for (const c of Object.values(set.cards)) {
+      const hosts = c.rarity === 'common' ? home[fam(c)] : draftDecks();
+      for (const deck of hosts) {
+        const from = basic[deck];
+        if (c.id === from) continue;
+        if (p !== 'typical' && deck !== 'sword_wind') continue;
+        jobs.push(job(`swap|${deck}|${from}>${c.id}|${p}`, { deck: replaceOne(D[deck], from, c.id), player: p, meta: { deck, from, to: c.id, rarity: c.rarity } }));
+      }
+    }
+  }
+  return jobs;
+}
+
+function alteredDecksV2() {
+  const D = variantSet(variant).decks;
+  const add = (deck, ...ids) => D[deck].concat(ids);
+  return {
+    'sword_wind': D.sword_wind,
+    'sword+dragon_blade': add('sword_wind', 'dragon_blade'),
+    'sword+dragon+iai': add('sword_wind', 'dragon_blade', 'iai_slash'),
+    'sword+dragon+cleave': add('sword_wind', 'dragon_blade', 'cleave'),
+    'sword+dragon+iai+cleave': add('sword_wind', 'dragon_blade', 'iai_slash', 'cleave'),
+    'sword+dragon+afterimage': add('sword_wind', 'dragon_blade', 'afterimage'),
+    'sword+2cleave': add('sword_wind', 'cleave', 'cleave'),
+    'sword+cleave+iai': add('sword_wind', 'cleave', 'iai_slash'),
+    'sword+afterimage+iai': add('sword_wind', 'afterimage', 'iai_slash'),
+    'sword+tailwind+blade_dance': add('sword_wind', 'tailwind', 'blade_dance'),
+    'arrow_lightning': D.arrow_lightning,
+    'arrow+heavy_shot': add('arrow_lightning', 'heavy_shot'),
+    'arrow+arrowstorm': add('arrow_lightning', 'arrowstorm'),
+    'arrow+heavy_shot+arrowstorm': add('arrow_lightning', 'heavy_shot', 'arrowstorm'),
+    'arrow+2piercing': add('arrow_lightning', 'piercing_arrow', 'piercing_arrow'),
+    'arrow+conductor+discharge': add('arrow_lightning', 'conductor', 'discharge'),
+    'arrow+storm_call+heavens_wrath': add('arrow_lightning', 'storm_call', 'heavens_wrath'),
+    'rune_lightning': D.rune_lightning,
+    'rune+rune_of_echo': add('rune_lightning', 'rune_of_echo'),
+    'rune+echo+heavens_wrath': add('rune_lightning', 'rune_of_echo', 'heavens_wrath'),
+    'rune+echo+heavy_shot': add('rune_lightning', 'rune_of_echo', 'heavy_shot'),
+    'rune+tally+discharge': add('rune_lightning', 'tally_rune', 'discharge'),
+    'rune+conductor+discharge': add('rune_lightning', 'conductor', 'discharge'),
+    'rune+2insight+rune_of_many': add('rune_lightning', 'insight_rune', 'insight_rune', 'rune_of_many'),
+  };
+}
+
 function alteredDecks() {
   const D = variantSet(variant).decks;
   const add = (deck, ...ids) => D[deck].concat(ids);
@@ -107,7 +162,8 @@ function alteredDecks() {
 
 function alteredJobs() {
   const jobs = [];
-  for (const [name, deck] of Object.entries(alteredDecks())) {
+  const v1style = ['v1', 'c2', 'c2a'].includes(variant);
+  for (const [name, deck] of Object.entries(v1style ? alteredDecks() : alteredDecksV2())) {
     for (const p of ['typical', 'red', 'expert']) {
       for (const boss of [false, true]) {
         const n = p === 'expert' ? (boss ? NXB : NX) : (boss ? NB : N);
@@ -119,7 +175,8 @@ function alteredJobs() {
 }
 
 (async () => {
-  const jobs = phase === 'base' ? baseJobs() : phase === 'swaps' ? swapJobs() : phase === 'altered' ? alteredJobs() : null;
+  const v1style = ['v1', 'c2', 'c2a'].includes(variant);
+  const jobs = phase === 'base' ? baseJobs() : phase === 'swaps' ? (v1style ? swapJobs() : swapJobsAll()) : phase === 'altered' ? alteredJobs() : null;
   if (!jobs) throw new Error(`unknown phase ${phase}`);
   process.stderr.write(`${phase} ${variant}: ${jobs.length} jobs\n`);
   const t0 = Date.now();

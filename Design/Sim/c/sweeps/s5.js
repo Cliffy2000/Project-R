@@ -15,3 +15,4 @@ module.exports = {
   D_B0_keep_a2_iai25_swM10: { rules: R(B0, K), keywordFervor: { arrow: 2 }, cards: C(iai25, swordM10) },
   E_B0_keep_a2_iai25_swM10_lightUp: { rules: R(B0, K), keywordFervor: { arrow: 2 }, cards: C(iai25, swordM10, lightUp) },
 };
+module.exports.__ruleset = 'v1'; // run on the v1 draft (history copies)

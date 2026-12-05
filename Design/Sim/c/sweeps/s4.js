@@ -16,3 +16,4 @@ module.exports = {
   B0_keep_crit2: { rules: R(B0, K, { critMult: 2 }) },
   B0_keep_a2_iai25_crit2: { rules: R(B0, K, { critMult: 2 }), keywordFervor: { arrow: 2 }, cards: iai25 },
 };
+module.exports.__ruleset = 'v1'; // run on the v1 draft (history copies)

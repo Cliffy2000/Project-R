@@ -17,3 +17,4 @@ module.exports = {
   j_sw80_th5_5_6: { rules: R(B0, K, M, H1, { pointsToNext: [5, 5, 6] }), cards: C(iai25, sw(0.8)) },
   k_sw80_th4_4_8: { rules: R(B0, K, M, H1, { pointsToNext: [4, 4, 8] }), cards: C(iai25, sw(0.8)) },
 };
+module.exports.__ruleset = 'v1'; // run on the v1 draft (history copies)

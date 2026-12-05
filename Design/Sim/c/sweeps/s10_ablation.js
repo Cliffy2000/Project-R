@@ -1,7 +1,7 @@
 // Ablation of the final package (v2): undo one change at a time.
-const { V2_RULES, V2_CARDS, V2_CARD_FIXES, merge } = require('../lib/variants');
-const cards = merge(V2_CARDS, V2_CARD_FIXES);
-const R = (o) => Object.assign({}, V2_RULES, o);
+const { C2_RULES, C2_CARDS, C2_CARD_FIXES, merge } = require('../lib/variants');
+const cards = merge(C2_CARDS, C2_CARD_FIXES);
+const R = (o) => Object.assign({}, C2_RULES, o);
 const without = (ids) => { const c = merge(cards, {}); for (const id of ids) delete c[id]; return c; };
 const swordIds = ['slash', 'jab', 'pursuit', 'blade_dance', 'cross_slash', 'cleave', 'afterimage', 'dragon_blade'];
 module.exports = {
@@ -16,3 +16,4 @@ module.exports = {
   undo_sword_numbers: { rules: R({}), cards: without(swordIds) },
   draft_v1: {},
 };
+module.exports.__ruleset = 'v1'; // run on the v1 draft (history copies)

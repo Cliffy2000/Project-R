@@ -1,0 +1,4 @@
+start base v2 11:44
+start swaps v2 11:45
+start altered v2 11:47
+ALLDONE 11:52

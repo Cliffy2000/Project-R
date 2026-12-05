@@ -101,11 +101,11 @@ supportRow('rune_of_many', ['rune_of_many', 'longshot'], ['longshot'], 'before L
 supportRow('rune_of_many', ['rune_of_many', 'thunderbolt'], ['thunderbolt'], 'before Thunderbolt, Combo 13 first', { combo: 13 });
 supportRow('rune_of_echo', ['rune_of_echo', 'heavy_shot'], ['heavy_shot'], 'before Heavy Shot, Combo 15', { combo: 15 });
 supportRow('rune_of_echo', ['rune_of_echo', 'volley'], ['volley'], 'before Volley, Combo 30', { combo: 30 });
-supportRow('gather_rune', ['gather_rune', 'thunderbolt'], ['thunderbolt'], '+5 Combo into Thunderbolt');
-supportRow('gather_rune', ['gather_rune', 'discharge'], ['discharge'], '+5 Combo into Discharge', { combo: 10 });
-supportRow('insight_rune', ['insight_rune', 'discharge'], ['discharge'], '+6 Combo into Discharge', { combo: 10 });
-supportRow('tally_rune', ['volley', 'tally_rune', 'discharge'], ['volley', 'discharge'], 'after Volley (5 hits), into Discharge');
-supportRow('tally_rune', ['volley', 'tally_rune', 'thunderbolt'], ['volley', 'thunderbolt'], 'after Volley (5 hits), into Thunderbolt');
+supportRow('gather_rune', ['gather_rune', 'thunderbolt'], ['thunderbolt'], 'Gather Rune into Thunderbolt');
+supportRow('gather_rune', ['gather_rune', 'discharge'], ['discharge'], 'Gather Rune into Discharge', { combo: 10 });
+supportRow('insight_rune', ['insight_rune', 'discharge'], ['discharge'], 'Insight Rune into Discharge', { combo: 10 });
+supportRow('tally_rune', ['volley', 'tally_rune', 'discharge'], ['volley', 'discharge'], 'after Volley, into Discharge');
+supportRow('tally_rune', ['volley', 'tally_rune', 'thunderbolt'], ['volley', 'thunderbolt'], 'after Volley, into Thunderbolt');
 supportRow('conductor', ['conductor', 'chain_lightning', 'chain_lightning', 'discharge'], ['chain_lightning', 'chain_lightning', 'chain_lightning', 'discharge'], 'Conductor CL CL Discharge vs CL CL CL Discharge');
 md.push('');
 

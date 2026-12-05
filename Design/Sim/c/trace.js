@@ -1,10 +1,10 @@
 'use strict';
-// Print one wave play by play: node trace.js <live|draft> <deck|card,card,...> <player> [seed] [turns] [redRule]
-const { loadSet } = require('./lib/data');
+// Print one wave play by play: node trace.js <variant: live|v1|v2|c2> <deck|card,card,...> <player> [seed] [turns] [redRule]
+const { variantSet } = require('./lib/variants');
 const { Engine } = require('./lib/engine');
 const { makePlayer } = require('./lib/players');
-const [kind = 'draft', deckArg = 'sword_wind', player = 'typical', seed = '1', turns = '3', red = 'default'] = process.argv.slice(2);
-const set = loadSet(kind);
+const [kind = 'v2', deckArg = 'sword_wind', player = 'typical', seed = '1', turns = '3', red = 'default'] = process.argv.slice(2);
+const set = variantSet(kind);
 const deck = set.decks[deckArg] || deckArg.split(',');
 const P = makePlayer(player, set);
 const eng = new Engine(set, deck, { seed: +seed, turns: +turns, redRule: red, track: true });

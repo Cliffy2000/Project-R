@@ -16,3 +16,4 @@ module.exports = {
   B1x75_drop1_a2_m2_iai25: { rules: Object.assign({}, B, D, M, { redBonusHits: 1 }), keywordFervor: { arrow: 2 }, cards: iai25 },
   def1x50_drop1_a2_m2_iai25: { rules: Object.assign({}, D, M, { redBonusHits: 1, redBonusFrac: 0.5 }), keywordFervor: { arrow: 2 }, cards: iai25 },
 };
+module.exports.__ruleset = 'v1'; // run on the v1 draft (history copies)

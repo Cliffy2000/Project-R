@@ -1,0 +1,4 @@
+start base v2c 11:57
+start swaps v2c 11:58
+start altered v2c 12:00
+ALLDONE 12:06

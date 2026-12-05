@@ -36,7 +36,7 @@ class Engine {
     this.turnsInWave = opts.turns || (this.boss ? this.S.turnsPerBossWave : this.S.turnsPerWave);
     this.hp = opts.hp === undefined ? Infinity : opts.hp;
     this.redRule = opts.redRule || this.R.redRule || 'default';
-    this.track = opts.track ? { turnDmg: [], levelAtStart: [], redTurn: [], firstRed: 0, cards: {}, maxCard: { id: null, dmg: 0 }, playLevels: [0, 0, 0, 0], discards: 0, killTurn: 0, cardsPlayed: [], comboAtPlay: {} } : null;
+    this.track = opts.track ? { turnDmg: [], levelAtStart: [], redTurn: [], firstRed: 0, firstYellow: 0, redReaches: 0, redWasted: 0, cards: {}, maxCard: { id: null, dmg: 0 }, playLevels: [0, 0, 0, 0], discards: 0, killTurn: 0, cardsPlayed: [], comboAtPlay: {} } : null;
     this.handEpoch = 0;
     this.state = 'idle';
   }
@@ -86,6 +86,7 @@ class Engine {
       this.track.turnDmg.push(this.score - this.turnStartScore);
       this.track.redTurn.push(this.redThisTurn ? 1 : 0);
     }
+    if (this.track && this.R.fervor && this.level === 3) this.track.redWasted++;
     if (this.turn >= this.turnsInWave) { this.state = 'lost'; return; }
     for (const c of this.hand) this.discard.push(c);
     this.hand = [];
@@ -193,6 +194,7 @@ class Engine {
     if (bonus && lvl === 3 && def.replaysAtRed) replays += def.replaysAtRed;
     replays = Math.min(this.S.maxReplays, replays);
     const comboBefore = this.combo;
+    const gaugeAtPlay = this.level;
     const ctx = { card, chain: this.chain, lvl, bonus, extraHits, recs: [], leveled: false, redPending: false, fervorPts: 0 };
     let dealt = 0;
     for (let r = 0; r <= replays; r++) {
@@ -211,8 +213,9 @@ class Engine {
     this._playing = null;
     if (this.track) {
       const t = this.track;
-      const cs = t.cards[def.id] || (t.cards[def.id] = { plays: 0, dmg: 0, max: 0, actions: 0, atRed: 0 });
+      const cs = t.cards[def.id] || (t.cards[def.id] = { plays: 0, dmg: 0, max: 0, actions: 0, atRed: 0, lvDmg: [0, 0, 0, 0], lvN: [0, 0, 0, 0], lvAct: [0, 0, 0, 0] });
       cs.plays++; cs.dmg += dealt; cs.actions += cost; if (dealt > cs.max) cs.max = dealt;
+      if (R.fervor) { cs.lvDmg[gaugeAtPlay] += dealt; cs.lvN[gaugeAtPlay]++; cs.lvAct[gaugeAtPlay] += cost; }
       if (lvl === 3) cs.atRed++;
       if (dealt > t.maxCard.dmg) t.maxCard = { id: def.id, dmg: dealt, turn: this.turn };
       if (elfBonus) t.playLevels[lvl]++;
@@ -276,6 +279,7 @@ class Engine {
         case 'levelUp':
           if (this.R.fervor && this.level < 3) {
             this.level++; this.prog = 0;
+            if (this.level === 2 && this.track && !this.track.firstYellow) this.track.firstYellow = this.turn;
             if (this.level === 3) this.onRed();
           }
           break;
@@ -328,6 +332,7 @@ class Engine {
           this.prog -= need[this.level];
           this.level++;
           ctx.leveled = true;
+          if (this.level === 2 && this.track && !this.track.firstYellow) this.track.firstYellow = this.turn;
           if (this.level === 3) { this.prog = 0; this.onRed(); }
         }
       }
@@ -352,6 +357,7 @@ class Engine {
 
   onRed() {
     this.redThisTurn = true;
+    if (this.track) this.track.redReaches++;
     if (this.track && !this.track.firstRed) this.track.firstRed = this.turn;
     if (this.redReached) return;
     this.redReached = true;
