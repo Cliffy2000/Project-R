@@ -5,37 +5,60 @@ Card art lives in `Assets/Art/CardFace/Art/`, one PNG per card, named exactly af
 added to the Pictures list on the battle view in `Assets/Prefabs/Battle.prefab` and on the gallery
 in `Assets/Prefabs/CardGallery.prefab`. The existing 22 files are all hooked up in both.
 
+Card text is the English text with the base (not upgraded) numbers filled in.
+
 33 cards in all: 21 have art and 12 are missing it.
 
 ## Missing art (12)
 
-Sword (elf), all 9:
-- [ ] slash — Slash (common)
-- [ ] jab — Jab (common)
-- [ ] pursuit — Pursuit (common)
-- [ ] blade_dance — Blade Dance (common)
-- [ ] cross_slash — Cross Slash (uncommon)
-- [ ] cleave — Cleave (uncommon)
-- [ ] iai_slash — Iai Slash (uncommon)
-- [ ] afterimage — Afterimage (rare)
-- [ ] dragon_blade — Dragon Blade (red)
+Sword (elf):
+- [ ] slash — Slash (common, cost 1): "Deal 22 sword damage."
+- [ ] jab — Jab (common, cost 1): "Deal 18 sword damage. Draw a card."
+- [ ] pursuit — Pursuit (common, cost 1): "Deal 11 sword damage 2 times. Level-up: 1 more hit."
+- [ ] blade_dance — Blade Dance (common, cost 2): "Deal 9 sword damage 5 times."
+- [ ] cross_slash — Cross Slash (uncommon, cost 1): "Deal 14 sword damage 2 times."
+- [ ] cleave — Cleave (uncommon, cost 2): "Deal 42 sword damage. Level-up: refund 1 action."
+- [ ] iai_slash — Iai Slash (uncommon, cost 1): "Level up Fervor. The enemy takes 50% more damage this turn. Your next sword card is free."
+- [ ] afterimage — Afterimage (rare, cost 1): "Deal 13 sword damage 2 times. At red, play it twice."
+- [ ] dragon_blade — Dragon Blade (red, cost 2): "Deal 22 sword damage 3 times. Comes to your hand when Fervor first turns red."
 
 Lightning (mage):
-- [ ] static_charge — Static Charge (common)
+- [ ] static_charge — Static Charge (common, cost 1): "Deal 12 lightning damage 3 times. +4 per other copy you own (max +12)."
 
 Wind (mage):
-- [ ] gale — Gale (common)
-- [ ] cutting_wind — Cutting Wind (common)
+- [ ] gale — Gale (common, cost 1): "Deal 10 wind damage 2 times. Next elf attack: +1 hit."
+- [ ] cutting_wind — Cutting Wind (common, cost 1): "Deal 42 wind damage."
 
 ## Has art (21)
 
-Arrow (elf): longshot, twin_shot, steady_aim, piercing_arrow, volley, heavy_shot, arrowstorm
+Arrow (elf):
+- [x] longshot — Longshot (common, cost 1): "Deal 36 arrow damage."
+- [x] twin_shot — Twin Shot (common, cost 1): "Deal 18 arrow damage 2 times."
+- [x] steady_aim — Steady Aim (common, cost 1): "Deal 22 arrow damage. +1 per Combo."
+- [x] piercing_arrow — Piercing Arrow (uncommon, cost 1): "Deal 7 arrow damage 3 times. Its hits always crit."
+- [x] volley — Volley (common, cost 2): "Deal 9 arrow damage 7 times."
+- [x] heavy_shot — Heavy Shot (uncommon, cost 2): "Deal 85 arrow damage."
+- [x] arrowstorm — Arrowstorm (rare, cost 2): "Deal 11 arrow damage 4 times. Repeat once per 8 Combo."
 
-Rune (elf): gather_rune, insight_rune, rune_of_many, tally_rune, rune_of_echo
+Rune (elf):
+- [x] gather_rune — Gather Rune (common, cost 0): "Gain 5 Combo. Draw a Chain Lightning."
+- [x] insight_rune — Insight Rune (common, cost 0): "Gain 3 Combo. Draw a card."
+- [x] rune_of_many — Rune of Many (uncommon, cost 1): "Gain 5 Combo. Next elf attack: +1 hit per 10 Combo."
+- [x] tally_rune — Tally Rune (uncommon, cost 0): "Gain 2 Combo per hit. Counts this turn's hits."
+- [x] rune_of_echo — Rune of Echo (rare, cost 0): "Replay your next Attack. Once per 30 Combo (max 2). Gain 3 Combo."
 
-Lightning (mage): spark, chain_lightning, thunderbolt, discharge, storm_call, conductor, heavens_wrath
+Lightning (mage):
+- [x] spark — Spark (common, cost 1): "Deal 12 lightning damage 2 times. Draw a card."
+- [x] chain_lightning — Chain Lightning (common, cost 1): "Deal 22 lightning damage. +1 hit per Chain."
+- [x] thunderbolt — Thunderbolt (common, cost 1): "Deal 30 lightning damage. +1 per Combo."
+- [x] discharge — Discharge (uncommon, cost 1): "Deal 4 lightning damage per Combo. Then reset Combo to 0."
+- [x] storm_call — Storm Call (uncommon, cost 2): "Deal 20 lightning damage 6 times."
+- [x] conductor — Conductor (rare, cost 0): "Lightning hits add +4 Combo. Lasts this turn."
+- [x] heavens_wrath — Heaven's Wrath (rare, cost 2): "Deal 60 lightning damage. +5 per Combo."
 
-Wind (mage): updraft, tailwind
+Wind (mage):
+- [x] updraft — Updraft (common, cost 1): "Next elf attack: +1 hit. Draw a card."
+- [x] tailwind — Tailwind (uncommon, cost 1): "Elf attacks: +1 hit. Lasts this turn."
 
 ## Leftover
 
