@@ -5,7 +5,9 @@
 // second leaves the fight for the region map, with the location still uncleared. Dev mode
 // asks for a passkey first (a text box with an Enter button opens under its row); the right
 // one turns it on, which for now jumps straight into the first tutorial fight (the fight's
-// tutorial still runs). It isn't saved. The volume slider doesn't do anything yet.
+// tutorial still runs). It isn't saved. Three volume sliders: master (everything), sound
+// effects and music (kept for the music to come); sound effects play at master × effects. All
+// three are saved between launches.
 
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -24,10 +26,19 @@ public sealed class SettingsMenu : MonoBehaviour
     [SerializeField] UIShape devSwitch;
     [SerializeField] GameObject passkeyRow;
     [SerializeField] TMPro.TMP_InputField passkeyField;
+    [Tooltip("The volume sliders: master, sound effects, music.")]
+    [SerializeField] VolumeSlider masterVolume;
+    [SerializeField] VolumeSlider effectsVolume;
+    [SerializeField] VolumeSlider musicVolume;
 
     const float FastSpeed = 2f;
     const string FastModeKey = "fastMode";
     const string Passkey = "rrd";
+    const string MasterKey = "masterVolume", EffectsKey = "effectsVolume", MusicKey = "musicVolume";
+    const float MasterStart = 1f, EffectsStart = 0.7f, MusicStart = 0.7f;
+
+    // The music's volume (master × music), for the music when it comes.
+    public static float MusicVolume { get; private set; } = MasterStart * MusicStart;
 
     static readonly Color SwitchOff = new Color(1f, 1f, 1f, 0.14f), KnobOff = Hex("#ecebe8");
     static readonly Color SwitchOn = Hex("#f2a65a"), KnobOn = Hex("#1b1208");
@@ -46,6 +57,18 @@ public sealed class SettingsMenu : MonoBehaviour
         ShowSwitch(devSwitch, false);
         passkeyRow.SetActive(false);
         passkeyField.onSubmit.AddListener(_ => SubmitPasskey());
+        foreach (var (slider, key, start) in new[] { (masterVolume, MasterKey, MasterStart), (effectsVolume, EffectsKey, EffectsStart), (musicVolume, MusicKey, MusicStart) })
+        {
+            slider.Set(PlayerPrefs.GetFloat(key, start));
+            slider.Changed += v => { PlayerPrefs.SetFloat(key, v); PlayerPrefs.Save(); ApplyVolumes(); };
+        }
+        ApplyVolumes();
+    }
+
+    void ApplyVolumes()
+    {
+        Sfx.SetVolume(masterVolume.Value * effectsVolume.Value);
+        MusicVolume = masterVolume.Value * musicVolume.Value;
     }
 
     RectTransform Knob => (RectTransform)fastSwitch.transform.Find("Knob");
