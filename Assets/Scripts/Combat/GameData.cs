@@ -239,7 +239,7 @@ public sealed class GameData
             if (p.Value.Type is not (JTokenType.Integer or JTokenType.Float)) throw new FormatException($"combat_settings: \"{p.Name}\" should be a number");
             Settings[p.Name] = (double)p.Value;
         }
-        foreach (var need in new[] { "handSize", "actionsPerTurn", "turnsPerWave", "turnsPerBossWave", "discardsPerWave", "tokensPerUnusedTurn", "maxReplays" })
+        foreach (var need in new[] { "handSize", "actionsPerTurn", "turnsPerWave", "turnsPerBossWave", "discardsPerWave", "tokensPerUnusedTurn", "maxReplays", "chainStart" })
             if (!Settings.ContainsKey(need)) throw new FormatException($"combat_settings: missing \"{need}\"");
 
         // The documented names and the ones the game provides must match.

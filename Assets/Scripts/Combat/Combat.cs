@@ -341,7 +341,7 @@ public sealed class Combat
     {
         Actions = Setting("actionsPerTurn");
         HitsThisTurn = 0;
-        Chain = 0;
+        Chain = Setting("chainStart");
         if (Data.ComboResets == "turn") ClearCombo();
         Draw(Setting("handSize"));
         Fire(Trigger.TurnStart);
@@ -464,6 +464,7 @@ public sealed class Combat
         double raw = (a.Damage.Eval(reader) + HitBonus(BuffDef.Damage, card, a.Keyword)) * scale;
         if (raw < 0) raw = 0;
         if (level >= White) raw *= 1 + Data.WhiteDamage;
+        raw *= 1 + HitBonus(BuffDef.Multiplier, card, a.Keyword);
         raw *= 1 + Vulnerable();
         var hit = new HeldHit { Card = card, Step = a, Damage = raw, Level = level, Bonus = bonus };
         if (own && level == Red && !bonus) _held = hit;
@@ -485,7 +486,8 @@ public sealed class Combat
         bool crit = (a.AlwaysCrit && !hit.Bonus)
             || (last && hit.Level == Red)
             || (hit.Level >= Yellow && !_noRolls && _rng.NextDouble() < Data.YellowCritChance);
-        int dealt = (int)Math.Floor(hit.Damage * (crit ? Data.CritDamage : 1) + 1e-9);
+        double critTimes = crit ? Data.CritDamage + HitBonus(BuffDef.CritDamage, card, a.Keyword) : 1;
+        int dealt = (int)Math.Floor(hit.Damage * critTimes + 1e-9);
         EnemyHp = Math.Max(0, EnemyHp - dealt);
         Score += dealt;
         HitsThisTurn++;
@@ -787,6 +789,7 @@ public sealed class Combat
                 case "actions": return _c.Actions;
                 case "hand": return _c._hand.Count;
                 case "deck": return _c._deck.Count;
+                case "discards": return _c.DiscardsLeft;
                 case "copies":
                 {
                     if (Card == null) return 0;

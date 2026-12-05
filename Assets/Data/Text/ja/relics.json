@@ -13,5 +13,21 @@
   "relics.fletchers_kit.name": "矢作りの道具",
   "relics.fletchers_kit.text": "矢ダメージの命中ごとに+{n}。",
   "relics.copper_coil.name": "銅のコイル",
-  "relics.copper_coil.text": "雷ダメージの命中ごとに+{n}。"
+  "relics.copper_coil.text": "雷ダメージの命中ごとに+{n}。",
+  "relics.folded_steel.name": "折り返し鋼",
+  "relics.folded_steel.text": "剣ダメージの命中ごとに+{n}。",
+  "relics.keen_edge.name": "研ぎ澄まし",
+  "relics.keen_edge.text": "クリティカルのダメージが2.5倍から3倍に。",
+  "relics.lodestone.name": "磁鉄鉱",
+  "relics.lodestone.text": "毎ターン、チェインが{n}から始まる。",
+  "relics.kite_string.name": "凧糸",
+  "relics.kite_string.text": "毎ターン、最初のエルフの攻撃の命中+{n}。",
+  "relics.whittling_knife.name": "小刀",
+  "relics.whittling_knife.text": "毎ターン、残りの捨て札1回につきコンボ{n}で始まる。",
+  "relics.coin_purse.name": "小銭入れ",
+  "relics.coin_purse.text": "使わなかったターンごとにトークン+{n}。",
+  "relics.war_drum.name": "陣太鼓",
+  "relics.war_drum.text": "ターン中{every}回目ごとの命中のダメージが2倍。",
+  "relics.grounding_rod.name": "避雷針",
+  "relics.grounding_rod.text": "チェイン{min}以上の時、雷ダメージの命中ごとに+{n}。"
 }

@@ -66,7 +66,9 @@ public sealed class BuffDef
 {
     // What it changes: one of these, or a combat setting's name.
     public const string Damage = "damage", ComboGain = "comboGain", Hits = "hits", Replays = "replays", Cost = "cost",
-        Vulnerable = "vulnerable"; // the enemy takes this much more damage (0.5: +50%), from every hit
+        Vulnerable = "vulnerable", // the enemy takes this much more damage (0.5: +50%), from every hit
+        Multiplier = "multiplier", // a hit's damage times (1 + amount): 1 doubles it
+        CritDamage = "critDamage"; // a crit deals this much more (0.5: x3 instead of x2.5)
 
     public string Changes;
     public Formula Amount;
@@ -74,7 +76,7 @@ public sealed class BuffDef
     public Lasts Lasts;
     public int Uses;         // 0: no limit
 
-    public bool PerHit => Changes == Damage || Changes == ComboGain;
+    public bool PerHit => Changes == Damage || Changes == ComboGain || Changes == Multiplier || Changes == CritDamage;
     public bool PerCard => Changes == Hits || Changes == Replays || Changes == Cost;
 }
 
@@ -82,7 +84,7 @@ public sealed class BuffDef
 public static class CardEffects
 {
     // Names every formula can read, besides its source's values (Data/combat_settings.json, _names).
-    public static readonly string[] GameNames = { "combo", "chain", "hits", "turn", "actions", "hand", "deck", "copies" };
+    public static readonly string[] GameNames = { "combo", "chain", "hits", "turn", "actions", "hand", "deck", "copies", "discards" };
 
     static readonly Dictionary<string, Lasts> LastsByName = new()
     {
@@ -164,8 +166,9 @@ public static class CardEffects
     {
         string changes = (string)o["changes"];
         if (changes == null) throw new FormatException($"{at}: a buff needs \"changes\"");
-        bool known = changes is BuffDef.Damage or BuffDef.ComboGain or BuffDef.Hits or BuffDef.Replays or BuffDef.Cost or BuffDef.Vulnerable;
-        if (!known && !c.IsSetting(changes)) throw new FormatException($"{at}: a buff can't change \"{changes}\" (damage, comboGain, hits, replays, cost, vulnerable or a combat setting)");
+        bool known = changes is BuffDef.Damage or BuffDef.ComboGain or BuffDef.Hits or BuffDef.Replays or BuffDef.Cost or BuffDef.Vulnerable
+            or BuffDef.Multiplier or BuffDef.CritDamage;
+        if (!known && !c.IsSetting(changes)) throw new FormatException($"{at}: a buff can't change \"{changes}\" (damage, comboGain, multiplier, critDamage, hits, replays, cost, vulnerable or a combat setting)");
 
         var lasts = Lasts.Campaign;
         string lastsName = (string)o["lasts"];

@@ -8,7 +8,7 @@
     {"id": "wind", "owner": "mage", "category": "magical", "comboGain": 1, "fervor": 0, "color": "#c6f7e2"}
   ],
   "chain": {
-    "_about": "chain = how many lightning cards (attacks and supports alike: any card with the lightning keyword or tag) were played in a row before this one this turn. A non-lightning ATTACK breaks it (back to 0); a non-lightning SUPPORT card (runes, wind supports) neither adds to it nor breaks it. Starts at 0 each turn. A lightning hit gains 2 + 2 * chain Combo: 2 for the first lightning card of a run, 4 for the second, 6 for the third, 8 for the fourth. Formulas read it as chain (the value for the card being played)."
+    "_about": "chain = how many lightning cards (attacks and supports alike: any card with the lightning keyword or tag) were played in a row before this one this turn. A non-lightning ATTACK breaks it (back to 0); a non-lightning SUPPORT card (runes, wind supports) neither adds to it nor breaks it. Starts each turn at chainStart (Data/combat_settings.json: 0, unless a relic raises it). A lightning hit gains 2 + 2 * chain Combo: 2 for the first lightning card of a run, 4 for the second, 6 for the third, 8 for the fourth. Formulas read it as chain (the value for the card being played)."
   },
   "fervor": {
     "_about": "The elf's gauge. Only elf attacks (arrow and sword hits) fill it, by their keyword's fervor points per hit (arrow 1, sword 2); the mage never fills it directly (wind adds hits to elf cards, and those hits fill it). Levels in order: none, white, yellow, red. Points needed to go up from each level: none -> white 6, white -> yellow 6, yellow -> red 8 (3 / 3 / 4 sword hits; 6 / 6 / 8 arrow hits). Overflow carries into the next level. At red, hits add nothing more.",

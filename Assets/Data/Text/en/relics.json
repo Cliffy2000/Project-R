@@ -13,5 +13,21 @@
   "relics.fletchers_kit.name": "Fletcher's Kit",
   "relics.fletchers_kit.text": "Arrow damage deals +{n} per hit.",
   "relics.copper_coil.name": "Copper Coil",
-  "relics.copper_coil.text": "Lightning damage deals +{n} per hit."
+  "relics.copper_coil.text": "Lightning damage deals +{n} per hit.",
+  "relics.folded_steel.name": "Folded Steel",
+  "relics.folded_steel.text": "Sword damage deals +{n} per hit.",
+  "relics.keen_edge.name": "Keen Edge",
+  "relics.keen_edge.text": "Crits deal 3× damage instead of 2.5×.",
+  "relics.lodestone.name": "Lodestone",
+  "relics.lodestone.text": "Chain starts each turn at {n}.",
+  "relics.kite_string.name": "Kite String",
+  "relics.kite_string.text": "Each turn, the first elf attack gets +{n} hit.",
+  "relics.whittling_knife.name": "Whittling Knife",
+  "relics.whittling_knife.text": "Start each turn with {n} Combo per discard you have left.",
+  "relics.coin_purse.name": "Coin Purse",
+  "relics.coin_purse.text": "Each unused turn gives +{n} token.",
+  "relics.war_drum.name": "War Drum",
+  "relics.war_drum.text": "Every {every}th hit in a turn deals double damage.",
+  "relics.grounding_rod.name": "Grounding Rod",
+  "relics.grounding_rod.text": "Lightning hits deal +{n} while Chain is {min} or more."
 }

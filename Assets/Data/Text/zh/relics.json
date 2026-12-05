@@ -13,5 +13,21 @@
   "relics.fletchers_kit.name": "制箭工具",
   "relics.fletchers_kit.text": "箭矢伤害每次命中+{n}。",
   "relics.copper_coil.name": "铜线圈",
-  "relics.copper_coil.text": "闪电伤害每次命中+{n}。"
+  "relics.copper_coil.text": "闪电伤害每次命中+{n}。",
+  "relics.folded_steel.name": "百炼钢",
+  "relics.folded_steel.text": "剑伤害每次命中+{n}。",
+  "relics.keen_edge.name": "锐锋",
+  "relics.keen_edge.text": "暴击造成3倍伤害（原为2.5倍）。",
+  "relics.lodestone.name": "磁石",
+  "relics.lodestone.text": "每回合连锁从{n}开始。",
+  "relics.kite_string.name": "风筝线",
+  "relics.kite_string.text": "每回合，第一张精灵攻击+{n}次命中。",
+  "relics.whittling_knife.name": "削木刀",
+  "relics.whittling_knife.text": "每回合开始时，每剩余1次弃牌获得{n}点连击。",
+  "relics.coin_purse.name": "钱袋",
+  "relics.coin_purse.text": "每个未使用的回合额外获得{n}枚代币。",
+  "relics.war_drum.name": "战鼓",
+  "relics.war_drum.text": "每回合每第{every}次命中造成双倍伤害。",
+  "relics.grounding_rod.name": "避雷针",
+  "relics.grounding_rod.text": "连锁达到{min}或以上时，闪电伤害每次命中+{n}。"
 }

@@ -1,5 +1,5 @@
 {
-  "_about": "How a fight runs. A location's fight is a campaign of waves (Data/locations.json); each wave is one combat, with its own turns, and the whole deck reshuffles at its start. Buffs can change any of these numbers (changes: the setting's name).",
+  "_about": "How a fight runs. A location's fight is a campaign of waves (Data/locations.json); each wave is one combat, with its own turns, and the whole deck reshuffles at its start. Buffs can change any of these numbers (changes: the setting's name). chainStart: what Chain starts each turn at (0; a relic can raise it).",
   "handSize": 6,
   "actionsPerTurn": 4,
   "turnsPerWave": 3,
@@ -7,6 +7,7 @@
   "discardsPerWave": 3,
   "tokensPerUnusedTurn": 2,
   "maxReplays": 2,
+  "chainStart": 0,
   "_actions": {
     "_about": "What cards, relics and keywords do: lists of actions, run in order. Fields marked (f) take a number or a formula.",
     "attack": "hits (f, default 1) hits for damage (f) each; keyword: the damage keyword (arrow, sword, lightning, wind) or none; alwaysCrit (optional): its hits always crit; shows: the value in the card's text that shows one hit's real damage. Damage is worked out again before every hit, so it sees the Combo the hit before built. fx (optional): the visual effect of its hits, by name; left out, its keyword's.",
@@ -22,7 +23,7 @@
   },
   "_buffs": {
     "_about": "A buff (or a debuff: a negative amount) changes a number for a while. amount (f) is worked out each time it applies, with its source's values, so \"floor(combo / per)\" counts the Combo at that moment.",
-    "changes": "damage (per hit), comboGain (per hit, when the hit adds Combo), hits (extra hits on each attack of a card), replays (times a card plays again; at most maxReplays), cost (of a card), vulnerable (the enemy takes that much more damage from every hit: 0.5 is +50%), or any setting above (handSize, discardsPerWave...).",
+    "changes": "damage (per hit), comboGain (per hit, when the hit adds Combo), multiplier (per hit: its damage times 1 + amount, so 1 doubles it), critDamage (per hit, when it crits: the crit deals that much more, 0.5 making it x3 instead of x2.5), hits (extra hits on each attack of a card), replays (times a card plays again; at most maxReplays), cost (of a card), vulnerable (the enemy takes that much more damage from every hit: 0.5 is +50%), or any setting above (handSize, discardsPerWave, chainStart...).",
     "appliesTo": "a tag: a keyword (arrow), a category (magical), damage or support, elf (elf attack cards), a card's own tag (rune) or its id. Left out: everything. Per-hit buffs check the hit (its keyword, category, the card's own tags and id); the others check the card.",
     "lasts": "nextCard (until the next card it applies to is played, or the wave ends), thisTurn, nextTurn, combat (this wave), campaign (this location), permanent. Per-card and nextCard buffs never apply to the card that made them; other per-hit buffs start with the next hit.",
     "uses": "optional: how many times it applies before it's spent (a hit for damage and comboGain, a card for the others)."
@@ -40,7 +41,8 @@
     "actions": "actions left",
     "hand": "cards in hand",
     "deck": "cards in your deck",
-    "copies": "copies of this card in your deck"
+    "copies": "copies of this card in your deck",
+    "discards": "discards left this wave"
   },
-  "_damageOrder": "A hit's damage: its formula, then flat damage buffs, then x1.2 at white Fervor or higher, then x2.5 if it crits, then the enemy's vulnerable (x1.5 for +50%), then rounded down once (never below 0)."
+  "_damageOrder": "A hit's damage: its formula, then flat damage buffs, then x1.2 at white Fervor or higher, then its multiplier buffs (x2 for 1), then x2.5 if it crits (plus any critDamage buffs), then the enemy's vulnerable (x1.5 for +50%), then rounded down once (never below 0)."
 }
