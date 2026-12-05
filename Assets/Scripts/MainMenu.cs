@@ -1,5 +1,6 @@
 // The main menu, shown when the game opens: the title and Start game for now. Start game
-// fades the menu out and plays the opening conversations one after another (the captioned
+// plays the opening conversations one after another (the menu stays until the opening's black
+// screen has covered it, then goes unseen) (the captioned
 // prologue after introduction1, then introduction2 to introduction5 over the world map), then the tutorial's first steps.
 // Things outside the menu (hideWhileShowing, e.g. the gem counter) are hidden while it shows.
 
@@ -15,8 +16,6 @@ public sealed class MainMenu : MonoBehaviour
     [Tooltip("In the scene: the tutorial, begun when the opening ends.")]
     [SerializeField] Tutorial tutorial;
     [SerializeField] CanvasGroup group;
-    [Tooltip("Seconds for the menu to fade out.")]
-    [SerializeField] float fadeTime = 0.35f;
     [Tooltip("In the scene: things outside the menu hidden while it shows (e.g. the gem counter).")]
     [SerializeField] GameObject[] hideWhileShowing = System.Array.Empty<GameObject>();
 
@@ -45,9 +44,12 @@ public sealed class MainMenu : MonoBehaviour
     {
         if (!group.blocksRaycasts) return;
         group.blocksRaycasts = false;
-        ShowOthers();
-        dialogue.Play(opening, tutorial != null ? tutorial.Begin : null);
-        StartCoroutine(Leave());
+        // The menu stays until the opening has covered the screen, then goes at once, unseen.
+        dialogue.Play(opening, tutorial != null ? tutorial.Begin : null, covered: () =>
+        {
+            ShowOthers();
+            gameObject.SetActive(false);
+        });
     }
 
     // Dev mode: gone at once, without the opening.
@@ -56,12 +58,6 @@ public sealed class MainMenu : MonoBehaviour
         StopAllCoroutines();
         group.blocksRaycasts = false;
         ShowOthers();
-        gameObject.SetActive(false);
-    }
-
-    IEnumerator Leave()
-    {
-        yield return WorldMap.Animate(fadeTime, WorldMap.FadeEase, t => group.alpha = 1f - t);
         gameObject.SetActive(false);
     }
 }

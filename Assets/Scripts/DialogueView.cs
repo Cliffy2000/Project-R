@@ -15,6 +15,13 @@
 // Several conversations can play one after another; one can start from a black screen,
 // held a moment (the screen fades to black, then into it). Things outside the dialogue
 // (hideDuringDialogue, e.g. the gem counter) are hidden until the last one ends.
+// The black screen is its own layer (its own canvas, drawn over every screen but the top bar,
+// the main menu included), over the conversation's (Content, which fades as one), so
+// nothing of a conversation shows until the screen is fully black: the black fades in alone
+// over whatever is on screen, and only then is the conversation set up (under it) and the black
+// lifted. Whoever starts a conversation can hand Play a "covered" step, run once the screen is
+// covered (fully black, or at once for a conversation without black), for changes the player
+// shouldn't see happen (the main menu leaving); the things hidden during dialogue go then too.
 
 using System;
 using System.Collections;
@@ -41,6 +48,7 @@ public sealed class DialogueView : MonoBehaviour
     [SerializeField] Sprite[] backgrounds = Array.Empty<Sprite>();
 
     [Header("Parts")]
+    [Tooltip("The conversation's layer (background, dim, characters, box, caption): it fades as one, under the black screen.")]
     [SerializeField] CanvasGroup group;
     [SerializeField] Image background;
     [SerializeField] UIShape dim;
@@ -56,7 +64,7 @@ public sealed class DialogueView : MonoBehaviour
     [SerializeField] RectTransform buttons;
     [Tooltip("The caption line at the bottom of the screen.")]
     [SerializeField] LocalizedText caption;
-    [Tooltip("The black screen some conversations start from, over everything.")]
+    [Tooltip("The black screen some conversations start from, over everything (outside the conversation's layer).")]
     [SerializeField] UIShape black;
     [Tooltip("In the scene: things outside the dialogue hidden while conversations play (e.g. the gem counter).")]
     [FormerlySerializedAs("hideForCaptions")]
@@ -98,7 +106,7 @@ public sealed class DialogueView : MonoBehaviour
     DialogueDef[] _queue = Array.Empty<DialogueDef>(); // the conversations playing, in order
     int _at;                     // which of them is playing
     Vector2 _buttonsMin, _buttonsMax, _buttonsPivot, _buttonsPos;
-    Action _done;
+    Action _done, _covered;
     TMP_Text _lineText;
     float _boxEdge = float.NaN;
 
@@ -109,11 +117,12 @@ public sealed class DialogueView : MonoBehaviour
         if (!_playing) gameObject.SetActive(false);
     }
 
-    // Plays the conversation with this id; done is called once it has ended (and faded out).
-    public void Play(string id, Action done = null) => Play(new[] { id }, done);
+    // Plays the conversation with this id; done is called once it has ended (and faded out),
+    // covered once the screen is covered (see the top).
+    public void Play(string id, Action done = null, Action covered = null) => Play(new[] { id }, done, covered);
 
     // Plays these conversations one after another; done is called once the last has ended.
-    public void Play(string[] ids, Action done = null)
+    public void Play(string[] ids, Action done = null, Action covered = null)
     {
         _queue = ids.Select(id =>
         {
@@ -123,11 +132,11 @@ public sealed class DialogueView : MonoBehaviour
         }).Where(d => d != null).ToArray();
         _at = -1;
         _done = done;
+        _covered = covered;
         _playing = false;
-        if (!gameObject.activeSelf) { group.alpha = 0f; black.FillColor = Clear(black.FillColor, 0f); }
+        if (!gameObject.activeSelf) { group.alpha = 0f; SetBlack(0f); }
         gameObject.SetActive(true);
         StopAllCoroutines();
-        HideOthers();
         StartCoroutine(Next());
     }
 
@@ -137,11 +146,12 @@ public sealed class DialogueView : MonoBehaviour
         StopAllCoroutines();
         _playing = false;
         _done = null;
+        _covered = null;
         _queue = Array.Empty<DialogueDef>();
         ShowOthers();
         group.alpha = 0f;
         group.blocksRaycasts = false;
-        black.FillColor = Clear(black.FillColor, 0f);
+        SetBlack(0f);
         gameObject.SetActive(false);
     }
 
@@ -164,22 +174,23 @@ public sealed class DialogueView : MonoBehaviour
         var def = _queue[_at];
         if (def.Black > 0f)
         {
-            group.blocksRaycasts = true;
-            if (showing) yield return BlackTo(1f);
-            else
-            {
-                black.FillColor = Clear(black.FillColor, 1f);
-                yield return Fade(0f, 1f);
-            }
+            // The black fades in alone, over whatever is showing (nothing new shows through it);
+            // fully black, the screen is covered, and the conversation is set up underneath.
+            if (!showing) group.alpha = 0f;
+            yield return BlackTo(1f);
+            Covered();
             yield return new WaitForSeconds(def.Black);
             Begin(def);
+            group.alpha = 1f;
+            group.blocksRaycasts = true;
             yield return BlackTo(0f);
             _playing = true;
         }
         else
         {
             if (showing) yield return Fade(group.alpha, 0f);
-            black.FillColor = Clear(black.FillColor, 0f);
+            SetBlack(0f);
+            Covered();
             Begin(def);
             _playing = true;
             yield return Fade(0f, 1f);
@@ -198,7 +209,26 @@ public sealed class DialogueView : MonoBehaviour
     IEnumerator BlackTo(float to)
     {
         float from = black.FillColor.a;
-        yield return WorldMap.Animate(blackFadeTime, WorldMap.FadeEase, t => black.FillColor = Clear(black.FillColor, Mathf.Lerp(from, to, t)));
+        black.raycastTarget = true; // nothing behind it takes clicks while it's on
+        yield return WorldMap.Animate(blackFadeTime, WorldMap.FadeEase, t => SetBlack(Mathf.Lerp(from, to, t)));
+        SetBlack(to);
+    }
+
+    // The black screen's strength; at 0 it's off (and lets clicks through).
+    void SetBlack(float a)
+    {
+        black.FillColor = Clear(black.FillColor, a);
+        black.raycastTarget = a > 0f;
+    }
+
+    // The screen is covered: the caller's covered step runs (once), then the things hidden
+    // during dialogue go (after it, so what it puts back is hidden too).
+    void Covered()
+    {
+        var covered = _covered;
+        _covered = null;
+        covered?.Invoke();
+        HideOthers();
     }
 
     static Color Clear(Color c, float a) => new Color(c.r, c.g, c.b, a);
@@ -278,8 +308,8 @@ public sealed class DialogueView : MonoBehaviour
         }
         if (_def.Captions)
         {
-            buttons.SetParent(transform, false);
-            buttons.SetSiblingIndex(black.transform.GetSiblingIndex()); // under the black screen
+            buttons.SetParent(group.transform, false); // in the conversation's layer, under the black screen
+            buttons.SetAsLastSibling();
             buttons.anchorMin = buttons.anchorMax = buttons.pivot = Vector2.right;
             buttons.anchoredPosition = captionButtonsCorner;
         }
