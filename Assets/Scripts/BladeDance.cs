@@ -1,8 +1,9 @@
 // Blade Dance's hits (a HitEffect, id "blade_dance", named by its attack): five short, clean
 // cuts on a rhythm (quick, quick, quick, quick, a breath, heavy), each at its own angle:
-//   1 down to the right; 2 rising to the right; 3 down to the left; 4 rising to the left;
-//   5 the heavy one: a long flat cut straight across, broader and brighter, with more sparks
-//   and a jolt.
+//   1 down to the right; 2 rising to the right (crossing the first in an X); 3 a steep cut
+//   down, leaning the other way; 4 a shallow cut back to the left; 5 the heavy one: a long flat
+//   cut straight across, broader and brighter, with more sparks and a jolt. No two cuts in a
+//   row lie on the same line.
 // Further hits (wind's extra hits) repeat the four quick cuts in turn before the heavy one
 // would come. The cuts are short and nearly straight (a slight bow), so they read as quick
 // blade work rather than arcs: drawn slow-fast-slow and widest at speed, with a short tail
@@ -17,6 +18,8 @@ public sealed class BladeDance : HitEffect
 {
     [Tooltip("The trail (copied for each cut; hidden itself).")]
     [SerializeField] SlashTrail line;
+    [Tooltip("Scales the whole effect: its paths, widths and glints (1: as set).")]
+    [SerializeField] float size = 1.15f;
     [Tooltip("The parts that shake for the heavy cut.")]
     [SerializeField] RectTransform[] shake;
     [Tooltip("The quick cuts' width at their fastest, glow and tip glint, in pixels.")]
@@ -52,9 +55,9 @@ public sealed class BladeDance : HitEffect
     static readonly (Vector2 from, Vector2 to, float bow)[] Quick =
     {
         (new(-0.32f, 0.30f), new(0.30f, -0.24f), 0.07f),   // down to the right
-        (new(-0.30f, -0.28f), new(0.32f, 0.26f), -0.07f),  // rising to the right
-        (new(0.30f, 0.32f), new(-0.30f, -0.26f), -0.07f),  // down to the left
-        (new(0.32f, -0.30f), new(-0.28f, 0.24f), 0.07f),   // rising to the left
+        (new(-0.30f, -0.28f), new(0.32f, 0.26f), -0.07f),  // rising to the right, crossing it
+        (new(-0.10f, 0.42f), new(0.12f, -0.38f), 0.05f),   // steep, down
+        (new(0.40f, 0.18f), new(-0.38f, -0.10f), 0.06f),   // shallow, back to the left
     };
     static readonly (Vector2 from, Vector2 to, float bow) Heavy = (new(-0.58f, 0.02f), new(0.58f, -0.04f), -0.05f); // flat, straight across
 
@@ -82,8 +85,8 @@ public sealed class BladeDance : HitEffect
     IEnumerator Dance(Place at)
     {
         var space = (RectTransform)transform.parent;
-        float h = at.Size, t0 = Time.time;
-        Vector2 middle = at.To - new Vector2(0f, 0.08f * h); // the target point sits at 42% down the body, the middle at 50%
+        float h = at.Size * size, t0 = Time.time;
+        Vector2 middle = at.To - new Vector2(0f, 0.08f * at.Size); // the target point sits at 42% down the body, the middle at 50%
         // _count is complete within the frame the hits are scheduled; a cut past it isn't drawn.
         for (int i = 0; ; i++)
         {
@@ -99,7 +102,7 @@ public sealed class BladeDance : HitEffect
             float s = pace * (heavy ? heavySweep : sweep);
             var look = new SlashTrail.Look
             {
-                Width = heavy ? heavyWidth : width, Glow = heavy ? heavyGlow : glow, Glint = heavy ? heavyGlint : glint,
+                Width = (heavy ? heavyWidth : width) * size, Glow = (heavy ? heavyGlow : glow) * size, Glint = (heavy ? heavyGlint : glint) * size,
                 Sweep = s, Trail = trail, Shine = shine * pace, Fade = fade * pace, Alpha = 1f,
                 Motion = k => k * k * (3f - 2f * k), Depth = along => 0.4f + 0.6f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(along)),
             };

@@ -26,6 +26,9 @@ public sealed class DragonBlade : CastEffect
     [Tooltip("Children of the elf's figure that stay put and shown (by name).")]
     [SerializeField] string[] keep = { "FervorGauge" };
 
+    [Tooltip("Scales the whole effect: its paths, widths and glints (1: as set).")]
+    [SerializeField] float size = 1.15f;
+
     [Header("The dash (seconds from the start)")]
     [SerializeField] float dashTime = 0.3f;
     [Tooltip("How far forward she darts, in her own units.")]
@@ -114,7 +117,7 @@ public sealed class DragonBlade : CastEffect
     IEnumerator Run(HitEffect.Place at)
     {
         var space = (RectTransform)transform.parent;
-        float h = at.Size;
+        float h = at.Size * size;
         float t0 = Time.time;
         IEnumerator Until(float time) { while (Time.time - t0 < time) yield return null; }
 
@@ -124,7 +127,7 @@ public sealed class DragonBlade : CastEffect
         // The thrust.
         yield return Until(thrustAt);
         Streak(space, SlashTrail.Bend(at.To + thrustFrom * h, at.To + (thrustFrom + thrustTo) / 2f * h, at.To + thrustTo * h),
-            new SlashTrail.Look { Width = thrustWidth, Glow = 12f, Glint = 22f, Sweep = thrustSweep, Trail = 0.8f, Shine = 0.08f, Fade = 0.2f, Alpha = 1f, Ease = 1f });
+            new SlashTrail.Look { Width = thrustWidth * size, Glow = 12f * size, Glint = 22f * size, Sweep = thrustSweep, Trail = 0.8f, Shine = 0.08f, Fade = 0.2f, Alpha = 1f, Ease = 1f });
         StartCoroutine(After(thrustSweep * 0.7f, () =>
         {
             StartCoroutine(FieldFx.Flash(flash, thrustFlash, 0.18f));
@@ -134,18 +137,18 @@ public sealed class DragonBlade : CastEffect
         // The leap.
         yield return Until(leapAt);
         Streak(space, SlashTrail.Bend(at.To + leapFrom * h, (at.To + leapFrom * h + at.Head + leapTo * h) / 2f, at.Head + leapTo * h),
-            new SlashTrail.Look { Width = leapWidth, Glow = 8f, Sweep = leapSweep, Trail = 1f, Shine = 0f, Fade = 0.2f, Alpha = leapAlpha, Ease = 1f });
+            new SlashTrail.Look { Width = leapWidth * size, Glow = 8f * size, Sweep = leapSweep, Trail = 1f, Shine = 0f, Fade = 0.2f, Alpha = leapAlpha, Ease = 1f });
 
         // The gleam.
         yield return Until(gleamAt);
         var gleam = _pool.Get("Gleam");
-        StartCoroutine(Release(gleam, gleam.Star(gleam.ToLocal(space, at.Head + gleamAbove * h), gleamSize, gleamRise, cutAt - gleamAt - gleamRise + 0.1f)));
+        StartCoroutine(Release(gleam, gleam.Star(gleam.ToLocal(space, at.Head + gleamAbove * h), gleamSize * size, gleamRise, cutAt - gleamAt - gleamRise + 0.1f)));
 
         // The cut.
         yield return Until(cutAt);
         Vector2 a = at.Head + cutFrom * h, b = at.To + cutTo * h;
         Streak(space, SlashTrail.Bend(a, (a + b) / 2f + new Vector2(cutBow * h, 0f), b),
-            new SlashTrail.Look { Width = cutWidth, Glow = cutGlow, Glint = cutGlint, Sweep = cutSweep, Trail = 0.9f, Shine = cutShine, Fade = cutFade, Alpha = 1f, Ease = 0.6f });
+            new SlashTrail.Look { Width = cutWidth * size, Glow = cutGlow * size, Glint = cutGlint * size, Sweep = cutSweep, Trail = 0.9f, Shine = cutShine, Fade = cutFade, Alpha = 1f, Ease = 0.6f });
         StartCoroutine(After(cutSweep * 0.6f, () =>
         {
             StartCoroutine(FieldFx.Flash(flash, cutFlash, cutFlashTime));

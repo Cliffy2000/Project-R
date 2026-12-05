@@ -21,6 +21,9 @@ public sealed class IaiSlash : CastEffect
     [SerializeField] Graphic flash;
     [SerializeField] RectTransform[] shake;
 
+    [Tooltip("Scales the whole effect: its paths, widths and glints (1: as set).")]
+    [SerializeField] float size = 1.15f;
+
     [Header("The draw")]
     [SerializeField] float drawTime = 0.1f;
     [SerializeField] float drawGlint = 22f;
@@ -68,14 +71,14 @@ public sealed class IaiSlash : CastEffect
     IEnumerator Run(HitEffect.Place at)
     {
         var space = (RectTransform)transform.parent;
-        float h = at.Size;
-        Vector2 middle = at.To - new Vector2(0f, 0.08f * h); // the target point sits at 42% down the body, the middle at 50%
+        float h = at.Size * size;
+        Vector2 middle = at.To - new Vector2(0f, 0.08f * at.Size); // the target point sits at 42% down the body, the middle at 50%
         Vector2 c = middle + centre * h;
         Vector2 Arc(float deg) => c + new Vector2(Mathf.Cos(deg * Mathf.Deg2Rad) * radius.x, Mathf.Sin(deg * Mathf.Deg2Rad) * radius.y) * h;
 
         // The draw.
         var star = _pool.Get("Draw");
-        StartCoroutine(Release(star, star.Star(star.ToLocal(space, Arc(fromAngle)), drawGlint, drawTime * 0.4f, drawTime * 1.6f)));
+        StartCoroutine(Release(star, star.Star(star.ToLocal(space, Arc(fromAngle)), drawGlint * size, drawTime * 0.4f, drawTime * 1.6f)));
         yield return new WaitForSeconds(drawTime);
 
         // The cut, and the stillness after it.
@@ -83,7 +86,7 @@ public sealed class IaiSlash : CastEffect
         var path = cut.ToLocal(space, SlashTrail.Curve(Arc, fromAngle, toAngle));
         var look = new SlashTrail.Look
         {
-            Width = width, Glow = glow, Glint = glint, Sweep = sweep, Trail = trail, Shine = stillness, Fade = fade, Alpha = 1f, Ease = 0.7f,
+            Width = width * size, Glow = glow * size, Glint = glint * size, Sweep = sweep, Trail = trail, Shine = stillness, Fade = fade, Alpha = 1f, Ease = 0.7f,
             Depth = along => 1f - depth * Mathf.Sin(Mathf.Lerp(fromAngle, toAngle, along) * Mathf.Deg2Rad),
         };
         StartCoroutine(Release(cut, cut.Sweep(path, look)));
@@ -93,7 +96,7 @@ public sealed class IaiSlash : CastEffect
         var split = _pool.Get("Split");
         var turn = Quaternion.Euler(0f, 0f, splitTilt);
         Vector2 a = middle + (Vector2)(turn * new Vector3(-splitLength, 0f)) * h, b = middle + (Vector2)(turn * new Vector3(splitLength, 0f)) * h;
-        StartCoroutine(Release(split, split.Line(split.ToLocal(space, SlashTrail.Bend(a, (a + b) / 2f, b)), splitWidth, splitGrow, splitFade)));
+        StartCoroutine(Release(split, split.Line(split.ToLocal(space, SlashTrail.Bend(a, (a + b) / 2f, b)), splitWidth * size, splitGrow, splitFade)));
         StartCoroutine(FieldFx.Flash(flash, flashAlpha, flashTime));
         StartCoroutine(FieldFx.Shake(shake, shakeAmount, shakeTime));
     }
