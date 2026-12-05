@@ -1,6 +1,6 @@
 # Fervor / chain draft (v1): simulation A (Monte Carlo, search player)
 
-The main session saved this report, because the agent couldn't write report files. "v2" here is simulation A's own proposal (ov_v2_final.json, written out in full in proposed/); it is not a version of the Design/Draft files.
+The main session saved this report, because the agent couldn't write report files. "v2" here is simulation A's own proposal (renamed to ov_propA_final.json, written out in full in proposed_propA/; its outputs are now out/*_propA.*); it is not a version of the Design/Draft files.
 
 ## Headline
 

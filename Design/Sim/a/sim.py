@@ -5,6 +5,7 @@ A config is a dict:
   cards:     path to a draft cards.json (optional; default Design/Draft/cards.json)
   keywords:  path to a draft keywords.json (optional)
   ov:        overrides {'rules': {...}, 'cards': {id: {...}}} (optional)
+  version:   draft version to read from Design/Draft/history ('v1', 'v2'); omitted: the current files
   deck:      list of card ids (an id ending in + is the upgraded card)
   hp:        enemy HP (None = unlimited, to measure output)
   turns:     turns in the wave
@@ -22,13 +23,13 @@ _RULES = {}
 
 
 def get_rules(cfg):
-    key = json.dumps([cfg.get('rules'), cfg.get('cards'), cfg.get('keywords'), cfg.get('ov')], sort_keys=True)
+    key = json.dumps([cfg.get('rules'), cfg.get('cards'), cfg.get('keywords'), cfg.get('ov'), cfg.get('version')], sort_keys=True)
     if key not in _RULES:
         if cfg.get('rules') == 'live':
             r = Rules.live()
             if cfg.get('ov'): r.apply(cfg['ov'])
         else:
-            r = Rules.draft(cfg.get('cards'), cfg.get('keywords'), overrides=cfg.get('ov'))
+            r = Rules.draft(cfg.get('cards'), cfg.get('keywords'), overrides=cfg.get('ov'), version=cfg.get('version'))
         _RULES[key] = r
     return _RULES[key]
 
@@ -120,6 +121,16 @@ def aggregate(res, cfg):
     a['red_first_turn'] = {str(t + 1): sum(1 for x in rf if x == t + 1) / n for t in range(T)}
     a['red_ever'] = sum(1 for x in rf if x is not None) / n
     a['red_turn_share'] = statistics.mean(r['red_turns'] / max(1, len(r['turn_dmg'])) for r in res)
+    yf = [r.get('yellow_first') for r in res]
+    a['yellow_by_turn'] = [sum(1 for x in yf if x is not None and x <= t + 1) / n for t in range(T)]
+    a['red_reached_per_wave'] = statistics.mean(r.get('red_reached', 0) for r in res)
+    a['red_plays_per_wave'] = statistics.mean(r.get('red_plays', 0) for r in res)
+    a['red_wasted_per_wave'] = statistics.mean(r.get('red_wasted', 0) for r in res)
+    rr = sum(r.get('red_reached', 0) for r in res)
+    a['red_wasted_share'] = sum(r.get('red_wasted', 0) for r in res) / rr if rr else 0.0
+    turns_all_ = [x for r in res for x in r['turn_dmg']]
+    a['turn_p10_all'] = pct(turns_all_, .1); a['turn_p50_all'] = pct(turns_all_, .5); a['turn_p90_all'] = pct(turns_all_, .9)
+    a['turn_under'] = {str(t): sum(1 for x in turns_all_ if x < t) / len(turns_all_) for t in (100, 125, 150)}
     # kills
     a['clear'] = sum(1 for r in res if r['won']) / n
     kt = [r['kill_turn'] for r in res if r['won']]
@@ -151,7 +162,7 @@ def aggregate(res, cfg):
     a['turn_max'] = max(turns_all)
     a['turn_p99'] = pct(turns_all, .99)
     a['turn_p999'] = pct(turns_all, .999)
-    a['turn_over'] = {str(t): sum(1 for x in turns_all if x >= t) / len(turns_all) for t in (500, 750, 1000, 1500, 2000, 3000)}
+    a['turn_over'] = {str(t): sum(1 for x in turns_all if x >= t) / len(turns_all) for t in (400, 500, 600, 750, 1000, 1500, 2000, 3000)}
     tot_act = sum(sum(e[2] for e in r['lvl'].values()) for r in res)
     a['dmg_per_action'] = sum(tot) / tot_act if tot_act else 0
     a['card_max'] = max(r['max_card'] for r in res)
@@ -176,3 +187,10 @@ def clear_at(a, hp, turn=None):
 
 def strip(a):
     return {k: v for k, v in a.items() if not k.startswith('_')}
+
+
+def default_version(tag):
+    """Which draft files a tag runs on: v1 and simulation A's v1-based proposal (propA*) on history/v1,
+    everything else on history/v2 (the draft v2 and fixes built on it)."""
+    if tag == 'v1' or tag.startswith('propA') or tag.startswith('A9'): return 'v1'
+    return 'v2'

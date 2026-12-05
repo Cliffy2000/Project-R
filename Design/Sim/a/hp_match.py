@@ -17,13 +17,15 @@ def kill_turn(res, hp, T):
     return statistics.mean(ks)
 
 if __name__ == '__main__':
-    ov = json.load(open(sys.argv[1])) if len(sys.argv) > 1 else None
-    L = Rules.live(); D = Rules.draft(overrides=ov)
+    ov = json.load(open(sys.argv[1])) if len(sys.argv) > 1 and sys.argv[1] != '-' else None
+    ver = sys.argv[2] if len(sys.argv) > 2 else 'v2'
+    out_path = sys.argv[3] if len(sys.argv) > 3 else f'out/hp_match_{ver}.json'
+    L = Rules.live(); D = Rules.draft(overrides=ov, version=ver)
     cfgs = []
     for d in ('arrow-lightning', 'rune-lightning'):
         for T in (3, 10): cfgs.append(('live', d, T, {'rules': 'live', 'deck': L.decks[d], 'turns': T}))
     for d in ('arrow_lightning', 'rune_lightning', 'sword_wind'):
-        for T in (3, 10): cfgs.append(('draft', d, T, {'rules': 'draft', 'ov': ov, 'deck': D.decks[d], 'turns': T}))
+        for T in (3, 10): cfgs.append(('draft', d, T, {'rules': 'draft', 'ov': ov, 'version': ver, 'deck': D.decks[d], 'turns': T}))
     raw = {}
     for kind, d, T, c in cfgs:
         c['n'] = 3000 if T == 3 else 1000
@@ -38,4 +40,4 @@ if __name__ == '__main__':
         per = {d: round(kill_turn(raw[('draft', d, T)], best[0], T), 2) for d in ('arrow_lightning', 'rune_lightning', 'sword_wind')}
         out[hp] = {'live_kill_turn': live, 'matched_hp': best[0], 'draft_kill_turn': best[2], 'per_deck': per}
         print(hp, T, 'live mean kill turn %.2f' % live, '-> draft HP', best[0], 'x%.2f' % (best[0] / hp), 'draft kill turn %.2f' % best[2], per, flush=True)
-    json.dump(out, open('out/hp_match.json', 'w'), indent=1)
+    json.dump(out, open(out_path, 'w'), indent=1)

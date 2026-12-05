@@ -25,7 +25,7 @@ def install():
 
 if __name__ == '__main__':
     install()
-    rules = Rules.live() if sys.argv[1] == 'live' else Rules.draft()
+    rules = Rules.live() if sys.argv[1] == 'live' else Rules.draft(version=sys.argv[1] if sys.argv[1] in ('v1', 'v2') else None)
     deck = sys.argv[2]
     seeds = [int(x) for x in sys.argv[3].split(',')] if len(sys.argv) > 3 else [1]
     hp = float(sys.argv[4]) if len(sys.argv) > 4 else math.inf

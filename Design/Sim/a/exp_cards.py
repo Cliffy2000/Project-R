@@ -40,13 +40,14 @@ def swap(deck, out_id, in_id):
 
 def main(tag='v1', ov=None, cards=None, turns_list=(3, 10)):
     t0 = time.time()
-    R = Rules.draft(cards, overrides=ov)
+    version = None if cards else sim.default_version(tag)
+    R = Rules.draft(cards, overrides=ov, version=version)
     rows = []
     for turns in turns_list:
         n = 3000 if turns == 3 else 600
         cfgs = []
         for x, deck, basic in PLAN:
-            cfgs.append({'rules': 'draft', 'cards': cards, 'ov': ov, 'deck': swap(R.decks[deck], basic, x),
+            cfgs.append({'rules': 'draft', 'cards': cards, 'ov': ov, 'version': version, 'deck': swap(R.decks[deck], basic, x),
                          'turns': turns, 'n': n, 'seed': 1})
         res = sim.runs(cfgs)
         base = {}

@@ -18,7 +18,11 @@ the planner in player.py uses that to search a turn.
 import json, math, re, random, os
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
-LIVE_DIR = os.path.join(ROOT, 'Assets', 'Data')
+# The live game's rules and cards as they were before draft v2.1 became the game's data (commit 9b1342d):
+# a snapshot taken with git show 9b1342d^:Assets/Data/<file>, so the live baseline stays the old game.
+LIVE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'live_baseline')
+if not os.path.exists(os.path.join(LIVE_DIR, 'cards.json')):
+    LIVE_DIR = os.path.join(ROOT, 'Assets', 'Data')
 DRAFT_DIR = os.path.join(ROOT, 'Design', 'Draft')
 
 NONE, WHITE, YELLOW, RED = 0, 1, 2, 3
@@ -263,6 +267,8 @@ class Rules:
         self.red_bonus_frac = 0.75
         self.red_last_crit = True
         self.red_variant = 'default'   # or 'B'
+        self.progress_carries = False  # draft v2: none/white/yellow keep progress at turn end
+        self.version = 'live'
         self.extra_hits_nested = True  # extra hits from buffs apply to every attack step (live engine)
         self.decks = {}
 
@@ -284,9 +290,17 @@ class Rules:
         return r
 
     @staticmethod
-    def draft(cards_path=None, keywords_path=None, live_dir=LIVE_DIR, overrides=None):
+    def draft(cards_path=None, keywords_path=None, live_dir=LIVE_DIR, overrides=None, version=None):
+        """version 'v1' / 'v2' / ...: read Design/Draft/history/<version>-cards.json and -keywords.json
+        (so older drafts stay reproducible); None: the current Design/Draft files. Rule switches
+        (red rule, progress carry) are read from keywords.json and can be overridden."""
+        if version and not cards_path:
+            cards_path = os.path.join(DRAFT_DIR, 'history', f'{version}-cards.json')
+        if version and not keywords_path:
+            keywords_path = os.path.join(DRAFT_DIR, 'history', f'{version}-keywords.json')
         r = Rules()
         r.mode = 'draft'
+        r.version = version or 'current'
         st = load_json(os.path.join(live_dir, 'combat_settings.json'))
         r.settings = {k: v for k, v in st.items() if not k.startswith('_')}
         kw = load_json(keywords_path or os.path.join(DRAFT_DIR, 'keywords.json'))
@@ -310,7 +324,9 @@ class Rules:
         if m: r.red_bonus_frac = int(m.group(1)) / 100
         if re.search(r'no extra hits?', b.get('red', ''), re.I): r.red_bonus_hits = 0
         if 'always crits' not in b.get('red', '') and b.get('red'): r.red_last_crit = False
-        if fv.get('redRule') == 'B': r.red_variant = 'B'
+        if fv.get('redRule') == 'B' or 'redSpent' in fv: r.red_variant = 'B'
+        te = fv.get('turnEnd', '')
+        if re.search(r'progress[^.]*carr', te) or re.search(r'carr[^.]*progress', te): r.progress_carries = True
         m = re.search(r'(\d+)%', fv.get('crit', ''))
         if m: r.crit_mult = int(m.group(1)) / 100
         cj = load_json(cards_path or os.path.join(DRAFT_DIR, 'cards.json'))
@@ -410,7 +426,9 @@ class State:
             self.stats = {'turn_dmg': [], 'fervor_start': [], 'red_first': None, 'red_turns': 0,
                           'plays': {}, 'card_dmg': {}, 'level_dmg': [0.0, 0.0, 0.0, 0.0], 'lvl': {},
                           'mage_dmg': 0.0, 'max_card': 0.0, 'max_card_id': None, 'kill_turn': None,
-                          'actions_used': 0, 'discards_used': 0, 'red_turn_dmg': []}
+                          'actions_used': 0, 'discards_used': 0, 'red_turn_dmg': [],
+                          'yellow_first': None, 'red_reached': 0, 'red_wasted': 0, 'red_plays': 0,
+                          'turn_red_plays': [], 'turn_peak': []}
         self.start_turn()
 
     def start_turn(self):
@@ -434,8 +452,11 @@ class State:
         self.discard.extend(self.hand); self.hand = []
         self.buffs = [b for b in self.buffs if not (b.d.lasts == 1 or (b.d.lasts == 2 and b.turn <= self.turn))]
         if self.draft:
-            self.prog = 0
-            if self.fervor == RED: self.fervor = YELLOW
+            if self.fervor == RED:
+                if self.track: self.stats['red_wasted'] += 1
+                self.fervor = YELLOW; self.prog = 0
+            elif not self.R.progress_carries:
+                self.prog = 0
         self.turn += 1
         self.start_turn()
 
@@ -533,6 +554,7 @@ class State:
         while self.fervor < RED and self.prog >= pt[self.fervor]:
             self.prog -= pt[self.fervor]
             self.fervor += 1
+            if self.fervor == YELLOW and self.track and self.stats['yellow_first'] is None: self.stats['yellow_first'] = self.turn
         if self.fervor >= RED:
             self.prog = 0
             self.reached_red()
@@ -540,10 +562,12 @@ class State:
     def level_up(self):
         if self.fervor >= RED: return
         self.fervor += 1; self.prog = 0
+        if self.fervor == YELLOW and self.track and self.stats['yellow_first'] is None: self.stats['yellow_first'] = self.turn
         if self.fervor == RED: self.reached_red()
 
     def reached_red(self):
         self.red_this_turn = True
+        if self.track: self.stats['red_reached'] += 1
         if not self.red_seen:
             self.red_seen = True
             self.pending_move = True
@@ -607,6 +631,7 @@ class State:
             if e is None: st['lvl'][k] = [1, dealt, self.actions_spent]
             else: e[0] += 1; e[1] += dealt; e[2] += self.actions_spent
             if d.owner == 'elf': st['level_dmg'][level] += dealt
+            if level == RED and d.is_elf_attack: st['red_plays'] += 1
             else: st['mage_dmg'] += dealt
             if dealt > st['max_card']: st['max_card'] = dealt; st['max_card_id'] = d.id
         if self.hp <= 0:

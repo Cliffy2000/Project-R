@@ -1,0 +1,52 @@
+{
+  "_about": "Starting decks. A deck with fixed true is never offered in the deck selector and is drawn in its listed order (the first listed first): a location names it as its fixedDeck (Data/locations.json) to always use it, e.g. the tutorial fights. list is the deck's cards (ids from data/cards.json, repeats allowed). directions decides which cards the shop offers (every card tagged with one of them). Both starters share 11 cards and differ in 3.",
+  "decks": [
+    {
+      "id": "arrow-lightning",
+      "name": "Arrow + Lightning",
+      "pairing": "Arrow + Lightning",
+      "description": "Steady. Arrows hit hard and build Combo; lightning cashes it in.",
+      "zh": { "name": "箭矢 + 闪电", "pairing": "箭矢 + 闪电", "description": "稳定。箭矢伤害高并积累连击，闪电将其兑现。" },
+      "directions": ["arrow", "lightning"],
+      "list": [
+        "longshot", "longshot", "twin_shot", "twin_shot", "quick_shot",
+        "chain_lightning", "chain_lightning", "chain_lightning", "thunderbolt", "thunderbolt", "spark",
+        "steady_aim", "piercing_arrow", "discharge"
+      ]
+    },
+    {
+      "id": "rune-lightning",
+      "name": "Rune + Lightning",
+      "pairing": "Rune + Lightning",
+      "description": "Risky. Runes turn a lightning chain into extra hits for one huge strike.",
+      "zh": { "name": "符文 + 闪电", "pairing": "符文 + 闪电", "description": "高风险。符文把一串闪电变成额外命中，打出一次巨大的爆发。" },
+      "directions": ["rune", "lightning"],
+      "list": [
+        "longshot", "longshot", "twin_shot", "twin_shot", "quick_shot",
+        "chain_lightning", "chain_lightning", "chain_lightning", "thunderbolt", "thunderbolt", "spark",
+        "gather_rune", "rune_of_many", "rune_of_many"
+      ]
+    },
+    {
+      "id": "tutorial1",
+      "fixed": true,
+      "_about": "The first tutorial fight (Drill Yard): Freude's arrows only. Its third card is Steady Aim, which the tutorial points at.",
+      "directions": ["arrow"],
+      "list": [
+        "longshot", "twin_shot", "steady_aim", "quick_shot", "piercing_arrow", "longshot",
+        "twin_shot", "quick_shot", "steady_aim", "longshot", "piercing_arrow", "twin_shot"
+      ]
+    },
+    {
+      "id": "tutorial2",
+      "fixed": true,
+      "_about": "The second tutorial fight (Sparring Ring): arrows and lightning. A first draft, to set once its tutorial is planned.",
+      "directions": ["arrow", "lightning"],
+      "list": [
+        "longshot", "twin_shot", "chain_lightning", "steady_aim", "thunderbolt", "quick_shot",
+        "chain_lightning", "spark", "longshot", "twin_shot", "piercing_arrow", "thunderbolt",
+        "chain_lightning", "discharge"
+      ]
+    }
+  ]
+}

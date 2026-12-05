@@ -1,0 +1,33 @@
+== v2
+  arrow_lightning          T1-3  172  202  304  turns p10/50/90 153/201/347  T1 p10 144  <125  0.2%  >=500  0.0%  p99 413 max 474 | boss/turn 266 (T4-10 289, max 468) | red by T3 70%
+  rune_lightning           T1-3  178  179  247  turns p10/50/90 147/192/272  T1 p10 147  <125  0.1%  >=500  0.0%  p99 384 max 489 | boss/turn 243 (T4-10 265, max 520) | red by T3 33%
+  sword_wind               T1-3  228  314  317  turns p10/50/90 140/281/423  T1 p10 117  <125  5.8%  >=500  0.7%  p99 492 max 592 | boss/turn 291 (T4-10 299, max 554) | red by T3 100%
+  sword_wind+dragon_blade  T1-3  241  364  337  turns p10/50/90 140/287/510  T1 p10 123  <125  5.1%  >=500 11.9%  p99 618 max 687 | boss/turn 311 (T4-10 317, max 715) | red by T3 100%
+  sword_wind+cleave        T1-3  240  360  360  turns p10/50/90 143/303/512  T1 p10 121  <125  4.5%  >=500 11.2%  p99 690 max 890 | boss/turn 327 (T4-10 339, max 947) | red by T3 100%
+  sword_wind+dragon_blade+iai_slash+cleave T1-3  338  457  442  turns p10/50/90 167/397/656  T1 p10 133  <125  2.1%  >=500 30.9%  p99 904 max 1257 | boss/turn 402 (T4-10 409, max 1171) | red by T3 100%
+  sword_wind+cleave+cleave+iai_slash T1-3  320  452  459  turns p10/50/90 178/392/646  T1 p10 137  <125  1.9%  >=500 29.6%  p99 881 max 1214 | boss/turn 413 (T4-10 426, max 1368) | red by T3 100%
+== flat1+out
+  arrow_lightning          T1-3  178  194  269  turns p10/50/90 141/198/310  T1 p10 134  <125  0.4%  >=500  0.0%  p99 375 max 427 | boss/turn 253 (T4-10 274, max 435) | red by T3 52%
+  rune_lightning           T1-3  196  177  235  turns p10/50/90 133/203/256  T1 p10 132  <125  0.8%  >=500  0.0%  p99 328 max 443 | boss/turn 234 (T4-10 252, max 518) | red by T3 18%
+  sword_wind               T1-3  228  314  317  turns p10/50/90 140/281/423  T1 p10 117  <125  5.8%  >=500  0.7%  p99 492 max 592 | boss/turn 291 (T4-10 299, max 554) | red by T3 100%
+  sword_wind+dragon_blade  T1-3  241  364  337  turns p10/50/90 140/287/510  T1 p10 123  <125  5.1%  >=500 11.9%  p99 618 max 687 | boss/turn 311 (T4-10 317, max 715) | red by T3 100%
+  sword_wind+cleave        T1-3  228  335  338  turns p10/50/90 141/286/471  T1 p10 117  <125  5.5%  >=500  6.4%  p99 593 max 732 | boss/turn 306 (T4-10 317, max 748) | red by T3 100%
+  sword_wind+dragon_blade+iai_slash+cleave T1-3  329  431  416  turns p10/50/90 157/387/607  T1 p10 133  <125  2.8%  >=500 25.9%  p99 805 max 1079 | boss/turn 381 (T4-10 387, max 1007) | red by T3 100%
+  sword_wind+cleave+cleave+iai_slash T1-3  294  410  417  turns p10/50/90 167/369/566  T1 p10 127  <125  2.9%  >=500 20.8%  p99 760 max 988 | boss/turn 376 (T4-10 387, max 1038) | red by T3 100%
+== flat2+out
+  arrow_lightning          T1-3  180  196  262  turns p10/50/90 142/202/293  T1 p10 135  <125  0.6%  >=500  0.0%  p99 365 max 418 | boss/turn 249 (T4-10 269, max 436) | red by T3 46%
+  rune_lightning           T1-3  206  182  236  turns p10/50/90 129/209/271  T1 p10 128  <125  1.0%  >=500  0.0%  p99 302 max 425 | boss/turn 233 (T4-10 249, max 453) | red by T3 13%
+  sword_wind               T1-3  228  314  317  turns p10/50/90 140/281/423  T1 p10 117  <125  5.8%  >=500  0.7%  p99 492 max 592 | boss/turn 291 (T4-10 299, max 554) | red by T3 100%
+  sword_wind+dragon_blade  T1-3  241  364  337  turns p10/50/90 140/287/510  T1 p10 123  <125  5.1%  >=500 11.9%  p99 618 max 687 | boss/turn 311 (T4-10 317, max 715) | red by T3 100%
+  sword_wind+cleave        T1-3  228  335  338  turns p10/50/90 141/286/471  T1 p10 117  <125  5.5%  >=500  6.4%  p99 593 max 732 | boss/turn 306 (T4-10 317, max 748) | red by T3 100%
+  sword_wind+dragon_blade+iai_slash+cleave T1-3  329  431  416  turns p10/50/90 157/387/607  T1 p10 133  <125  2.8%  >=500 25.9%  p99 805 max 1079 | boss/turn 381 (T4-10 387, max 1007) | red by T3 100%
+  sword_wind+cleave+cleave+iai_slash T1-3  294  410  417  turns p10/50/90 167/369/566  T1 p10 127  <125  2.9%  >=500 20.8%  p99 760 max 988 | boss/turn 376 (T4-10 387, max 1038) | red by T3 100%
+== flat1+out+iai2
+  arrow_lightning          T1-3  178  194  269  turns p10/50/90 141/198/310  T1 p10 134  <125  0.4%  >=500  0.0%  p99 375 max 427 | boss/turn 253 (T4-10 274, max 435) | red by T3 52%
+  rune_lightning           T1-3  196  177  235  turns p10/50/90 133/203/256  T1 p10 132  <125  0.8%  >=500  0.0%  p99 328 max 443 | boss/turn 234 (T4-10 252, max 518) | red by T3 18%
+  sword_wind               T1-3  175  268  270  turns p10/50/90 134/245/324  T1 p10 117  <125  6.0%  >=500  0.0%  p99 370 max 431 | boss/turn 252 (T4-10 261, max 455) | red by T3 100%
+  sword_wind+dragon_blade  T1-3  182  323  290  turns p10/50/90 139/261/400  T1 p10 123  <125  5.2%  >=500  1.1%  p99 502 max 623 | boss/turn 273 (T4-10 281, max 563) | red by T3 100%
+  sword_wind+cleave        T1-3  180  295  297  turns p10/50/90 140/255/370  T1 p10 117  <125  5.6%  >=500  1.4%  p99 503 max 641 | boss/turn 271 (T4-10 282, max 656) | red by T3 100%
+  sword_wind+dragon_blade+iai_slash+cleave T1-3  238  367  344  turns p10/50/90 153/300/484  T1 p10 129  <125  2.8%  >=500  8.3%  p99 641 max 896 | boss/turn 318 (T4-10 327, max 758) | red by T3 100%
+  sword_wind+cleave+cleave+iai_slash T1-3  219  344  347  turns p10/50/90 152/292/457  T1 p10 127  <125  3.0%  >=500  5.7%  p99 610 max 834 | boss/turn 313 (T4-10 325, max 773) | red by T3 100%
+time 164

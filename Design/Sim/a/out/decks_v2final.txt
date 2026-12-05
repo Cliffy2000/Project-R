@@ -1,0 +1,104 @@
+-- turns 3
+sword_wind       +-                                             wave    722 t1-3 176 272 274  turn p10/50/90 134/249/329 p99 388 max 448  >=500 0.0% >=1000 0.00%  card max 365 (jab)
+sword_wind       +dragon_blade                                  wave    802 t1-3 182 326 294  turn p10/50/90 139/263/406 p99 503 max 623  >=500 1.2% >=1000 0.00%  card max 563 (dragon_blade)
+sword_wind       +afterimage                                    wave    782 t1-3 176 302 304  turn p10/50/90 134/269/375 p99 461 max 527  >=500 0.1% >=1000 0.00%  card max 474 (afterimage)
+sword_wind       +cleave                                        wave    778 t1-3 180 297 300  turn p10/50/90 140/258/372 p99 503 max 641  >=500 1.3% >=1000 0.00%  card max 611 (cleave)
+sword_wind       +tailwind                                      wave    749 t1-3 183 282 284  turn p10/50/90 146/258/335 p99 395 max 464  >=500 0.0% >=1000 0.00%  card max 395 (jab)
+sword_wind       +cleave+cleave                                 wave    796 t1-3 178 306 312  turn p10/50/90 141/259/395 p99 519 max 671  >=500 1.9% >=1000 0.00%  card max 611 (cleave)
+sword_wind       +dragon_blade+cleave                           wave    821 t1-3 181 328 312  turn p10/50/90 140/268/413 p99 503 max 671  >=500 1.4% >=1000 0.00%  card max 611 (cleave)
+sword_wind       +dragon_blade+iai_slash                        wave    930 t1-3 236 365 329  turn p10/50/90 153/294/473 p99 628 max 752  >=500 7.5% >=1000 0.00%  card max 632 (dragon_blade)
+sword_wind       +dragon_blade+iai_slash+cleave                 wave    956 t1-3 237 372 348  turn p10/50/90 153/304/486 p99 642 max 896  >=500 8.4% >=1000 0.00%  card max 816 (cleave)
+sword_wind       +cleave+cleave+iai_slash                       wave    917 t1-3 220 346 351  turn p10/50/90 151/294/459 p99 616 max 856  >=500 6.2% >=1000 0.00%  card max 816 (cleave)
+sword_wind       +dragon_blade+afterimage+tailwind              wave    853 t1-3 186 347 321  turn p10/50/90 143/286/422 p99 522 max 632  >=500 2.0% >=1000 0.00%  card max 533 (dragon_blade)
+sword_wind       +dragon_blade+tailwind                         wave    816 t1-3 186 329 301  turn p10/50/90 146/269/399 p99 503 max 662  >=500 1.2% >=1000 0.00%  card max 503 (dragon_blade)
+arrow_lightning  +-                                             wave    642 t1-3 178 194 270  turn p10/50/90 141/198/310 p99 376 max 432  >=500 0.0% >=1000 0.00%  card max 255 (steady_aim)
+arrow_lightning  +arrowstorm                                    wave    676 t1-3 170 220 286  turn p10/50/90 149/207/328 p99 388 max 445  >=500 0.0% >=1000 0.00%  card max 255 (steady_aim)
+arrow_lightning  +heavy_shot                                    wave    648 t1-3 175 194 279  turn p10/50/90 140/190/318 p99 475 max 602  >=500 0.6% >=1000 0.00%  card max 449 (heavy_shot)
+arrow_lightning  +conductor                                     wave    719 t1-3 212 224 283  turn p10/50/90 146/217/360 p99 545 max 545  >=500 2.4% >=1000 0.00%  card max 356 (steady_aim)
+arrow_lightning  +storm_call                                    wave    653 t1-3 189 206 258  turn p10/50/90 148/219/275 p99 366 max 430  >=500 0.0% >=1000 0.00%  card max 255 (steady_aim)
+arrow_lightning  +heavens_wrath                                 wave    637 t1-3 185 200 252  turn p10/50/90 148/202/276 p99 366 max 447  >=500 0.0% >=1000 0.00%  card max 255 (steady_aim)
+arrow_lightning  +heavy_shot+arrowstorm                         wave    694 t1-3 168 219 307  turn p10/50/90 148/197/361 p99 503 max 647  >=500 1.1% >=1000 0.00%  card max 449 (heavy_shot)
+arrow_lightning  +chain_lightning+chain_lightning+discharge     wave    662 t1-3 205 217 240  turn p10/50/90 148/241/275 p99 324 max 407  >=500 0.0% >=1000 0.00%  card max 255 (steady_aim)
+arrow_lightning  +chain_lightning+storm_call+conductor+discharge wave    790 t1-3 249 261 280  turn p10/50/90 149/250/446 p99 545 max 565  >=500 4.1% >=1000 0.00%  card max 340 (discharge)
+arrow_lightning  +conductor+heavens_wrath                       wave    727 t1-3 223 232 271  turn p10/50/90 148/215/385 p99 521 max 545  >=500 1.7% >=1000 0.00%  card max 356 (steady_aim)
+rune_lightning   +-                                             wave    637 t1-3 200 188 249  turn p10/50/90 134/214/261 p99 362 max 587  >=500 0.0% >=1000 0.00%  card max 494 (longshot)
+rune_lightning   +rune_of_echo                                  wave    683 t1-3 223 190 270  turn p10/50/90 139/219/341 p99 381 max 829  >=500 0.2% >=1000 0.00%  card max 736 (longshot)
+rune_lightning   +rune_of_echo+heavens_wrath                    wave    700 t1-3 228 210 262  turn p10/50/90 151/231/321 p99 362 max 632  >=500 0.0% >=1000 0.00%  card max 552 (longshot)
+rune_lightning   +rune_of_echo+storm_call                       wave    708 t1-3 228 213 267  turn p10/50/90 151/237/326 p99 362 max 632  >=500 0.0% >=1000 0.00%  card max 552 (longshot)
+rune_lightning   +discharge                                     wave    683 t1-3 225 199 259  turn p10/50/90 151/222/309 p99 341 max 482  >=500 0.0% >=1000 0.00%  card max 404 (longshot)
+rune_lightning   +conductor+discharge                           wave    804 t1-3 268 225 311  turn p10/50/90 151/253/398 p99 599 max 619  >=500 6.5% >=1000 0.00%  card max 513 (longshot)
+rune_lightning   +conductor+heavens_wrath                       wave    772 t1-3 252 228 292  turn p10/50/90 152/246/385 p99 455 max 663  >=500 0.2% >=1000 0.00%  card max 552 (longshot)
+rune_lightning   +tally_rune+discharge                          wave    708 t1-3 229 210 269  turn p10/50/90 155/238/321 p99 381 max 596  >=500 0.0% >=1000 0.00%  card max 503 (longshot)
+rune_lightning   +rune_of_many+heavy_shot                       wave    680 t1-3 198 205 277  turn p10/50/90 146/218/307 p99 488 max 720  >=500 0.7% >=1000 0.00%  card max 720 (heavy_shot)
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "C:\Python312\Lib\multiprocessing\spawn.py", line 113, in spawn_main
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "C:\Python312\Lib\multiprocessing\spawn.py", line 113, in spawn_main
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "C:\Python312\Lib\multiprocessing\spawn.py", line 113, in spawn_main
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "C:\Python312\Lib\multiprocessing\spawn.py", line 113, in spawn_main
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "C:\Python312\Lib\multiprocessing\spawn.py", line 113, in spawn_main
+    new_handle = reduction.duplicate(pipe_handle,
+    new_handle = reduction.duplicate(pipe_handle,
+    new_handle = reduction.duplicate(pipe_handle,
+    new_handle = reduction.duplicate(pipe_handle,
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python312\Lib\multiprocessing\reduction.py", line 79, in duplicate
+  File "C:\Python312\Lib\multiprocessing\reduction.py", line 79, in duplicate
+  File "C:\Python312\Lib\multiprocessing\reduction.py", line 79, in duplicate
+  File "C:\Python312\Lib\multiprocessing\reduction.py", line 79, in duplicate
+    new_handle = reduction.duplicate(pipe_handle,
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python312\Lib\multiprocessing\reduction.py", line 79, in duplicate
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "C:\Python312\Lib\multiprocessing\spawn.py", line 113, in spawn_main
+    new_handle = reduction.duplicate(pipe_handle,
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python312\Lib\multiprocessing\reduction.py", line 79, in duplicate
+    return _winapi.DuplicateHandle(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Access is denied
+    return _winapi.DuplicateHandle(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Access is denied
+    return _winapi.DuplicateHandle(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+    return _winapi.DuplicateHandle(
+PermissionError: [WinError 5] Access is denied
+    return _winapi.DuplicateHandle(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+    return _winapi.DuplicateHandle(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Access is denied
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Access is denied
+PermissionError: [WinError 5] Access is denied
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "C:\Python312\Lib\multiprocessing\spawn.py", line 108, in spawn_main
+    source_process = _winapi.OpenProcess(
+Traceback (most recent call last):
+                     ^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 1, in <module>
+  File "C:\Python312\Lib\multiprocessing\spawn.py", line 108, in spawn_main
+OSError: [WinError 87] The parameter is incorrect
+    source_process = _winapi.OpenProcess(
+                     ^^^^^^^^^^^^^^^^^^^^
+OSError: [WinError 87] The parameter is incorrect
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "C:\Python312\Lib\multiprocessing\spawn.py", line 108, in spawn_main
+    source_process = _winapi.OpenProcess(
+                     ^^^^^^^^^^^^^^^^^^^^
+OSError: [WinError 87] The parameter is incorrect

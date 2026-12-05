@@ -11,7 +11,9 @@ drawn, or the enemy has finite HP and the crit dice changed what's left).
 A line's score = damage dealt this turn (capped at the enemy's remaining HP)
                + phantom cards' value
                + fervor carry: the level the gauge keeps into next turn, valued per level
-                 (none 0, white FV1, yellow FV2) times min(turns left, horizon)
+                 (none 0, white FV1, yellow FV2) times min(turns left, horizon); when progress
+                 carries (draft v2), the progress too: its share of the step to the next level
+                 (towards red: a share of red_value, the worth of one red play)
                + carried nextCard buffs (an unspent +1 hit, a free sword card)
 A line that kills scores 100000 + a little for overkill (robust kills win ties).
 
@@ -30,12 +32,13 @@ KILL = 1e5
 
 class Player:
     def __init__(self, fv=(0.0, 15.0, 45.0), fv_scale=2.0, horizon=2, phantom_frac=0.85,
-                 carry_hit=20.0, carry_cost=25.0, use_discards=True, memo=True):
+                 carry_hit=20.0, carry_cost=25.0, use_discards=True, memo=True, red_value=40.0):
         self.fv = fv; self.fv_scale = fv_scale; self.horizon = horizon
         self.phantom_frac = phantom_frac
         self.carry_hit = carry_hit; self.carry_cost = carry_cost
         self.use_discards = use_discards
         self.use_memo = memo
+        self.red_value = red_value  # draft v2: worth of a future red play, for progress carried towards it
         self.static = {}
         self.nodes = 0
 
@@ -110,7 +113,13 @@ class Player:
         if tl > 0:
             if P.draft:
                 L = YELLOW if P.fervor == RED else P.fervor
-                v += self.fv[L] * self.fv_scale * min(tl, self.horizon)
+                k = min(tl, self.horizon)
+                v += self.fv[L] * self.fv_scale * k
+                if P.R.progress_carries and P.fervor != RED and P.prog:
+                    # progress carried into next turn (draft v2): a share of the next level's worth
+                    share = P.prog / P.R.points[L]
+                    if L < YELLOW: v += share * (self.fv[L + 1] - self.fv[L]) * self.fv_scale * k
+                    else: v += share * self.red_value
             for b in P.buffs:
                 if b.d.lasts == 0:
                     if b.d.changes == 'hits': v += self.carry_hit * b.d.amount(P, b.src)

@@ -1,0 +1,136 @@
+{
+ "cards": {
+  "longshot": {
+   "values": {
+    "d": 33
+   },
+   "upgrade": {
+    "values": {
+     "d": 43
+    }
+   }
+  },
+  "twin_shot": {
+   "values": {
+    "d": 16
+   },
+   "upgrade": {
+    "values": {
+     "d": 21
+    }
+   }
+  },
+  "steady_aim": {
+   "values": {
+    "d": 20,
+    "m": 1
+   },
+   "upgrade": {
+    "values": {
+     "d": 26,
+     "m": 2
+    }
+   }
+  },
+  "volley": {
+   "values": {
+    "d": 8
+   },
+   "upgrade": {
+    "values": {
+     "d": 11
+    }
+   }
+  },
+  "piercing_arrow": {
+   "values": {
+    "d": 6
+   },
+   "upgrade": {
+    "values": {
+     "d": 8
+    }
+   }
+  },
+  "thunderbolt": {
+   "values": {
+    "d": 34
+   },
+   "upgrade": {
+    "values": {
+     "d": 43
+    }
+   }
+  },
+  "chain_lightning": {
+   "values": {
+    "d": 25
+   },
+   "upgrade": {
+    "values": {
+     "d": 32
+    }
+   }
+  },
+  "spark": {
+   "values": {
+    "d": 15
+   },
+   "upgrade": {
+    "values": {
+     "d": 19
+    }
+   }
+  },
+  "cleave": {
+   "values": {
+    "d": 34
+   },
+   "upgrade": {
+    "values": {
+     "d": 44
+    }
+   }
+  },
+  "iai_slash": {
+   "cost": 2,
+   "upgrade": {
+    "cost": 1,
+    "values": {
+     "v": 0.75
+    }
+   }
+  },
+  "heavy_shot": {
+   "values": {
+    "d": 75
+   },
+   "upgrade": {
+    "values": {
+     "d": 97
+    }
+   }
+  },
+  "heavens_wrath": {
+   "values": {
+    "d": 75
+   },
+   "upgrade": {
+    "values": {
+     "d": 95
+    }
+   }
+  },
+  "arrowstorm": {
+   "values": {
+    "per": 10
+   },
+   "upgrade": {
+    "values": {
+     "d": 14,
+     "per": 10
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,44 @@
+{
+  "_about": "How a fight runs. A location's fight is a campaign of waves (Data/locations.json); each wave is one combat, with its own turns, and the whole deck reshuffles at its start. Buffs can change any of these numbers (changes: the setting's name).",
+  "handSize": 6,
+  "actionsPerTurn": 4,
+  "turnsPerWave": 3,
+  "turnsPerBossWave": 10,
+  "discardsPerWave": 3,
+  "tokensPerUnusedTurn": 2,
+  "maxReplays": 2,
+  "_actions": {
+    "_about": "What cards, relics and keywords do: lists of actions, run in order. Fields marked (f) take a number or a formula.",
+    "attack": "hits (f, default 1) hits for damage (f) each; keyword: the damage keyword (arrow, lightning) or none; shows: the value in the card's text that shows one hit's real damage. Damage is worked out again before every hit, so it sees the Combo the hit before built. fx (optional): the visual effect of its hits, by name; left out, its keyword's.",
+    "gainCombo": "adds amount (f) to Combo.",
+    "setCombo": "sets Combo to value (f); 0 also ends the streak.",
+    "draw": "draws count (f, default 1) cards from the top, or card: the first copy of that card in the draw pile.",
+    "gainActions": "adds amount (f) actions this turn.",
+    "buff": "adds a buff (see _buffs).",
+    "repeat": "runs steps times (f) times; times is worked out once.",
+    "if": "runs then when the formula if is true, else otherwise."
+  },
+  "_buffs": {
+    "_about": "A buff (or a debuff: a negative amount) changes a number for a while. amount (f) is worked out each time it applies, with its source's values, so \"floor(combo / per)\" counts the Combo at that moment.",
+    "changes": "damage (per hit), comboGain (per hit, when the hit adds Combo), hits (extra hits on each attack of a card), replays (times a card plays again; at most maxReplays), cost (of a card), or any setting above (handSize, discardsPerWave...).",
+    "appliesTo": "a tag: a keyword (arrow), a category (magical), damage or support, a card's own tag (rune) or its id. Left out: everything. Per-hit buffs check the hit (its keyword, category, the card's own tags and id); the others check the card.",
+    "lasts": "nextCard (until the next card it applies to is played, or the wave ends), thisTurn, nextTurn, combat (this wave), campaign (this location), permanent. Per-card and nextCard buffs never apply to the card that made them; other per-hit buffs start with the next hit.",
+    "uses": "optional: how many times it applies before it's spent (a hit for damage and comboGain, a card for the others)."
+  },
+  "_triggers": {
+    "_about": "Relics (and later map upgrades and enemies) react through triggers: when the event happens, if the formula holds (optional), do the actions.",
+    "when": "combatStart, turnStart, turnEnd, cardPlayed (after a card is played), hit (after each hit; formulas can also read damage, that hit's damage), enemyDefeated."
+  },
+  "_names": {
+    "_about": "What a formula can read, besides its source's values (d, per, n...). Formulas: numbers, + - * / %, comparisons (== != < <= > >=, true is 1), && || !, brackets, and floor ceil round abs min max if(condition, then, else). The game checks every formula when it loads.",
+    "combo": "current Combo",
+    "streak": "same-keyword hits in a row (the hit that switches keyword counts as 0; the next one makes it 1)",
+    "hits": "hits dealt this turn",
+    "turn": "turn number in this wave (1, 2, 3...)",
+    "actions": "actions left",
+    "hand": "cards in hand",
+    "deck": "cards in your deck",
+    "copies": "copies of this card in your deck"
+  },
+  "_damageOrder": "A hit's damage: its formula, then flat damage buffs, then rounded down (never below 0)."
+}

@@ -1,0 +1,6 @@
+100 3 live mean kill turn 1.00 -> draft HP 100 x1.00 draft kill turn 1.00 {'arrow_lightning': 1, 'rune_lightning': 1, 'sword_wind': 1.01}
+150 3 live mean kill turn 1.49 -> draft HP 165 x1.10 draft kill turn 1.45 {'arrow_lightning': 1.4, 'rune_lightning': 1.48, 'sword_wind': 1.47}
+175 3 live mean kill turn 1.51 -> draft HP 175 x1.00 draft kill turn 1.56 {'arrow_lightning': 1.69, 'rune_lightning': 1.52, 'sword_wind': 1.48}
+200 3 live mean kill turn 1.58 -> draft HP 200 x1.00 draft kill turn 1.70 {'arrow_lightning': 1.84, 'rune_lightning': 1.72, 'sword_wind': 1.54}
+400 10 live mean kill turn 2.73 -> draft HP 460 x1.15 draft kill turn 2.74 {'arrow_lightning': 2.98, 'rune_lightning': 3.01, 'sword_wind': 2.22}
+500 10 live mean kill turn 3.36 -> draft HP 615 x1.23 draft kill turn 3.35 {'arrow_lightning': 3.43, 'rune_lightning': 3.75, 'sword_wind': 2.87}

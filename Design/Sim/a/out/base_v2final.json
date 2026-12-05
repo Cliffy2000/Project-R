@@ -1,0 +1,7753 @@
+{
+ "tag": "v2final",
+ "ov": {
+  "cards": {
+   "longshot": {
+    "values": {
+     "d": 33
+    },
+    "upgrade": {
+     "values": {
+      "d": 43
+     }
+    }
+   },
+   "twin_shot": {
+    "values": {
+     "d": 16
+    },
+    "upgrade": {
+     "values": {
+      "d": 21
+     }
+    }
+   },
+   "steady_aim": {
+    "values": {
+     "d": 20,
+     "m": 1
+    },
+    "upgrade": {
+     "values": {
+      "d": 26,
+      "m": 2
+     }
+    }
+   },
+   "volley": {
+    "values": {
+     "d": 8
+    },
+    "upgrade": {
+     "values": {
+      "d": 11
+     }
+    }
+   },
+   "piercing_arrow": {
+    "values": {
+     "d": 6
+    },
+    "upgrade": {
+     "values": {
+      "d": 8
+     }
+    }
+   },
+   "thunderbolt": {
+    "values": {
+     "d": 34
+    },
+    "upgrade": {
+     "values": {
+      "d": 43
+     }
+    }
+   },
+   "chain_lightning": {
+    "values": {
+     "d": 25
+    },
+    "upgrade": {
+     "values": {
+      "d": 32
+     }
+    }
+   },
+   "spark": {
+    "values": {
+     "d": 15
+    },
+    "upgrade": {
+     "values": {
+      "d": 19
+     }
+    }
+   },
+   "cleave": {
+    "values": {
+     "d": 34
+    },
+    "upgrade": {
+     "values": {
+      "d": 44
+     }
+    }
+   },
+   "iai_slash": {
+    "cost": 2,
+    "upgrade": {
+     "cost": 1,
+     "values": {
+      "v": 0.75
+     }
+    }
+   },
+   "heavy_shot": {
+    "values": {
+     "d": 75
+    },
+    "upgrade": {
+     "values": {
+      "d": 97
+     }
+    }
+   },
+   "heavens_wrath": {
+    "values": {
+     "d": 75
+    },
+    "upgrade": {
+     "values": {
+      "d": 95
+     }
+    }
+   },
+   "arrowstorm": {
+    "values": {
+     "per": 10
+    },
+    "upgrade": {
+     "values": {
+      "d": 14,
+      "per": 10
+     }
+    }
+   },
+   "conductor": {
+    "values": {
+     "n": 3
+    },
+    "upgrade": {
+     "values": {
+      "n": 4
+     }
+    }
+   },
+   "rune_of_many": {
+    "values": {
+     "per": 8
+    },
+    "upgrade": {
+     "values": {
+      "per": 6
+     }
+    }
+   },
+   "jab": {
+    "values": {
+     "d": 22
+    },
+    "upgrade": {
+     "values": {
+      "d": 28
+     }
+    }
+   }
+  }
+ },
+ "live3": 582.519125,
+ "live10": 1821.0589999999997,
+ "live_t1": 202.12925,
+ "draft3": 666.0498333333334,
+ "draft10": 2509.110833333333,
+ "draft_t1": 183.78558333333334,
+ "f3": 1.1433956495992013,
+ "f10": 1.3778306102840894,
+ "f_t1": 0.9092478368832483,
+ "scaled_hp": {
+  "100": 115,
+  "150": 170,
+  "175": 200,
+  "200": 230,
+  "400": 550,
+  "500": 690
+ },
+ "runs": {
+  "draft|arrow_lightning|3|None": {
+   "n": 4000,
+   "turns": 3,
+   "hp": null,
+   "per_turn": [
+    {
+     "mean": 178.0055,
+     "sd": 43.90969106871511,
+     "p10": 138.0,
+     "p50": 160.0,
+     "p90": 251.0,
+     "n": 4000
+    },
+    {
+     "mean": 194.09725,
+     "sd": 43.860646283855644,
+     "p10": 140.0,
+     "p50": 190.0,
+     "p90": 255.0,
+     "n": 4000
+    },
+    {
+     "mean": 268.96575,
+     "sd": 61.44468306483076,
+     "p10": 182.0,
+     "p50": 272.0,
+     "p90": 346.0,
+     "n": 4000
+    }
+   ],
+   "wave": {
+    "mean": 641.0685,
+    "sd": 62.5028783957187,
+    "p10": 564.0,
+    "p50": 639.0,
+    "p90": 722.0
+   },
+   "cum_mean": [
+    178.0055,
+    372.10275,
+    641.0685
+   ],
+   "fervor_start": [
+    {
+     "none": 1.0,
+     "white": 0.0,
+     "yellow": 0.0,
+     "red": 0.0
+    },
+    {
+     "none": 0.3945,
+     "white": 0.51325,
+     "yellow": 0.09225,
+     "red": 0.0
+    },
+    {
+     "none": 0.0395,
+     "white": 0.28675,
+     "yellow": 0.67375,
+     "red": 0.0
+    }
+   ],
+   "red_by_turn": [
+    0.0,
+    0.0,
+    0.51325
+   ],
+   "red_first_turn": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.51325
+   },
+   "red_ever": 0.51325,
+   "red_turn_share": 0.17108333333333334,
+   "yellow_by_turn": [
+    0.09225,
+    0.67375,
+    0.85575
+   ],
+   "red_reached_per_wave": 0.51325,
+   "red_plays_per_wave": 0.486,
+   "red_wasted_per_wave": 0,
+   "red_wasted_share": 0.0,
+   "turn_p10_all": 141.0,
+   "turn_p50_all": 198.0,
+   "turn_p90_all": 310.0,
+   "turn_under": {
+    "100": 0.0,
+    "125": 0.0033333333333333335,
+    "150": 0.22258333333333333
+   },
+   "clear": 0.0,
+   "kill_turn_mean": null,
+   "kill_turn_dist": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0
+   },
+   "plays_per_wave": {
+    "chain_lightning": 1.2565,
+    "discharge": 1.0115,
+    "longshot": 1.04525,
+    "piercing_arrow": 1.19275,
+    "spark": 0.844,
+    "steady_aim": 1.276,
+    "thunderbolt": 1.04,
+    "twin_shot": 1.797,
+    "volley": 1.2685
+   },
+   "dmg_per_play": {
+    "chain_lightning": 72.6024671707123,
+    "discharge": 89.18833415719229,
+    "longshot": 62.78665391054771,
+    "piercing_arrow": 51.9281073150283,
+    "spark": 30.0,
+    "steady_aim": 82.51528213166144,
+    "thunderbolt": 38.95096153846154,
+    "twin_shot": 43.17821368948247,
+    "volley": 65.71127315727237
+   },
+   "card_level": {
+    "chain_lightning": {
+     "none": {
+      "plays_per_wave": 1.2565,
+      "per_play": 72.6024671707123,
+      "per_action": 72.6024671707123
+     }
+    },
+    "discharge": {
+     "none": {
+      "plays_per_wave": 1.0115,
+      "per_play": 89.18833415719229,
+      "per_action": 89.18833415719229
+     }
+    },
+    "longshot": {
+     "none": {
+      "plays_per_wave": 0.15125,
+      "per_play": 33.0,
+      "per_action": 33.0
+     },
+     "white": {
+      "plays_per_wave": 0.1255,
+      "per_play": 39.0,
+      "per_action": 39.0
+     },
+     "yellow": {
+      "plays_per_wave": 0.62125,
+      "per_play": 53.60764587525151,
+      "per_action": 53.60764587525151
+     },
+     "red": {
+      "plays_per_wave": 0.14725,
+      "per_play": 152.38200339558574,
+      "per_action": 152.38200339558574
+     }
+    },
+    "piercing_arrow": {
+     "none": {
+      "plays_per_wave": 0.27625,
+      "per_play": 45.0,
+      "per_action": 45.0
+     },
+     "white": {
+      "plays_per_wave": 0.6715,
+      "per_play": 54.0,
+      "per_action": 54.0
+     },
+     "yellow": {
+      "plays_per_wave": 0.244,
+      "per_play": 54.0,
+      "per_action": 54.0
+     },
+     "red": {
+      "plays_per_wave": 0.001,
+      "per_play": 69.0,
+      "per_action": 69.0
+     }
+    },
+    "spark": {
+     "none": {
+      "plays_per_wave": 0.844,
+      "per_play": 30.0,
+      "per_action": 30.0
+     }
+    },
+    "steady_aim": {
+     "none": {
+      "plays_per_wave": 0.0355,
+      "per_play": 35.04225352112676,
+      "per_action": 35.04225352112676
+     },
+     "white": {
+      "plays_per_wave": 0.3195,
+      "per_play": 43.53677621283255,
+      "per_action": 43.53677621283255
+     },
+     "yellow": {
+      "plays_per_wave": 0.606,
+      "per_play": 54.39356435643565,
+      "per_action": 54.39356435643565
+     },
+     "red": {
+      "plays_per_wave": 0.315,
+      "per_play": 181.5015873015873,
+      "per_action": 181.5015873015873
+     }
+    },
+    "thunderbolt": {
+     "none": {
+      "plays_per_wave": 1.04,
+      "per_play": 38.95096153846154,
+      "per_action": 38.95096153846154
+     }
+    },
+    "twin_shot": {
+     "none": {
+      "plays_per_wave": 0.344,
+      "per_play": 32.0,
+      "per_action": 32.0
+     },
+     "white": {
+      "plays_per_wave": 0.74525,
+      "per_play": 38.0,
+      "per_action": 38.0
+     },
+     "yellow": {
+      "plays_per_wave": 0.68525,
+      "per_play": 52.537030280919375,
+      "per_action": 52.537030280919375
+     },
+     "red": {
+      "plays_per_wave": 0.0225,
+      "per_play": 100.56666666666666,
+      "per_action": 100.56666666666666
+     }
+    },
+    "volley": {
+     "none": {
+      "plays_per_wave": 0.7845,
+      "per_play": 56.0,
+      "per_action": 28.0
+     },
+     "white": {
+      "plays_per_wave": 0.14625,
+      "per_play": 63.0,
+      "per_action": 31.5
+     },
+     "yellow": {
+      "plays_per_wave": 0.3375,
+      "per_play": 89.42222222222222,
+      "per_action": 44.71111111111111
+     },
+     "red": {
+      "plays_per_wave": 0.00025,
+      "per_play": 116.0,
+      "per_action": 58.0
+     }
+    }
+   },
+   "dmg_share": {
+    "elf_none": 0.07724496981310677,
+    "elf_white": 0.09717603266669955,
+    "elf_yellow": 0.15282160611272783,
+    "elf_red": 0.08602398790215522,
+    "mage": 0.5867334035053107
+   },
+   "turn_max": 432.0,
+   "turn_p99": 377.0,
+   "turn_p999": 412.0,
+   "turn_over": {
+    "400": 0.0033333333333333335,
+    "500": 0.0,
+    "600": 0.0,
+    "750": 0.0,
+    "1000": 0.0,
+    "1500": 0.0,
+    "2000": 0.0,
+    "3000": 0.0
+   },
+   "dmg_per_action": 53.422375,
+   "card_max": 255.0,
+   "card_max_id": "steady_aim",
+   "discards_used": 3
+  },
+  "draft|arrow_lightning|10|None": {
+   "n": 2000,
+   "turns": 10,
+   "hp": null,
+   "per_turn": [
+    {
+     "mean": 177.914,
+     "sd": 43.80318029549909,
+     "p10": 134.0,
+     "p50": 160.0,
+     "p90": 251.0,
+     "n": 2000
+    },
+    {
+     "mean": 184.782,
+     "sd": 41.05824492108741,
+     "p10": 139.0,
+     "p50": 173.0,
+     "p90": 251.0,
+     "n": 2000
+    },
+    {
+     "mean": 248.7845,
+     "sd": 65.70245094172667,
+     "p10": 162.0,
+     "p50": 247.0,
+     "p90": 339.0,
+     "n": 2000
+    },
+    {
+     "mean": 283.0565,
+     "sd": 57.68733229878116,
+     "p10": 198.0,
+     "p50": 288.0,
+     "p90": 353.0,
+     "n": 2000
+    },
+    {
+     "mean": 271.1305,
+     "sd": 61.35355303281139,
+     "p10": 181.0,
+     "p50": 275.0,
+     "p90": 349.0,
+     "n": 2000
+    },
+    {
+     "mean": 268.1305,
+     "sd": 61.20127016451538,
+     "p10": 179.0,
+     "p50": 272.0,
+     "p90": 346.0,
+     "n": 2000
+    },
+    {
+     "mean": 282.3915,
+     "sd": 57.80191370318114,
+     "p10": 198.0,
+     "p50": 284.0,
+     "p90": 353.0,
+     "n": 2000
+    },
+    {
+     "mean": 266.3365,
+     "sd": 62.87356573115605,
+     "p10": 178.0,
+     "p50": 271.0,
+     "p90": 346.0,
+     "n": 2000
+    },
+    {
+     "mean": 273.71,
+     "sd": 60.644660935650386,
+     "p10": 186.0,
+     "p50": 275.0,
+     "p90": 349.0,
+     "n": 2000
+    },
+    {
+     "mean": 270.284,
+     "sd": 60.83244483004115,
+     "p10": 188.0,
+     "p50": 275.0,
+     "p90": 346.0,
+     "n": 2000
+    }
+   ],
+   "wave": {
+    "mean": 2526.52,
+    "sd": 124.96054817421377,
+    "p10": 2367.0,
+    "p50": 2527.0,
+    "p90": 2683.0
+   },
+   "cum_mean": [
+    177.914,
+    362.696,
+    611.4805,
+    894.537,
+    1165.6675,
+    1433.798,
+    1716.1895,
+    1982.526,
+    2256.236,
+    2526.52
+   ],
+   "fervor_start": [
+    {
+     "none": 1.0,
+     "white": 0.0,
+     "yellow": 0.0,
+     "red": 0.0
+    },
+    {
+     "none": 0.392,
+     "white": 0.5195,
+     "yellow": 0.0885,
+     "red": 0.0
+    },
+    {
+     "none": 0.0345,
+     "white": 0.2795,
+     "yellow": 0.686,
+     "red": 0.0
+    },
+    {
+     "none": 0.002,
+     "white": 0.0415,
+     "yellow": 0.9565,
+     "red": 0.0
+    },
+    {
+     "none": 0.0,
+     "white": 0.0015,
+     "yellow": 0.9985,
+     "red": 0.0
+    },
+    {
+     "none": 0.0,
+     "white": 0.0,
+     "yellow": 1.0,
+     "red": 0.0
+    },
+    {
+     "none": 0.0,
+     "white": 0.0,
+     "yellow": 1.0,
+     "red": 0.0
+    },
+    {
+     "none": 0.0,
+     "white": 0.0,
+     "yellow": 1.0,
+     "red": 0.0
+    },
+    {
+     "none": 0.0,
+     "white": 0.0,
+     "yellow": 1.0,
+     "red": 0.0
+    },
+    {
+     "none": 0.0,
+     "white": 0.0,
+     "yellow": 1.0,
+     "red": 0.0
+    }
+   ],
+   "red_by_turn": [
+    0.0,
+    0.0,
+    0.371,
+    0.9035,
+    0.989,
+    0.999,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "red_first_turn": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.371,
+    "4": 0.5325,
+    "5": 0.0855,
+    "6": 0.01,
+    "7": 0.001,
+    "8": 0.0,
+    "9": 0.0,
+    "10": 0.0
+   },
+   "red_ever": 1.0,
+   "red_turn_share": 0.43470000000000003,
+   "yellow_by_turn": [
+    0.0885,
+    0.686,
+    0.9565,
+    0.9985,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "red_reached_per_wave": 4.347,
+   "red_plays_per_wave": 4.309,
+   "red_wasted_per_wave": 0.0015,
+   "red_wasted_share": 0.0003450655624568668,
+   "turn_p10_all": 157.0,
+   "turn_p50_all": 254.0,
+   "turn_p90_all": 343.0,
+   "turn_under": {
+    "100": 0.0,
+    "125": 0.0018,
+    "150": 0.082
+   },
+   "clear": 0.0,
+   "kill_turn_mean": null,
+   "kill_turn_dist": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0,
+    "4": 0.0,
+    "5": 0.0,
+    "6": 0.0,
+    "7": 0.0,
+    "8": 0.0,
+    "9": 0.0,
+    "10": 0.0
+   },
+   "plays_per_wave": {
+    "chain_lightning": 3.555,
+    "discharge": 2.563,
+    "longshot": 4.929,
+    "piercing_arrow": 3.6375,
+    "spark": 2.259,
+    "steady_aim": 5.783,
+    "thunderbolt": 3.4955,
+    "twin_shot": 5.724,
+    "volley": 4.027
+   },
+   "dmg_per_play": {
+    "chain_lightning": 67.9043600562588,
+    "discharge": 86.50955911041748,
+    "longshot": 83.99127612091702,
+    "piercing_arrow": 53.27463917525773,
+    "spark": 30.0,
+    "steady_aim": 108.82439910081273,
+    "thunderbolt": 39.652124159633814,
+    "twin_shot": 50.978074772886096,
+    "volley": 81.47814750434567
+   },
+   "card_level": {
+    "chain_lightning": {
+     "none": {
+      "plays_per_wave": 3.555,
+      "per_play": 67.9043600562588,
+      "per_action": 67.9043600562588
+     }
+    },
+    "discharge": {
+     "none": {
+      "plays_per_wave": 2.563,
+      "per_play": 86.50955911041748,
+      "per_action": 86.50955911041748
+     }
+    },
+    "longshot": {
+     "none": {
+      "plays_per_wave": 0.185,
+      "per_play": 33.0,
+      "per_action": 33.0
+     },
+     "white": {
+      "plays_per_wave": 0.1945,
+      "per_play": 39.0,
+      "per_action": 39.0
+     },
+     "yellow": {
+      "plays_per_wave": 2.9855,
+      "per_play": 54.62552336292078,
+      "per_action": 54.62552336292078
+     },
+     "red": {
+      "plays_per_wave": 1.564,
+      "per_play": 151.67391304347825,
+      "per_action": 151.67391304347825
+     }
+    },
+    "piercing_arrow": {
+     "none": {
+      "plays_per_wave": 0.2965,
+      "per_play": 45.0,
+      "per_action": 45.0
+     },
+     "white": {
+      "plays_per_wave": 0.654,
+      "per_play": 54.0,
+      "per_action": 54.0
+     },
+     "yellow": {
+      "plays_per_wave": 2.684,
+      "per_play": 54.0,
+      "per_action": 54.0
+     },
+     "red": {
+      "plays_per_wave": 0.003,
+      "per_play": 64.0,
+      "per_action": 64.0
+     }
+    },
+    "spark": {
+     "none": {
+      "plays_per_wave": 2.259,
+      "per_play": 30.0,
+      "per_action": 30.0
+     }
+    },
+    "steady_aim": {
+     "none": {
+      "plays_per_wave": 0.042,
+      "per_play": 33.357142857142854,
+      "per_action": 33.357142857142854
+     },
+     "white": {
+      "plays_per_wave": 0.3865,
+      "per_play": 42.10996119016818,
+      "per_action": 42.10996119016818
+     },
+     "yellow": {
+      "plays_per_wave": 2.8625,
+      "per_play": 55.61205240174672,
+      "per_action": 55.61205240174672
+     },
+     "red": {
+      "plays_per_wave": 2.492,
+      "per_play": 181.5672150882825,
+      "per_action": 181.5672150882825
+     }
+    },
+    "thunderbolt": {
+     "none": {
+      "plays_per_wave": 3.4955,
+      "per_play": 39.652124159633814,
+      "per_action": 39.652124159633814
+     }
+    },
+    "twin_shot": {
+     "none": {
+      "plays_per_wave": 0.4005,
+      "per_play": 32.0,
+      "per_action": 32.0
+     },
+     "white": {
+      "plays_per_wave": 0.791,
+      "per_play": 38.0,
+      "per_action": 38.0
+     },
+     "yellow": {
+      "plays_per_wave": 4.2885,
+      "per_play": 52.34953946601376,
+      "per_action": 52.34953946601376
+     },
+     "red": {
+      "plays_per_wave": 0.244,
+      "per_play": 100.09631147540983,
+      "per_action": 100.09631147540983
+     }
+    },
+    "volley": {
+     "none": {
+      "plays_per_wave": 0.771,
+      "per_play": 56.0,
+      "per_action": 28.0
+     },
+     "white": {
+      "plays_per_wave": 0.2025,
+      "per_play": 63.0,
+      "per_action": 31.5
+     },
+     "yellow": {
+      "plays_per_wave": 3.0475,
+      "per_play": 89.09680065627563,
+      "per_action": 44.54840032813782
+     },
+     "red": {
+      "plays_per_wave": 0.006,
+      "per_play": 109.41666666666667,
+      "per_action": 54.708333333333336
+     }
+    }
+   },
+   "dmg_share": {
+    "elf_none": 0.02094553310927792,
+    "elf_white": 0.027801579709242238,
+    "elf_yellow": 0.2625625700797841,
+    "elf_red": 0.19488582319103012,
+    "mage": 0.4938044939106656
+   },
+   "turn_max": 463.0,
+   "turn_p99": 396.0,
+   "turn_p999": 426.0,
+   "turn_over": {
+    "400": 0.00725,
+    "500": 0.0,
+    "600": 0.0,
+    "750": 0.0,
+    "1000": 0.0,
+    "1500": 0.0,
+    "2000": 0.0,
+    "3000": 0.0
+   },
+   "dmg_per_action": 63.163,
+   "card_max": 255.0,
+   "card_max_id": "steady_aim",
+   "discards_used": 3
+  },
+  "draft|rune_lightning|3|None": {
+   "n": 4000,
+   "turns": 3,
+   "hp": null,
+   "per_turn": [
+    {
+     "mean": 198.86575,
+     "sd": 47.9751365494409,
+     "p10": 133.0,
+     "p50": 212.0,
+     "p90": 256.0,
+     "n": 4000
+    },
+    {
+     "mean": 187.62075,
+     "sd": 40.744213324563034,
+     "p10": 133.0,
+     "p50": 179.0,
+     "p90": 248.0,
+     "n": 4000
+    },
+    {
+     "mean": 250.27225,
+     "sd": 51.40407697777969,
+     "p10": 193.0,
+     "p50": 248.0,
+     "p90": 313.0,
+     "n": 4000
+    }
+   ],
+   "wave": {
+    "mean": 636.75875,
+    "sd": 60.00467938784025,
+    "p10": 564.0,
+    "p50": 634.0,
+    "p90": 713.0
+   },
+   "cum_mean": [
+    198.86575,
+    386.4865,
+    636.75875
+   ],
+   "fervor_start": [
+    {
+     "none": 1.0,
+     "white": 0.0,
+     "yellow": 0.0,
+     "red": 0.0
+    },
+    {
+     "none": 0.5775,
+     "white": 0.39775,
+     "yellow": 0.02475,
+     "red": 0.0
+    },
+    {
+     "none": 0.114,
+     "white": 0.41775,
+     "yellow": 0.46825,
+     "red": 0.0
+    }
+   ],
+   "red_by_turn": [
+    0.0,
+    0.00075,
+    0.268
+   ],
+   "red_first_turn": {
+    "1": 0.0,
+    "2": 0.00075,
+    "3": 0.26725
+   },
+   "red_ever": 0.268,
+   "red_turn_share": 0.08933333333333333,
+   "yellow_by_turn": [
+    0.02475,
+    0.46825,
+    0.66575
+   ],
+   "red_reached_per_wave": 0.268,
+   "red_plays_per_wave": 0.202,
+   "red_wasted_per_wave": 0.00025,
+   "red_wasted_share": 0.0009328358208955224,
+   "turn_p10_all": 134.0,
+   "turn_p50_all": 214.0,
+   "turn_p90_all": 263.0,
+   "turn_under": {
+    "100": 0.0,
+    "125": 0.00625,
+    "150": 0.13775
+   },
+   "clear": 0.0,
+   "kill_turn_mean": null,
+   "kill_turn_dist": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0
+   },
+   "plays_per_wave": {
+    "chain_lightning": 2.2785,
+    "gather_rune": 2.79275,
+    "longshot": 1.572,
+    "rune_of_many": 0.9725,
+    "spark": 0.799,
+    "static_charge": 0.80825,
+    "thunderbolt": 1.8595,
+    "twin_shot": 1.427,
+    "volley": 1.1415
+   },
+   "dmg_per_play": {
+    "chain_lightning": 81.32817643186307,
+    "gather_rune": 0.0,
+    "longshot": 110.41905216284987,
+    "rune_of_many": 0.0,
+    "spark": 30.0,
+    "static_charge": 36.0,
+    "thunderbolt": 47.19454154342565,
+    "twin_shot": 45.771548703573934,
+    "volley": 62.840560665790626
+   },
+   "card_level": {
+    "chain_lightning": {
+     "none": {
+      "plays_per_wave": 2.2785,
+      "per_play": 81.32817643186307,
+      "per_action": 81.32817643186307
+     }
+    },
+    "gather_rune": {
+     "none": {
+      "plays_per_wave": 2.79275,
+      "per_play": 0.0,
+      "per_action": null
+     }
+    },
+    "longshot": {
+     "none": {
+      "plays_per_wave": 0.25775,
+      "per_play": 93.71871968962172,
+      "per_action": 93.71871968962172
+     },
+     "white": {
+      "plays_per_wave": 0.64725,
+      "per_play": 98.5619930475087,
+      "per_action": 98.5619930475087
+     },
+     "yellow": {
+      "plays_per_wave": 0.506,
+      "per_play": 108.74851778656127,
+      "per_action": 108.74851778656127
+     },
+     "red": {
+      "plays_per_wave": 0.161,
+      "per_play": 190.07298136645963,
+      "per_action": 190.07298136645963
+     }
+    },
+    "rune_of_many": {
+     "none": {
+      "plays_per_wave": 0.9725,
+      "per_play": 0.0,
+      "per_action": 0.0
+     }
+    },
+    "spark": {
+     "none": {
+      "plays_per_wave": 0.799,
+      "per_play": 30.0,
+      "per_action": 30.0
+     }
+    },
+    "static_charge": {
+     "none": {
+      "plays_per_wave": 0.80825,
+      "per_play": 36.0,
+      "per_action": 36.0
+     }
+    },
+    "thunderbolt": {
+     "none": {
+      "plays_per_wave": 1.8595,
+      "per_play": 47.19454154342565,
+      "per_action": 47.19454154342565
+     }
+    },
+    "twin_shot": {
+     "none": {
+      "plays_per_wave": 0.29275,
+      "per_play": 33.39368061485909,
+      "per_action": 33.39368061485909
+     },
+     "white": {
+      "plays_per_wave": 0.85225,
+      "per_play": 43.64036374303315,
+      "per_action": 43.64036374303315
+     },
+     "yellow": {
+      "plays_per_wave": 0.241,
+      "per_play": 56.059128630705395,
+      "per_action": 56.059128630705395
+     },
+     "red": {
+      "plays_per_wave": 0.041,
+      "per_play": 117.98170731707317,
+      "per_action": 117.98170731707317
+     }
+    },
+    "volley": {
+     "none": {
+      "plays_per_wave": 0.813,
+      "per_play": 56.00492004920049,
+      "per_action": 28.002460024600246
+     },
+     "white": {
+      "plays_per_wave": 0.1205,
+      "per_play": 63.0,
+      "per_action": 31.5
+     },
+     "yellow": {
+      "plays_per_wave": 0.208,
+      "per_play": 89.46634615384616,
+      "per_action": 44.73317307692308
+     }
+    }
+   },
+   "dmg_share": {
+    "elf_none": 0.08713664280928607,
+    "elf_white": 0.11906201785849396,
+    "elf_yellow": 0.0955603779605613,
+    "elf_red": 0.03886081099011236,
+    "mage": 0.6593801503815463
+   },
+   "turn_max": 587.0,
+   "turn_p99": 371.0,
+   "turn_p999": 482.0,
+   "turn_over": {
+    "400": 0.005583333333333333,
+    "500": 0.0004166666666666667,
+    "600": 0.0,
+    "750": 0.0,
+    "1000": 0.0,
+    "1500": 0.0,
+    "2000": 0.0,
+    "3000": 0.0
+   },
+   "dmg_per_action": 53.06433467363903,
+   "card_max": 494.0,
+   "card_max_id": "longshot",
+   "discards_used": 2.97675
+  },
+  "draft|rune_lightning|10|None": {
+   "n": 2000,
+   "turns": 10,
+   "hp": null,
+   "per_turn": [
+    {
+     "mean": 200.34,
+     "sd": 48.01855266456914,
+     "p10": 133.0,
+     "p50": 212.0,
+     "p90": 256.0,
+     "n": 2000
+    },
+    {
+     "mean": 173.4395,
+     "sd": 36.512769543681564,
+     "p10": 133.0,
+     "p50": 165.0,
+     "p90": 223.0,
+     "n": 2000
+    },
+    {
+     "mean": 231.6695,
+     "sd": 55.34085533988429,
+     "p10": 161.0,
+     "p50": 237.0,
+     "p90": 298.0,
+     "n": 2000
+    },
+    {
+     "mean": 263.3605,
+     "sd": 68.18700418518179,
+     "p10": 182.0,
+     "p50": 255.0,
+     "p90": 349.0,
+     "n": 2000
+    },
+    {
+     "mean": 262.3075,
+     "sd": 54.72377859532362,
+     "p10": 196.0,
+     "p50": 255.0,
+     "p90": 332.0,
+     "n": 2000
+    },
+    {
+     "mean": 259.0405,
+     "sd": 63.28882096982057,
+     "p10": 181.0,
+     "p50": 253.0,
+     "p90": 342.0,
+     "n": 2000
+    },
+    {
+     "mean": 274.7195,
+     "sd": 58.143553552823036,
+     "p10": 211.0,
+     "p50": 257.0,
+     "p90": 353.0,
+     "n": 2000
+    },
+    {
+     "mean": 256.97,
+     "sd": 62.19643960871072,
+     "p10": 181.0,
+     "p50": 253.0,
+     "p90": 340.0,
+     "n": 2000
+    },
+    {
+     "mean": 260.49,
+     "sd": 54.106865553273366,
+     "p10": 196.0,
+     "p50": 253.0,
+     "p90": 333.0,
+     "n": 2000
+    },
+    {
+     "mean": 262.0735,
+     "sd": 62.56763618477208,
+     "p10": 187.0,
+     "p50": 255.0,
+     "p90": 344.0,
+     "n": 2000
+    }
+   ],
+   "wave": {
+    "mean": 2444.4105,
+    "sd": 145.57825040077245,
+    "p10": 2258.0,
+    "p50": 2438.0,
+    "p90": 2633.0
+   },
+   "cum_mean": [
+    200.34,
+    373.7795,
+    605.449,
+    868.8095,
+    1131.117,
+    1390.1575,
+    1664.877,
+    1921.847,
+    2182.337,
+    2444.4105
+   ],
+   "fervor_start": [
+    {
+     "none": 1.0,
+     "white": 0.0,
+     "yellow": 0.0,
+     "red": 0.0
+    },
+    {
+     "none": 0.5945,
+     "white": 0.3805,
+     "yellow": 0.025,
+     "red": 0.0
+    },
+    {
+     "none": 0.0985,
+     "white": 0.419,
+     "yellow": 0.4825,
+     "red": 0.0
+    },
+    {
+     "none": 0.0175,
+     "white": 0.1545,
+     "yellow": 0.828,
+     "red": 0.0
+    },
+    {
+     "none": 0.0005,
+     "white": 0.0075,
+     "yellow": 0.992,
+     "red": 0.0
+    },
+    {
+     "none": 0.0,
+     "white": 0.0005,
+     "yellow": 0.9995,
+     "red": 0.0
+    },
+    {
+     "none": 0.0,
+     "white": 0.0,
+     "yellow": 1.0,
+     "red": 0.0
+    },
+    {
+     "none": 0.0,
+     "white": 0.0,
+     "yellow": 1.0,
+     "red": 0.0
+    },
+    {
+     "none": 0.0,
+     "white": 0.0,
+     "yellow": 1.0,
+     "red": 0.0
+    },
+    {
+     "none": 0.0,
+     "white": 0.0,
+     "yellow": 1.0,
+     "red": 0.0
+    }
+   ],
+   "red_by_turn": [
+    0.0,
+    0.0,
+    0.1805,
+    0.6945,
+    0.894,
+    0.9865,
+    0.998,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "red_first_turn": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.1805,
+    "4": 0.514,
+    "5": 0.1995,
+    "6": 0.0925,
+    "7": 0.0115,
+    "8": 0.002,
+    "9": 0.0,
+    "10": 0.0
+   },
+   "red_ever": 1.0,
+   "red_turn_share": 0.35165,
+   "yellow_by_turn": [
+    0.025,
+    0.4825,
+    0.828,
+    0.992,
+    0.9995,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "red_reached_per_wave": 3.5165,
+   "red_plays_per_wave": 3.083,
+   "red_wasted_per_wave": 0.3225,
+   "red_wasted_share": 0.09171050760699559,
+   "turn_p10_all": 161.0,
+   "turn_p50_all": 246.0,
+   "turn_p90_all": 327.0,
+   "turn_under": {
+    "100": 0.0001,
+    "125": 0.00385,
+    "150": 0.05835
+   },
+   "clear": 0.0,
+   "kill_turn_mean": null,
+   "kill_turn_dist": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0,
+    "4": 0.0,
+    "5": 0.0,
+    "6": 0.0,
+    "7": 0.0,
+    "8": 0.0,
+    "9": 0.0,
+    "10": 0.0
+   },
+   "plays_per_wave": {
+    "chain_lightning": 5.8635,
+    "gather_rune": 8.356,
+    "longshot": 6.7555,
+    "rune_of_many": 3.2635,
+    "spark": 2.2845,
+    "static_charge": 2.5275,
+    "thunderbolt": 5.613,
+    "twin_shot": 5.87,
+    "volley": 3.91
+   },
+   "dmg_per_play": {
+    "chain_lightning": 75.91455615246866,
+    "gather_rune": 0.0,
+    "longshot": 134.35970690548442,
+    "rune_of_many": 0.0,
+    "spark": 30.0,
+    "static_charge": 36.0,
+    "thunderbolt": 47.57651879565295,
+    "twin_shot": 59.79335604770017,
+    "volley": 80.32212276214834
+   },
+   "card_level": {
+    "chain_lightning": {
+     "none": {
+      "plays_per_wave": 5.8635,
+      "per_play": 75.91455615246866,
+      "per_action": 75.91455615246866
+     }
+    },
+    "gather_rune": {
+     "none": {
+      "plays_per_wave": 8.356,
+      "per_play": 0.0,
+      "per_action": null
+     }
+    },
+    "longshot": {
+     "none": {
+      "plays_per_wave": 0.2905,
+      "per_play": 86.67469879518072,
+      "per_action": 86.67469879518072
+     },
+     "white": {
+      "plays_per_wave": 0.7625,
+      "per_play": 85.59540983606557,
+      "per_action": 85.59540983606557
+     },
+     "yellow": {
+      "plays_per_wave": 3.198,
+      "per_play": 112.37711069418387,
+      "per_action": 112.37711069418387
+     },
+     "red": {
+      "plays_per_wave": 2.5045,
+      "per_play": 182.80674785386304,
+      "per_action": 182.80674785386304
+     }
+    },
+    "rune_of_many": {
+     "none": {
+      "plays_per_wave": 3.2635,
+      "per_play": 0.0,
+      "per_action": 0.0
+     }
+    },
+    "spark": {
+     "none": {
+      "plays_per_wave": 2.2845,
+      "per_play": 30.0,
+      "per_action": 30.0
+     }
+    },
+    "static_charge": {
+     "none": {
+      "plays_per_wave": 2.5275,
+      "per_play": 36.0,
+      "per_action": 36.0
+     }
+    },
+    "thunderbolt": {
+     "none": {
+      "plays_per_wave": 5.613,
+      "per_play": 47.57651879565295,
+      "per_action": 47.57651879565295
+     }
+    },
+    "twin_shot": {
+     "none": {
+      "plays_per_wave": 0.346,
+      "per_play": 34.05780346820809,
+      "per_action": 34.05780346820809
+     },
+     "white": {
+      "plays_per_wave": 1.0165,
+      "per_play": 43.13084112149533,
+      "per_action": 43.13084112149533
+     },
+     "yellow": {
+      "plays_per_wave": 3.929,
+      "per_play": 57.61516925426317,
+      "per_action": 57.61516925426317
+     },
+     "red": {
+      "plays_per_wave": 0.5785,
+      "per_play": 119.25756266205704,
+      "per_action": 119.25756266205704
+     }
+    },
+    "volley": {
+     "none": {
+      "plays_per_wave": 0.8665,
+      "per_play": 56.11540680900173,
+      "per_action": 28.057703404500867
+     },
+     "white": {
+      "plays_per_wave": 0.2385,
+      "per_play": 63.0,
+      "per_action": 31.5
+     },
+     "yellow": {
+      "plays_per_wave": 2.805,
+      "per_play": 89.27272727272727,
+      "per_action": 44.63636363636363
+     }
+    }
+   },
+   "dmg_share": {
+    "elf_none": 0.024521429999879666,
+    "elf_white": 0.03556562856882543,
+    "elf_yellow": 0.23956778426115394,
+    "elf_red": 0.15094143931714635,
+    "mage": 0.5494037178529946
+   },
+   "turn_max": 632.0,
+   "turn_p99": 428.0,
+   "turn_p999": 512.0,
+   "turn_over": {
+    "400": 0.02095,
+    "500": 0.00115,
+    "600": 0.0001,
+    "750": 0.0,
+    "1000": 0.0,
+    "1500": 0.0,
+    "2000": 0.0,
+    "3000": 0.0
+   },
+   "dmg_per_action": 61.114082130133134,
+   "card_max": 494.0,
+   "card_max_id": "longshot",
+   "discards_used": 3
+  },
+  "draft|sword_wind|3|None": {
+   "n": 4000,
+   "turns": 3,
+   "hp": null,
+   "per_turn": [
+    {
+     "mean": 174.4855,
+     "sd": 66.15939305759991,
+     "p10": 114.0,
+     "p50": 152.0,
+     "p90": 304.0,
+     "n": 4000
+    },
+    {
+     "mean": 272.11825,
+     "sd": 46.935911272047335,
+     "p10": 216.0,
+     "p50": 268.0,
+     "p90": 335.0,
+     "n": 4000
+    },
+    {
+     "mean": 273.7185,
+     "sd": 43.73305109125134,
+     "p10": 222.0,
+     "p50": 269.0,
+     "p90": 335.0,
+     "n": 4000
+    }
+   ],
+   "wave": {
+    "mean": 720.32225,
+    "sd": 77.29355021563894,
+    "p10": 629.0,
+    "p50": 713.0,
+    "p90": 823.0
+   },
+   "cum_mean": [
+    174.4855,
+    446.60375,
+    720.32225
+   ],
+   "fervor_start": [
+    {
+     "none": 1.0,
+     "white": 0.0,
+     "yellow": 0.0,
+     "red": 0.0
+    },
+    {
+     "none": 0.0,
+     "white": 0.03725,
+     "yellow": 0.96275,
+     "red": 0.0
+    },
+    {
+     "none": 0.0,
+     "white": 0.0,
+     "yellow": 1.0,
+     "red": 0.0
+    }
+   ],
+   "red_by_turn": [
+    0.17725,
+    1.0,
+    1.0
+   ],
+   "red_first_turn": {
+    "1": 0.17725,
+    "2": 0.82275,
+    "3": 0.0
+   },
+   "red_ever": 1.0,
+   "red_turn_share": 0.72,
+   "yellow_by_turn": [
+    0.96275,
+    1.0,
+    1.0
+   ],
+   "red_reached_per_wave": 2.496,
+   "red_plays_per_wave": 2.413,
+   "red_wasted_per_wave": 0.02175,
+   "red_wasted_share": 0.008713942307692308,
+   "turn_p10_all": 134.0,
+   "turn_p50_all": 249.0,
+   "turn_p90_all": 328.0,
+   "turn_under": {
+    "100": 0.0025,
+    "125": 0.06483333333333334,
+    "150": 0.16333333333333333
+   },
+   "clear": 0.0,
+   "kill_turn_mean": null,
+   "kill_turn_dist": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0
+   },
+   "plays_per_wave": {
+    "blade_dance": 0.46525,
+    "cross_slash": 1.0845,
+    "cutting_wind": 0.2455,
+    "gale": 2.38625,
+    "iai_slash": 1.44675,
+    "jab": 1.6105,
+    "pursuit": 2.15225,
+    "slash": 2.1465,
+    "updraft": 0.269
+   },
+   "dmg_per_play": {
+    "blade_dance": 78.08221386351424,
+    "cross_slash": 55.34462886122637,
+    "cutting_wind": 50.87474541751528,
+    "gale": 23.75694080670508,
+    "iai_slash": 0.0,
+    "jab": 109.11797578391804,
+    "pursuit": 68.02613543965617,
+    "slash": 108.38562776613091,
+    "updraft": 0.0
+   },
+   "card_level": {
+    "blade_dance": {
+     "none": {
+      "plays_per_wave": 0.14325,
+      "per_play": 46.97905759162304,
+      "per_action": 23.48952879581152
+     },
+     "white": {
+      "plays_per_wave": 0.20375,
+      "per_play": 80.41717791411043,
+      "per_action": 6554.0
+     },
+     "yellow": {
+      "plays_per_wave": 0.078,
+      "per_play": 90.9423076923077,
+      "per_action": 73.12886597938144
+     },
+     "red": {
+      "plays_per_wave": 0.04025,
+      "per_play": 152.03726708074535,
+      "per_action": 6119.5
+     }
+    },
+    "cross_slash": {
+     "none": {
+      "plays_per_wave": 0.0145,
+      "per_play": 28.0,
+      "per_action": 28.0
+     },
+     "white": {
+      "plays_per_wave": 0.0455,
+      "per_play": 59.142857142857146,
+      "per_action": 139.7922077922078
+     },
+     "yellow": {
+      "plays_per_wave": 1.001,
+      "per_play": 54.10639360639361,
+      "per_action": 54.241862794191285
+     },
+     "red": {
+      "plays_per_wave": 0.0235,
+      "per_play": 117.6063829787234,
+      "per_action": 153.54166666666666
+     }
+    },
+    "cutting_wind": {
+     "none": {
+      "plays_per_wave": 0.2455,
+      "per_play": 50.87474541751528,
+      "per_action": 50.87474541751528
+     }
+    },
+    "gale": {
+     "none": {
+      "plays_per_wave": 2.38625,
+      "per_play": 23.75694080670508,
+      "per_action": 23.75694080670508
+     }
+    },
+    "iai_slash": {
+     "none": {
+      "plays_per_wave": 1.44675,
+      "per_play": 0.0,
+      "per_action": 0.0
+     }
+    },
+    "jab": {
+     "none": {
+      "plays_per_wave": 0.0375,
+      "per_play": 33.14666666666667,
+      "per_action": 33.14666666666667
+     },
+     "white": {
+      "plays_per_wave": 0.0865,
+      "per_play": 47.115606936416185,
+      "per_action": 71.81497797356828
+     },
+     "yellow": {
+      "plays_per_wave": 0.472,
+      "per_play": 54.34851694915254,
+      "per_action": 54.34851694915254
+     },
+     "red": {
+      "plays_per_wave": 1.0145,
+      "per_play": 142.69443075406605,
+      "per_action": 227.34746760895172
+     }
+    },
+    "pursuit": {
+     "none": {
+      "plays_per_wave": 0.33875,
+      "per_play": 65.68339483394834,
+      "per_action": 65.68339483394834
+     },
+     "white": {
+      "plays_per_wave": 0.38825,
+      "per_play": 66.37089504185448,
+      "per_action": 119.9930151338766
+     },
+     "yellow": {
+      "plays_per_wave": 1.4165,
+      "per_play": 68.89781150723614,
+      "per_action": 68.9830358720622
+     },
+     "red": {
+      "plays_per_wave": 0.00875,
+      "per_play": 91.05714285714286,
+      "per_action": 113.82142857142857
+     }
+    },
+    "slash": {
+     "none": {
+      "plays_per_wave": 0.04375,
+      "per_play": 33.817142857142855,
+      "per_action": 33.817142857142855
+     },
+     "white": {
+      "plays_per_wave": 0.11975,
+      "per_play": 46.76200417536534,
+      "per_action": 76.44709897610922
+     },
+     "yellow": {
+      "plays_per_wave": 0.657,
+      "per_play": 54.48135464231355,
+      "per_action": 54.50209364293871
+     },
+     "red": {
+      "plays_per_wave": 1.326,
+      "per_play": 143.1193438914027,
+      "per_action": 232.42651561543173
+     }
+    },
+    "updraft": {
+     "none": {
+      "plays_per_wave": 0.269,
+      "per_play": 0.0,
+      "per_action": 0.0
+     }
+    }
+   },
+   "dmg_share": {
+    "elf_none": 0.031256905606744254,
+    "elf_white": 0.05307375553056963,
+    "elf_yellow": 0.2144517617510915,
+    "elf_red": 0.3350902170368315,
+    "mage": 0.3661273600747631
+   },
+   "turn_max": 448.0,
+   "turn_p99": 388.0,
+   "turn_p999": 425.0,
+   "turn_over": {
+    "400": 0.00275,
+    "500": 0.0,
+    "600": 0.0,
+    "750": 0.0,
+    "1000": 0.0,
+    "1500": 0.0,
+    "2000": 0.0,
+    "3000": 0.0
+   },
+   "dmg_per_action": 60.026854166666666,
+   "card_max": 365.0,
+   "card_max_id": "jab",
+   "discards_used": 3
+  },
+  "draft|sword_wind|10|None": {
+   "n": 2000,
+   "turns": 10,
+   "hp": null,
+   "per_turn": [
+    {
+     "mean": 175.896,
+     "sd": 67.25065935736244,
+     "p10": 117.0,
+     "p50": 152.0,
+     "p90": 304.0,
+     "n": 2000
+    },
+    {
+     "mean": 265.0315,
+     "sd": 47.37838650429117,
+     "p10": 205.0,
+     "p50": 263.0,
+     "p90": 334.0,
+     "n": 2000
+    },
+    {
+     "mean": 261.8155,
+     "sd": 45.688679776833126,
+     "p10": 208.0,
+     "p50": 256.0,
+     "p90": 324.0,
+     "n": 2000
+    },
+    {
+     "mean": 269.9285,
+     "sd": 43.53209606428342,
+     "p10": 216.0,
+     "p50": 263.0,
+     "p90": 334.0,
+     "n": 2000
+    },
+    {
+     "mean": 260.04,
+     "sd": 44.52724334606848,
+     "p10": 205.0,
+     "p50": 256.0,
+     "p90": 323.0,
+     "n": 2000
+    },
+    {
+     "mean": 260.466,
+     "sd": 45.04757311998061,
+     "p10": 205.0,
+     "p50": 256.0,
+     "p90": 322.0,
+     "n": 2000
+    },
+    {
+     "mean": 269.363,
+     "sd": 44.0930179393518,
+     "p10": 215.0,
+     "p50": 263.0,
+     "p90": 328.0,
+     "n": 2000
+    },
+    {
+     "mean": 263.9235,
+     "sd": 44.88862492603221,
+     "p10": 209.0,
+     "p50": 263.0,
+     "p90": 324.0,
+     "n": 2000
+    },
+    {
+     "mean": 263.2135,
+     "sd": 45.95224605772823,
+     "p10": 206.0,
+     "p50": 262.0,
+     "p90": 324.0,
+     "n": 2000
+    },
+    {
+     "mean": 266.7245,
+     "sd": 43.61658629179959,
+     "p10": 215.0,
+     "p50": 263.0,
+     "p90": 328.0,
+     "n": 2000
+    }
+   ],
+   "wave": {
+    "mean": 2556.402,
+    "sd": 124.3226946136545,
+    "p10": 2398.0,
+    "p50": 2552.0,
+    "p90": 2716.0
+   },
+   "cum_mean": [
+    175.896,
+    440.9275,
+    702.743,
+    972.6715,
+    1232.7115,
+    1493.1775,
+    1762.5405,
+    2026.464,
+    2289.6775,
+    2556.402
+   ],
+   "fervor_start": [
+    {
+     "none": 1.0,
+     "white": 0.0,
+     "yellow": 0.0,
+     "red": 0.0
+    },
+    {
+     "none": 0.0,
+     "white": 0.0375,
+     "yellow": 0.9625,
+     "red": 0.0
+    },
+    {
+     "none": 0.0,
+     "white": 0.0,
+     "yellow": 1.0,
+     "red": 0.0
+    },
+    {
+     "none": 0.0,
+     "white": 0.0,
+     "yellow": 1.0,
+     "red": 0.0
+    },
+    {
+     "none": 0.0,
+     "white": 0.0,
+     "yellow": 1.0,
+     "red": 0.0
+    },
+    {
+     "none": 0.0,
+     "white": 0.0,
+     "yellow": 1.0,
+     "red": 0.0
+    },
+    {
+     "none": 0.0,
+     "white": 0.0,
+     "yellow": 1.0,
+     "red": 0.0
+    },
+    {
+     "none": 0.0,
+     "white": 0.0,
+     "yellow": 1.0,
+     "red": 0.0
+    },
+    {
+     "none": 0.0,
+     "white": 0.0,
+     "yellow": 1.0,
+     "red": 0.0
+    },
+    {
+     "none": 0.0,
+     "white": 0.0,
+     "yellow": 1.0,
+     "red": 0.0
+    }
+   ],
+   "red_by_turn": [
+    0.19,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "red_first_turn": {
+    "1": 0.19,
+    "2": 0.81,
+    "3": 0.0,
+    "4": 0.0,
+    "5": 0.0,
+    "6": 0.0,
+    "7": 0.0,
+    "8": 0.0,
+    "9": 0.0,
+    "10": 0.0
+   },
+   "red_ever": 1.0,
+   "red_turn_share": 0.9116500000000001,
+   "yellow_by_turn": [
+    0.9625,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "red_reached_per_wave": 9.8845,
+   "red_plays_per_wave": 9.7305,
+   "red_wasted_per_wave": 0.056,
+   "red_wasted_share": 0.005665435783297082,
+   "turn_p10_all": 189.0,
+   "turn_p50_all": 256.0,
+   "turn_p90_all": 324.0,
+   "turn_under": {
+    "100": 0.0011,
+    "125": 0.01905,
+    "150": 0.05045
+   },
+   "clear": 0.0,
+   "kill_turn_mean": null,
+   "kill_turn_dist": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0,
+    "4": 0.0,
+    "5": 0.0,
+    "6": 0.0,
+    "7": 0.0,
+    "8": 0.0,
+    "9": 0.0,
+    "10": 0.0
+   },
+   "plays_per_wave": {
+    "blade_dance": 1.117,
+    "cross_slash": 3.984,
+    "cutting_wind": 0.646,
+    "gale": 7.668,
+    "iai_slash": 4.3815,
+    "jab": 5.8855,
+    "pursuit": 6.492,
+    "slash": 8.461,
+    "updraft": 0.733
+   },
+   "dmg_per_play": {
+    "blade_dance": 89.83885407341093,
+    "cross_slash": 57.76091867469879,
+    "cutting_wind": 49.704334365325074,
+    "gale": 23.80412102243088,
+    "iai_slash": 0.0,
+    "jab": 110.58397757199899,
+    "pursuit": 65.0310382008626,
+    "slash": 110.89351140527124,
+    "updraft": 0.0
+   },
+   "card_level": {
+    "blade_dance": {
+     "none": {
+      "plays_per_wave": 0.138,
+      "per_play": 47.02173913043478,
+      "per_action": 23.51086956521739
+     },
+     "white": {
+      "plays_per_wave": 0.217,
+      "per_play": 80.41013824884793,
+      "per_action": 17449.0
+     },
+     "yellow": {
+      "plays_per_wave": 0.4995,
+      "per_play": 75.14114114114115,
+      "per_action": 39.26046025104603
+     },
+     "red": {
+      "plays_per_wave": 0.2625,
+      "per_play": 148.1104761904762,
+      "per_action": 1295.9666666666667
+     }
+    },
+    "cross_slash": {
+     "none": {
+      "plays_per_wave": 0.014,
+      "per_play": 28.0,
+      "per_action": 28.0
+     },
+     "white": {
+      "plays_per_wave": 0.046,
+      "per_play": 57.91304347826087,
+      "per_action": 126.85714285714286
+     },
+     "yellow": {
+      "plays_per_wave": 3.7885,
+      "per_play": 55.681272271347495,
+      "per_action": 55.72539955091798
+     },
+     "red": {
+      "plays_per_wave": 0.1355,
+      "per_play": 118.92988929889299,
+      "per_action": 225.3846153846154
+     }
+    },
+    "cutting_wind": {
+     "none": {
+      "plays_per_wave": 0.646,
+      "per_play": 49.704334365325074,
+      "per_action": 49.704334365325074
+     }
+    },
+    "gale": {
+     "none": {
+      "plays_per_wave": 7.668,
+      "per_play": 23.80412102243088,
+      "per_action": 23.80412102243088
+     }
+    },
+    "iai_slash": {
+     "none": {
+      "plays_per_wave": 4.3815,
+      "per_play": 0.0,
+      "per_action": 0.0
+     }
+    },
+    "jab": {
+     "none": {
+      "plays_per_wave": 0.037,
+      "per_play": 34.78378378378378,
+      "per_action": 34.78378378378378
+     },
+     "white": {
+      "plays_per_wave": 0.084,
+      "per_play": 49.05952380952381,
+      "per_action": 79.25
+     },
+     "yellow": {
+      "plays_per_wave": 1.9435,
+      "per_play": 60.97067146899923,
+      "per_action": 60.97067146899923
+     },
+     "red": {
+      "plays_per_wave": 3.821,
+      "per_play": 137.9056529704266,
+      "per_action": 223.27860169491527
+     }
+    },
+    "pursuit": {
+     "none": {
+      "plays_per_wave": 0.346,
+      "per_play": 65.84104046242774,
+      "per_action": 65.84104046242774
+     },
+     "white": {
+      "plays_per_wave": 0.3765,
+      "per_play": 64.53386454183267,
+      "per_action": 109.2
+     },
+     "yellow": {
+      "plays_per_wave": 5.717,
+      "per_play": 64.75651565506385,
+      "per_action": 64.79618447536537
+     },
+     "red": {
+      "plays_per_wave": 0.0525,
+      "per_play": 93.15238095238095,
+      "per_action": 181.12962962962962
+     }
+    },
+    "slash": {
+     "none": {
+      "plays_per_wave": 0.0425,
+      "per_play": 33.90588235294118,
+      "per_action": 33.90588235294118
+     },
+     "white": {
+      "plays_per_wave": 0.128,
+      "per_play": 45.75390625,
+      "per_action": 74.13291139240506
+     },
+     "yellow": {
+      "plays_per_wave": 2.8315,
+      "per_play": 63.142857142857146,
+      "per_action": 63.142857142857146
+     },
+     "red": {
+      "plays_per_wave": 5.459,
+      "per_play": 137.78778164498993,
+      "per_action": 222.5065818665878
+     }
+    },
+    "updraft": {
+     "none": {
+      "plays_per_wave": 0.733,
+      "per_play": 0.0,
+      "per_action": 0.0
+     }
+    }
+   },
+   "dmg_share": {
+    "elf_none": 0.00910046318519864,
+    "elf_white": 0.015280995414788239,
+    "elf_yellow": 0.2573585139974761,
+    "elf_red": 0.3762139628752238,
+    "mage": 0.3420460645273133
+   },
+   "turn_max": 455.0,
+   "turn_p99": 384.0,
+   "turn_p999": 425.0,
+   "turn_over": {
+    "400": 0.0022,
+    "500": 0.0,
+    "600": 0.0,
+    "750": 0.0,
+    "1000": 0.0,
+    "1500": 0.0,
+    "2000": 0.0,
+    "3000": 0.0
+   },
+   "dmg_per_action": 63.91005,
+   "card_max": 395.0,
+   "card_max_id": "jab",
+   "discards_used": 3
+  },
+  "draft|arrow_lightning|3|115": {
+   "n": 4000,
+   "turns": 3,
+   "hp": 115,
+   "per_turn": [
+    {
+     "mean": 175.23975,
+     "sd": 21.847603299618473,
+     "p10": 147.0,
+     "p50": 175.0,
+     "p90": 208.0,
+     "n": 4000
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    }
+   ],
+   "wave": {
+    "mean": 175.23975,
+    "sd": 21.847603299618473,
+    "p10": 147.0,
+    "p50": 175.0,
+    "p90": 208.0
+   },
+   "cum_mean": [
+    175.23975,
+    175.23975,
+    175.23975
+   ],
+   "fervor_start": [
+    {
+     "none": 1.0,
+     "white": 0.0,
+     "yellow": 0.0,
+     "red": 0.0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    }
+   ],
+   "red_by_turn": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "red_first_turn": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0
+   },
+   "red_ever": 0.0,
+   "red_turn_share": 0.0,
+   "yellow_by_turn": [
+    0.0005,
+    0.0005,
+    0.0005
+   ],
+   "red_reached_per_wave": 0,
+   "red_plays_per_wave": 0,
+   "red_wasted_per_wave": 0,
+   "red_wasted_share": 0.0,
+   "turn_p10_all": 147.0,
+   "turn_p50_all": 175.0,
+   "turn_p90_all": 208.0,
+   "turn_under": {
+    "100": 0.0,
+    "125": 0.0,
+    "150": 0.1395
+   },
+   "clear": 1.0,
+   "kill_turn_mean": 1,
+   "kill_turn_dist": {
+    "1": 1.0,
+    "2": 0.0,
+    "3": 0.0
+   },
+   "plays_per_wave": {
+    "chain_lightning": 0.77325,
+    "discharge": 0.37675,
+    "longshot": 0.22875,
+    "piercing_arrow": 0.289,
+    "spark": 0.618,
+    "steady_aim": 0.13675,
+    "thunderbolt": 0.74925,
+    "twin_shot": 0.392,
+    "volley": 0.21675
+   },
+   "dmg_per_play": {
+    "chain_lightning": 72.27610733915293,
+    "discharge": 48.573324485733245,
+    "longshot": 33.4,
+    "piercing_arrow": 48.511245674740486,
+    "spark": 30.0,
+    "steady_aim": 38.517367458866545,
+    "thunderbolt": 40.98298298298298,
+    "twin_shot": 32.50127551020408,
+    "volley": 56.0
+   },
+   "card_level": {
+    "chain_lightning": {
+     "none": {
+      "plays_per_wave": 0.77325,
+      "per_play": 72.27610733915293,
+      "per_action": 72.27610733915293
+     }
+    },
+    "discharge": {
+     "none": {
+      "plays_per_wave": 0.37675,
+      "per_play": 48.573324485733245,
+      "per_action": 48.573324485733245
+     }
+    },
+    "longshot": {
+     "none": {
+      "plays_per_wave": 0.2135,
+      "per_play": 33.0,
+      "per_action": 33.0
+     },
+     "white": {
+      "plays_per_wave": 0.01525,
+      "per_play": 39.0,
+      "per_action": 39.0
+     }
+    },
+    "piercing_arrow": {
+     "none": {
+      "plays_per_wave": 0.17625,
+      "per_play": 45.0,
+      "per_action": 45.0
+     },
+     "white": {
+      "plays_per_wave": 0.11275,
+      "per_play": 54.0,
+      "per_action": 54.0
+     }
+    },
+    "spark": {
+     "none": {
+      "plays_per_wave": 0.618,
+      "per_play": 30.0,
+      "per_action": 30.0
+     }
+    },
+    "steady_aim": {
+     "none": {
+      "plays_per_wave": 0.051,
+      "per_play": 29.176470588235293,
+      "per_action": 29.176470588235293
+     },
+     "white": {
+      "plays_per_wave": 0.08575,
+      "per_play": 44.072886297376094,
+      "per_action": 44.072886297376094
+     }
+    },
+    "thunderbolt": {
+     "none": {
+      "plays_per_wave": 0.74925,
+      "per_play": 40.98298298298298,
+      "per_action": 40.98298298298298
+     }
+    },
+    "twin_shot": {
+     "none": {
+      "plays_per_wave": 0.35925,
+      "per_play": 32.0,
+      "per_action": 32.0
+     },
+     "white": {
+      "plays_per_wave": 0.03275,
+      "per_play": 38.0,
+      "per_action": 38.0
+     }
+    },
+    "volley": {
+     "none": {
+      "plays_per_wave": 0.21675,
+      "per_play": 56.0,
+      "per_action": 28.0
+     }
+    }
+   },
+   "dmg_share": {
+    "elf_none": 0.17661107575353838,
+    "elf_white": 0.05156235203956916,
+    "elf_yellow": 0.0,
+    "elf_red": 0.0,
+    "mage": 0.7718265722068924
+   },
+   "turn_max": 214.0,
+   "turn_p99": 214.0,
+   "turn_p999": 214.0,
+   "turn_over": {
+    "400": 0.0,
+    "500": 0.0,
+    "600": 0.0,
+    "750": 0.0,
+    "1000": 0.0,
+    "1500": 0.0,
+    "2000": 0.0,
+    "3000": 0.0
+   },
+   "dmg_per_action": 43.840077553317904,
+   "card_max": 100.0,
+   "card_max_id": "chain_lightning",
+   "discards_used": 0
+  },
+  "draft|arrow_lightning|3|170": {
+   "n": 4000,
+   "turns": 3,
+   "hp": 170,
+   "per_turn": [
+    {
+     "mean": 188.29625,
+     "sd": 40.421275164664216,
+     "p10": 139.0,
+     "p50": 185.0,
+     "p90": 251.0,
+     "n": 4000
+    },
+    {
+     "mean": 67.71660516605166,
+     "sd": 21.723542696675665,
+     "p10": 39.0,
+     "p50": 63.0,
+     "p90": 102.0,
+     "n": 1355
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    }
+   ],
+   "wave": {
+    "mean": 211.23525,
+    "sd": 27.70586413446619,
+    "p10": 176.0,
+    "p50": 208.0,
+    "p90": 251.0
+   },
+   "cum_mean": [
+    188.29625,
+    211.23525,
+    211.23525
+   ],
+   "fervor_start": [
+    {
+     "none": 1.0,
+     "white": 0.0,
+     "yellow": 0.0,
+     "red": 0.0
+    },
+    {
+     "none": 0.16457564575645756,
+     "white": 0.6612546125461255,
+     "yellow": 0.17416974169741697,
+     "red": 0.0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    }
+   ],
+   "red_by_turn": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "red_first_turn": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0
+   },
+   "red_ever": 0.0,
+   "red_turn_share": 0.0,
+   "yellow_by_turn": [
+    0.059,
+    0.21275,
+    0.21275
+   ],
+   "red_reached_per_wave": 0,
+   "red_plays_per_wave": 0,
+   "red_wasted_per_wave": 0,
+   "red_wasted_share": 0.0,
+   "turn_p10_all": 56.0,
+   "turn_p50_all": 166.0,
+   "turn_p90_all": 247.0,
+   "turn_under": {
+    "100": 0.226890756302521,
+    "125": 0.25359477124183005,
+    "150": 0.4552754435107376
+   },
+   "clear": 1.0,
+   "kill_turn_mean": 1.33875,
+   "kill_turn_dist": {
+    "1": 0.66125,
+    "2": 0.33875,
+    "3": 0.0
+   },
+   "plays_per_wave": {
+    "chain_lightning": 0.859,
+    "discharge": 0.4905,
+    "longshot": 0.2165,
+    "piercing_arrow": 0.45825,
+    "spark": 0.58275,
+    "steady_aim": 0.245,
+    "thunderbolt": 0.63275,
+    "twin_shot": 0.5215,
+    "volley": 0.34075
+   },
+   "dmg_per_play": {
+    "chain_lightning": 68.51717112922002,
+    "discharge": 65.22731906218145,
+    "longshot": 38.32101616628176,
+    "piercing_arrow": 48.90343698854337,
+    "spark": 30.0,
+    "steady_aim": 40.32142857142857,
+    "thunderbolt": 38.8850256815488,
+    "twin_shot": 34.82262703739214,
+    "volley": 57.38151137197359
+   },
+   "card_level": {
+    "chain_lightning": {
+     "none": {
+      "plays_per_wave": 0.859,
+      "per_play": 68.51717112922002,
+      "per_action": 68.51717112922002
+     }
+    },
+    "discharge": {
+     "none": {
+      "plays_per_wave": 0.4905,
+      "per_play": 65.22731906218145,
+      "per_action": 65.22731906218145
+     }
+    },
+    "longshot": {
+     "none": {
+      "plays_per_wave": 0.127,
+      "per_play": 33.0,
+      "per_action": 33.0
+     },
+     "white": {
+      "plays_per_wave": 0.05175,
+      "per_play": 39.0,
+      "per_action": 39.0
+     },
+     "yellow": {
+      "plays_per_wave": 0.03775,
+      "per_play": 55.29139072847682,
+      "per_action": 55.29139072847682
+     }
+    },
+    "piercing_arrow": {
+     "none": {
+      "plays_per_wave": 0.2595,
+      "per_play": 45.0,
+      "per_action": 45.0
+     },
+     "white": {
+      "plays_per_wave": 0.19875,
+      "per_play": 54.0,
+      "per_action": 54.0
+     }
+    },
+    "spark": {
+     "none": {
+      "plays_per_wave": 0.58275,
+      "per_play": 30.0,
+      "per_action": 30.0
+     }
+    },
+    "steady_aim": {
+     "none": {
+      "plays_per_wave": 0.111,
+      "per_play": 38.914414414414416,
+      "per_action": 38.914414414414416
+     },
+     "white": {
+      "plays_per_wave": 0.134,
+      "per_play": 41.48694029850746,
+      "per_action": 41.48694029850746
+     }
+    },
+    "thunderbolt": {
+     "none": {
+      "plays_per_wave": 0.63275,
+      "per_play": 38.8850256815488,
+      "per_action": 38.8850256815488
+     }
+    },
+    "twin_shot": {
+     "none": {
+      "plays_per_wave": 0.31,
+      "per_play": 32.0,
+      "per_action": 32.0
+     },
+     "white": {
+      "plays_per_wave": 0.19775,
+      "per_play": 38.0,
+      "per_action": 38.0
+     },
+     "yellow": {
+      "plays_per_wave": 0.01375,
+      "per_play": 52.763636363636365,
+      "per_action": 52.763636363636365
+     }
+    },
+    "volley": {
+     "none": {
+      "plays_per_wave": 0.2735,
+      "per_play": 56.0,
+      "per_action": 28.0
+     },
+     "white": {
+      "plays_per_wave": 0.06725,
+      "per_play": 63.0,
+      "per_action": 31.5
+     }
+    }
+   },
+   "dmg_share": {
+    "elf_none": 0.15688698966353606,
+    "elf_white": 0.10382658986489463,
+    "elf_yellow": 0.009714773691795329,
+    "elf_red": 0.0,
+    "mage": 0.729571646779774
+   },
+   "turn_max": 275.0,
+   "turn_p99": 275.0,
+   "turn_p999": 275.0,
+   "turn_over": {
+    "400": 0.0,
+    "500": 0.0,
+    "600": 0.0,
+    "750": 0.0,
+    "1000": 0.0,
+    "1500": 0.0,
+    "2000": 0.0,
+    "3000": 0.0
+   },
+   "dmg_per_action": 45.06111674044051,
+   "card_max": 120.0,
+   "card_max_id": "discharge",
+   "discards_used": 0.434
+  },
+  "draft|arrow_lightning|3|200": {
+   "n": 4000,
+   "turns": 3,
+   "hp": 200,
+   "per_turn": [
+    {
+     "mean": 185.494,
+     "sd": 45.49074042044161,
+     "p10": 139.0,
+     "p50": 166.0,
+     "p90": 251.0,
+     "n": 4000
+    },
+    {
+     "mean": 97.41335391740641,
+     "sd": 32.25792365810206,
+     "p10": 39.0,
+     "p50": 105.0,
+     "p90": 135.0,
+     "n": 2591
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    }
+   ],
+   "wave": {
+    "mean": 248.5935,
+    "sd": 20.24591953332819,
+    "p10": 216.0,
+    "p50": 251.0,
+    "p90": 271.0
+   },
+   "cum_mean": [
+    185.494,
+    248.5935,
+    248.5935
+   ],
+   "fervor_start": [
+    {
+     "none": 1.0,
+     "white": 0.0,
+     "yellow": 0.0,
+     "red": 0.0
+    },
+    {
+     "none": 0.21922037823234272,
+     "white": 0.6507140100347356,
+     "yellow": 0.13006561173292167,
+     "red": 0.0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    }
+   ],
+   "red_by_turn": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "red_first_turn": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0
+   },
+   "red_ever": 0.0,
+   "red_turn_share": 0.0,
+   "yellow_by_turn": [
+    0.08425,
+    0.3005,
+    0.3005
+   ],
+   "red_reached_per_wave": 0,
+   "red_plays_per_wave": 0,
+   "red_wasted_per_wave": 0,
+   "red_wasted_share": 0.0,
+   "turn_p10_all": 79.0,
+   "turn_p50_all": 147.0,
+   "turn_p90_all": 247.0,
+   "turn_under": {
+    "100": 0.1873767258382643,
+    "125": 0.33075405856470946,
+    "150": 0.6146260051585495
+   },
+   "clear": 1.0,
+   "kill_turn_mean": 1.64775,
+   "kill_turn_dist": {
+    "1": 0.35225,
+    "2": 0.64775,
+    "3": 0.0
+   },
+   "plays_per_wave": {
+    "chain_lightning": 0.938,
+    "discharge": 0.62375,
+    "longshot": 0.3205,
+    "piercing_arrow": 0.48425,
+    "spark": 0.76075,
+    "steady_aim": 0.30325,
+    "thunderbolt": 0.5845,
+    "twin_shot": 0.6155,
+    "volley": 0.55
+   },
+   "dmg_per_play": {
+    "chain_lightning": 70.00266524520256,
+    "discharge": 59.63286573146293,
+    "longshot": 37.72698907956318,
+    "piercing_arrow": 50.19463087248322,
+    "spark": 30.0,
+    "steady_aim": 37.571310799670236,
+    "thunderbolt": 37.66381522668948,
+    "twin_shot": 35.27416734362307,
+    "volley": 57.08181818181818
+   },
+   "card_level": {
+    "chain_lightning": {
+     "none": {
+      "plays_per_wave": 0.938,
+      "per_play": 70.00266524520256,
+      "per_action": 70.00266524520256
+     }
+    },
+    "discharge": {
+     "none": {
+      "plays_per_wave": 0.62375,
+      "per_play": 59.63286573146293,
+      "per_action": 59.63286573146293
+     }
+    },
+    "longshot": {
+     "none": {
+      "plays_per_wave": 0.1455,
+      "per_play": 33.0,
+      "per_action": 33.0
+     },
+     "white": {
+      "plays_per_wave": 0.138,
+      "per_play": 39.0,
+      "per_action": 39.0
+     },
+     "yellow": {
+      "plays_per_wave": 0.037,
+      "per_play": 51.567567567567565,
+      "per_action": 51.567567567567565
+     }
+    },
+    "piercing_arrow": {
+     "none": {
+      "plays_per_wave": 0.20475,
+      "per_play": 45.0,
+      "per_action": 45.0
+     },
+     "white": {
+      "plays_per_wave": 0.277,
+      "per_play": 54.0,
+      "per_action": 54.0
+     },
+     "yellow": {
+      "plays_per_wave": 0.0025,
+      "per_play": 54.0,
+      "per_action": 54.0
+     }
+    },
+    "spark": {
+     "none": {
+      "plays_per_wave": 0.76075,
+      "per_play": 30.0,
+      "per_action": 30.0
+     }
+    },
+    "steady_aim": {
+     "none": {
+      "plays_per_wave": 0.07175,
+      "per_play": 33.03135888501742,
+      "per_action": 33.03135888501742
+     },
+     "white": {
+      "plays_per_wave": 0.2315,
+      "per_play": 38.97840172786177,
+      "per_action": 38.97840172786177
+     }
+    },
+    "thunderbolt": {
+     "none": {
+      "plays_per_wave": 0.5845,
+      "per_play": 37.66381522668948,
+      "per_action": 37.66381522668948
+     }
+    },
+    "twin_shot": {
+     "none": {
+      "plays_per_wave": 0.29775,
+      "per_play": 32.0,
+      "per_action": 32.0
+     },
+     "white": {
+      "plays_per_wave": 0.31025,
+      "per_play": 38.0,
+      "per_action": 38.0
+     },
+     "yellow": {
+      "plays_per_wave": 0.0075,
+      "per_play": 52.5,
+      "per_action": 52.5
+     }
+    },
+    "volley": {
+     "none": {
+      "plays_per_wave": 0.465,
+      "per_play": 56.0,
+      "per_action": 28.0
+     },
+     "white": {
+      "plays_per_wave": 0.085,
+      "per_play": 63.0,
+      "per_action": 31.5
+     }
+    }
+   },
+   "dmg_share": {
+    "elf_none": 0.14865382992147164,
+    "elf_white": 0.1330733365475269,
+    "elf_yellow": 0.006972272573152709,
+    "elf_red": 0.0,
+    "mage": 0.7113005609578488
+   },
+   "turn_max": 275.0,
+   "turn_p99": 275.0,
+   "turn_p999": 275.0,
+   "turn_over": {
+    "400": 0.0,
+    "500": 0.0,
+    "600": 0.0,
+    "750": 0.0,
+    "1000": 0.0,
+    "1500": 0.0,
+    "2000": 0.0,
+    "3000": 0.0
+   },
+   "dmg_per_action": 43.38076956635547,
+   "card_max": 120.0,
+   "card_max_id": "discharge",
+   "discards_used": 0.7595
+  },
+  "draft|arrow_lightning|3|230": {
+   "n": 4000,
+   "turns": 3,
+   "hp": 230,
+   "per_turn": [
+    {
+     "mean": 182.44575,
+     "sd": 46.06230082114331,
+     "p10": 138.0,
+     "p50": 166.0,
+     "p90": 251.0,
+     "n": 4000
+    },
+    {
+     "mean": 132.90369127516777,
+     "sd": 36.746197170710275,
+     "p10": 80.0,
+     "p50": 135.0,
+     "p90": 180.0,
+     "n": 2980
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    }
+   ],
+   "wave": {
+    "mean": 281.459,
+    "sd": 25.642607492218882,
+    "p10": 251.0,
+    "p50": 280.0,
+    "p90": 324.0
+   },
+   "cum_mean": [
+    182.44575,
+    281.459,
+    281.459
+   ],
+   "fervor_start": [
+    {
+     "none": 1.0,
+     "white": 0.0,
+     "yellow": 0.0,
+     "red": 0.0
+    },
+    {
+     "none": 0.25738255033557045,
+     "white": 0.6201342281879194,
+     "yellow": 0.12248322147651007,
+     "red": 0.0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    }
+   ],
+   "red_by_turn": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "red_first_turn": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0
+   },
+   "red_ever": 0.0,
+   "red_turn_share": 0.0,
+   "yellow_by_turn": [
+    0.09125,
+    0.32525,
+    0.32525
+   ],
+   "red_reached_per_wave": 0,
+   "red_plays_per_wave": 0,
+   "red_wasted_per_wave": 0,
+   "red_wasted_share": 0.0,
+   "turn_p10_all": 105.0,
+   "turn_p50_all": 149.0,
+   "turn_p90_all": 245.0,
+   "turn_under": {
+    "100": 0.08782234957020058,
+    "125": 0.17206303724928368,
+    "150": 0.5164756446991404
+   },
+   "clear": 1.0,
+   "kill_turn_mean": 1.745,
+   "kill_turn_dist": {
+    "1": 0.255,
+    "2": 0.745,
+    "3": 0.0
+   },
+   "plays_per_wave": {
+    "chain_lightning": 1.079,
+    "discharge": 0.6655,
+    "longshot": 0.4095,
+    "piercing_arrow": 0.51225,
+    "spark": 0.87425,
+    "steady_aim": 0.366,
+    "thunderbolt": 0.71125,
+    "twin_shot": 0.7165,
+    "volley": 0.58275
+   },
+   "dmg_per_play": {
+    "chain_lightning": 70.27340129749768,
+    "discharge": 58.89706987227648,
+    "longshot": 39.54578754578755,
+    "piercing_arrow": 50.297218155197655,
+    "spark": 30.0,
+    "steady_aim": 36.502049180327866,
+    "thunderbolt": 37.03690685413005,
+    "twin_shot": 35.593161200279134,
+    "volley": 56.708708708708706
+   },
+   "card_level": {
+    "chain_lightning": {
+     "none": {
+      "plays_per_wave": 1.079,
+      "per_play": 70.27340129749768,
+      "per_action": 70.27340129749768
+     }
+    },
+    "discharge": {
+     "none": {
+      "plays_per_wave": 0.6655,
+      "per_play": 58.89706987227648,
+      "per_action": 58.89706987227648
+     }
+    },
+    "longshot": {
+     "none": {
+      "plays_per_wave": 0.15525,
+      "per_play": 33.0,
+      "per_action": 33.0
+     },
+     "white": {
+      "plays_per_wave": 0.17325,
+      "per_play": 39.0,
+      "per_action": 39.0
+     },
+     "yellow": {
+      "plays_per_wave": 0.081,
+      "per_play": 53.25925925925926,
+      "per_action": 53.25925925925926
+     }
+    },
+    "piercing_arrow": {
+     "none": {
+      "plays_per_wave": 0.21075,
+      "per_play": 45.0,
+      "per_action": 45.0
+     },
+     "white": {
+      "plays_per_wave": 0.29275,
+      "per_play": 54.0,
+      "per_action": 54.0
+     },
+     "yellow": {
+      "plays_per_wave": 0.00875,
+      "per_play": 54.0,
+      "per_action": 54.0
+     }
+    },
+    "spark": {
+     "none": {
+      "plays_per_wave": 0.87425,
+      "per_play": 30.0,
+      "per_action": 30.0
+     }
+    },
+    "steady_aim": {
+     "none": {
+      "plays_per_wave": 0.05925,
+      "per_play": 27.856540084388186,
+      "per_action": 27.856540084388186
+     },
+     "white": {
+      "plays_per_wave": 0.2865,
+      "per_play": 37.896160558464224,
+      "per_action": 37.896160558464224
+     },
+     "yellow": {
+      "plays_per_wave": 0.02025,
+      "per_play": 42.074074074074076,
+      "per_action": 42.074074074074076
+     }
+    },
+    "thunderbolt": {
+     "none": {
+      "plays_per_wave": 0.71125,
+      "per_play": 37.03690685413005,
+      "per_action": 37.03690685413005
+     }
+    },
+    "twin_shot": {
+     "none": {
+      "plays_per_wave": 0.314,
+      "per_play": 32.0,
+      "per_action": 32.0
+     },
+     "white": {
+      "plays_per_wave": 0.3885,
+      "per_play": 38.0,
+      "per_action": 38.0
+     },
+     "yellow": {
+      "plays_per_wave": 0.014,
+      "per_play": 49.392857142857146,
+      "per_action": 49.392857142857146
+     }
+    },
+    "volley": {
+     "none": {
+      "plays_per_wave": 0.52375,
+      "per_play": 56.0,
+      "per_action": 28.0
+     },
+     "white": {
+      "plays_per_wave": 0.059,
+      "per_play": 63.0,
+      "per_action": 31.5
+     }
+    }
+   },
+   "dmg_share": {
+    "elf_none": 0.14073286165629972,
+    "elf_white": 0.13129004596195049,
+    "elf_yellow": 0.016012060901481558,
+    "elf_red": 0.0,
+    "mage": 0.7119650314802682
+   },
+   "turn_max": 275.0,
+   "turn_p99": 275.0,
+   "turn_p999": 275.0,
+   "turn_over": {
+    "400": 0.0,
+    "500": 0.0,
+    "600": 0.0,
+    "750": 0.0,
+    "1000": 0.0,
+    "1500": 0.0,
+    "2000": 0.0,
+    "3000": 0.0
+   },
+   "dmg_per_action": 43.3030501173122,
+   "card_max": 120.0,
+   "card_max_id": "discharge",
+   "discards_used": 0.8525
+  },
+  "draft|arrow_lightning|10|550": {
+   "n": 2000,
+   "turns": 10,
+   "hp": 550,
+   "per_turn": [
+    {
+     "mean": 177.914,
+     "sd": 43.80318029549909,
+     "p10": 134.0,
+     "p50": 160.0,
+     "p90": 251.0,
+     "n": 2000
+    },
+    {
+     "mean": 184.782,
+     "sd": 41.05824492108741,
+     "p10": 139.0,
+     "p50": 173.0,
+     "p90": 251.0,
+     "n": 2000
+    },
+    {
+     "mean": 239.4305,
+     "sd": 61.952023128788944,
+     "p10": 162.0,
+     "p50": 240.0,
+     "p90": 328.0,
+     "n": 2000
+    },
+    {
+     "mean": 110.11464968152866,
+     "sd": 55.68301644504075,
+     "p10": 39.0,
+     "p50": 99.0,
+     "p90": 191.0,
+     "n": 314
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    }
+   ],
+   "wave": {
+    "mean": 619.4145,
+    "sd": 44.92453327247819,
+    "p10": 565.0,
+    "p50": 614.0,
+    "p90": 682.0
+   },
+   "cum_mean": [
+    177.914,
+    362.696,
+    602.1265,
+    619.4145,
+    619.4145,
+    619.4145,
+    619.4145,
+    619.4145,
+    619.4145,
+    619.4145
+   ],
+   "fervor_start": [
+    {
+     "none": 1.0,
+     "white": 0.0,
+     "yellow": 0.0,
+     "red": 0.0
+    },
+    {
+     "none": 0.392,
+     "white": 0.5195,
+     "yellow": 0.0885,
+     "red": 0.0
+    },
+    {
+     "none": 0.0345,
+     "white": 0.2795,
+     "yellow": 0.686,
+     "red": 0.0
+    },
+    {
+     "none": 0.0,
+     "white": 0.01592356687898089,
+     "yellow": 0.9840764331210191,
+     "red": 0.0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    }
+   ],
+   "red_by_turn": [
+    0.0,
+    0.0,
+    0.3835,
+    0.499,
+    0.499,
+    0.499,
+    0.499,
+    0.499,
+    0.499,
+    0.499
+   ],
+   "red_first_turn": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.3835,
+    "4": 0.1155,
+    "5": 0.0,
+    "6": 0.0,
+    "7": 0.0,
+    "8": 0.0,
+    "9": 0.0,
+    "10": 0.0
+   },
+   "red_ever": 0.499,
+   "red_turn_share": 0.15579166666666666,
+   "yellow_by_turn": [
+    0.0885,
+    0.686,
+    0.9045,
+    0.9065,
+    0.9065,
+    0.9065,
+    0.9065,
+    0.9065,
+    0.9065,
+    0.9065
+   ],
+   "red_reached_per_wave": 0.499,
+   "red_plays_per_wave": 0.3745,
+   "red_wasted_per_wave": 0.003,
+   "red_wasted_share": 0.006012024048096192,
+   "turn_p10_all": 138.0,
+   "turn_p50_all": 187.0,
+   "turn_p90_all": 275.0,
+   "turn_under": {
+    "100": 0.02613240418118467,
+    "125": 0.041019955654102,
+    "150": 0.27193538169147924
+   },
+   "clear": 1.0,
+   "kill_turn_mean": 3.157,
+   "kill_turn_dist": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.843,
+    "4": 0.157,
+    "5": 0.0,
+    "6": 0.0,
+    "7": 0.0,
+    "8": 0.0,
+    "9": 0.0,
+    "10": 0.0
+   },
+   "plays_per_wave": {
+    "chain_lightning": 1.2425,
+    "discharge": 0.9315,
+    "longshot": 1.1855,
+    "piercing_arrow": 1.1545,
+    "spark": 0.8875,
+    "steady_aim": 1.2765,
+    "thunderbolt": 1.2085,
+    "twin_shot": 1.8455,
+    "volley": 1.2765
+   },
+   "dmg_per_play": {
+    "chain_lightning": 69.45674044265594,
+    "discharge": 81.37412775093935,
+    "longshot": 57.949810206663855,
+    "piercing_arrow": 51.7288869640537,
+    "spark": 30.0,
+    "steady_aim": 71.79984332158246,
+    "thunderbolt": 39.35953661563922,
+    "twin_shot": 42.77214846924952,
+    "volley": 65.89463376419899
+   },
+   "card_level": {
+    "chain_lightning": {
+     "none": {
+      "plays_per_wave": 1.2425,
+      "per_play": 69.45674044265594,
+      "per_action": 69.45674044265594
+     }
+    },
+    "discharge": {
+     "none": {
+      "plays_per_wave": 0.9315,
+      "per_play": 81.37412775093935,
+      "per_action": 81.37412775093935
+     }
+    },
+    "longshot": {
+     "none": {
+      "plays_per_wave": 0.19,
+      "per_play": 33.0,
+      "per_action": 33.0
+     },
+     "white": {
+      "plays_per_wave": 0.1805,
+      "per_play": 39.0,
+      "per_action": 39.0
+     },
+     "yellow": {
+      "plays_per_wave": 0.705,
+      "per_play": 54.744680851063826,
+      "per_action": 54.744680851063826
+     },
+     "red": {
+      "plays_per_wave": 0.11,
+      "per_play": 152.6818181818182,
+      "per_action": 152.6818181818182
+     }
+    },
+    "piercing_arrow": {
+     "none": {
+      "plays_per_wave": 0.292,
+      "per_play": 45.0,
+      "per_action": 45.0
+     },
+     "white": {
+      "plays_per_wave": 0.6135,
+      "per_play": 54.0,
+      "per_action": 54.0
+     },
+     "yellow": {
+      "plays_per_wave": 0.248,
+      "per_play": 54.0,
+      "per_action": 54.0
+     },
+     "red": {
+      "plays_per_wave": 0.001,
+      "per_play": 60.0,
+      "per_action": 60.0
+     }
+    },
+    "spark": {
+     "none": {
+      "plays_per_wave": 0.8875,
+      "per_play": 30.0,
+      "per_action": 30.0
+     }
+    },
+    "steady_aim": {
+     "none": {
+      "plays_per_wave": 0.044,
+      "per_play": 33.25,
+      "per_action": 33.25
+     },
+     "white": {
+      "plays_per_wave": 0.3755,
+      "per_play": 42.30226364846871,
+      "per_action": 42.30226364846871
+     },
+     "yellow": {
+      "plays_per_wave": 0.624,
+      "per_play": 53.01602564102564,
+      "per_action": 53.01602564102564
+     },
+     "red": {
+      "plays_per_wave": 0.233,
+      "per_play": 176.92274678111588,
+      "per_action": 176.92274678111588
+     }
+    },
+    "thunderbolt": {
+     "none": {
+      "plays_per_wave": 1.2085,
+      "per_play": 39.35953661563922,
+      "per_action": 39.35953661563922
+     }
+    },
+    "twin_shot": {
+     "none": {
+      "plays_per_wave": 0.4015,
+      "per_play": 32.0,
+      "per_action": 32.0
+     },
+     "white": {
+      "plays_per_wave": 0.771,
+      "per_play": 38.0,
+      "per_action": 38.0
+     },
+     "yellow": {
+      "plays_per_wave": 0.6495,
+      "per_play": 52.9576597382602,
+      "per_action": 52.9576597382602
+     },
+     "red": {
+      "plays_per_wave": 0.0235,
+      "per_play": 101.87234042553192,
+      "per_action": 101.87234042553192
+     }
+    },
+    "volley": {
+     "none": {
+      "plays_per_wave": 0.7665,
+      "per_play": 56.0,
+      "per_action": 28.0
+     },
+     "white": {
+      "plays_per_wave": 0.1785,
+      "per_play": 63.0,
+      "per_action": 31.5
+     },
+     "yellow": {
+      "plays_per_wave": 0.3245,
+      "per_play": 89.92604006163329,
+      "per_action": 44.963020030816644
+     },
+     "red": {
+      "plays_per_wave": 0.007,
+      "per_play": 109.14285714285714,
+      "per_action": 54.57142857142857
+     }
+    }
+   },
+   "dmg_share": {
+    "elf_none": 0.081424452513646,
+    "elf_white": 0.10262009429492341,
+    "elf_yellow": 0.1579153130451226,
+    "elf_red": 0.06505457334627994,
+    "mage": 0.592985566800028
+   },
+   "turn_max": 432.0,
+   "turn_p99": 358.0,
+   "turn_p999": 408.0,
+   "turn_over": {
+    "400": 0.0020589166930630345,
+    "500": 0.0,
+    "600": 0.0,
+    "750": 0.0,
+    "1000": 0.0,
+    "1500": 0.0,
+    "2000": 0.0,
+    "3000": 0.0
+   },
+   "dmg_per_action": 50.42039072039072,
+   "card_max": 255.0,
+   "card_max_id": "steady_aim",
+   "discards_used": 1
+  },
+  "draft|arrow_lightning|10|690": {
+   "n": 2000,
+   "turns": 10,
+   "hp": 690,
+   "per_turn": [
+    {
+     "mean": 177.914,
+     "sd": 43.80318029549909,
+     "p10": 134.0,
+     "p50": 160.0,
+     "p90": 251.0,
+     "n": 2000
+    },
+    {
+     "mean": 184.782,
+     "sd": 41.05824492108741,
+     "p10": 139.0,
+     "p50": 173.0,
+     "p90": 251.0,
+     "n": 2000
+    },
+    {
+     "mean": 248.6195,
+     "sd": 65.42403778237782,
+     "p10": 162.0,
+     "p50": 247.0,
+     "p90": 338.0,
+     "n": 2000
+    },
+    {
+     "mean": 178.92987457240594,
+     "sd": 83.12938759803542,
+     "p10": 73.0,
+     "p50": 162.0,
+     "p90": 298.0,
+     "n": 1754
+    },
+    {
+     "mean": 77.6,
+     "sd": 29.68905522242161,
+     "p10": 39.0,
+     "p50": 64.0,
+     "p90": 123.0,
+     "n": 5
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    }
+   ],
+   "wave": {
+    "mean": 768.431,
+    "sd": 48.43992401934586,
+    "p10": 709.0,
+    "p50": 763.0,
+    "p90": 841.0
+   },
+   "cum_mean": [
+    177.914,
+    362.696,
+    611.3155,
+    768.237,
+    768.431,
+    768.431,
+    768.431,
+    768.431,
+    768.431,
+    768.431
+   ],
+   "fervor_start": [
+    {
+     "none": 1.0,
+     "white": 0.0,
+     "yellow": 0.0,
+     "red": 0.0
+    },
+    {
+     "none": 0.392,
+     "white": 0.5195,
+     "yellow": 0.0885,
+     "red": 0.0
+    },
+    {
+     "none": 0.0345,
+     "white": 0.2795,
+     "yellow": 0.686,
+     "red": 0.0
+    },
+    {
+     "none": 0.002280501710376283,
+     "white": 0.04732041049030787,
+     "yellow": 0.9503990877993158,
+     "red": 0.0
+    },
+    {
+     "none": 0.0,
+     "white": 0.0,
+     "yellow": 1.0,
+     "red": 0.0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    }
+   ],
+   "red_by_turn": [
+    0.0,
+    0.0,
+    0.3715,
+    0.8215,
+    0.822,
+    0.822,
+    0.822,
+    0.822,
+    0.822,
+    0.822
+   ],
+   "red_first_turn": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.3715,
+    "4": 0.45,
+    "5": 0.0005,
+    "6": 0.0,
+    "7": 0.0,
+    "8": 0.0,
+    "9": 0.0,
+    "10": 0.0
+   },
+   "red_ever": 0.822,
+   "red_turn_share": 0.22394166666666668,
+   "yellow_by_turn": [
+    0.0885,
+    0.686,
+    0.9565,
+    0.9935,
+    0.9935,
+    0.9935,
+    0.9935,
+    0.9935,
+    0.9935,
+    0.9935
+   ],
+   "red_reached_per_wave": 0.858,
+   "red_plays_per_wave": 0.6905,
+   "red_wasted_per_wave": 0.001,
+   "red_wasted_share": 0.0011655011655011655,
+   "turn_p10_all": 132.0,
+   "turn_p50_all": 188.0,
+   "turn_p90_all": 290.0,
+   "turn_under": {
+    "100": 0.04459337543497873,
+    "125": 0.07488078360613482,
+    "150": 0.28998582291532415
+   },
+   "clear": 1.0,
+   "kill_turn_mean": 3.8795,
+   "kill_turn_dist": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.123,
+    "4": 0.8745,
+    "5": 0.0025,
+    "6": 0.0,
+    "7": 0.0,
+    "8": 0.0,
+    "9": 0.0,
+    "10": 0.0
+   },
+   "plays_per_wave": {
+    "chain_lightning": 1.3875,
+    "discharge": 1.0975,
+    "longshot": 1.5635,
+    "piercing_arrow": 1.333,
+    "spark": 1.1005,
+    "steady_aim": 1.639,
+    "thunderbolt": 1.44,
+    "twin_shot": 2.086,
+    "volley": 1.5885
+   },
+   "dmg_per_play": {
+    "chain_lightning": 66.94594594594595,
+    "discharge": 75.04692482915718,
+    "longshot": 65.99584266069715,
+    "piercing_arrow": 52.0251312828207,
+    "spark": 30.0,
+    "steady_aim": 77.98017083587554,
+    "thunderbolt": 39.295833333333334,
+    "twin_shot": 44.26725790987536,
+    "volley": 69.81019830028329
+   },
+   "card_level": {
+    "chain_lightning": {
+     "none": {
+      "plays_per_wave": 1.3875,
+      "per_play": 66.94594594594595,
+      "per_action": 66.94594594594595
+     }
+    },
+    "discharge": {
+     "none": {
+      "plays_per_wave": 1.0975,
+      "per_play": 75.04692482915718,
+      "per_action": 75.04692482915718
+     }
+    },
+    "longshot": {
+     "none": {
+      "plays_per_wave": 0.185,
+      "per_play": 33.0,
+      "per_action": 33.0
+     },
+     "white": {
+      "plays_per_wave": 0.197,
+      "per_play": 39.0,
+      "per_action": 39.0
+     },
+     "yellow": {
+      "plays_per_wave": 0.923,
+      "per_play": 54.016251354279525,
+      "per_action": 54.016251354279525
+     },
+     "red": {
+      "plays_per_wave": 0.2585,
+      "per_play": 152.95744680851064,
+      "per_action": 152.95744680851064
+     }
+    },
+    "piercing_arrow": {
+     "none": {
+      "plays_per_wave": 0.2955,
+      "per_play": 45.0,
+      "per_action": 45.0
+     },
+     "white": {
+      "plays_per_wave": 0.6355,
+      "per_play": 54.0,
+      "per_action": 54.0
+     },
+     "yellow": {
+      "plays_per_wave": 0.3985,
+      "per_play": 54.0,
+      "per_action": 54.0
+     },
+     "red": {
+      "plays_per_wave": 0.0035,
+      "per_play": 61.714285714285715,
+      "per_action": 61.714285714285715
+     }
+    },
+    "spark": {
+     "none": {
+      "plays_per_wave": 1.1005,
+      "per_play": 30.0,
+      "per_action": 30.0
+     }
+    },
+    "steady_aim": {
+     "none": {
+      "plays_per_wave": 0.042,
+      "per_play": 33.357142857142854,
+      "per_action": 33.357142857142854
+     },
+     "white": {
+      "plays_per_wave": 0.397,
+      "per_play": 41.6360201511335,
+      "per_action": 41.6360201511335
+     },
+     "yellow": {
+      "plays_per_wave": 0.8185,
+      "per_play": 51.97861942577887,
+      "per_action": 51.97861942577887
+     },
+     "red": {
+      "plays_per_wave": 0.3815,
+      "per_play": 176.49934469200525,
+      "per_action": 176.49934469200525
+     }
+    },
+    "thunderbolt": {
+     "none": {
+      "plays_per_wave": 1.44,
+      "per_play": 39.295833333333334,
+      "per_action": 39.295833333333334
+     }
+    },
+    "twin_shot": {
+     "none": {
+      "plays_per_wave": 0.4005,
+      "per_play": 32.0,
+      "per_action": 32.0
+     },
+     "white": {
+      "plays_per_wave": 0.789,
+      "per_play": 38.0,
+      "per_action": 38.0
+     },
+     "yellow": {
+      "plays_per_wave": 0.8545,
+      "per_play": 53.05149210064365,
+      "per_action": 53.05149210064365
+     },
+     "red": {
+      "plays_per_wave": 0.042,
+      "per_play": 100.26190476190476,
+      "per_action": 100.26190476190476
+     }
+    },
+    "volley": {
+     "none": {
+      "plays_per_wave": 0.7715,
+      "per_play": 56.0,
+      "per_action": 28.0
+     },
+     "white": {
+      "plays_per_wave": 0.2055,
+      "per_play": 63.0,
+      "per_action": 31.5
+     },
+     "yellow": {
+      "plays_per_wave": 0.6065,
+      "per_play": 89.3272877164056,
+      "per_action": 44.6636438582028
+     },
+     "red": {
+      "plays_per_wave": 0.005,
+      "per_play": 113.2,
+      "per_action": 56.6
+     }
+    }
+   },
+   "dmg_share": {
+    "elf_none": 0.06621902050825652,
+    "elf_white": 0.08745304994860545,
+    "elf_yellow": 0.18396877969732167,
+    "elf_red": 0.096425223625546,
+    "mage": 0.5659339262202704
+   },
+   "turn_max": 435.0,
+   "turn_p99": 366.0,
+   "turn_p999": 417.0,
+   "turn_over": {
+    "400": 0.003093182111096791,
+    "500": 0.0,
+    "600": 0.0,
+    "750": 0.0,
+    "1000": 0.0,
+    "1500": 0.0,
+    "2000": 0.0,
+    "3000": 0.0
+   },
+   "dmg_per_action": 51.83695358877496,
+   "card_max": 255.0,
+   "card_max_id": "steady_aim",
+   "discards_used": 1.0005
+  },
+  "draft|rune_lightning|3|115": {
+   "n": 4000,
+   "turns": 3,
+   "hp": 115,
+   "per_turn": [
+    {
+     "mean": 194.351,
+     "sd": 21.562393164952724,
+     "p10": 168.0,
+     "p50": 196.0,
+     "p90": 214.0,
+     "n": 4000
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    }
+   ],
+   "wave": {
+    "mean": 194.351,
+    "sd": 21.562393164952724,
+    "p10": 168.0,
+    "p50": 196.0,
+    "p90": 214.0
+   },
+   "cum_mean": [
+    194.351,
+    194.351,
+    194.351
+   ],
+   "fervor_start": [
+    {
+     "none": 1.0,
+     "white": 0.0,
+     "yellow": 0.0,
+     "red": 0.0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    }
+   ],
+   "red_by_turn": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "red_first_turn": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0
+   },
+   "red_ever": 0.0,
+   "red_turn_share": 0.0,
+   "yellow_by_turn": [
+    0.002,
+    0.002,
+    0.002
+   ],
+   "red_reached_per_wave": 0,
+   "red_plays_per_wave": 0,
+   "red_wasted_per_wave": 0,
+   "red_wasted_share": 0.0,
+   "turn_p10_all": 168.0,
+   "turn_p50_all": 196.0,
+   "turn_p90_all": 214.0,
+   "turn_under": {
+    "100": 0.0,
+    "125": 0.0,
+    "150": 0.04625
+   },
+   "clear": 1.0,
+   "kill_turn_mean": 1,
+   "kill_turn_dist": {
+    "1": 1.0,
+    "2": 0.0,
+    "3": 0.0
+   },
+   "plays_per_wave": {
+    "chain_lightning": 1.3615,
+    "gather_rune": 0.81025,
+    "longshot": 0.3525,
+    "rune_of_many": 0.2,
+    "spark": 0.6535,
+    "static_charge": 0.34775,
+    "thunderbolt": 0.70975,
+    "twin_shot": 0.236,
+    "volley": 0.069
+   },
+   "dmg_per_play": {
+    "chain_lightning": 67.6827029012119,
+    "gather_rune": 0.0,
+    "longshot": 78.67659574468085,
+    "rune_of_many": 0.0,
+    "spark": 30.0,
+    "static_charge": 36.0,
+    "thunderbolt": 43.03205353997887,
+    "twin_shot": 33.63347457627118,
+    "volley": 56.0
+   },
+   "card_level": {
+    "chain_lightning": {
+     "none": {
+      "plays_per_wave": 1.3615,
+      "per_play": 67.6827029012119,
+      "per_action": 67.6827029012119
+     }
+    },
+    "gather_rune": {
+     "none": {
+      "plays_per_wave": 0.81025,
+      "per_play": 0.0,
+      "per_action": null
+     }
+    },
+    "longshot": {
+     "none": {
+      "plays_per_wave": 0.293,
+      "per_play": 70.56143344709898,
+      "per_action": 70.56143344709898
+     },
+     "white": {
+      "plays_per_wave": 0.0595,
+      "per_play": 118.63865546218487,
+      "per_action": 118.63865546218487
+     }
+    },
+    "rune_of_many": {
+     "none": {
+      "plays_per_wave": 0.2,
+      "per_play": 0.0,
+      "per_action": 0.0
+     }
+    },
+    "spark": {
+     "none": {
+      "plays_per_wave": 0.6535,
+      "per_play": 30.0,
+      "per_action": 30.0
+     }
+    },
+    "static_charge": {
+     "none": {
+      "plays_per_wave": 0.34775,
+      "per_play": 36.0,
+      "per_action": 36.0
+     }
+    },
+    "thunderbolt": {
+     "none": {
+      "plays_per_wave": 0.70975,
+      "per_play": 43.03205353997887,
+      "per_action": 43.03205353997887
+     }
+    },
+    "twin_shot": {
+     "none": {
+      "plays_per_wave": 0.2235,
+      "per_play": 32.75167785234899,
+      "per_action": 32.75167785234899
+     },
+     "white": {
+      "plays_per_wave": 0.0125,
+      "per_play": 49.4,
+      "per_action": 49.4
+     }
+    },
+    "volley": {
+     "none": {
+      "plays_per_wave": 0.069,
+      "per_play": 56.0,
+      "per_action": 28.0
+     }
+    }
+   },
+   "dmg_share": {
+    "elf_none": 0.13621379646494447,
+    "elf_white": 0.03282154553927982,
+    "elf_yellow": 0.0,
+    "elf_red": 0.0,
+    "mage": 0.8309646579957757
+   },
+   "turn_max": 231.0,
+   "turn_p99": 218.0,
+   "turn_p999": 231.0,
+   "turn_over": {
+    "400": 0.0,
+    "500": 0.0,
+    "600": 0.0,
+    "750": 0.0,
+    "1000": 0.0,
+    "1500": 0.0,
+    "2000": 0.0,
+    "3000": 0.0
+   },
+   "dmg_per_action": 48.59989997499375,
+   "card_max": 156.0,
+   "card_max_id": "longshot",
+   "discards_used": 0
+  },
+  "draft|rune_lightning|3|170": {
+   "n": 4000,
+   "turns": 3,
+   "hp": 170,
+   "per_turn": [
+    {
+     "mean": 212.41175,
+     "sd": 34.918722942534714,
+     "p10": 173.0,
+     "p50": 212.0,
+     "p90": 255.0,
+     "n": 4000
+    },
+    {
+     "mean": 90.80427046263345,
+     "sd": 28.396671329880224,
+     "p10": 56.0,
+     "p50": 86.0,
+     "p90": 147.0,
+     "n": 281
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    }
+   ],
+   "wave": {
+    "mean": 218.79075,
+    "sd": 28.80206528076589,
+    "p10": 179.0,
+    "p50": 218.0,
+    "p90": 255.0
+   },
+   "cum_mean": [
+    212.41175,
+    218.79075,
+    218.79075
+   ],
+   "fervor_start": [
+    {
+     "none": 1.0,
+     "white": 0.0,
+     "yellow": 0.0,
+     "red": 0.0
+    },
+    {
+     "none": 0.199288256227758,
+     "white": 0.7473309608540926,
+     "yellow": 0.05338078291814947,
+     "red": 0.0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    }
+   ],
+   "red_by_turn": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "red_first_turn": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0
+   },
+   "red_ever": 0.0,
+   "red_turn_share": 0.0,
+   "yellow_by_turn": [
+    0.00375,
+    0.03625,
+    0.03625
+   ],
+   "red_reached_per_wave": 0,
+   "red_plays_per_wave": 0,
+   "red_wasted_per_wave": 0,
+   "red_wasted_share": 0.0,
+   "turn_p10_all": 133.0,
+   "turn_p50_all": 210.0,
+   "turn_p90_all": 255.0,
+   "turn_under": {
+    "100": 0.04461574398505022,
+    "125": 0.05933193179163747,
+    "150": 0.11772950245269796
+   },
+   "clear": 1.0,
+   "kill_turn_mean": 1.07025,
+   "kill_turn_dist": {
+    "1": 0.92975,
+    "2": 0.07025,
+    "3": 0.0
+   },
+   "plays_per_wave": {
+    "chain_lightning": 1.44175,
+    "gather_rune": 0.90725,
+    "longshot": 0.31325,
+    "rune_of_many": 0.2115,
+    "spark": 0.55875,
+    "static_charge": 0.3715,
+    "thunderbolt": 0.7415,
+    "twin_shot": 0.2945,
+    "volley": 0.1235
+   },
+   "dmg_per_play": {
+    "chain_lightning": 77.96948153285938,
+    "gather_rune": 0.0,
+    "longshot": 82.39106145251397,
+    "rune_of_many": 0.0,
+    "spark": 30.0,
+    "static_charge": 36.0,
+    "thunderbolt": 44.322319622387056,
+    "twin_shot": 35.969439728353144,
+    "volley": 56.47570850202429
+   },
+   "card_level": {
+    "chain_lightning": {
+     "none": {
+      "plays_per_wave": 1.44175,
+      "per_play": 77.96948153285938,
+      "per_action": 77.96948153285938
+     }
+    },
+    "gather_rune": {
+     "none": {
+      "plays_per_wave": 0.90725,
+      "per_play": 0.0,
+      "per_action": null
+     }
+    },
+    "longshot": {
+     "none": {
+      "plays_per_wave": 0.21475,
+      "per_play": 71.9545983701979,
+      "per_action": 71.9545983701979
+     },
+     "white": {
+      "plays_per_wave": 0.09475,
+      "per_play": 106.81266490765171,
+      "per_action": 106.81266490765171
+     },
+     "yellow": {
+      "plays_per_wave": 0.00375,
+      "per_play": 63.0,
+      "per_action": 63.0
+     }
+    },
+    "rune_of_many": {
+     "none": {
+      "plays_per_wave": 0.2115,
+      "per_play": 0.0,
+      "per_action": 0.0
+     }
+    },
+    "spark": {
+     "none": {
+      "plays_per_wave": 0.55875,
+      "per_play": 30.0,
+      "per_action": 30.0
+     }
+    },
+    "static_charge": {
+     "none": {
+      "plays_per_wave": 0.3715,
+      "per_play": 36.0,
+      "per_action": 36.0
+     }
+    },
+    "thunderbolt": {
+     "none": {
+      "plays_per_wave": 0.7415,
+      "per_play": 44.322319622387056,
+      "per_action": 44.322319622387056
+     }
+    },
+    "twin_shot": {
+     "none": {
+      "plays_per_wave": 0.20675,
+      "per_play": 32.212817412333735,
+      "per_action": 32.212817412333735
+     },
+     "white": {
+      "plays_per_wave": 0.08775,
+      "per_play": 44.82051282051282,
+      "per_action": 44.82051282051282
+     }
+    },
+    "volley": {
+     "none": {
+      "plays_per_wave": 0.1205,
+      "per_play": 56.18257261410788,
+      "per_action": 28.09128630705394
+     },
+     "white": {
+      "plays_per_wave": 0.003,
+      "per_play": 68.25,
+      "per_action": 34.125
+     }
+    }
+   },
+   "dmg_share": {
+    "elf_none": 0.1101671641221738,
+    "elf_white": 0.0543860318307952,
+    "elf_yellow": 0.0009011414458313864,
+    "elf_red": 0.0,
+    "mage": 0.8345456626011997
+   },
+   "turn_max": 265.0,
+   "turn_p99": 261.0,
+   "turn_p999": 265.0,
+   "turn_over": {
+    "400": 0.0,
+    "500": 0.0,
+    "600": 0.0,
+    "750": 0.0,
+    "1000": 0.0,
+    "1500": 0.0,
+    "2000": 0.0,
+    "3000": 0.0
+   },
+   "dmg_per_action": 52.34541539565763,
+   "card_max": 156.0,
+   "card_max_id": "longshot",
+   "discards_used": 0.126
+  },
+  "draft|rune_lightning|3|200": {
+   "n": 4000,
+   "turns": 3,
+   "hp": 200,
+   "per_turn": [
+    {
+     "mean": 209.08275,
+     "sd": 43.24710860204992,
+     "p10": 133.0,
+     "p50": 218.0,
+     "p90": 255.0,
+     "n": 4000
+    },
+    {
+     "mean": 115.7761790567546,
+     "sd": 53.979074387500646,
+     "p10": 56.0,
+     "p50": 108.0,
+     "p90": 183.0,
+     "n": 1251
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    }
+   ],
+   "wave": {
+    "mean": 245.29175,
+    "sd": 30.546073920186537,
+    "p10": 212.0,
+    "p50": 248.0,
+    "p90": 274.0
+   },
+   "cum_mean": [
+    209.08275,
+    245.29175,
+    245.29175
+   ],
+   "fervor_start": [
+    {
+     "none": 1.0,
+     "white": 0.0,
+     "yellow": 0.0,
+     "red": 0.0
+    },
+    {
+     "none": 0.2653876898481215,
+     "white": 0.6850519584332534,
+     "yellow": 0.0495603517186251,
+     "red": 0.0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    }
+   ],
+   "red_by_turn": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "red_first_turn": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0
+   },
+   "red_ever": 0.0,
+   "red_turn_share": 0.0,
+   "yellow_by_turn": [
+    0.0155,
+    0.15625,
+    0.15625
+   ],
+   "red_reached_per_wave": 0,
+   "red_plays_per_wave": 0,
+   "red_wasted_per_wave": 0,
+   "red_wasted_share": 0.0,
+   "turn_p10_all": 87.0,
+   "turn_p50_all": 205.0,
+   "turn_p90_all": 253.0,
+   "turn_under": {
+    "100": 0.11178823081317844,
+    "125": 0.13445058084174444,
+    "150": 0.2974671491144544
+   },
+   "clear": 1.0,
+   "kill_turn_mean": 1.31275,
+   "kill_turn_dist": {
+    "1": 0.68725,
+    "2": 0.31275,
+    "3": 0.0
+   },
+   "plays_per_wave": {
+    "chain_lightning": 1.3515,
+    "gather_rune": 1.145,
+    "longshot": 0.43525,
+    "rune_of_many": 0.35825,
+    "spark": 0.568,
+    "static_charge": 0.36925,
+    "thunderbolt": 0.777,
+    "twin_shot": 0.40075,
+    "volley": 0.32775
+   },
+   "dmg_per_play": {
+    "chain_lightning": 77.16426193118757,
+    "gather_rune": 0.0,
+    "longshot": 93.10855829982769,
+    "rune_of_many": 0.0,
+    "spark": 30.0,
+    "static_charge": 36.0,
+    "thunderbolt": 43.9462676962677,
+    "twin_shot": 43.65252651278852,
+    "volley": 56.46300533943555
+   },
+   "card_level": {
+    "chain_lightning": {
+     "none": {
+      "plays_per_wave": 1.3515,
+      "per_play": 77.16426193118757,
+      "per_action": 77.16426193118757
+     }
+    },
+    "gather_rune": {
+     "none": {
+      "plays_per_wave": 1.145,
+      "per_play": 0.0,
+      "per_action": null
+     }
+    },
+    "longshot": {
+     "none": {
+      "plays_per_wave": 0.13575,
+      "per_play": 100.94475138121547,
+      "per_action": 100.94475138121547
+     },
+     "white": {
+      "plays_per_wave": 0.26475,
+      "per_play": 89.37960339943342,
+      "per_action": 89.37960339943342
+     },
+     "yellow": {
+      "plays_per_wave": 0.03475,
+      "per_play": 90.90647482014388,
+      "per_action": 90.90647482014388
+     }
+    },
+    "rune_of_many": {
+     "none": {
+      "plays_per_wave": 0.35825,
+      "per_play": 0.0,
+      "per_action": 0.0
+     }
+    },
+    "spark": {
+     "none": {
+      "plays_per_wave": 0.568,
+      "per_play": 30.0,
+      "per_action": 30.0
+     }
+    },
+    "static_charge": {
+     "none": {
+      "plays_per_wave": 0.36925,
+      "per_play": 36.0,
+      "per_action": 36.0
+     }
+    },
+    "thunderbolt": {
+     "none": {
+      "plays_per_wave": 0.777,
+      "per_play": 43.9462676962677,
+      "per_action": 43.9462676962677
+     }
+    },
+    "twin_shot": {
+     "none": {
+      "plays_per_wave": 0.1485,
+      "per_play": 32.94276094276094,
+      "per_action": 32.94276094276094
+     },
+     "white": {
+      "plays_per_wave": 0.25225,
+      "per_play": 49.95738354806739,
+      "per_action": 49.95738354806739
+     }
+    },
+    "volley": {
+     "none": {
+      "plays_per_wave": 0.3155,
+      "per_play": 56.20919175911252,
+      "per_action": 28.10459587955626
+     },
+     "white": {
+      "plays_per_wave": 0.01225,
+      "per_play": 63.0,
+      "per_action": 31.5
+     }
+    }
+   },
+   "dmg_share": {
+    "elf_none": 0.11288800225594224,
+    "elf_white": 0.11508645836489244,
+    "elf_yellow": 0.009816145368443377,
+    "elf_red": 0.0,
+    "mage": 0.762209394010722
+   },
+   "turn_max": 332.0,
+   "turn_p99": 261.0,
+   "turn_p999": 265.0,
+   "turn_over": {
+    "400": 0.0,
+    "500": 0.0,
+    "600": 0.0,
+    "750": 0.0,
+    "1000": 0.0,
+    "1500": 0.0,
+    "2000": 0.0,
+    "3000": 0.0
+   },
+   "dmg_per_action": 49.90168853626284,
+   "card_max": 276.0,
+   "card_max_id": "longshot",
+   "discards_used": 0.441
+  },
+  "draft|rune_lightning|3|230": {
+   "n": 4000,
+   "turns": 3,
+   "hp": 230,
+   "per_turn": [
+    {
+     "mean": 205.342,
+     "sd": 47.089760415614776,
+     "p10": 133.0,
+     "p50": 218.0,
+     "p90": 256.0,
+     "n": 4000
+    },
+    {
+     "mean": 124.13863216266174,
+     "sd": 63.76918148726709,
+     "p10": 39.0,
+     "p50": 116.0,
+     "p90": 211.0,
+     "n": 2164
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    }
+   ],
+   "wave": {
+    "mean": 272.501,
+    "sd": 35.59077828595492,
+    "p10": 241.0,
+    "p50": 256.0,
+    "p90": 325.0
+   },
+   "cum_mean": [
+    205.342,
+    272.501,
+    272.501
+   ],
+   "fervor_start": [
+    {
+     "none": 1.0,
+     "white": 0.0,
+     "yellow": 0.0,
+     "red": 0.0
+    },
+    {
+     "none": 0.3419593345656192,
+     "white": 0.616913123844732,
+     "yellow": 0.0411275415896488,
+     "red": 0.0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    }
+   ],
+   "red_by_turn": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "red_first_turn": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0
+   },
+   "red_ever": 0.0,
+   "red_turn_share": 0.0,
+   "yellow_by_turn": [
+    0.02225,
+    0.26225,
+    0.26225
+   ],
+   "red_reached_per_wave": 0,
+   "red_plays_per_wave": 0,
+   "red_wasted_per_wave": 0,
+   "red_wasted_share": 0.0,
+   "turn_p10_all": 78.0,
+   "turn_p50_all": 179.0,
+   "turn_p90_all": 255.0,
+   "turn_under": {
+    "100": 0.1508760545100584,
+    "125": 0.18478260869565216,
+    "150": 0.34896171317326413
+   },
+   "clear": 1.0,
+   "kill_turn_mean": 1.541,
+   "kill_turn_dist": {
+    "1": 0.459,
+    "2": 0.541,
+    "3": 0.0
+   },
+   "plays_per_wave": {
+    "chain_lightning": 1.294,
+    "gather_rune": 1.33425,
+    "longshot": 0.58875,
+    "rune_of_many": 0.44675,
+    "spark": 0.5945,
+    "static_charge": 0.39325,
+    "thunderbolt": 0.8445,
+    "twin_shot": 0.4645,
+    "volley": 0.489
+   },
+   "dmg_per_play": {
+    "chain_lightning": 78.63697836166924,
+    "gather_rune": 0.0,
+    "longshot": 89.00509554140127,
+    "rune_of_many": 0.0,
+    "spark": 30.0,
+    "static_charge": 36.0,
+    "thunderbolt": 44.45470692717584,
+    "twin_shot": 45.40043057050592,
+    "volley": 56.6881390593047
+   },
+   "card_level": {
+    "chain_lightning": {
+     "none": {
+      "plays_per_wave": 1.294,
+      "per_play": 78.63697836166924,
+      "per_action": 78.63697836166924
+     }
+    },
+    "gather_rune": {
+     "none": {
+      "plays_per_wave": 1.33425,
+      "per_play": 0.0,
+      "per_action": null
+     }
+    },
+    "longshot": {
+     "none": {
+      "plays_per_wave": 0.157,
+      "per_play": 92.90445859872611,
+      "per_action": 92.90445859872611
+     },
+     "white": {
+      "plays_per_wave": 0.37375,
+      "per_play": 84.49565217391304,
+      "per_action": 84.49565217391304
+     },
+     "yellow": {
+      "plays_per_wave": 0.058,
+      "per_play": 107.50862068965517,
+      "per_action": 107.50862068965517
+     }
+    },
+    "rune_of_many": {
+     "none": {
+      "plays_per_wave": 0.44675,
+      "per_play": 0.0,
+      "per_action": 0.0
+     }
+    },
+    "spark": {
+     "none": {
+      "plays_per_wave": 0.5945,
+      "per_play": 30.0,
+      "per_action": 30.0
+     }
+    },
+    "static_charge": {
+     "none": {
+      "plays_per_wave": 0.39325,
+      "per_play": 36.0,
+      "per_action": 36.0
+     }
+    },
+    "thunderbolt": {
+     "none": {
+      "plays_per_wave": 0.8445,
+      "per_play": 44.45470692717584,
+      "per_action": 44.45470692717584
+     }
+    },
+    "twin_shot": {
+     "none": {
+      "plays_per_wave": 0.1215,
+      "per_play": 34.699588477366255,
+      "per_action": 34.699588477366255
+     },
+     "white": {
+      "plays_per_wave": 0.341,
+      "per_play": 49.171554252199414,
+      "per_action": 49.171554252199414
+     },
+     "yellow": {
+      "plays_per_wave": 0.002,
+      "per_play": 52.5,
+      "per_action": 52.5
+     }
+    },
+    "volley": {
+     "none": {
+      "plays_per_wave": 0.467,
+      "per_play": 56.34261241970022,
+      "per_action": 28.17130620985011
+     },
+     "white": {
+      "plays_per_wave": 0.021,
+      "per_play": 63.0,
+      "per_action": 31.5
+     },
+     "yellow": {
+      "plays_per_wave": 0.001,
+      "per_play": 85.5,
+      "per_action": 42.75
+     }
+    }
+   },
+   "dmg_share": {
+    "elf_none": 0.12071870900500185,
+    "elf_white": 0.13291193011726285,
+    "elf_yellow": 0.01719507079988788,
+    "elf_red": 0.0,
+    "mage": 0.7291742900778474
+   },
+   "turn_max": 365.0,
+   "turn_p99": 263.0,
+   "turn_p999": 313.0,
+   "turn_over": {
+    "400": 0.0,
+    "500": 0.0,
+    "600": 0.0,
+    "750": 0.0,
+    "1000": 0.0,
+    "1500": 0.0,
+    "2000": 0.0,
+    "3000": 0.0
+   },
+   "dmg_per_action": 48.623990721327566,
+   "card_max": 297.0,
+   "card_max_id": "longshot",
+   "discards_used": 0.6575
+  },
+  "draft|rune_lightning|10|550": {
+   "n": 2000,
+   "turns": 10,
+   "hp": 550,
+   "per_turn": [
+    {
+     "mean": 200.34,
+     "sd": 48.01855266456914,
+     "p10": 133.0,
+     "p50": 212.0,
+     "p90": 256.0,
+     "n": 2000
+    },
+    {
+     "mean": 173.4395,
+     "sd": 36.512769543681564,
+     "p10": 133.0,
+     "p50": 165.0,
+     "p90": 223.0,
+     "n": 2000
+    },
+    {
+     "mean": 231.728,
+     "sd": 51.64323785356608,
+     "p10": 168.0,
+     "p50": 234.0,
+     "p90": 293.0,
+     "n": 2000
+    },
+    {
+     "mean": 104.49438202247191,
+     "sd": 51.72386859729789,
+     "p10": 39.0,
+     "p50": 93.0,
+     "p90": 168.0,
+     "n": 267
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    }
+   ],
+   "wave": {
+    "mean": 619.4575,
+    "sd": 44.259690393743156,
+    "p10": 568.0,
+    "p50": 617.0,
+    "p90": 671.0
+   },
+   "cum_mean": [
+    200.34,
+    373.7795,
+    605.5075,
+    619.4575,
+    619.4575,
+    619.4575,
+    619.4575,
+    619.4575,
+    619.4575,
+    619.4575
+   ],
+   "fervor_start": [
+    {
+     "none": 1.0,
+     "white": 0.0,
+     "yellow": 0.0,
+     "red": 0.0
+    },
+    {
+     "none": 0.5945,
+     "white": 0.3805,
+     "yellow": 0.025,
+     "red": 0.0
+    },
+    {
+     "none": 0.0985,
+     "white": 0.419,
+     "yellow": 0.4825,
+     "red": 0.0
+    },
+    {
+     "none": 0.0,
+     "white": 0.02247191011235955,
+     "yellow": 0.9775280898876404,
+     "red": 0.0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    }
+   ],
+   "red_by_turn": [
+    0.0,
+    0.0,
+    0.207,
+    0.2755,
+    0.2755,
+    0.2755,
+    0.2755,
+    0.2755,
+    0.2755,
+    0.2755
+   ],
+   "red_first_turn": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.207,
+    "4": 0.0685,
+    "5": 0.0,
+    "6": 0.0,
+    "7": 0.0,
+    "8": 0.0,
+    "9": 0.0,
+    "10": 0.0
+   },
+   "red_ever": 0.2755,
+   "red_turn_share": 0.08491666666666667,
+   "yellow_by_turn": [
+    0.025,
+    0.4825,
+    0.7105,
+    0.7135,
+    0.7135,
+    0.7135,
+    0.7135,
+    0.7135,
+    0.7135,
+    0.7135
+   ],
+   "red_reached_per_wave": 0.2755,
+   "red_plays_per_wave": 0.1445,
+   "red_wasted_per_wave": 0.006,
+   "red_wasted_share": 0.021778584392014518,
+   "turn_p10_all": 133.0,
+   "turn_p50_all": 198.0,
+   "turn_p90_all": 256.0,
+   "turn_under": {
+    "100": 0.024732726982607308,
+    "125": 0.043561512685495456,
+    "150": 0.20456358704324237
+   },
+   "clear": 1.0,
+   "kill_turn_mean": 3.1335,
+   "kill_turn_dist": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.8665,
+    "4": 0.1335,
+    "5": 0.0,
+    "6": 0.0,
+    "7": 0.0,
+    "8": 0.0,
+    "9": 0.0,
+    "10": 0.0
+   },
+   "plays_per_wave": {
+    "chain_lightning": 2.2305,
+    "gather_rune": 2.646,
+    "longshot": 1.705,
+    "rune_of_many": 0.995,
+    "spark": 0.907,
+    "static_charge": 0.807,
+    "thunderbolt": 1.744,
+    "twin_shot": 1.543,
+    "volley": 1.17
+   },
+   "dmg_per_play": {
+    "chain_lightning": 77.66756332660839,
+    "gather_rune": 0.0,
+    "longshot": 95.93870967741935,
+    "rune_of_many": 0.0,
+    "spark": 30.0,
+    "static_charge": 36.0,
+    "thunderbolt": 46.20785550458716,
+    "twin_shot": 46.59656513285807,
+    "volley": 63.16025641025641
+   },
+   "card_level": {
+    "chain_lightning": {
+     "none": {
+      "plays_per_wave": 2.2305,
+      "per_play": 77.66756332660839,
+      "per_action": 77.66756332660839
+     }
+    },
+    "gather_rune": {
+     "none": {
+      "plays_per_wave": 2.646,
+      "per_play": 0.0,
+      "per_action": null
+     }
+    },
+    "longshot": {
+     "none": {
+      "plays_per_wave": 0.2985,
+      "per_play": 85.12562814070351,
+      "per_action": 85.12562814070351
+     },
+     "white": {
+      "plays_per_wave": 0.7355,
+      "per_play": 84.46906866077498,
+      "per_action": 84.46906866077498
+     },
+     "yellow": {
+      "plays_per_wave": 0.5665,
+      "per_play": 100.73698146513681,
+      "per_action": 100.73698146513681
+     },
+     "red": {
+      "plays_per_wave": 0.1045,
+      "per_play": 181.54066985645932,
+      "per_action": 181.54066985645932
+     }
+    },
+    "rune_of_many": {
+     "none": {
+      "plays_per_wave": 0.995,
+      "per_play": 0.0,
+      "per_action": 0.0
+     }
+    },
+    "spark": {
+     "none": {
+      "plays_per_wave": 0.907,
+      "per_play": 30.0,
+      "per_action": 30.0
+     }
+    },
+    "static_charge": {
+     "none": {
+      "plays_per_wave": 0.807,
+      "per_play": 36.0,
+      "per_action": 36.0
+     }
+    },
+    "thunderbolt": {
+     "none": {
+      "plays_per_wave": 1.744,
+      "per_play": 46.20785550458716,
+      "per_action": 46.20785550458716
+     }
+    },
+    "twin_shot": {
+     "none": {
+      "plays_per_wave": 0.337,
+      "per_play": 33.875370919881306,
+      "per_action": 33.875370919881306
+     },
+     "white": {
+      "plays_per_wave": 0.8765,
+      "per_play": 43.91785510553337,
+      "per_action": 43.91785510553337
+     },
+     "yellow": {
+      "plays_per_wave": 0.29,
+      "per_play": 59.22586206896552,
+      "per_action": 59.22586206896552
+     },
+     "red": {
+      "plays_per_wave": 0.0395,
+      "per_play": 121.84810126582279,
+      "per_action": 121.84810126582279
+     }
+    },
+    "volley": {
+     "none": {
+      "plays_per_wave": 0.82,
+      "per_play": 56.11219512195122,
+      "per_action": 28.05609756097561
+     },
+     "white": {
+      "plays_per_wave": 0.122,
+      "per_play": 63.03688524590164,
+      "per_action": 31.51844262295082
+     },
+     "yellow": {
+      "plays_per_wave": 0.2275,
+      "per_play": 88.4967032967033,
+      "per_action": 44.24835164835165
+     },
+     "red": {
+      "plays_per_wave": 0.0005,
+      "per_play": 124.0,
+      "per_action": 62.0
+     }
+    }
+   },
+   "dmg_share": {
+    "elf_none": 0.09153542110735782,
+    "elf_white": 0.11968346366727331,
+    "elf_yellow": 0.10428483186976993,
+    "elf_red": 0.02634966623682434,
+    "mage": 0.6581466171187746
+   },
+   "turn_max": 518.0,
+   "turn_p99": 341.0,
+   "turn_p999": 467.0,
+   "turn_over": {
+    "400": 0.003031753630126057,
+    "500": 0.00031913196106590075,
+    "600": 0.0,
+    "750": 0.0,
+    "1000": 0.0,
+    "1500": 0.0,
+    "2000": 0.0,
+    "3000": 0.0
+   },
+   "dmg_per_action": 50.47936275108992,
+   "card_max": 404.0,
+   "card_max_id": "longshot",
+   "discards_used": 1
+  },
+  "draft|rune_lightning|10|690": {
+   "n": 2000,
+   "turns": 10,
+   "hp": 690,
+   "per_turn": [
+    {
+     "mean": 200.34,
+     "sd": 48.01855266456914,
+     "p10": 133.0,
+     "p50": 212.0,
+     "p90": 256.0,
+     "n": 2000
+    },
+    {
+     "mean": 173.4395,
+     "sd": 36.512769543681564,
+     "p10": 133.0,
+     "p50": 165.0,
+     "p90": 223.0,
+     "n": 2000
+    },
+    {
+     "mean": 231.8785,
+     "sd": 55.350896449380116,
+     "p10": 161.0,
+     "p50": 238.0,
+     "p90": 298.0,
+     "n": 2000
+    },
+    {
+     "mean": 188.5601545253863,
+     "sd": 83.24001323321994,
+     "p10": 86.0,
+     "p50": 182.0,
+     "p90": 296.0,
+     "n": 1812
+    },
+    {
+     "mean": 74.6470588235294,
+     "sd": 33.18387485169582,
+     "p10": 39.0,
+     "p50": 78.0,
+     "p90": 108.0,
+     "n": 17
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    }
+   ],
+   "wave": {
+    "mean": 777.128,
+    "sd": 60.62374630456287,
+    "p10": 709.0,
+    "p50": 764.0,
+    "p90": 856.0
+   },
+   "cum_mean": [
+    200.34,
+    373.7795,
+    605.658,
+    776.4935,
+    777.128,
+    777.128,
+    777.128,
+    777.128,
+    777.128,
+    777.128
+   ],
+   "fervor_start": [
+    {
+     "none": 1.0,
+     "white": 0.0,
+     "yellow": 0.0,
+     "red": 0.0
+    },
+    {
+     "none": 0.5945,
+     "white": 0.3805,
+     "yellow": 0.025,
+     "red": 0.0
+    },
+    {
+     "none": 0.0985,
+     "white": 0.419,
+     "yellow": 0.4825,
+     "red": 0.0
+    },
+    {
+     "none": 0.018211920529801324,
+     "white": 0.1479028697571744,
+     "yellow": 0.8338852097130243,
+     "red": 0.0
+    },
+    {
+     "none": 0.0,
+     "white": 0.0,
+     "yellow": 1.0,
+     "red": 0.0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    }
+   ],
+   "red_by_turn": [
+    0.0,
+    0.0,
+    0.181,
+    0.598,
+    0.603,
+    0.603,
+    0.603,
+    0.603,
+    0.603,
+    0.603
+   ],
+   "red_first_turn": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.181,
+    "4": 0.417,
+    "5": 0.005,
+    "6": 0.0,
+    "7": 0.0,
+    "8": 0.0,
+    "9": 0.0,
+    "10": 0.0
+   },
+   "red_ever": 0.603,
+   "red_turn_share": 0.15468333333333334,
+   "yellow_by_turn": [
+    0.025,
+    0.4825,
+    0.826,
+    0.941,
+    0.941,
+    0.941,
+    0.941,
+    0.941,
+    0.941,
+    0.941
+   ],
+   "red_reached_per_wave": 0.6045,
+   "red_plays_per_wave": 0.351,
+   "red_wasted_per_wave": 0.022,
+   "red_wasted_share": 0.036393713813068655,
+   "turn_p10_all": 132.0,
+   "turn_p50_all": 195.0,
+   "turn_p90_all": 263.0,
+   "turn_under": {
+    "100": 0.035636735215225444,
+    "125": 0.06910205645676332,
+    "150": 0.22250606718610294
+   },
+   "clear": 1.0,
+   "kill_turn_mean": 3.9145,
+   "kill_turn_dist": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.094,
+    "4": 0.8975,
+    "5": 0.0085,
+    "6": 0.0,
+    "7": 0.0,
+    "8": 0.0,
+    "9": 0.0,
+    "10": 0.0
+   },
+   "plays_per_wave": {
+    "chain_lightning": 2.286,
+    "gather_rune": 3.215,
+    "longshot": 2.276,
+    "rune_of_many": 1.338,
+    "spark": 1.0665,
+    "static_charge": 0.9435,
+    "thunderbolt": 2.0545,
+    "twin_shot": 2.003,
+    "volley": 1.5595
+   },
+   "dmg_per_play": {
+    "chain_lightning": 75.78193350831147,
+    "gather_rune": 0.0,
+    "longshot": 103.85720562390158,
+    "rune_of_many": 0.0,
+    "spark": 30.0,
+    "static_charge": 36.0,
+    "thunderbolt": 46.355804331954246,
+    "twin_shot": 50.39790314528208,
+    "volley": 67.56364219301058
+   },
+   "card_level": {
+    "chain_lightning": {
+     "none": {
+      "plays_per_wave": 2.286,
+      "per_play": 75.78193350831147,
+      "per_action": 75.78193350831147
+     }
+    },
+    "gather_rune": {
+     "none": {
+      "plays_per_wave": 3.215,
+      "per_play": 0.0,
+      "per_action": null
+     }
+    },
+    "longshot": {
+     "none": {
+      "plays_per_wave": 0.2925,
+      "per_play": 86.42051282051283,
+      "per_action": 86.42051282051283
+     },
+     "white": {
+      "plays_per_wave": 0.7845,
+      "per_play": 84.63671128107075,
+      "per_action": 84.63671128107075
+     },
+     "yellow": {
+      "plays_per_wave": 0.932,
+      "per_play": 102.31062231759657,
+      "per_action": 102.31062231759657
+     },
+     "red": {
+      "plays_per_wave": 0.267,
+      "per_play": 184.8314606741573,
+      "per_action": 184.8314606741573
+     }
+    },
+    "rune_of_many": {
+     "none": {
+      "plays_per_wave": 1.338,
+      "per_play": 0.0,
+      "per_action": 0.0
+     }
+    },
+    "spark": {
+     "none": {
+      "plays_per_wave": 1.0665,
+      "per_play": 30.0,
+      "per_action": 30.0
+     }
+    },
+    "static_charge": {
+     "none": {
+      "plays_per_wave": 0.9435,
+      "per_play": 36.0,
+      "per_action": 36.0
+     }
+    },
+    "thunderbolt": {
+     "none": {
+      "plays_per_wave": 2.0545,
+      "per_play": 46.355804331954246,
+      "per_action": 46.355804331954246
+     }
+    },
+    "twin_shot": {
+     "none": {
+      "plays_per_wave": 0.346,
+      "per_play": 34.05780346820809,
+      "per_action": 34.05780346820809
+     },
+     "white": {
+      "plays_per_wave": 0.98,
+      "per_play": 43.380102040816325,
+      "per_action": 43.380102040816325
+     },
+     "yellow": {
+      "plays_per_wave": 0.599,
+      "per_play": 60.69115191986644,
+      "per_action": 60.69115191986644
+     },
+     "red": {
+      "plays_per_wave": 0.078,
+      "per_play": 132.00641025641025,
+      "per_action": 132.00641025641025
+     }
+    },
+    "volley": {
+     "none": {
+      "plays_per_wave": 0.8585,
+      "per_play": 56.125800815375655,
+      "per_action": 28.062900407687827
+     },
+     "white": {
+      "plays_per_wave": 0.211,
+      "per_play": 63.21327014218009,
+      "per_action": 31.606635071090047
+     },
+     "yellow": {
+      "plays_per_wave": 0.484,
+      "per_play": 89.18181818181819,
+      "per_action": 44.59090909090909
+     },
+     "red": {
+      "plays_per_wave": 0.006,
+      "per_play": 113.25,
+      "per_action": 56.625
+     }
+    }
+   },
+   "dmg_share": {
+    "elf_none": 0.07352003266943713,
+    "elf_white": 0.10543224261283052,
+    "elf_yellow": 0.15081714558986317,
+    "elf_red": 0.05202788976393572,
+    "mage": 0.6182026893639335
+   },
+   "turn_max": 518.0,
+   "turn_p99": 375.0,
+   "turn_p999": 482.0,
+   "turn_over": {
+    "400": 0.006131051219823732,
+    "500": 0.00038319070123898327,
+    "600": 0.0,
+    "750": 0.0,
+    "1000": 0.0,
+    "1500": 0.0,
+    "2000": 0.0,
+    "3000": 0.0
+   },
+   "dmg_per_action": 51.51148377688662,
+   "card_max": 404.0,
+   "card_max_id": "longshot",
+   "discards_used": 1.006
+  },
+  "draft|sword_wind|3|115": {
+   "n": 4000,
+   "turns": 3,
+   "hp": 115,
+   "per_turn": [
+    {
+     "mean": 156.53625,
+     "sd": 34.86029526463452,
+     "p10": 122.0,
+     "p50": 147.0,
+     "p90": 194.0,
+     "n": 4000
+    },
+    {
+     "mean": 147.01639344262296,
+     "sd": 66.28589143540415,
+     "p10": 59.0,
+     "p50": 137.0,
+     "p90": 236.0,
+     "n": 122
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    }
+   ],
+   "wave": {
+    "mean": 161.02025,
+    "sd": 39.36267064030971,
+    "p10": 123.0,
+    "p50": 149.0,
+    "p90": 205.0
+   },
+   "cum_mean": [
+    156.53625,
+    161.02025,
+    161.02025
+   ],
+   "fervor_start": [
+    {
+     "none": 1.0,
+     "white": 0.0,
+     "yellow": 0.0,
+     "red": 0.0
+    },
+    {
+     "none": 0.0,
+     "white": 0.11475409836065574,
+     "yellow": 0.8852459016393442,
+     "red": 0.0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    }
+   ],
+   "red_by_turn": [
+    0.30375,
+    0.3315,
+    0.3315
+   ],
+   "red_first_turn": {
+    "1": 0.30375,
+    "2": 0.02775,
+    "3": 0.0
+   },
+   "red_ever": 0.3315,
+   "red_turn_share": 0.317625,
+   "yellow_by_turn": [
+    0.83875,
+    0.842,
+    0.842
+   ],
+   "red_reached_per_wave": 0.3315,
+   "red_plays_per_wave": 0.02175,
+   "red_wasted_per_wave": 0,
+   "red_wasted_share": 0.0,
+   "turn_p10_all": 122.0,
+   "turn_p50_all": 147.0,
+   "turn_p90_all": 195.0,
+   "turn_under": {
+    "100": 0.012130033964095099,
+    "125": 0.13537117903930132,
+    "150": 0.5453663270257156
+   },
+   "clear": 1.0,
+   "kill_turn_mean": 1.0305,
+   "kill_turn_dist": {
+    "1": 0.9695,
+    "2": 0.0305,
+    "3": 0.0
+   },
+   "plays_per_wave": {
+    "blade_dance": 0.259,
+    "cross_slash": 0.34875,
+    "cutting_wind": 0.3215,
+    "gale": 0.792,
+    "iai_slash": 0.43875,
+    "jab": 0.329,
+    "pursuit": 0.82975,
+    "slash": 0.4715,
+    "updraft": 0.1735
+   },
+   "dmg_per_play": {
+    "blade_dance": 66.41505791505791,
+    "cross_slash": 44.29964157706093,
+    "cutting_wind": 47.682737169517885,
+    "gale": 23.491161616161616,
+    "iai_slash": 0.0,
+    "jab": 48.567629179331306,
+    "pursuit": 67.54474239228684,
+    "slash": 47.52969247083775,
+    "updraft": 0.0
+   },
+   "card_level": {
+    "blade_dance": {
+     "none": {
+      "plays_per_wave": 0.1065,
+      "per_play": 45.16901408450704,
+      "per_action": 22.58450704225352
+     },
+     "white": {
+      "plays_per_wave": 0.14975,
+      "per_play": 80.53756260434056,
+      "per_action": 24121.0
+     },
+     "yellow": {
+      "plays_per_wave": 0.002,
+      "per_play": 108.75,
+      "per_action": 217.5
+     },
+     "red": {
+      "plays_per_wave": 0.00075,
+      "per_play": 150.66666666666666,
+      "per_action": null
+     }
+    },
+    "cross_slash": {
+     "none": {
+      "plays_per_wave": 0.0755,
+      "per_play": 30.271523178807946,
+      "per_action": 30.271523178807946
+     },
+     "white": {
+      "plays_per_wave": 0.1225,
+      "per_play": 44.7734693877551,
+      "per_action": 85.03488372093024
+     },
+     "yellow": {
+      "plays_per_wave": 0.148,
+      "per_play": 49.30574324324324,
+      "per_action": 49.4728813559322
+     },
+     "red": {
+      "plays_per_wave": 0.00275,
+      "per_play": 138.9090909090909,
+      "per_action": null
+     }
+    },
+    "cutting_wind": {
+     "none": {
+      "plays_per_wave": 0.3215,
+      "per_play": 47.682737169517885,
+      "per_action": 47.682737169517885
+     }
+    },
+    "gale": {
+     "none": {
+      "plays_per_wave": 0.792,
+      "per_play": 23.491161616161616,
+      "per_action": 23.491161616161616
+     }
+    },
+    "iai_slash": {
+     "none": {
+      "plays_per_wave": 0.43875,
+      "per_play": 0.0,
+      "per_action": 0.0
+     }
+    },
+    "jab": {
+     "none": {
+      "plays_per_wave": 0.08575,
+      "per_play": 36.36734693877551,
+      "per_action": 36.36734693877551
+     },
+     "white": {
+      "plays_per_wave": 0.15825,
+      "per_play": 43.04581358609795,
+      "per_action": 60.55111111111111
+     },
+     "yellow": {
+      "plays_per_wave": 0.0755,
+      "per_play": 57.24834437086093,
+      "per_action": 57.24834437086093
+     },
+     "red": {
+      "plays_per_wave": 0.0095,
+      "per_play": 181.68421052631578,
+      "per_action": null
+     }
+    },
+    "pursuit": {
+     "none": {
+      "plays_per_wave": 0.349,
+      "per_play": 54.10171919770774,
+      "per_action": 54.10171919770774
+     },
+     "white": {
+      "plays_per_wave": 0.3475,
+      "per_play": 67.49496402877698,
+      "per_action": 93.0734126984127
+     },
+     "yellow": {
+      "plays_per_wave": 0.133,
+      "per_play": 102.91541353383458,
+      "per_action": 102.91541353383458
+     },
+     "red": {
+      "plays_per_wave": 0.00025,
+      "per_play": 86.0,
+      "per_action": null
+     }
+    },
+    "slash": {
+     "none": {
+      "plays_per_wave": 0.1305,
+      "per_play": 35.69731800766284,
+      "per_action": 35.69731800766284
+     },
+     "white": {
+      "plays_per_wave": 0.2225,
+      "per_play": 43.06067415730337,
+      "per_action": 61.02547770700637
+     },
+     "yellow": {
+      "plays_per_wave": 0.11,
+      "per_play": 59.80681818181818,
+      "per_action": 59.94305239179955
+     },
+     "red": {
+      "plays_per_wave": 0.0085,
+      "per_play": 187.2941176470588,
+      "per_action": null
+     }
+    },
+    "updraft": {
+     "none": {
+      "plays_per_wave": 0.1735,
+      "per_play": 0.0,
+      "per_action": 0.0
+     }
+    }
+   },
+   "dmg_share": {
+    "elf_none": 0.11874056797914666,
+    "elf_white": 0.20189449504170318,
+    "elf_yellow": 0.11293272968399871,
+    "elf_red": 0.01348888912340689,
+    "mage": 0.5529433181717446
+   },
+   "turn_max": 395.0,
+   "turn_p99": 266.0,
+   "turn_p999": 325.0,
+   "turn_over": {
+    "400": 0.0,
+    "500": 0.0,
+    "600": 0.0,
+    "750": 0.0,
+    "1000": 0.0,
+    "1500": 0.0,
+    "2000": 0.0,
+    "3000": 0.0
+   },
+   "dmg_per_action": 39.54813950632445,
+   "card_max": 395.0,
+   "card_max_id": "slash",
+   "discards_used": 0.03625
+  },
+  "draft|sword_wind|3|170": {
+   "n": 4000,
+   "turns": 3,
+   "hp": 170,
+   "per_turn": [
+    {
+     "mean": 169.93075,
+     "sd": 55.85152150512553,
+     "p10": 114.0,
+     "p50": 155.0,
+     "p90": 267.0,
+     "n": 4000
+    },
+    {
+     "mean": 200.60043196544277,
+     "sd": 81.44626128396085,
+     "p10": 84.0,
+     "p50": 206.0,
+     "p90": 305.0,
+     "n": 2315
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    }
+   ],
+   "wave": {
+    "mean": 286.02825,
+    "sd": 87.84193162685746,
+    "p10": 177.0,
+    "p50": 287.0,
+    "p90": 405.0
+   },
+   "cum_mean": [
+    169.93075,
+    286.02825,
+    286.02825
+   ],
+   "fervor_start": [
+    {
+     "none": 1.0,
+     "white": 0.0,
+     "yellow": 0.0,
+     "red": 0.0
+    },
+    {
+     "none": 0.0,
+     "white": 0.06436285097192225,
+     "yellow": 0.9356371490280777,
+     "red": 0.0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    }
+   ],
+   "red_by_turn": [
+    0.27425,
+    0.8235,
+    0.8235
+   ],
+   "red_first_turn": {
+    "1": 0.27425,
+    "2": 0.54925,
+    "3": 0.0
+   },
+   "red_ever": 0.8235,
+   "red_turn_share": 0.5435,
+   "yellow_by_turn": [
+    0.9325,
+    0.96975,
+    0.96975
+   ],
+   "red_reached_per_wave": 0.8345,
+   "red_plays_per_wave": 0.5175,
+   "red_wasted_per_wave": 0.02175,
+   "red_wasted_share": 0.026063511084481725,
+   "turn_p10_all": 110.0,
+   "turn_p50_all": 171.0,
+   "turn_p90_all": 292.0,
+   "turn_under": {
+    "100": 0.057007125890736345,
+    "125": 0.19239904988123516,
+    "150": 0.3862232779097387
+   },
+   "clear": 1.0,
+   "kill_turn_mean": 1.57875,
+   "kill_turn_dist": {
+    "1": 0.42125,
+    "2": 0.57875,
+    "3": 0.0
+   },
+   "plays_per_wave": {
+    "blade_dance": 0.37075,
+    "cross_slash": 0.381,
+    "cutting_wind": 0.08675,
+    "gale": 1.10725,
+    "iai_slash": 0.884,
+    "jab": 0.5085,
+    "pursuit": 1.02225,
+    "slash": 0.70625,
+    "updraft": 0.54975
+   },
+   "dmg_per_play": {
+    "blade_dance": 70.39716790289953,
+    "cross_slash": 54.71522309711286,
+    "cutting_wind": 61.06340057636888,
+    "gale": 23.960261910137728,
+    "iai_slash": 0.0,
+    "jab": 106.21189773844641,
+    "pursuit": 72.05575935436536,
+    "slash": 112.68955752212389,
+    "updraft": 0.0
+   },
+   "card_level": {
+    "blade_dance": {
+     "none": {
+      "plays_per_wave": 0.14325,
+      "per_play": 46.97905759162304,
+      "per_action": 23.48952879581152
+     },
+     "white": {
+      "plays_per_wave": 0.18225,
+      "per_play": 80.23868312757202,
+      "per_action": 4178.142857142857
+     },
+     "yellow": {
+      "plays_per_wave": 0.03275,
+      "per_play": 78.76335877862596,
+      "per_action": 39.684615384615384
+     },
+     "red": {
+      "plays_per_wave": 0.0125,
+      "per_play": 173.36,
+      "per_action": null
+     }
+    },
+    "cross_slash": {
+     "none": {
+      "plays_per_wave": 0.0145,
+      "per_play": 28.0,
+      "per_action": 28.0
+     },
+     "white": {
+      "plays_per_wave": 0.06875,
+      "per_play": 49.443636363636365,
+      "per_action": 113.30833333333334
+     },
+     "yellow": {
+      "plays_per_wave": 0.285,
+      "per_play": 52.27280701754386,
+      "per_action": 52.27280701754386
+     },
+     "red": {
+      "plays_per_wave": 0.01275,
+      "per_play": 168.11764705882354,
+      "per_action": 372.7826086956522
+     }
+    },
+    "cutting_wind": {
+     "none": {
+      "plays_per_wave": 0.08675,
+      "per_play": 61.06340057636888,
+      "per_action": 61.06340057636888
+     }
+    },
+    "gale": {
+     "none": {
+      "plays_per_wave": 1.10725,
+      "per_play": 23.960261910137728,
+      "per_action": 23.960261910137728
+     }
+    },
+    "iai_slash": {
+     "none": {
+      "plays_per_wave": 0.884,
+      "per_play": 0.0,
+      "per_action": 0.0
+     }
+    },
+    "jab": {
+     "none": {
+      "plays_per_wave": 0.0375,
+      "per_play": 33.14666666666667,
+      "per_action": 33.14666666666667
+     },
+     "white": {
+      "plays_per_wave": 0.09925,
+      "per_play": 50.69017632241814,
+      "per_action": 79.54150197628458
+     },
+     "yellow": {
+      "plays_per_wave": 0.17675,
+      "per_play": 46.222065063649225,
+      "per_action": 46.222065063649225
+     },
+     "red": {
+      "plays_per_wave": 0.195,
+      "per_play": 202.89743589743588,
+      "per_action": 914.7976878612717
+     }
+    },
+    "pursuit": {
+     "none": {
+      "plays_per_wave": 0.33875,
+      "per_play": 65.68339483394834,
+      "per_action": 65.68339483394834
+     },
+     "white": {
+      "plays_per_wave": 0.39675,
+      "per_play": 68.56647763074984,
+      "per_action": 124.0763968072976
+     },
+     "yellow": {
+      "plays_per_wave": 0.283,
+      "per_play": 83.77473498233215,
+      "per_action": 84.296
+     },
+     "red": {
+      "plays_per_wave": 0.00375,
+      "per_play": 132.46666666666667,
+      "per_action": 248.375
+     }
+    },
+    "slash": {
+     "none": {
+      "plays_per_wave": 0.04375,
+      "per_play": 33.817142857142855,
+      "per_action": 33.817142857142855
+     },
+     "white": {
+      "plays_per_wave": 0.12425,
+      "per_play": 49.95975855130785,
+      "per_action": 79.07643312101911
+     },
+     "yellow": {
+      "plays_per_wave": 0.24475,
+      "per_play": 48.43003064351379,
+      "per_action": 48.47955010224949
+     },
+     "red": {
+      "plays_per_wave": 0.2935,
+      "per_play": 204.5885860306644,
+      "per_action": 927.3629343629343
+     }
+    },
+    "updraft": {
+     "none": {
+      "plays_per_wave": 0.54975,
+      "per_play": 0.0,
+      "per_action": 0.0
+     }
+    }
+   },
+   "dmg_share": {
+    "elf_none": 0.0736754126365775,
+    "elf_white": 0.12956326750001865,
+    "elf_yellow": 0.1404475915837225,
+    "elf_red": 0.23959739359044446,
+    "mage": 0.4167163346892369
+   },
+   "turn_max": 448.0,
+   "turn_p99": 355.0,
+   "turn_p999": 395.0,
+   "turn_over": {
+    "400": 0.0009501187648456057,
+    "500": 0.0,
+    "600": 0.0,
+    "750": 0.0,
+    "1000": 0.0,
+    "1500": 0.0,
+    "2000": 0.0,
+    "3000": 0.0
+   },
+   "dmg_per_action": 49.37480580010357,
+   "card_max": 448.0,
+   "card_max_id": "slash",
+   "discards_used": 0.6975
+  },
+  "draft|sword_wind|3|200": {
+   "n": 4000,
+   "turns": 3,
+   "hp": 200,
+   "per_turn": [
+    {
+     "mean": 173.69025,
+     "sd": 63.727684760530096,
+     "p10": 114.0,
+     "p50": 152.0,
+     "p90": 298.0,
+     "n": 4000
+    },
+    {
+     "mean": 200.10506085842408,
+     "sd": 85.38379184040132,
+     "p10": 77.0,
+     "p50": 209.0,
+     "p90": 305.0,
+     "n": 3122
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    }
+   ],
+   "wave": {
+    "mean": 329.87225,
+    "sd": 75.08633317680055,
+    "p10": 224.0,
+    "p50": 331.0,
+    "p90": 430.0
+   },
+   "cum_mean": [
+    173.69025,
+    329.87225,
+    329.87225
+   ],
+   "fervor_start": [
+    {
+     "none": 1.0,
+     "white": 0.0,
+     "yellow": 0.0,
+     "red": 0.0
+    },
+    {
+     "none": 0.0,
+     "white": 0.04772581678411275,
+     "yellow": 0.9522741832158873,
+     "red": 0.0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    }
+   ],
+   "red_by_turn": [
+    0.2275,
+    0.95275,
+    0.95275
+   ],
+   "red_first_turn": {
+    "1": 0.2275,
+    "2": 0.72525,
+    "3": 0.0
+   },
+   "red_ever": 0.95275,
+   "red_turn_share": 0.57625,
+   "yellow_by_turn": [
+    0.96275,
+    1.0,
+    1.0
+   ],
+   "red_reached_per_wave": 0.97025,
+   "red_plays_per_wave": 0.6315,
+   "red_wasted_per_wave": 0.04525,
+   "red_wasted_share": 0.04663746457098686,
+   "turn_p10_all": 106.0,
+   "turn_p50_all": 164.0,
+   "turn_p90_all": 304.0,
+   "turn_under": {
+    "100": 0.08452681830946364,
+    "125": 0.2096321258073575,
+    "150": 0.3942712721145746
+   },
+   "clear": 1.0,
+   "kill_turn_mean": 1.7805,
+   "kill_turn_dist": {
+    "1": 0.2195,
+    "2": 0.7805,
+    "3": 0.0
+   },
+   "plays_per_wave": {
+    "blade_dance": 0.408,
+    "cross_slash": 0.381,
+    "cutting_wind": 0.0515,
+    "gale": 1.222,
+    "iai_slash": 0.89675,
+    "jab": 0.639,
+    "pursuit": 1.1925,
+    "slash": 0.876,
+    "updraft": 0.67925
+   },
+   "dmg_per_play": {
+    "blade_dance": 70.22242647058823,
+    "cross_slash": 54.58923884514436,
+    "cutting_wind": 54.33495145631068,
+    "gale": 24.312602291325696,
+    "iai_slash": 0.0,
+    "jab": 101.44366197183099,
+    "pursuit": 72.4930817610063,
+    "slash": 110.32448630136986,
+    "updraft": 0.0
+   },
+   "card_level": {
+    "blade_dance": {
+     "none": {
+      "plays_per_wave": 0.14325,
+      "per_play": 46.97905759162304,
+      "per_action": 23.48952879581152
+     },
+     "white": {
+      "plays_per_wave": 0.2095,
+      "per_play": 79.35322195704057,
+      "per_action": 949.9714285714285
+     },
+     "yellow": {
+      "plays_per_wave": 0.043,
+      "per_play": 78.31395348837209,
+      "per_action": 39.156976744186046
+     },
+     "red": {
+      "plays_per_wave": 0.01225,
+      "per_play": 157.46938775510205,
+      "per_action": 350.72727272727275
+     }
+    },
+    "cross_slash": {
+     "none": {
+      "plays_per_wave": 0.0145,
+      "per_play": 28.0,
+      "per_action": 28.0
+     },
+     "white": {
+      "plays_per_wave": 0.0465,
+      "per_play": 58.55913978494624,
+      "per_action": 134.46913580246914
+     },
+     "yellow": {
+      "plays_per_wave": 0.3045,
+      "per_play": 50.114121510673236,
+      "per_action": 50.114121510673236
+     },
+     "red": {
+      "plays_per_wave": 0.0155,
+      "per_play": 155.46774193548387,
+      "per_action": 283.5
+     }
+    },
+    "cutting_wind": {
+     "none": {
+      "plays_per_wave": 0.0515,
+      "per_play": 54.33495145631068,
+      "per_action": 54.33495145631068
+     }
+    },
+    "gale": {
+     "none": {
+      "plays_per_wave": 1.222,
+      "per_play": 24.312602291325696,
+      "per_action": 24.312602291325696
+     }
+    },
+    "iai_slash": {
+     "none": {
+      "plays_per_wave": 0.89675,
+      "per_play": 0.0,
+      "per_action": 0.0
+     }
+    },
+    "jab": {
+     "none": {
+      "plays_per_wave": 0.0375,
+      "per_play": 33.14666666666667,
+      "per_action": 33.14666666666667
+     },
+     "white": {
+      "plays_per_wave": 0.08925,
+      "per_play": 46.46498599439776,
+      "per_action": 69.69747899159664
+     },
+     "yellow": {
+      "plays_per_wave": 0.28175,
+      "per_play": 47.22094055013309,
+      "per_action": 47.22094055013309
+     },
+     "red": {
+      "plays_per_wave": 0.2305,
+      "per_play": 200.12147505422993,
+      "per_action": 571.2445820433436
+     }
+    },
+    "pursuit": {
+     "none": {
+      "plays_per_wave": 0.33875,
+      "per_play": 65.68339483394834,
+      "per_action": 65.68339483394834
+     },
+     "white": {
+      "plays_per_wave": 0.41275,
+      "per_play": 65.04663840096912,
+      "per_action": 113.0442105263158
+     },
+     "yellow": {
+      "plays_per_wave": 0.43475,
+      "per_play": 84.06152961472111,
+      "per_action": 84.25533141210374
+     },
+     "red": {
+      "plays_per_wave": 0.00625,
+      "per_play": 128.64,
+      "per_action": 268.0
+     }
+    },
+    "slash": {
+     "none": {
+      "plays_per_wave": 0.04375,
+      "per_play": 33.817142857142855,
+      "per_action": 33.817142857142855
+     },
+     "white": {
+      "plays_per_wave": 0.122,
+      "per_play": 46.37909836065574,
+      "per_action": 74.94370860927152
+     },
+     "yellow": {
+      "plays_per_wave": 0.34325,
+      "per_play": 48.68099053168245,
+      "per_action": 48.716472303207
+     },
+     "red": {
+      "plays_per_wave": 0.367,
+      "per_play": 198.35626702997274,
+      "per_action": 605.3783783783783
+     }
+    },
+    "updraft": {
+     "none": {
+      "plays_per_wave": 0.67925,
+      "per_play": 0.0,
+      "per_action": 0.0
+     }
+    }
+   },
+   "dmg_share": {
+    "elf_none": 0.06381258772529097,
+    "elf_white": 0.11129616058230961,
+    "elf_yellow": 0.16930155141788913,
+    "elf_red": 0.24657234774615872,
+    "mage": 0.4090173525283516
+   },
+   "turn_max": 425.0,
+   "turn_p99": 365.0,
+   "turn_p999": 395.0,
+   "turn_over": {
+    "400": 0.0005616399887672002,
+    "500": 0.0,
+    "600": 0.0,
+    "750": 0.0,
+    "1000": 0.0,
+    "1500": 0.0,
+    "2000": 0.0,
+    "3000": 0.0
+   },
+   "dmg_per_action": 50.40835116136919,
+   "card_max": 395.0,
+   "card_max_id": "slash",
+   "discards_used": 0.86125
+  },
+  "draft|sword_wind|3|230": {
+   "n": 4000,
+   "turns": 3,
+   "hp": 230,
+   "per_turn": [
+    {
+     "mean": 174.192,
+     "sd": 65.55241899426748,
+     "p10": 114.0,
+     "p50": 152.0,
+     "p90": 304.0,
+     "n": 4000
+    },
+    {
+     "mean": 221.2406353011687,
+     "sd": 77.64574156805979,
+     "p10": 91.0,
+     "p50": 233.0,
+     "p90": 305.0,
+     "n": 3337
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    }
+   ],
+   "wave": {
+    "mean": 358.762,
+    "sd": 65.10231836117666,
+    "p10": 268.0,
+    "p50": 360.0,
+    "p90": 445.0
+   },
+   "cum_mean": [
+    174.192,
+    358.762,
+    358.762
+   ],
+   "fervor_start": [
+    {
+     "none": 1.0,
+     "white": 0.0,
+     "yellow": 0.0,
+     "red": 0.0
+    },
+    {
+     "none": 0.0,
+     "white": 0.04465088402756967,
+     "yellow": 0.9553491159724303,
+     "red": 0.0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    }
+   ],
+   "red_by_turn": [
+    0.1775,
+    0.98825,
+    0.98825
+   ],
+   "red_first_turn": {
+    "1": 0.1775,
+    "2": 0.81075,
+    "3": 0.0
+   },
+   "red_ever": 0.98825,
+   "red_turn_share": 0.5795,
+   "yellow_by_turn": [
+    0.96275,
+    1.0,
+    1.0
+   ],
+   "red_reached_per_wave": 1.00075,
+   "red_plays_per_wave": 0.817,
+   "red_wasted_per_wave": 0.0165,
+   "red_wasted_share": 0.01648763427429428,
+   "turn_p10_all": 110.0,
+   "turn_p50_all": 180.0,
+   "turn_p90_all": 304.0,
+   "turn_under": {
+    "100": 0.053564127027395395,
+    "125": 0.17309527054654492,
+    "150": 0.3467357230475671
+   },
+   "clear": 1.0,
+   "kill_turn_mean": 1.83425,
+   "kill_turn_dist": {
+    "1": 0.16575,
+    "2": 0.83425,
+    "3": 0.0
+   },
+   "plays_per_wave": {
+    "blade_dance": 0.42475,
+    "cross_slash": 0.43175,
+    "cutting_wind": 0.1475,
+    "gale": 1.243,
+    "iai_slash": 0.9,
+    "jab": 0.73375,
+    "pursuit": 1.209,
+    "slash": 0.997,
+    "updraft": 0.631
+   },
+   "dmg_per_play": {
+    "blade_dance": 70.51030017657446,
+    "cross_slash": 53.95367689635206,
+    "cutting_wind": 58.052542372881355,
+    "gale": 24.18543845534996,
+    "iai_slash": 0.0,
+    "jab": 102.91618398637138,
+    "pursuit": 67.24731182795699,
+    "slash": 110.40747241725175,
+    "updraft": 0.0
+   },
+   "card_level": {
+    "blade_dance": {
+     "none": {
+      "plays_per_wave": 0.14325,
+      "per_play": 46.97905759162304,
+      "per_action": 23.48952879581152
+     },
+     "white": {
+      "plays_per_wave": 0.20675,
+      "per_play": 79.97581620314389,
+      "per_action": 1945.2941176470588
+     },
+     "yellow": {
+      "plays_per_wave": 0.05925,
+      "per_play": 71.76793248945148,
+      "per_action": 36.5
+     },
+     "red": {
+      "plays_per_wave": 0.0155,
+      "per_play": 156.91935483870967,
+      "per_action": 486.45
+     }
+    },
+    "cross_slash": {
+     "none": {
+      "plays_per_wave": 0.0145,
+      "per_play": 28.0,
+      "per_action": 28.0
+     },
+     "white": {
+      "plays_per_wave": 0.0475,
+      "per_play": 58.0,
+      "per_action": 129.64705882352942
+     },
+     "yellow": {
+      "plays_per_wave": 0.35025,
+      "per_play": 49.22769450392577,
+      "per_action": 49.22769450392577
+     },
+     "red": {
+      "plays_per_wave": 0.0195,
+      "per_play": 148.28205128205127,
+      "per_action": 257.02222222222224
+     }
+    },
+    "cutting_wind": {
+     "none": {
+      "plays_per_wave": 0.1475,
+      "per_play": 58.052542372881355,
+      "per_action": 58.052542372881355
+     }
+    },
+    "gale": {
+     "none": {
+      "plays_per_wave": 1.243,
+      "per_play": 24.18543845534996,
+      "per_action": 24.18543845534996
+     }
+    },
+    "iai_slash": {
+     "none": {
+      "plays_per_wave": 0.9,
+      "per_play": 0.0,
+      "per_action": 0.0
+     }
+    },
+    "jab": {
+     "none": {
+      "plays_per_wave": 0.0375,
+      "per_play": 33.14666666666667,
+      "per_action": 33.14666666666667
+     },
+     "white": {
+      "plays_per_wave": 0.0885,
+      "per_play": 46.63841807909605,
+      "per_action": 70.25531914893617
+     },
+     "yellow": {
+      "plays_per_wave": 0.3,
+      "per_play": 43.278333333333336,
+      "per_action": 43.278333333333336
+     },
+     "red": {
+      "plays_per_wave": 0.30775,
+      "per_play": 185.73761169780667,
+      "per_action": 376.6771004942339
+     }
+    },
+    "pursuit": {
+     "none": {
+      "plays_per_wave": 0.33875,
+      "per_play": 65.68339483394834,
+      "per_action": 65.68339483394834
+     },
+     "white": {
+      "plays_per_wave": 0.412,
+      "per_play": 64.9508495145631,
+      "per_action": 112.20020964360587
+     },
+     "yellow": {
+      "plays_per_wave": 0.44625,
+      "per_play": 69.45994397759104,
+      "per_action": 69.61594609769793
+     },
+     "red": {
+      "plays_per_wave": 0.012,
+      "per_play": 107.95833333333333,
+      "per_action": 161.9375
+     }
+    },
+    "slash": {
+     "none": {
+      "plays_per_wave": 0.04375,
+      "per_play": 33.817142857142855,
+      "per_action": 33.817142857142855
+     },
+     "white": {
+      "plays_per_wave": 0.1225,
+      "per_play": 46.295918367346935,
+      "per_action": 74.6217105263158
+     },
+     "yellow": {
+      "plays_per_wave": 0.3685,
+      "per_play": 45.05223880597015,
+      "per_action": 45.082824168363885
+     },
+     "red": {
+      "plays_per_wave": 0.46225,
+      "per_play": 186.74689021092482,
+      "per_action": 384.08787541713014
+     }
+    },
+    "updraft": {
+     "none": {
+      "plays_per_wave": 0.631,
+      "per_play": 0.0,
+      "per_action": 0.0
+     }
+    }
+   },
+   "dmg_share": {
+    "elf_none": 0.06072012783781995,
+    "elf_white": 0.10561465218090187,
+    "elf_yellow": 0.15521326790154974,
+    "elf_red": 0.28386000245841964,
+    "mage": 0.39459194962130884
+   },
+   "turn_max": 425.0,
+   "turn_p99": 365.0,
+   "turn_p999": 395.0,
+   "turn_over": {
+    "400": 0.0008177729317159602,
+    "500": 0.0,
+    "600": 0.0,
+    "750": 0.0,
+    "1000": 0.0,
+    "1500": 0.0,
+    "2000": 0.0,
+    "3000": 0.0
+   },
+   "dmg_per_action": 51.79930695928386,
+   "card_max": 395.0,
+   "card_max_id": "slash",
+   "discards_used": 0.9045
+  },
+  "draft|sword_wind|10|550": {
+   "n": 2000,
+   "turns": 10,
+   "hp": 550,
+   "per_turn": [
+    {
+     "mean": 175.896,
+     "sd": 67.25065935736244,
+     "p10": 117.0,
+     "p50": 152.0,
+     "p90": 304.0,
+     "n": 2000
+    },
+    {
+     "mean": 264.8815,
+     "sd": 47.33428416856011,
+     "p10": 205.0,
+     "p50": 263.0,
+     "p90": 334.0,
+     "n": 2000
+    },
+    {
+     "mean": 233.70027397260273,
+     "sd": 65.20548363301472,
+     "p10": 145.0,
+     "p50": 239.0,
+     "p90": 308.0,
+     "n": 1825
+    },
+    {
+     "mean": 176.64285714285714,
+     "sd": 77.33379148937706,
+     "p10": 67.0,
+     "p50": 167.0,
+     "p90": 295.0,
+     "n": 14
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    }
+   ],
+   "wave": {
+    "mean": 655.2655,
+    "sd": 63.223366010914035,
+    "p10": 572.0,
+    "p50": 650.0,
+    "p90": 739.0
+   },
+   "cum_mean": [
+    175.896,
+    440.7775,
+    654.029,
+    655.2655,
+    655.2655,
+    655.2655,
+    655.2655,
+    655.2655,
+    655.2655,
+    655.2655
+   ],
+   "fervor_start": [
+    {
+     "none": 1.0,
+     "white": 0.0,
+     "yellow": 0.0,
+     "red": 0.0
+    },
+    {
+     "none": 0.0,
+     "white": 0.0375,
+     "yellow": 0.9625,
+     "red": 0.0
+    },
+    {
+     "none": 0.0,
+     "white": 0.0,
+     "yellow": 1.0,
+     "red": 0.0
+    },
+    {
+     "none": 0.0,
+     "white": 0.0,
+     "yellow": 1.0,
+     "red": 0.0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    }
+   ],
+   "red_by_turn": [
+    0.19,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "red_first_turn": {
+    "1": 0.19,
+    "2": 0.81,
+    "3": 0.0,
+    "4": 0.0,
+    "5": 0.0,
+    "6": 0.0,
+    "7": 0.0,
+    "8": 0.0,
+    "9": 0.0,
+    "10": 0.0
+   },
+   "red_ever": 1.0,
+   "red_turn_share": 0.7148749999999999,
+   "yellow_by_turn": [
+    0.9625,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "red_reached_per_wave": 2.246,
+   "red_plays_per_wave": 2.0715,
+   "red_wasted_per_wave": 0.029,
+   "red_wasted_share": 0.012911843276936777,
+   "turn_p10_all": 129.0,
+   "turn_p50_all": 229.0,
+   "turn_p90_all": 316.0,
+   "turn_under": {
+    "100": 0.01781126905292002,
+    "125": 0.08580236341839356,
+    "150": 0.200890563452646
+   },
+   "clear": 1.0,
+   "kill_turn_mean": 2.9195,
+   "kill_turn_dist": {
+    "1": 0.0,
+    "2": 0.0875,
+    "3": 0.9055,
+    "4": 0.007,
+    "5": 0.0,
+    "6": 0.0,
+    "7": 0.0,
+    "8": 0.0,
+    "9": 0.0,
+    "10": 0.0
+   },
+   "plays_per_wave": {
+    "blade_dance": 0.5465,
+    "cross_slash": 0.8645,
+    "cutting_wind": 0.262,
+    "gale": 2.069,
+    "iai_slash": 1.2975,
+    "jab": 1.4425,
+    "pursuit": 1.976,
+    "slash": 2.028,
+    "updraft": 0.653
+   },
+   "dmg_per_play": {
+    "blade_dance": 78.6697163769442,
+    "cross_slash": 56.72411798727588,
+    "cutting_wind": 50.85687022900763,
+    "gale": 23.426776220396327,
+    "iai_slash": 0.0,
+    "jab": 105.5424610051993,
+    "pursuit": 66.95774291497976,
+    "slash": 106.94600591715977,
+    "updraft": 0.0
+   },
+   "card_level": {
+    "blade_dance": {
+     "none": {
+      "plays_per_wave": 0.138,
+      "per_play": 47.02173913043478,
+      "per_action": 23.51086956521739
+     },
+     "white": {
+      "plays_per_wave": 0.217,
+      "per_play": 80.41013824884793,
+      "per_action": 17449.0
+     },
+     "yellow": {
+      "plays_per_wave": 0.1415,
+      "per_play": 80.63604240282686,
+      "per_action": 47.541666666666664
+     },
+     "red": {
+      "plays_per_wave": 0.05,
+      "per_play": 152.9,
+      "per_action": 1092.142857142857
+     }
+    },
+    "cross_slash": {
+     "none": {
+      "plays_per_wave": 0.014,
+      "per_play": 28.0,
+      "per_action": 28.0
+     },
+     "white": {
+      "plays_per_wave": 0.046,
+      "per_play": 57.91304347826087,
+      "per_action": 126.85714285714286
+     },
+     "yellow": {
+      "plays_per_wave": 0.7595,
+      "per_play": 53.33113890717577,
+      "per_action": 53.54263053536021
+     },
+     "red": {
+      "plays_per_wave": 0.045,
+      "per_play": 121.71111111111111,
+      "per_action": 173.87301587301587
+     }
+    },
+    "cutting_wind": {
+     "none": {
+      "plays_per_wave": 0.262,
+      "per_play": 50.85687022900763,
+      "per_action": 50.85687022900763
+     }
+    },
+    "gale": {
+     "none": {
+      "plays_per_wave": 2.069,
+      "per_play": 23.426776220396327,
+      "per_action": 23.426776220396327
+     }
+    },
+    "iai_slash": {
+     "none": {
+      "plays_per_wave": 1.2975,
+      "per_play": 0.0,
+      "per_action": 0.0
+     }
+    },
+    "jab": {
+     "none": {
+      "plays_per_wave": 0.037,
+      "per_play": 34.78378378378378,
+      "per_action": 34.78378378378378
+     },
+     "white": {
+      "plays_per_wave": 0.084,
+      "per_play": 49.05952380952381,
+      "per_action": 79.25
+     },
+     "yellow": {
+      "plays_per_wave": 0.514,
+      "per_play": 49.96887159533074,
+      "per_action": 49.96887159533074
+     },
+     "red": {
+      "plays_per_wave": 0.8075,
+      "per_play": 150.03467492260063,
+      "per_action": 241.58125623130607
+     }
+    },
+    "pursuit": {
+     "none": {
+      "plays_per_wave": 0.346,
+      "per_play": 65.84104046242774,
+      "per_action": 65.84104046242774
+     },
+     "white": {
+      "plays_per_wave": 0.3765,
+      "per_play": 64.53386454183267,
+      "per_action": 109.2
+     },
+     "yellow": {
+      "plays_per_wave": 1.2335,
+      "per_play": 67.67369274422376,
+      "per_action": 67.86626016260162
+     },
+     "red": {
+      "plays_per_wave": 0.02,
+      "per_play": 87.75,
+      "per_action": 121.03448275862068
+     }
+    },
+    "slash": {
+     "none": {
+      "plays_per_wave": 0.0425,
+      "per_play": 33.90588235294118,
+      "per_action": 33.90588235294118
+     },
+     "white": {
+      "plays_per_wave": 0.128,
+      "per_play": 45.75390625,
+      "per_action": 74.13291139240506
+     },
+     "yellow": {
+      "plays_per_wave": 0.7085,
+      "per_play": 54.17290049400141,
+      "per_action": 54.17290049400141
+     },
+     "red": {
+      "plays_per_wave": 1.149,
+      "per_play": 149.00565709312446,
+      "per_action": 235.33676975945016
+     }
+    },
+    "updraft": {
+     "none": {
+      "plays_per_wave": 0.653,
+      "per_play": 0.0,
+      "per_action": 0.0
+     }
+    }
+   },
+   "dmg_share": {
+    "elf_none": 0.034402585663925296,
+    "elf_white": 0.05776692274766091,
+    "elf_yellow": 0.21184940185810075,
+    "elf_red": 0.32632801521828486,
+    "mage": 0.36965307451202817
+   },
+   "turn_max": 431.0,
+   "turn_p99": 365.0,
+   "turn_p999": 395.0,
+   "turn_over": {
+    "400": 0.0005137866072957698,
+    "500": 0.0,
+    "600": 0.0,
+    "750": 0.0,
+    "1000": 0.0,
+    "1500": 0.0,
+    "2000": 0.0,
+    "3000": 0.0
+   },
+   "dmg_per_action": 57.47438821156039,
+   "card_max": 365.0,
+   "card_max_id": "jab",
+   "discards_used": 1
+  },
+  "draft|sword_wind|10|690": {
+   "n": 2000,
+   "turns": 10,
+   "hp": 690,
+   "per_turn": [
+    {
+     "mean": 175.896,
+     "sd": 67.25065935736244,
+     "p10": 117.0,
+     "p50": 152.0,
+     "p90": 304.0,
+     "n": 2000
+    },
+    {
+     "mean": 265.0315,
+     "sd": 47.37838650429117,
+     "p10": 205.0,
+     "p50": 263.0,
+     "p90": 334.0,
+     "n": 2000
+    },
+    {
+     "mean": 257.8544272136068,
+     "sd": 47.28125503514505,
+     "p10": 203.0,
+     "p50": 256.0,
+     "p90": 319.0,
+     "n": 1999
+    },
+    {
+     "mean": 201.16240266963294,
+     "sd": 81.92645912249313,
+     "p10": 84.0,
+     "p50": 206.0,
+     "p90": 305.0,
+     "n": 899
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    },
+    {
+     "mean": 0,
+     "sd": 0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0,
+     "n": 0
+    }
+   ],
+   "wave": {
+    "mean": 789.0755,
+    "sd": 74.03938681370883,
+    "p10": 701.0,
+    "p50": 774.0,
+    "p90": 894.0
+   },
+   "cum_mean": [
+    175.896,
+    440.9275,
+    698.653,
+    789.0755,
+    789.0755,
+    789.0755,
+    789.0755,
+    789.0755,
+    789.0755,
+    789.0755
+   ],
+   "fervor_start": [
+    {
+     "none": 1.0,
+     "white": 0.0,
+     "yellow": 0.0,
+     "red": 0.0
+    },
+    {
+     "none": 0.0,
+     "white": 0.0375,
+     "yellow": 0.9625,
+     "red": 0.0
+    },
+    {
+     "none": 0.0,
+     "white": 0.0,
+     "yellow": 1.0,
+     "red": 0.0
+    },
+    {
+     "none": 0.0,
+     "white": 0.0,
+     "yellow": 1.0,
+     "red": 0.0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    },
+    {
+     "none": 0,
+     "white": 0,
+     "yellow": 0,
+     "red": 0
+    }
+   ],
+   "red_by_turn": [
+    0.19,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "red_first_turn": {
+    "1": 0.19,
+    "2": 0.81,
+    "3": 0.0,
+    "4": 0.0,
+    "5": 0.0,
+    "6": 0.0,
+    "7": 0.0,
+    "8": 0.0,
+    "9": 0.0,
+    "10": 0.0
+   },
+   "red_ever": 1.0,
+   "red_turn_share": 0.7511666666666666,
+   "yellow_by_turn": [
+    0.9625,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "red_reached_per_wave": 2.826,
+   "red_plays_per_wave": 2.615,
+   "red_wasted_per_wave": 0.032,
+   "red_wasted_share": 0.01132342533616419,
+   "turn_p10_all": 131.0,
+   "turn_p50_all": 239.0,
+   "turn_p90_all": 318.0,
+   "turn_under": {
+    "100": 0.02319512902290519,
+    "125": 0.08205276891852711,
+    "150": 0.18309654972455786
+   },
+   "clear": 1.0,
+   "kill_turn_mean": 3.449,
+   "kill_turn_dist": {
+    "1": 0.0,
+    "2": 0.0005,
+    "3": 0.55,
+    "4": 0.4495,
+    "5": 0.0,
+    "6": 0.0,
+    "7": 0.0,
+    "8": 0.0,
+    "9": 0.0,
+    "10": 0.0
+   },
+   "plays_per_wave": {
+    "blade_dance": 0.593,
+    "cross_slash": 1.062,
+    "cutting_wind": 0.2435,
+    "gale": 2.444,
+    "iai_slash": 1.5665,
+    "jab": 1.7405,
+    "pursuit": 2.2845,
+    "slash": 2.4785,
+    "updraft": 0.69
+   },
+   "dmg_per_play": {
+    "blade_dance": 80.40134907251264,
+    "cross_slash": 56.74058380414313,
+    "cutting_wind": 51.917864476386036,
+    "gale": 23.582242225859247,
+    "iai_slash": 0.0,
+    "jab": 106.2924446997989,
+    "pursuit": 67.42044210987086,
+    "slash": 109.67843453701836,
+    "updraft": 0.0
+   },
+   "card_level": {
+    "blade_dance": {
+     "none": {
+      "plays_per_wave": 0.138,
+      "per_play": 47.02173913043478,
+      "per_action": 23.51086956521739
+     },
+     "white": {
+      "plays_per_wave": 0.217,
+      "per_play": 80.41013824884793,
+      "per_action": 17449.0
+     },
+     "yellow": {
+      "plays_per_wave": 0.1715,
+      "per_play": 80.23906705539359,
+      "per_action": 45.87
+     },
+     "red": {
+      "plays_per_wave": 0.0665,
+      "per_play": 150.06015037593986,
+      "per_action": 767.6153846153846
+     }
+    },
+    "cross_slash": {
+     "none": {
+      "plays_per_wave": 0.014,
+      "per_play": 28.0,
+      "per_action": 28.0
+     },
+     "white": {
+      "plays_per_wave": 0.046,
+      "per_play": 57.91304347826087,
+      "per_action": 126.85714285714286
+     },
+     "yellow": {
+      "plays_per_wave": 0.952,
+      "per_play": 53.42331932773109,
+      "per_action": 53.59220231822972
+     },
+     "red": {
+      "plays_per_wave": 0.05,
+      "per_play": 126.87,
+      "per_action": 204.6290322580645
+     }
+    },
+    "cutting_wind": {
+     "none": {
+      "plays_per_wave": 0.2435,
+      "per_play": 51.917864476386036,
+      "per_action": 51.917864476386036
+     }
+    },
+    "gale": {
+     "none": {
+      "plays_per_wave": 2.444,
+      "per_play": 23.582242225859247,
+      "per_action": 23.582242225859247
+     }
+    },
+    "iai_slash": {
+     "none": {
+      "plays_per_wave": 1.5665,
+      "per_play": 0.0,
+      "per_action": 0.0
+     }
+    },
+    "jab": {
+     "none": {
+      "plays_per_wave": 0.037,
+      "per_play": 34.78378378378378,
+      "per_action": 34.78378378378378
+     },
+     "white": {
+      "plays_per_wave": 0.084,
+      "per_play": 49.05952380952381,
+      "per_action": 79.25
+     },
+     "yellow": {
+      "plays_per_wave": 0.602,
+      "per_play": 51.19601328903654,
+      "per_action": 51.19601328903654
+     },
+     "red": {
+      "plays_per_wave": 1.0175,
+      "per_play": 146.21523341523343,
+      "per_action": 238.22898318654924
+     }
+    },
+    "pursuit": {
+     "none": {
+      "plays_per_wave": 0.346,
+      "per_play": 65.84104046242774,
+      "per_action": 65.84104046242774
+     },
+     "white": {
+      "plays_per_wave": 0.3765,
+      "per_play": 64.53386454183267,
+      "per_action": 109.2
+     },
+     "yellow": {
+      "plays_per_wave": 1.5425,
+      "per_play": 68.13841166936791,
+      "per_action": 68.2933723196881
+     },
+     "red": {
+      "plays_per_wave": 0.0195,
+      "per_play": 94.38461538461539,
+      "per_action": 153.375
+     }
+    },
+    "slash": {
+     "none": {
+      "plays_per_wave": 0.0425,
+      "per_play": 33.90588235294118,
+      "per_action": 33.90588235294118
+     },
+     "white": {
+      "plays_per_wave": 0.128,
+      "per_play": 45.75390625,
+      "per_action": 74.13291139240506
+     },
+     "yellow": {
+      "plays_per_wave": 0.8465,
+      "per_play": 56.81748375664501,
+      "per_action": 56.81748375664501
+     },
+     "red": {
+      "plays_per_wave": 1.4615,
+      "per_play": 148.09750256585698,
+      "per_action": 246.23947667804322
+     }
+    },
+    "updraft": {
+     "none": {
+      "plays_per_wave": 0.69,
+      "per_play": 0.0,
+      "per_action": 0.0
+     }
+    }
+   },
+   "dmg_share": {
+    "elf_none": 0.02880410496290549,
+    "elf_white": 0.04836626300308806,
+    "elf_yellow": 0.22111263525545968,
+    "elf_red": 0.3409373561851235,
+    "mage": 0.36077964059342327
+   },
+   "turn_max": 431.0,
+   "turn_p99": 365.0,
+   "turn_p999": 395.0,
+   "turn_over": {
+    "400": 0.0007248477819657872,
+    "500": 0.0,
+    "600": 0.0,
+    "750": 0.0,
+    "1000": 0.0,
+    "1500": 0.0,
+    "2000": 0.0,
+    "3000": 0.0
+   },
+   "dmg_per_action": 58.897219630528085,
+   "card_max": 365.0,
+   "card_max_id": "jab",
+   "discards_used": 1
+  }
+ },
+ "hp_at_clear": {
+  "draft|arrow_lightning|3|None": {
+   "0.5": 639.0,
+   "0.8": 589.0,
+   "0.9": 564.0,
+   "0.95": 542.0
+  },
+  "draft|arrow_lightning|10|None": {
+   "0.5": 2527.0,
+   "0.8": 2422.0,
+   "0.9": 2367.0,
+   "0.95": 2315.0
+  },
+  "draft|rune_lightning|3|None": {
+   "0.5": 634.0,
+   "0.8": 588.0,
+   "0.9": 564.0,
+   "0.95": 545.0
+  },
+  "draft|rune_lightning|10|None": {
+   "0.5": 2438.0,
+   "0.8": 2317.0,
+   "0.9": 2258.0,
+   "0.95": 2218.0
+  },
+  "draft|sword_wind|3|None": {
+   "0.5": 713.0,
+   "0.8": 656.0,
+   "0.9": 629.0,
+   "0.95": 606.0
+  },
+  "draft|sword_wind|10|None": {
+   "0.5": 2552.0,
+   "0.8": 2451.0,
+   "0.9": 2398.0,
+   "0.95": 2359.0
+  }
+ }
+}

@@ -1,0 +1,26 @@
+== v2fix  live3 583  draft3 653  f3 1.12   live10 1821 draft10 2460 f10 1.35  f_t1 0.90
+draft|arrow_lightning|3|None     wave    641 (p10 564 p90 722)  turns 178±44 194±44 269±61 fervor@start 100/0/0 39/51/9 4/29/67 red by t1/t2/t3 0/0/51% share_red 9%
+draft|arrow_lightning|10|None    wave   2527 (p10 2367 p90 2683)  turns 178±44 185±41 249±66 fervor@start 100/0/0 39/52/9 3/28/69 red by t1/t2/t3 0/0/37% share_red 19%
+draft|rune_lightning|3|None      wave    608 (p10 546 p90 664)  turns 194±52 178±39 236±43 fervor@start 100/0/0 59/41/0 14/51/35 red by t1/t2/t3 0/0/19% share_red 3%
+draft|rune_lightning|10|None     wave   2347 (p10 2189 p90 2507)  turns 196±52 164±33 218±48 fervor@start 100/0/0 60/40/0 11/50/39 red by t1/t2/t3 0/0/14% share_red 15%
+draft|sword_wind|3|None          wave    711 (p10 619 p90 816)  turns 174±65 268±46 270±44 fervor@start 100/0/0 0/4/96 0/0/100 red by t1/t2/t3 18/100/100% share_red 33%
+draft|sword_wind|10|None         wave   2506 (p10 2352 p90 2667)  turns 175±66 259±46 255±45 fervor@start 100/0/0 0/4/96 0/0/100 red by t1/t2/t3 20/100/100% share_red 37%
+draft|arrow_lightning|3|110      clear 100.0%  kill turn 1.00  dist {'1': 1.0, '2': 0.0, '3': 0.0}
+draft|arrow_lightning|3|170      clear 100.0%  kill turn 1.34  dist {'1': 0.66125, '2': 0.33875, '3': 0.0}
+draft|arrow_lightning|3|195      clear 100.0%  kill turn 1.61  dist {'1': 0.3935, '2': 0.6065, '3': 0.0}
+draft|arrow_lightning|3|225      clear 100.0%  kill turn 1.75  dist {'1': 0.255, '2': 0.745, '3': 0.0}
+draft|arrow_lightning|10|540     clear 100.0%  kill turn 3.12  dist {'1': 0.0, '2': 0.0, '3': 0.8755, '4': 0.1245, '5': 0.0, '6': 0.0, '7': 0.0, '8': 0.0, '9': 0.0, '10': 0.0}
+draft|arrow_lightning|10|675     clear 100.0%  kill turn 3.83  dist {'1': 0.0, '2': 0.0, '3': 0.1755, '4': 0.824, '5': 0.0005, '6': 0.0, '7': 0.0, '8': 0.0, '9': 0.0, '10': 0.0}
+draft|rune_lightning|3|110       clear 100.0%  kill turn 1.00  dist {'1': 1.0, '2': 0.0, '3': 0.0}
+draft|rune_lightning|3|170       clear 100.0%  kill turn 1.10  dist {'1': 0.89675, '2': 0.10325, '3': 0.0}
+draft|rune_lightning|3|195       clear 100.0%  kill turn 1.36  dist {'1': 0.642, '2': 0.358, '3': 0.0}
+draft|rune_lightning|3|225       clear 100.0%  kill turn 1.54  dist {'1': 0.463, '2': 0.537, '3': 0.0}
+draft|rune_lightning|10|540      clear 100.0%  kill turn 3.16  dist {'1': 0.0, '2': 0.0, '3': 0.8435, '4': 0.1565, '5': 0.0, '6': 0.0, '7': 0.0, '8': 0.0, '9': 0.0, '10': 0.0}
+draft|rune_lightning|10|675      clear 100.0%  kill turn 3.98  dist {'1': 0.0, '2': 0.0, '3': 0.0285, '4': 0.963, '5': 0.0085, '6': 0.0, '7': 0.0, '8': 0.0, '9': 0.0, '10': 0.0}
+draft|sword_wind|3|110           clear 100.0%  kill turn 1.01  dist {'1': 0.98575, '2': 0.01425, '3': 0.0}
+draft|sword_wind|3|170           clear 100.0%  kill turn 1.58  dist {'1': 0.4155, '2': 0.5845, '3': 0.0}
+draft|sword_wind|3|195           clear 100.0%  kill turn 1.80  dist {'1': 0.20325, '2': 0.79675, '3': 0.0}
+draft|sword_wind|3|225           clear 100.0%  kill turn 1.83  dist {'1': 0.1655, '2': 0.8345, '3': 0.0}
+draft|sword_wind|10|540          clear 100.0%  kill turn 2.91  dist {'1': 0.0, '2': 0.096, '3': 0.8975, '4': 0.0065, '5': 0.0, '6': 0.0, '7': 0.0, '8': 0.0, '9': 0.0, '10': 0.0}
+draft|sword_wind|10|675          clear 100.0%  kill turn 3.44  dist {'1': 0.0, '2': 0.001, '3': 0.5585, '4': 0.4405, '5': 0.0, '6': 0.0, '7': 0.0, '8': 0.0, '9': 0.0, '10': 0.0}
+time 92

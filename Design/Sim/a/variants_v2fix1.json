@@ -1,0 +1,241 @@
+[
+{
+"name": "v2",
+"ov": {
+"cards": {}
+}
+},
+{
+"name": "flatAL",
+"ov": {
+"cards": {
+"longshot": {
+"values": {
+"d": 33
+}
+},
+"twin_shot": {
+"values": {
+"d": 16
+}
+},
+"steady_aim": {
+"values": {
+"d": 20
+}
+},
+"volley": {
+"values": {
+"d": 8
+}
+},
+"piercing_arrow": {
+"values": {
+"d": 6
+}
+},
+"thunderbolt": {
+"values": {
+"d": 34
+}
+},
+"chain_lightning": {
+"values": {
+"d": 25
+}
+},
+"spark": {
+"values": {
+"d": 15
+}
+}
+}
+}
+},
+{
+"name": "outliers",
+"ov": {
+"cards": {
+"cleave": {
+"values": {
+"d": 34
+}
+},
+"heavens_wrath": {
+"values": {
+"d": 75
+}
+},
+"spark": {
+"values": {
+"d": 15
+}
+},
+"arrowstorm": {
+"values": {
+"per": 10
+}
+}
+}
+}
+},
+{
+"name": "outliers+iai2",
+"ov": {
+"cards": {
+"cleave": {
+"values": {
+"d": 34
+}
+},
+"heavens_wrath": {
+"values": {
+"d": 75
+}
+},
+"spark": {
+"values": {
+"d": 15
+}
+},
+"arrowstorm": {
+"values": {
+"per": 10
+}
+},
+"iai_slash": {
+"cost": 2
+}
+}
+}
+},
+{
+"name": "flatAL+outliers",
+"ov": {
+"cards": {
+"longshot": {
+"values": {
+"d": 33
+}
+},
+"twin_shot": {
+"values": {
+"d": 16
+}
+},
+"steady_aim": {
+"values": {
+"d": 20
+}
+},
+"volley": {
+"values": {
+"d": 8
+}
+},
+"piercing_arrow": {
+"values": {
+"d": 6
+}
+},
+"thunderbolt": {
+"values": {
+"d": 34
+}
+},
+"chain_lightning": {
+"values": {
+"d": 25
+}
+},
+"spark": {
+"values": {
+"d": 15
+}
+},
+"cleave": {
+"values": {
+"d": 34
+}
+},
+"heavens_wrath": {
+"values": {
+"d": 75
+}
+},
+"arrowstorm": {
+"values": {
+"per": 10
+}
+}
+}
+}
+},
+{
+"name": "flatAL+outliers+DB20",
+"ov": {
+"cards": {
+"longshot": {
+"values": {
+"d": 33
+}
+},
+"twin_shot": {
+"values": {
+"d": 16
+}
+},
+"steady_aim": {
+"values": {
+"d": 20
+}
+},
+"volley": {
+"values": {
+"d": 8
+}
+},
+"piercing_arrow": {
+"values": {
+"d": 6
+}
+},
+"thunderbolt": {
+"values": {
+"d": 34
+}
+},
+"chain_lightning": {
+"values": {
+"d": 25
+}
+},
+"spark": {
+"values": {
+"d": 15
+}
+},
+"cleave": {
+"values": {
+"d": 34
+}
+},
+"heavens_wrath": {
+"values": {
+"d": 75
+}
+},
+"arrowstorm": {
+"values": {
+"per": 10
+}
+},
+"dragon_blade": {
+"values": {
+"d": 20
+}
+}
+}
+}
+}
+]

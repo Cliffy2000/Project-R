@@ -1,0 +1,24 @@
+arrow_lightning          HP  110 turns  3 clear 100.0% kill turn 1.00 t1: 100%
+arrow_lightning          HP  165 turns  3 clear 100.0% kill turn 1.25 t1: 75%, t2: 25%
+arrow_lightning          HP  190 turns  3 clear 100.0% kill turn 1.52 t1: 48%, t2: 52%
+arrow_lightning          HP  215 turns  3 clear 100.0% kill turn 1.75 t1: 25%, t2: 75%
+arrow_lightning          HP  500 turns 10 clear 100.0% kill turn 3.04 t3: 96%, t4: 4%
+arrow_lightning          HP  650 turns 10 clear 100.0% kill turn 3.72 t3: 28%, t4: 72%
+rune_lightning           HP  110 turns  3 clear 100.0% kill turn 1.00 t1: 100%
+rune_lightning           HP  165 turns  3 clear 100.0% kill turn 1.09 t1: 91%, t2: 9%
+rune_lightning           HP  190 turns  3 clear 100.0% kill turn 1.28 t1: 72%, t2: 28%
+rune_lightning           HP  215 turns  3 clear 100.0% kill turn 1.46 t1: 54%, t2: 46%
+rune_lightning           HP  500 turns 10 clear 100.0% kill turn 3.03 t3: 97%, t4: 3%
+rune_lightning           HP  650 turns 10 clear 100.0% kill turn 3.91 t3: 9%, t4: 91%
+sword_wind               HP  110 turns  3 clear 100.0% kill turn 1.01 t1: 99%, t2: 1%
+sword_wind               HP  165 turns  3 clear 100.0% kill turn 1.58 t1: 42%, t2: 58%
+sword_wind               HP  190 turns  3 clear 100.0% kill turn 1.75 t1: 25%, t2: 75%
+sword_wind               HP  215 turns  3 clear 100.0% kill turn 1.80 t1: 20%, t2: 80%
+sword_wind               HP  500 turns 10 clear 100.0% kill turn 2.83 t2: 17%, t3: 83%
+sword_wind               HP  650 turns 10 clear 100.0% kill turn 3.30 t3: 70%, t4: 30%
+sword_wind+dragon_blade  HP  110 turns  3 clear 100.0% kill turn 1.01 t1: 99%, t2: 1%
+sword_wind+dragon_blade  HP  165 turns  3 clear 100.0% kill turn 1.58 t1: 42%, t2: 58%
+sword_wind+dragon_blade  HP  190 turns  3 clear 100.0% kill turn 1.69 t1: 31%, t2: 69%
+sword_wind+dragon_blade  HP  215 turns  3 clear 100.0% kill turn 1.72 t1: 28%, t2: 72%
+sword_wind+dragon_blade  HP  500 turns 10 clear 100.0% kill turn 2.48 t2: 52%, t3: 48%
+sword_wind+dragon_blade  HP  650 turns 10 clear 100.0% kill turn 3.06 t2: 2%, t3: 91%, t4: 7%

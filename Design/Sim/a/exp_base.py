@@ -17,7 +17,8 @@ N3, N10 = 4000, 2000
 
 def main(tag='v1', ov=None, cards=None, do_live=True, do_b=True):
     t0 = time.time()
-    live = Rules.live(); draft = Rules.draft(cards, overrides=ov)
+    version = None if cards else sim.default_version(tag)
+    live = Rules.live(); draft = Rules.draft(cards, overrides=ov, version=version)
     out = {'tag': tag, 'ov': ov}
     cfgs, keys = [], []
     def add(key, cfg):
@@ -29,7 +30,7 @@ def main(tag='v1', ov=None, cards=None, do_live=True, do_b=True):
             for hp in NORMAL_HP: add(('live', d, 3, hp), {'rules': 'live', 'deck': live.decks[d], 'turns': 3, 'hp': hp, 'n': N3})
             for hp in BOSS_HP: add(('live', d, 10, hp), {'rules': 'live', 'deck': live.decks[d], 'turns': 10, 'hp': hp, 'n': N10})
     for d in DRAFT_DECKS:
-        base = {'rules': 'draft', 'cards': cards, 'ov': ov, 'deck': draft.decks[d]}
+        base = {'rules': 'draft', 'cards': cards, 'ov': ov, 'deck': draft.decks[d], 'version': version}
         add(('draft', d, 3, None), dict(base, turns=3, n=N3))
         add(('draft', d, 10, None), dict(base, turns=10, n=N10))
         if do_b:
@@ -60,7 +61,7 @@ def main(tag='v1', ov=None, cards=None, do_live=True, do_b=True):
     out['scaled_hp'] = scaled
     cfgs2, keys2 = [], []
     for d in DRAFT_DECKS:
-        base = {'rules': 'draft', 'cards': cards, 'ov': ov, 'deck': draft.decks[d]}
+        base = {'rules': 'draft', 'cards': cards, 'ov': ov, 'deck': draft.decks[d], 'version': version}
         for hp in NORMAL_HP:
             keys2.append(('draft', d, 3, scaled[hp])); cfgs2.append(dict(base, turns=3, hp=scaled[hp], n=N3))
         for hp in BOSS_HP:
@@ -97,4 +98,4 @@ if __name__ == '__main__':
     tag = sys.argv[1] if len(sys.argv) > 1 else 'v1'
     ov = json.load(open(sys.argv[2])) if len(sys.argv) > 2 and sys.argv[2] != '-' else None
     cards = sys.argv[3] if len(sys.argv) > 3 else None
-    main(tag, ov, cards, do_live=(tag == 'v1'))
+    main(tag, ov, cards, do_live=(tag == 'v1'), do_b=(sim.default_version(tag) == 'v1'))
