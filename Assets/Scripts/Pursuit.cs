@@ -1,7 +1,7 @@
 // Pursuit's hits (a HitEffect, id "pursuit", named by both its attacks), as a swordsman would move:
 //   the first two hits are one motion of two separate cuts: a cut down through the enemy from
 //     high left, and the instant it finishes, a rising cut starting close to where the first
-//     ended, back up through its right side at a clearly different angle. Each is its own clean mark (one gentle bow); they read
+//     ended, back up through its right side at a clearly different angle. Each is its own clean, nearly straight mark; they read
 //     as one move by their timing, not by being joined.
 //   the pursuing thrust (tsuki), only when the card raised Fervor (its level-up hit): after a beat
 //     the elf lunges a step forward and a tight, bright line drives straight through the enemy's
@@ -22,44 +22,44 @@ public sealed class Pursuit : HitEffect
     [SerializeField] float size = 1.15f;
 
     [Header("The two cuts")]
-    [Tooltip("Each cut: from, to (fractions of the enemy's height from its middle, up is +) and how far it bows.")]
-    [SerializeField] Vector2 downFrom = new Vector2(-0.24f, 0.27f);
-    [SerializeField] Vector2 downTo = new Vector2(0.14f, -0.21f);
-    [SerializeField] float downBow = 0.05f;
-    [SerializeField] Vector2 upFrom = new Vector2(0.11f, -0.17f);
-    [SerializeField] Vector2 upTo = new Vector2(0.19f, 0.31f);
-    [SerializeField] float upBow = -0.04f;
-    [Tooltip("Seconds each cut takes, and the gap between them.")]
-    [SerializeField] float downSweep = 0.12f;
-    [SerializeField] float upSweep = 0.1f;
-    [SerializeField] float gap = 0.01f;
-    [SerializeField] float width = 11f;
-    [SerializeField] float glow = 9f;
-    [SerializeField] float glint = 12f;
-    [Range(0f, 1f)] [SerializeField] float trail = 0.7f;
-    [SerializeField] float shine = 0.04f;
-    [SerializeField] float fade = 0.14f;
+    // Each cut: from, to (fractions of the enemy's height from its middle, up is +) and how far it bows.
+    static readonly Vector2 downFrom = new(-0.24f, 0.27f);
+    static readonly Vector2 downTo = new(0.14f, -0.21f);
+    const float downBow = 0.05f;
+    static readonly Vector2 upFrom = new(0.11f, -0.17f);
+    static readonly Vector2 upTo = new(0.19f, 0.31f);
+    const float upBow = -0.04f;
+    // Seconds each cut takes, and the gap between them.
+    const float downSweep = 0.12f;
+    const float upSweep = 0.1f;
+    const float gap = 0.01f;
+    const float width = 11f;
+    const float glow = 9f;
+    const float glint = 12f;
+    const float trail = 0.75f;
+    const float shine = 0.05f;
+    const float fade = 0.16f;
 
     [Header("The thrust (its level-up hit)")]
-    [SerializeField] float beat = 0.1f;
-    [SerializeField] float thrustSweep = 0.06f;
-    [SerializeField] float thrustWidth = 7f;
-    [SerializeField] float thrustGlint = 18f;
-    [Tooltip("From and to, from the enemy's middle, in fractions of its height.")]
-    [SerializeField] Vector2 thrustFrom = new Vector2(-0.8f, 0.1f);
-    [SerializeField] Vector2 thrustTo = new Vector2(0.45f, 0.08f);
-    [SerializeField] int thrustSparks = 12;
-    [SerializeField] float thrustSparkReach = 0.5f;
-    [SerializeField] float thrustShake = 3f;
-    [Tooltip("How far the elf lunges forward (her own units), and seconds out and back.")]
-    [SerializeField] float lunge = 22f;
-    [SerializeField] float lungeOut = 0.07f;
-    [SerializeField] float lungeBack = 0.25f;
+    const float beat = 0.1f;
+    const float thrustSweep = 0.06f;
+    const float thrustWidth = 7f;
+    const float thrustGlint = 18f;
+    // From and to, from the enemy's middle, in fractions of its height.
+    static readonly Vector2 thrustFrom = new(-0.8f, 0.1f);
+    static readonly Vector2 thrustTo = new(0.45f, 0.08f);
+    const int thrustSparks = 12;
+    const float thrustSparkReach = 0.5f;
+    const float thrustShake = 3f;
+    // How far the elf lunges forward (her own units), and seconds out and back.
+    const float lunge = 22f;
+    const float lungeOut = 0.07f;
+    const float lungeBack = 0.25f;
 
     [Header("Sparks at each cut's pass")]
-    [SerializeField] int sparks = 8;
-    [SerializeField] float sparkReach = 0.45f;
-    [SerializeField] float sparkTime = 0.26f;
+    const int sparks = 8;
+    const float sparkReach = 0.45f;
+    const float sparkTime = 0.26f;
 
     TrailPool _pool;
     int _count; // hits in the current play

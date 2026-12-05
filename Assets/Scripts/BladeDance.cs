@@ -22,33 +22,33 @@ public sealed class BladeDance : HitEffect
     [SerializeField] float size = 1.15f;
     [Tooltip("The parts that shake for the heavy cut.")]
     [SerializeField] RectTransform[] shake;
-    [Tooltip("The quick cuts' width at their fastest, glow and tip glint, in pixels.")]
-    [SerializeField] float width = 8f;
-    [SerializeField] float glow = 7f;
-    [SerializeField] float glint = 9f;
-    [Tooltip("The heavy cut's.")]
-    [SerializeField] float heavyWidth = 14f;
-    [SerializeField] float heavyGlow = 12f;
-    [SerializeField] float heavyGlint = 18f;
-    [SerializeField] float heavyShake = 6f;
-    [SerializeField] float heavyShakeTime = 0.18f;
-    [Tooltip("How long a cut's tail is (a share of the cut), how long the finished cut gleams and fades.")]
-    [Range(0f, 1f)] [SerializeField] float trail = 0.6f;
-    [SerializeField] float shine = 0.03f;
-    [SerializeField] float fade = 0.12f;
-    [Tooltip("Sparks at each pass: how many, how far they fly (a share of the enemy's height) and for how long; the heavy cut throws more.")]
-    [SerializeField] int sparks = 8;
-    [SerializeField] int heavySparks = 16;
-    [SerializeField] float sparkReach = 0.45f;
-    [SerializeField] float heavySparkReach = 0.7f;
-    [SerializeField] float sparkTime = 0.26f;
-    [Tooltip("Seconds between the cuts' starts, the breath before the heavy cut, and each cut's sweep (quick, heavy).")]
-    [SerializeField] float beat = 0.115f;
-    [SerializeField] float breath = 0.08f;
-    [SerializeField] float sweep = 0.078f;
-    [SerializeField] float heavySweep = 0.113f;
-    [Tooltip("The whole combo's timing is stretched by this (above 1 slower).")]
-    [SerializeField] float pace = 1.1f;
+    // The quick cuts' width at their fastest, glow and tip glint, in pixels.
+    const float width = 8f;
+    const float glow = 7f;
+    const float glint = 9f;
+    // The heavy cut's.
+    const float heavyWidth = 10f;
+    const float heavyGlow = 8.5f;
+    const float heavyGlint = 11f;
+    const float heavyShake = 3f;
+    const float heavyShakeTime = 0.18f;
+    // How long a cut's tail is (a share of the cut), how long the finished cut gleams and fades.
+    const float trail = 0.9f;
+    const float shine = 0.05f;
+    const float fade = 0.22f;
+    // Sparks at each pass: how many, how far they fly (a share of the enemy's height) and for how long; the heavy cut throws more.
+    const int sparks = 9;
+    const int heavySparks = 11;
+    const float sparkReach = 0.5f;
+    const float heavySparkReach = 0.52f;
+    const float sparkTime = 0.28f;
+    // Seconds between the cuts' starts, the breath before the heavy cut, and each cut's sweep (quick, heavy).
+    const float beat = 0.115f;
+    const float breath = 0.05f;
+    const float sweep = 0.078f;
+    const float heavySweep = 0.09f;
+    // The whole combo's timing is stretched by this (above 1 slower).
+    const float pace = 1.1f;
 
     // The quick cuts: from, to and how far the middle bows out (fractions of the enemy's height
     // from its middle, up is +); the heavy cut last.
