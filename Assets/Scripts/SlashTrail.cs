@@ -136,10 +136,12 @@ public sealed class SlashTrail : MaskableGraphic
     }
 
     // A thin bright line along a whole path, growing from its start in grow seconds and fading over fade.
-    public IEnumerator Line(List<Vector2> path, float width, float grow, float fade, float alpha = 1f)
+    // taper: the share of the line at each end over which it narrows to a point and fades (0.5:
+    // widest only at the middle, like a blade's mark); glow: its glow's reach, as times its width.
+    public IEnumerator Line(List<Vector2> path, float width, float grow, float fade, float alpha = 1f, float taper = 0.1f, float glow = 3f)
     {
         _side = OutsideOf(path);
-        var look = new Look { Width = width, Glow = width * 3f, Alpha = alpha };
+        var look = new Look { Width = width, Glow = width * glow, Alpha = alpha };
         for (float t = 0f; t < grow + fade; t += Time.deltaTime)
         {
             float g = grow > 0f ? Mathf.Clamp01(t / grow) : 1f;
@@ -151,7 +153,7 @@ public sealed class SlashTrail : MaskableGraphic
                 float u = (float)i / (n - 1);
                 float s = u * g * last;
                 int j = Mathf.Min(Mathf.FloorToInt(s), last - 1);
-                float ends = Mathf.Clamp01(Mathf.Min(u * g, 1f - u * g) * 10f);
+                float ends = Mathf.Clamp01(Mathf.Min(u * g, 1f - u * g) / taper);
                 _points.Add(Vector2.Lerp(path[j], path[j + 1], s - j));
                 _widths.Add(width * Mathf.Max(ends, 0.2f));
                 _alphas.Add(a * ends);
