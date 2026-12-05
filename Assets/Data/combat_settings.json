@@ -44,5 +44,5 @@
     "copies": "copies of this card in your deck",
     "discards": "discards left this wave"
   },
-  "_damageOrder": "A hit's damage: its formula, then flat damage buffs, then x1.2 at white Fervor or higher, then its multiplier buffs (x2 for 1), then x2.5 if it crits (plus any critDamage buffs), then the enemy's vulnerable (x1.5 for +50%), then rounded down once (never below 0)."
+  "_damageOrder": "A hit's damage, on two sides. The attacker's: its formula (a red bonus hit takes its share of it, Data/keywords.json), plus flat damage buffs in full (never below 0), then x1.2 at white Fervor or higher, its multiplier buffs (x2 for 1) and x2.5 if it crits (plus any critDamage buffs); these multiply the whole, flat buffs included. Then the enemy's, last: its vulnerable (x1.5 for +50%). Rounded down once at the end."
 }

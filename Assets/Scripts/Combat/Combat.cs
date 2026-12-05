@@ -8,17 +8,19 @@
 // discards per wave, each throwing one card and drawing a replacement. Running out of
 // turns loses; defeating the last wave clears the location.
 //
-// A HIT works out its damage: its formula, then flat damage buffs, then +20% (whiteDamage)
-// if its card was played at white Fervor or higher, then x2.5 (critDamage) if it crits, then
-// the enemy's vulnerable, rounded down once. Then it adds its keyword's comboGain (plus
+// A HIT works out its damage on two sides. The attacker's: its formula (a red bonus hit takes
+// its share of it), plus flat damage buffs in full (never below 0), then +20% (whiteDamage) if
+// its card was played at white Fervor or higher, its multiplier buffs, and x2.5 (critDamage,
+// plus critDamage buffs) if it crits. Then the enemy's, last: its vulnerable. Rounded down
+// once. Then it adds its keyword's comboGain (plus
 // comboGain buffs) to Combo, and an elf attack card's hit adds its keyword's Fervor points.
 // The numbers are in Data/keywords.json.
 //
 // FERVOR is the elf's gauge: none, white, yellow, red. Points carry over from level to level
 // (none to white 6, white to yellow 6, yellow to red 8) and from turn to turn; at red it holds
 // no points. An elf attack card's level is fixed when it's played: white +20% damage, yellow
-// also a 25% crit chance per hit, red also two bonus hits in front (each half of its first
-// attack's hit) and a sure crit on its last hit. The elf attack played at red spends it: the
+// also a 25% crit chance per hit, red also three bonus hits in front (each a quarter of its
+// first attack's damage, before flat buffs) and a sure crit on its last hit. The elf attack played at red spends it: the
 // gauge drops to yellow with no points after it. An unspent red drops the same way at turn
 // end; a new wave starts at none. The first red of a wave brings toHandOnFirstRed cards to the hand.
 //
@@ -139,7 +141,7 @@ public sealed class Combat
     {
         public Card Card;
         public AttackStep Step;
-        public double Damage; // before the crit
+        public double Damage; // the attacker's side before the crit (the enemy's side comes in Deal)
         public int Level;
         public bool Bonus;    // a red bonus hit
     }
@@ -453,19 +455,21 @@ public sealed class Combat
         }
     }
 
-    // scale: a share of the hit (red bonus hits). A hit of the card being played at red is held
-    // (Deal) until the next one, or the card's end, shows whether it was the last.
+    // scale: a share of the card's damage (red bonus hits), taken before flat bonuses are added.
+    // A hit of the card being played at red is held (Deal) until the next one, or the card's end,
+    // shows whether it was the last.
     void Hit(AttackStep a, Reader reader, double scale = 1, bool bonus = false)
     {
         var card = reader.Card;
         bool own = card != null && card == _playing;
         if (own && _held != null) Deal(false); // the held hit wasn't the last
         int level = own ? _playLevel : None;
-        double raw = (a.Damage.Eval(reader) + HitBonus(BuffDef.Damage, card, a.Keyword)) * scale;
+        // The attacker's side: the card's damage (its share), plus flat bonuses in full, then the
+        // multipliers. The crit is added in Deal, then the enemy's side.
+        double raw = a.Damage.Eval(reader) * scale + HitBonus(BuffDef.Damage, card, a.Keyword);
         if (raw < 0) raw = 0;
         if (level >= White) raw *= 1 + Data.WhiteDamage;
         raw *= 1 + HitBonus(BuffDef.Multiplier, card, a.Keyword);
-        raw *= 1 + Vulnerable();
         var hit = new HeldHit { Card = card, Step = a, Damage = raw, Level = level, Bonus = bonus };
         if (own && level == Red && !bonus) _held = hit;
         else Deal(hit, false);
@@ -487,7 +491,8 @@ public sealed class Combat
             || (last && hit.Level == Red)
             || (hit.Level >= Yellow && !_noRolls && _rng.NextDouble() < Data.YellowCritChance);
         double critTimes = crit ? Data.CritDamage + HitBonus(BuffDef.CritDamage, card, a.Keyword) : 1;
-        int dealt = (int)Math.Floor(hit.Damage * critTimes + 1e-9);
+        // The enemy's side, last: how much more it takes (vulnerable). Then rounded down once.
+        int dealt = (int)Math.Floor(hit.Damage * critTimes * (1 + Vulnerable()) + 1e-9);
         EnemyHp = Math.Max(0, EnemyHp - dealt);
         Score += dealt;
         HitsThisTurn++;
