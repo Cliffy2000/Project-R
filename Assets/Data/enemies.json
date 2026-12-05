@@ -5,6 +5,11 @@
       "boss": false,
       "height": 1.3
     },
+    "sparring_dummy": {
+      "_about": "The second tutorial fight's dummy: the training dummy half again as tall, a better target for the longsword.",
+      "boss": false,
+      "height": 1.95
+    },
     "bandit": {
       "boss": false,
       "height": 1.3

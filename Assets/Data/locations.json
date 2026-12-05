@@ -23,7 +23,7 @@
       "backdrop": "assets/backdrops/training.svg",
       "waves": [
         {
-          "enemy": "training_dummy",
+          "enemy": "sparring_dummy",
           "hp": 280
         }
       ]
