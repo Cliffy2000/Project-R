@@ -9,10 +9,11 @@
 //     the outer edge (the blade's tip) is bright, fading out toward the handle side, and thinner
 //     on the far side than the near side.
 //   The strike: as the tip passes the enemy's middle the enemy flinches (BattleFx, StrikeAt), a
-//     small glint flashes there, and the mark of the cut is left across its body: one straight
-//     line, tilted a little, widest at the middle and narrowing to sharp points, landing white-hot
-//     for an instant and settling to pale steel with only a faint haze, fading over a second and a
-//     half. The mark lingers on its own: the next card doesn't wait for it.
+//     small glint flashes there, and the mark of the cut opens across its body: one straight line
+//     running down to the right, the way the blade went, slicing open from its upper left end to
+//     its lower right as the blade passes, widest at the middle and narrowing to sharp points. It
+//     lands white-hot for an instant and settles to pale steel with only a faint haze, fading over
+//     a second and a half. The mark lingers on its own: the next card doesn't wait for it.
 //   The stillness (zanshin): the arc holds while a gleam glides along it, then fades.
 // Iai Slash deals no damage, so no hit lands.
 // The shape and timing below are the effect's design, fixed in code; Size scales it all.
@@ -43,14 +44,14 @@ public sealed class IaiSlash : CastEffect
     const float Softness = 1.6f; // how fast it fades toward the handle side
     const float Glow = 10f, Glint = 20f, Trail = 0.8f;
     const float Depth = 0.45f;   // how much thinner the far side is (and fuller the near side)
-    // The mark it leaves across the enemy: how long it takes to appear, to fade, and to cool from
-    // white-hot (seconds); the glint where the tip passes the middle (its size, rise and fall).
-    const float MarkGrow = 0.05f, MarkFade = 1.6f, MarkHot = 0.22f;
+    // The mark it leaves across the enemy: how long it takes to slice open (centred on the tip's
+    // passing), to fade, and to cool from white-hot (seconds); the glint where the tip passes the
+    // middle (its size, rise and fall).
+    const float MarkGrow = 0.1f, MarkFade = 1.6f, MarkHot = 0.25f;
     const float MarkGlint = 20f, MarkGlintRise = 0.04f, MarkGlintFall = 0.45f;
-    // The mark's shape, by version: half its length (a fraction of the enemy's height), its width
-    // at the middle (pixels) and its tilt (degrees, up to the right).
-    static readonly (float half, float width, float tilt)[] MarkShapes = { (0.26f, 5f, 4f), (0.18f, 7f, 3f), (0.28f, 5f, 14f) };
-    static int _markShape; // which version (for trying them)
+    // The mark's shape: half its length (a fraction of the enemy's height), its width at the
+    // middle (pixels) and its slope (degrees, down to the right: the blade's way).
+    const float MarkHalf = 0.28f, MarkWidth = 5f, MarkSlope = 14f;
     // The mark's colors once it cools: pale steel, a faint haze.
     static readonly Color SteelEdge = new(0.95f, 0.97f, 1f), SteelBody = new(0.8f, 0.85f, 0.93f), SteelHaze = new(0.65f, 0.75f, 0.9f, 0.22f);
     // The tip's motion: where it is (0 to 1 along the arc) over the sweep (0 to 1). Its speed peaks
@@ -157,19 +158,27 @@ public sealed class IaiSlash : CastEffect
     // cast's length, so nothing waits for it.
     IEnumerator Mark(RectTransform space, Vector2 middle, float enemy, float after)
     {
-        yield return new WaitForSeconds(after);
-        var (half, width, tilt) = MarkShapes[_markShape];
-        var dir = new Vector2(Mathf.Cos(tilt * Mathf.Deg2Rad), Mathf.Sin(tilt * Mathf.Deg2Rad)) * (half * enemy);
-        var line = new System.Collections.Generic.List<Vector2>();
+        // It starts opening just before the tip passes the middle, and is half open as it does.
+        yield return new WaitForSeconds(Mathf.Max(0f, after - MarkGrow * 0.5f));
+        float width = MarkWidth;
+        var dir = new Vector2(Mathf.Cos(MarkSlope * Mathf.Deg2Rad), -Mathf.Sin(MarkSlope * Mathf.Deg2Rad)) * (MarkHalf * enemy);
+        var line = new System.Collections.Generic.List<Vector2>(); // from its upper left end to its lower right
         for (int i = 0; i <= 24; i++) line.Add(Vector2.Lerp(middle - dir, middle + dir, i / 24f));
-        var glint = Plain(_pool.Get("MarkGlint"));
-        StartCoroutine(Release(glint, glint.Star(glint.ToLocal(space, middle), MarkGlint * size, MarkGlintRise, MarkGlintFall)));
+        StartCoroutine(FlashGlint(space, middle, MarkGrow * 0.5f));
         // White-hot for an instant (in the plain colors, with its glow), over the cooled steel line.
         var steel = _pool.Get("Mark");
         steel.edgeColor = SteelEdge; steel.color = SteelBody; steel.glowColor = SteelHaze;
         StartCoroutine(Release(steel, steel.Line(steel.ToLocal(space, line), width * size, MarkGrow, MarkFade, 1f, 0.5f, 1.2f)));
         var hot = Plain(_pool.Get("MarkHot"));
         yield return Release(hot, hot.Line(hot.ToLocal(space, line), width * 1.3f * size, MarkGrow, MarkHot, 1f, 0.5f, 2f));
+    }
+
+    // The glint where the tip passes the enemy's middle.
+    IEnumerator FlashGlint(RectTransform space, Vector2 middle, float after)
+    {
+        yield return new WaitForSeconds(after);
+        var glint = Plain(_pool.Get("MarkGlint"));
+        yield return Release(glint, glint.Star(glint.ToLocal(space, middle), MarkGlint * size, MarkGlintRise, MarkGlintFall));
     }
 
     // A copy back in the trail's own colors (the mark tints its steel line).
