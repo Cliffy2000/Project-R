@@ -42,7 +42,7 @@ public sealed class DamageNumbers : HitEffect
     // The finishing number's place (below the head's top, a fraction of the enemy's height, then
     // FinaleLean along its pop), its pop (seconds, pixels travelled, the size it starts at) and the
     // pop's direction (degrees from straight up, to the right).
-    const float FinaleBelow = 0.08f, FinaleLean = 0.05f, FinalePop = 0.16f, FinaleTravel = 16f, FinaleFrom = 0.55f, FinaleTurn = 20f;
+    const float FinaleBelow = 0.13f, FinaleLean = 0.05f, FinalePop = 0.16f, FinaleTravel = 16f, FinaleFrom = 0.55f, FinaleTurn = 20f;
     static Vector2 PopDirection => new(Mathf.Sin(FinaleTurn * Mathf.Deg2Rad), Mathf.Cos(FinaleTurn * Mathf.Deg2Rad));
 
     readonly List<TMP_Text> _pool = new();
