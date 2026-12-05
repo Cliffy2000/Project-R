@@ -5349,12 +5349,12 @@ MonoBehaviour:
   - {fileID: 1733799140}
   - {fileID: 204966873}
   - {fileID: 1844909686}
-  width: 16
-  glow: 14
-  glint: 15
-  heavyWidth: 30
-  heavyGlow: 22
-  heavyGlint: 26
+  width: 8
+  glow: 7
+  glint: 9
+  heavyWidth: 14
+  heavyGlow: 12
+  heavyGlint: 18
   heavyShake: 6
   heavyShakeTime: 0.18
   trail: 0.9
@@ -5365,10 +5365,10 @@ MonoBehaviour:
   sparkReach: 0.5
   heavySparkReach: 0.7
   sparkTime: 0.28
-  beat: 0.13
-  breath: 0.1
-  sweep: 0.09
-  heavySweep: 0.13
+  beat: 0.115
+  breath: 0.08
+  sweep: 0.078
+  heavySweep: 0.113
   pace: 1.1
 --- !u!224 &1733799140 stripped
 RectTransform:

@@ -1,8 +1,8 @@
 // Blade Dance's hits (a HitEffect, id "blade_dance", named by its attack): five short, clean
 // cuts on a rhythm (quick, quick, quick, quick, a breath, heavy), each at its own angle:
-//   1 down to the right; 2 rising to the right; 3 a flat cut back to the left;
-//   4 down to the left; 5 the heavy one: a steep cut straight down, broader and brighter, with
-//   more sparks and a jolt.
+//   1 down to the right; 2 rising to the right; 3 down to the left; 4 rising to the left;
+//   5 the heavy one: a long flat cut straight across, broader and brighter, with more sparks
+//   and a jolt.
 // Further hits (wind's extra hits) repeat the four quick cuts in turn before the heavy one
 // would come. The cuts are short and nearly straight (a slight bow), so they read as quick
 // blade work rather than arcs: drawn slow-fast-slow and widest at speed, with a short tail
@@ -20,13 +20,13 @@ public sealed class BladeDance : HitEffect
     [Tooltip("The parts that shake for the heavy cut.")]
     [SerializeField] RectTransform[] shake;
     [Tooltip("The quick cuts' width at their fastest, glow and tip glint, in pixels.")]
-    [SerializeField] float width = 16f;
-    [SerializeField] float glow = 12f;
-    [SerializeField] float glint = 12f;
+    [SerializeField] float width = 8f;
+    [SerializeField] float glow = 7f;
+    [SerializeField] float glint = 9f;
     [Tooltip("The heavy cut's.")]
-    [SerializeField] float heavyWidth = 30f;
-    [SerializeField] float heavyGlow = 22f;
-    [SerializeField] float heavyGlint = 26f;
+    [SerializeField] float heavyWidth = 14f;
+    [SerializeField] float heavyGlow = 12f;
+    [SerializeField] float heavyGlint = 18f;
     [SerializeField] float heavyShake = 6f;
     [SerializeField] float heavyShakeTime = 0.18f;
     [Tooltip("How long a cut's tail is (a share of the cut), how long the finished cut gleams and fades.")]
@@ -40,10 +40,10 @@ public sealed class BladeDance : HitEffect
     [SerializeField] float heavySparkReach = 0.7f;
     [SerializeField] float sparkTime = 0.26f;
     [Tooltip("Seconds between the cuts' starts, the breath before the heavy cut, and each cut's sweep (quick, heavy).")]
-    [SerializeField] float beat = 0.13f;
-    [SerializeField] float breath = 0.1f;
-    [SerializeField] float sweep = 0.09f;
-    [SerializeField] float heavySweep = 0.13f;
+    [SerializeField] float beat = 0.115f;
+    [SerializeField] float breath = 0.08f;
+    [SerializeField] float sweep = 0.078f;
+    [SerializeField] float heavySweep = 0.113f;
     [Tooltip("The whole combo's timing is stretched by this (above 1 slower).")]
     [SerializeField] float pace = 1.1f;
 
@@ -53,10 +53,10 @@ public sealed class BladeDance : HitEffect
     {
         (new(-0.32f, 0.30f), new(0.30f, -0.24f), 0.07f),   // down to the right
         (new(-0.30f, -0.28f), new(0.32f, 0.26f), -0.07f),  // rising to the right
-        (new(0.40f, 0.02f), new(-0.40f, -0.06f), 0.06f),   // flat, back to the left
-        (new(0.30f, 0.30f), new(-0.32f, -0.24f), -0.07f),  // down to the left
+        (new(0.30f, 0.32f), new(-0.30f, -0.26f), -0.07f),  // down to the left
+        (new(0.32f, -0.30f), new(-0.28f, 0.24f), 0.07f),   // rising to the left
     };
-    static readonly (Vector2 from, Vector2 to, float bow) Heavy = (new(0.14f, 0.56f), new(-0.12f, -0.52f), 0.06f);
+    static readonly (Vector2 from, Vector2 to, float bow) Heavy = (new(-0.58f, 0.02f), new(0.58f, -0.04f), -0.05f); // flat, straight across
 
     TrailPool _pool;
     int _count; // hits in the current play
