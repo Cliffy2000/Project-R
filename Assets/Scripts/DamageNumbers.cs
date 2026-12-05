@@ -28,8 +28,8 @@ public sealed class DamageNumbers : HitEffect
     static readonly Color Edge = new(0.07f, 0.01f, 0.02f, 0.95f), Shadow = new(0f, 0f, 0f, 0.55f);
     const float EdgeWidth = 0.14f, Spacing = -3f;
 
-    static readonly (int side, float across, float up)[] Spots = { (-1, 0.22f, 0.16f), (1, 0.24f, 0.14f), (-1, 0.21f, -0.07f), (1, 0.23f, -0.09f) };
-    const float Nudge = 0.06f;         // the spot's random nudge, as a fraction of the enemy's height
+    static readonly (int side, float across, float up)[] Spots = { (-1, 0.1f, 0.1f), (1, 0.11f, 0.08f), (-1, 0.09f, -0.01f), (1, 0.1f, -0.03f) }; // close in: they may cover the enemy
+    const float Nudge = 0.03f;         // the spot's random nudge, as a fraction of the enemy's height
     const float Tilt = 6f;             // degrees of random tilt
     const float DriftAngle = 30f;      // degrees the drift may turn from straight up, outward-leaning
 
