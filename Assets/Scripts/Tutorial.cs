@@ -82,6 +82,7 @@ public sealed class Tutorial : MonoBehaviour
     {
         if (battle.InFight) { battle.GiveUp(); yield return new WaitUntil(() => !battle.InFight); yield return new WaitForSeconds(0.6f); }
         battle.LockDock(false);
+        battle.Shop.AllowZoom = true;
         var menu = FindAnyObjectByType<MainMenu>(FindObjectsInactive.Include);
         if (menu != null) menu.Close();
         var dialogue = FindAnyObjectByType<DialogueView>(FindObjectsInactive.Include);
@@ -261,11 +262,13 @@ public sealed class Tutorial : MonoBehaviour
         overlay.Note(null);
         yield return null; // the new offers are drawn
 
-        // Buy the rare that comes first.
+        // Buy the rare that comes first (clicking the card itself doesn't zoom it meanwhile).
         int bought = shop.CardsBought;
+        shop.AllowZoom = false;
         overlay.Point(new[] { shop.FirstCardOffer }, 16f);
         overlay.Note(buyNote);
         yield return new WaitUntil(() => shop.CardsBought > bought);
+        shop.AllowZoom = true;
 
         // On to the second fight.
         overlay.Point(new[] { shop.ContinueButton }, 12f);

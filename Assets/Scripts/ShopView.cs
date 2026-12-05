@@ -4,7 +4,8 @@
 // into your deck to pick from (shown upgraded when upgrading), with Cancel. Everything bought
 // lasts the rest of the location. Left-click an offered card to zoom it to the screen's centre
 // with its tags and keywords (like the hand's zoom): the rest of the shop fades and can't be
-// used, and a click anywhere (any button) puts it back.
+// used, and a click anywhere (any button) puts it back. The tutorial can turn the zoom off
+// (AllowZoom) while it points at an offer to buy.
 
 using System;
 using System.Collections.Generic;
@@ -108,6 +109,8 @@ public sealed class ShopView : MonoBehaviour
     public RectTransform RerollButton => (RectTransform)reroll.transform;
     public int Rerolls { get; private set; }
     public int CardsBought { get; private set; }
+    // Whether a click on an offered card zooms it (the tutorial turns it off while it points at one to buy).
+    public bool AllowZoom { get; set; } = true;
 
     public void Hide()
     {
@@ -232,7 +235,7 @@ public sealed class ShopView : MonoBehaviour
     // The offered card grows from its place to the screen's centre.
     void Zoom(int i)
     {
-        if (_zoom >= 0 || i < 0 || i >= _shop.Cards.Count) return;
+        if (!AllowZoom || _zoom >= 0 || i < 0 || i >= _shop.Cards.Count) return;
         _zoom = i;
         if (_zoomView == null)
         {
