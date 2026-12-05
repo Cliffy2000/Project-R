@@ -7,6 +7,8 @@
 //
 // Launch plays as the hit starts; Land as it lands, Travel seconds later (the picked
 // effect decides Travel). The enemy's flinch and the health bar's drop come with the landing.
+// An effect that plays a card's hits as one piece (Blade Dance's combo) overrides LandAt to
+// time each hit itself, and gets each hit's number (nth: 0 for the card's first) at Launch.
 
 using UnityEngine;
 
@@ -29,7 +31,12 @@ public abstract class HitEffect : MonoBehaviour
     // Seconds from the hit starting until it lands (only the picked effect's counts).
     public virtual float Travel => 0f;
 
+    // When the nth hit of a card's play lands, in seconds after its first hit starts (hits start
+    // gap seconds apart).
+    public virtual float LandAt(Combat.Event hit, int nth, float gap) => nth * gap + Travel;
+
     // hit is the Combat event: its card, damage and keyword.
     public virtual void Launch(Place at, Combat.Event hit) { }
+    public virtual void Launch(Place at, Combat.Event hit, int nth) => Launch(at, hit);
     public virtual void Land(Place at, Combat.Event hit) { }
 }

@@ -97,12 +97,15 @@ public sealed class BattleFx : MonoBehaviour
     public float Play(List<Combat.Event> events, int wave)
     {
         float delay = 0f, lastImpact = 0f, castsDone = 0f;
+        int nth = 0;          // the hit's number in its card's play (or replay)
+        float cardStart = 0f; // when that play's first hit started
         foreach (var e in events)
         {
             switch (e.Kind)
             {
                 case Combat.EventKind.Play:
                 {
+                    nth = 0;
                     var cast = CastFor(e.Card);
                     if (cast == null) break;
                     var play = e;
@@ -130,14 +133,17 @@ public sealed class BattleFx : MonoBehaviour
                 case Combat.EventKind.Replay:
                     After(delay, () => Callout(wave));
                     delay += hitGap;
+                    nth = 0;
                     break;
                 case Combat.EventKind.Hit:
                 {
                     var effect = EffectFor(e);
-                    float hitAt = delay + (effect != null ? effect.Travel : 0f);
+                    if (nth == 0) cardStart = delay;
+                    int n = nth++;
+                    float hitAt = effect != null ? cardStart + effect.LandAt(e, n, hitGap) : delay;
                     string token = hpBar.ExpectHit();
                     var hit = e;
-                    if (effect != null) After(delay, () => effect.Launch(PlaceFor(effect, hit, wave), hit));
+                    if (effect != null) After(delay, () => effect.Launch(PlaceFor(effect, hit, wave), hit, n));
                     After(hitAt, () =>
                     {
                         if (effect != null) effect.Land(PlaceFor(effect, hit, wave), hit);

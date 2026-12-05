@@ -3,7 +3,8 @@
 //     the tail and to a point at the head; across it, a hard bright edge on the outside of the
 //     curve (the blade's edge) fading to nothing on the inside, so it reads as polished steel;
 //   a soft glow around it (the spot texture, Art/Fx/glow.png, as BoltLine uses);
-//   a glint: a star of light (a soft spot with two flares) at the head, or anywhere (Star).
+//   a glint: a star of light (a soft spot with two flares) at the head, or anywhere (Star);
+//   sparks: short streaks thrown out from a point where a blade passes through (Sparks).
 // Sweep runs the head along a path and leaves the crescent to shine: a band of extra light
 // glides along it from tail to head, then it fades. Width can follow a profile (depth: a
 // curve's near side drawn wider than its far side).
@@ -36,6 +37,7 @@ public sealed class SlashTrail : MaskableGraphic
         public float Alpha;      // the whole thing's
         public float Ease;       // the head's easing: 0 even, 1 fast start and slowing, -1 slow start and speeding
         public System.Func<float, float> Depth; // width factor along the path (0 to 1), or null
+        public System.Func<float, float> Motion; // where the head is (0 to 1) over the sweep (0 to 1), or null for Ease
 
         public static Look Light => new Look { Width = 14f, Glow = 10f, Glint = 14f, Sweep = 0.12f, Trail = 0.7f, Shine = 0.06f, Fade = 0.14f, Alpha = 1f, Ease = 1f };
     }
@@ -44,6 +46,9 @@ public sealed class SlashTrail : MaskableGraphic
     readonly List<float> _widths = new();  // the body's width at each point
     readonly List<float> _alphas = new();
     readonly List<(Vector2 at, float size, float alpha)> _stars = new();
+    readonly List<(Vector2 at, Vector2 dir, float length, float width, float alpha)> _sparks = new();
+    [Tooltip("The sparks' color.")]
+    public Color sparkColor = new Color(1f, 0.9f, 0.62f, 1f);
     float _glow;
     int _side = 1; // which side the edge is on (the outside of the curve)
 
@@ -66,7 +71,8 @@ public sealed class SlashTrail : MaskableGraphic
         for (float t = 0f; t < look.Sweep; t += Time.deltaTime)
         {
             float k = t / look.Sweep;
-            float head = look.Ease > 0f ? Mathf.Lerp(k, 1f - (1f - k) * (1f - k) * (1f - k), look.Ease)
+            float head = look.Motion != null ? look.Motion(k)
+                : look.Ease > 0f ? Mathf.Lerp(k, 1f - (1f - k) * (1f - k) * (1f - k), look.Ease)
                 : Mathf.Lerp(k, k * k, -look.Ease);
             Draw(path, Mathf.Max(0f, head - look.Trail), head, look, look.Alpha, -1f, true);
             yield return null;
@@ -83,6 +89,30 @@ public sealed class SlashTrail : MaskableGraphic
         {
             float k = t / look.Fade;
             Draw(path, Mathf.Lerp(tail, 1f, k * k * 0.8f), 1f, look, look.Alpha * (1f - k) * (1f - k), -1f, false);
+            yield return null;
+        }
+        Clear();
+    }
+
+    // Sparks thrown from a point, mostly along dir (a blade's travel) and fanning out: each a short
+    // bright streak that flies out, shrinking and fading over time seconds. size: how far they fly, in pixels.
+    public IEnumerator Sparks(Vector2 at, Vector2 dir, int count, float size, float time)
+    {
+        dir = dir.sqrMagnitude > 0f ? dir.normalized : Vector2.right;
+        var shots = new List<(Vector2 dir, float speed, float length)>();
+        for (int i = 0; i < count; i++)
+        {
+            float spread = Random.Range(-75f, 75f) * (Random.value < 0.75f ? 0.5f : 1.4f);
+            var d = (Vector2)(Quaternion.Euler(0f, 0f, spread) * dir);
+            shots.Add((d, Random.Range(0.45f, 1f), Random.Range(0.12f, 0.3f)));
+        }
+        for (float t = 0f; t < time; t += Time.deltaTime)
+        {
+            float k = t / time, travel = 1f - (1f - k) * (1f - k);
+            _points.Clear(); _widths.Clear(); _alphas.Clear(); _stars.Clear(); _sparks.Clear();
+            foreach (var (d, speed, length) in shots)
+                _sparks.Add((at + d * size * speed * travel, d, size * length * (1f - k * 0.7f), 2.2f * (1f - k * 0.5f), 1f - k));
+            SetVerticesDirty();
             yield return null;
         }
         Clear();
@@ -133,7 +163,7 @@ public sealed class SlashTrail : MaskableGraphic
 
     public void Clear()
     {
-        _points.Clear(); _widths.Clear(); _alphas.Clear(); _stars.Clear();
+        _points.Clear(); _widths.Clear(); _alphas.Clear(); _stars.Clear(); _sparks.Clear();
         SetVerticesDirty();
     }
 
@@ -185,6 +215,27 @@ public sealed class SlashTrail : MaskableGraphic
             Body(vh);
         }
         foreach (var s in _stars) StarQuads(vh, s.at, s.size, s.alpha);
+        foreach (var s in _sparks)
+        {
+            var c = sparkColor; c.a *= s.alpha;
+            var core = edgeColor; core.a *= s.alpha;
+            Streak(vh, s.at, s.dir, s.length, s.width * 2.6f, c);
+            Streak(vh, s.at, s.dir, s.length * 0.8f, s.width, core);
+        }
+    }
+
+    // A soft streak (the spot stretched) from at back along -dir, length long.
+    static void Streak(VertexHelper vh, Vector2 at, Vector2 dir, float length, float width, Color c)
+    {
+        var side = new Vector2(-dir.y, dir.x) * (width / 2f);
+        Vector2 front = at, back = at - dir * length;
+        int v = vh.currentVertCount;
+        vh.AddVert(back - side, c, new Vector2(0f, 0f));
+        vh.AddVert(back + side, c, new Vector2(0f, 1f));
+        vh.AddVert(front + side, c, new Vector2(1f, 1f));
+        vh.AddVert(front - side, c, new Vector2(1f, 0f));
+        vh.AddTriangle(v, v + 1, v + 2);
+        vh.AddTriangle(v, v + 2, v + 3);
     }
 
     Vector2 Normal(int i)
@@ -278,6 +329,23 @@ public sealed class SlashTrail : MaskableGraphic
             float t = (float)i / (count * 2);
             raw.Add((1 - t) * (1 - t) * a + 2 * (1 - t) * t * control + t * t * b);
         }
+        return Even(raw, count);
+    }
+
+    // A smooth curve through these points (spaced unevenly, it bends tight where they crowd).
+    public static List<Vector2> Through(IReadOnlyList<Vector2> p, int count = 48)
+    {
+        var raw = new List<Vector2>();
+        for (int i = 0; i < p.Count - 1; i++)
+        {
+            Vector2 p0 = p[Mathf.Max(0, i - 1)], p1 = p[i], p2 = p[i + 1], p3 = p[Mathf.Min(p.Count - 1, i + 2)];
+            for (int j = 0; j < 12; j++)
+            {
+                float t = j / 12f, t2 = t * t, t3 = t2 * t;
+                raw.Add(0.5f * (2f * p1 + (-p0 + p2) * t + (2f * p0 - 5f * p1 + 4f * p2 - p3) * t2 + (-p0 + 3f * p1 - 3f * p2 + p3) * t3));
+            }
+        }
+        raw.Add(p[p.Count - 1]);
         return Even(raw, count);
     }
 
