@@ -38,6 +38,7 @@ public sealed class SlashTrail : MaskableGraphic
         public float Ease;       // the head's easing: 0 even, 1 fast start and slowing, -1 slow start and speeding
         public System.Func<float, float> Depth; // width factor along the path (0 to 1), or null
         public System.Func<float, float> Motion; // where the head is (0 to 1) over the sweep (0 to 1), or null for Ease
+        public float Soft;       // 0: a solid band of steel; above 0: only the edge (the blade's tip) is bright, fading toward the handle side, faster the higher it is
 
         public static Look Light => new Look { Width = 14f, Glow = 10f, Glint = 14f, Sweep = 0.12f, Trail = 0.7f, Shine = 0.06f, Fade = 0.14f, Alpha = 1f, Ease = 1f };
     }
@@ -50,6 +51,7 @@ public sealed class SlashTrail : MaskableGraphic
     [Tooltip("The sparks' color.")]
     public Color sparkColor = new Color(1f, 0.9f, 0.62f, 1f);
     float _glow;
+    float _soft;
     int _side = 1; // which side the edge is on (the outside of the curve)
 
     public override Texture mainTexture => glowTexture != null ? glowTexture : s_WhiteTexture;
@@ -155,6 +157,7 @@ public sealed class SlashTrail : MaskableGraphic
                 _alphas.Add(a * ends);
             }
             _glow = look.Glow;
+            _soft = 0f;
             SetVerticesDirty();
             yield return null;
         }
@@ -173,6 +176,7 @@ public sealed class SlashTrail : MaskableGraphic
     {
         _points.Clear(); _widths.Clear(); _alphas.Clear(); _stars.Clear();
         _glow = look.Glow;
+        _soft = look.Soft;
         int last = path.Count - 1;
         if (last < 1 || head - tail <= 0.0001f) { SetVerticesDirty(); return; }
         const int steps = 40;
@@ -248,10 +252,13 @@ public sealed class SlashTrail : MaskableGraphic
 
     // Across the body, from the edge (offset 0) inward (offset 1): the hard edge, the steel, a fade to nothing.
     static readonly float[] Rows = { -0.1f, 0.16f, 0.58f, 1f };
+    // A soft trail's rows: the bright edge, then a fade toward the handle side.
+    static readonly float[] SoftRows = { -0.04f, 0.03f, 0.1f, 0.22f, 0.4f, 0.62f, 0.82f, 1f };
 
     void Body(VertexHelper vh)
     {
-        int n = _points.Count, first = vh.currentVertCount, r = Rows.Length;
+        var rows = _soft > 0f ? SoftRows : Rows;
+        int n = _points.Count, first = vh.currentVertCount, r = rows.Length;
         var uv = new Vector2(0.5f, 0.5f);
         for (int i = 0; i < n; i++)
         {
@@ -260,9 +267,12 @@ public sealed class SlashTrail : MaskableGraphic
             for (int j = 0; j < r; j++)
             {
                 // The path is the edge: the body lies on the inside of it.
-                var at = _points[i] - normal * (w * Rows[j]);
+                var at = _points[i] - normal * (w * rows[j]);
                 Color c = j <= 1 ? edgeColor : color;
-                c.a *= a * (j == 0 ? 1f : j == 1 ? 1f : j == 2 ? 0.8f : 0f);
+                float k = _soft > 0f
+                    ? (j <= 1 ? 1f : j == r - 1 ? 0f : 0.85f * Mathf.Pow(1f - rows[j], _soft))
+                    : (j == 0 ? 1f : j == 1 ? 1f : j == 2 ? 0.8f : 0f);
+                c.a *= a * k;
                 vh.AddVert(at, c, uv);
             }
         }
@@ -286,7 +296,8 @@ public sealed class SlashTrail : MaskableGraphic
             var c = glowColor;
             c.a *= _alphas[i];
             vh.AddVert(_points[i] + normal * reach, c, new Vector2(0.5f, 0f));
-            vh.AddVert(_points[i] - normal * (w + reach), c, new Vector2(0.5f, 1f));
+            // A soft trail's glow hugs the edge rather than covering the whole fade.
+            vh.AddVert(_points[i] - normal * ((_soft > 0f ? w * 0.3f : w) + reach), c, new Vector2(0.5f, 1f));
         }
         for (int i = 0; i < n - 1; i++)
         {
