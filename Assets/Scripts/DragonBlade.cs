@@ -2,9 +2,11 @@
 //   The dash: the elf darts forward, fading out (her figure only; the Fervor gauge stays).
 //   The thrust: a bright streak drives rightward into the enemy, with a glint, a flash and a
 //     jolt. It deals nothing.
-//   The leap: a very faint streak rises from the enemy off the top of the field: she went up, unseen.
-//   The gleam: high above the enemy, a star of light swells: the blade catching the light.
-//   The cut: one straight, sharp line of light comes down through the enemy in an instant, with a
+//   The leap: a very faint streak rises straight up from where the thrust ended, off the top of
+//     the screen: she went up, unseen.
+//   The gleam: near the top of the screen, above the enemy, a star of light swells: the blade
+//     catching the light.
+//   The cut: from the gleam, one straight, sharp line of light comes down through the enemy in an instant, with a
 //     strong flash and a heavy shake; it gleams briefly and is gone.
 //   The hits land only once the cut has finished (Lead), one after another, each on its own beat
 //     (TickGap; DragonBladeHits times them), however many there are. The last is the finishing
@@ -41,19 +43,19 @@ public sealed class DragonBlade : CastEffect
     const float ThrustAt = 0.4f, ThrustSweep = 0.09f, ThrustWidth = 10f;
     static readonly Vector2 ThrustFrom = new(-1f, -0.14f), ThrustTo = new(-0.19f, -0.15f); // the point goes only a little way into the enemy
 
-    // The leap (from the enemy's target point to above its head).
-    // The leap follows straight on from the thrust, rising from where it ended.
-    const float LeapAt = 0.52f, LeapSweep = 0.16f, LeapWidth = 5f, LeapAlpha = 0.22f;
-    static readonly Vector2 LeapFrom = new(-0.19f, -0.15f), LeapTo = new(0.16f, 2f);
+    // The leap: straight up from where the thrust ended, past the top of the screen (by LeapPast
+    // of the screen's height).
+    const float LeapAt = 0.52f, LeapSweep = 0.16f, LeapWidth = 4f, LeapAlpha = 0.15f, LeapPast = 0.1f;
+    static readonly Vector2 LeapFrom = new(-0.19f, -0.15f);
 
-    // The gleam (above the head).
-    const float GleamAt = 1.1f, GleamRise = 0.25f, GleamSize = 26f;
-    static readonly Vector2 GleamAbove = new(0.06f, 0.95f);
+    // The gleam: above the head (GleamX, a fraction of the enemy's height, to the right), GleamInset
+    // of the screen's height below its top.
+    const float GleamAt = 1.1f, GleamRise = 0.25f, GleamSize = 26f, GleamX = 0.06f, GleamInset = 0.1f;
 
-    // The cut: straight down from above the head to below the feet; quick and thin.
+    // The cut: straight down from the gleam to below the feet; quick and thin.
     const float CutAt = 1.45f, CutSweep = 0.07f, CutShine = 0.12f, CutFade = 0.2f;
     const float CutWidth = 9f, CutGlow = 14f, CutGlint = 34f;
-    static readonly Vector2 CutFrom = new(0.06f, 0.95f), CutTo = new(-0.04f, -0.8f);
+    static readonly Vector2 CutTo = new(-0.04f, -0.8f);
     const float CutFlash = 0.32f, CutFlashTime = 0.45f, CutShakeAmount = 14f, CutShakeTime = 0.35f;
 
     // The finishing blow: the burst's size, its sparks, the flash and the shake.
@@ -102,6 +104,8 @@ public sealed class DragonBlade : CastEffect
     {
         var space = (RectTransform)transform.parent;
         float h = at.Size * size, s = size;
+        var (top, screen) = Screen(space);
+        var gleamAt = new Vector2(at.Head.x + GleamX * h, top - GleamInset * screen);
         float t0 = Time.time;
         IEnumerator Until(float time) { while (Time.time - t0 < time) yield return null; }
 
@@ -120,17 +124,18 @@ public sealed class DragonBlade : CastEffect
 
         // The leap.
         yield return Until(LeapAt);
-        Streak(space, at.To + LeapFrom * h, at.Head + LeapTo * h,
+        var leapFrom = at.To + LeapFrom * h;
+        Streak(space, leapFrom, new Vector2(leapFrom.x, top + LeapPast * screen),
             new SlashTrail.Look { Width = LeapWidth * s, Glow = 6f * s, Sweep = LeapSweep, Trail = 1f, Shine = 0f, Fade = 0.2f, Alpha = LeapAlpha, Ease = 1f });
 
         // The gleam.
         yield return Until(GleamAt);
         var gleam = _pool.Get("Gleam");
-        StartCoroutine(Release(gleam, gleam.Star(gleam.ToLocal(space, at.Head + GleamAbove * h), GleamSize * s, GleamRise, CutAt - GleamAt - GleamRise + 0.1f)));
+        StartCoroutine(Release(gleam, gleam.Star(gleam.ToLocal(space, gleamAt), GleamSize * s, GleamRise, CutAt - GleamAt - GleamRise + 0.1f)));
 
         // The cut: a straight line, thin and quick.
         yield return Until(CutAt);
-        Streak(space, at.Head + CutFrom * h, at.To + CutTo * h,
+        Streak(space, gleamAt, at.To + CutTo * h,
             new SlashTrail.Look { Width = CutWidth * s, Glow = CutGlow * s, Glint = CutGlint * s, Sweep = CutSweep, Trail = 0.95f, Shine = CutShine, Fade = CutFade, Alpha = 1f, Ease = 1f });
         StartCoroutine(After(CutSweep * 0.6f, () =>
         {
@@ -159,6 +164,16 @@ public sealed class DragonBlade : CastEffect
         yield return Until(Lead + Mathf.Max(0, _hits - 1) * TickGap + ReturnAfter);
         yield return WorldMap.Animate(ReturnTime, x => 1f - (1f - x) * (1f - x), x => Move(ReturnFrom * (1f - x), x));
         Restore();
+    }
+
+    // The top of the screen and its height, in space's units.
+    static (float top, float height) Screen(RectTransform space)
+    {
+        var root = (RectTransform)space.GetComponentInParent<Canvas>().rootCanvas.transform;
+        var c = new Vector3[4];
+        root.GetWorldCorners(c);
+        float top = space.InverseTransformPoint(c[1]).y, bottom = space.InverseTransformPoint(c[0]).y;
+        return (top, top - bottom);
     }
 
     // A straight streak between two points (in the effect's parent's space).
