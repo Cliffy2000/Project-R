@@ -53,10 +53,11 @@ public sealed class DragonBlade : CastEffect
     // of the screen's height below its top.
     const float GleamAt = 1.1f, GleamRise = 0.25f, GleamSize = 26f, GleamX = -0.05f, GleamInset = 0.1f;
 
-    // The cut: straight down from the gleam to below the feet (CutBelow, from the enemy's target
-    // point), leaning only CutLean to the left over its length; quick and thin.
-    const float CutAt = 1.45f, CutSweep = 0.07f, CutShine = 0.12f, CutFade = 0.2f;
-    const float CutWidth = 9f, CutGlow = 14f, CutGlint = 34f, CutBelow = 0.8f, CutLean = 0.02f;
+    // The cut: straight down from the gleam, stopping hard just short of the feet (CutDown of the
+    // enemy's height, from its head), leaning only CutLean to the left over its length; quick and
+    // thin, at full speed to the end (CutEase), then gone fast.
+    const float CutAt = 1.45f, CutSweep = 0.07f, CutShine = 0.12f, CutFade = 0.1f, CutEase = 0.3f;
+    const float CutWidth = 9f, CutGlow = 14f, CutGlint = 34f, CutDown = 0.95f, CutLean = 0.02f;
     const float CutFlash = 0.32f, CutFlashTime = 0.45f, CutShakeAmount = 14f, CutShakeTime = 0.35f;
 
     // The finishing blow: the burst's size, its sparks, the flash and the shake.
@@ -138,8 +139,8 @@ public sealed class DragonBlade : CastEffect
 
         // The cut: a straight line, thin and quick.
         yield return Until(CutAt);
-        Streak(space, gleamAt, new Vector2(gleamAt.x - CutLean * h, at.To.y - CutBelow * h),
-            new SlashTrail.Look { Width = CutWidth * s, Glow = CutGlow * s, Glint = CutGlint * s, Sweep = CutSweep, Trail = 0.95f, Shine = CutShine, Fade = CutFade, Alpha = 1f, Ease = 1f });
+        Streak(space, gleamAt, new Vector2(gleamAt.x - CutLean * h, at.Head.y - CutDown * at.Size),
+            new SlashTrail.Look { Width = CutWidth * s, Glow = CutGlow * s, Glint = CutGlint * s, Sweep = CutSweep, Trail = 0.95f, Shine = CutShine, Fade = CutFade, Alpha = 1f, Ease = CutEase });
         StartCoroutine(After(CutSweep * 0.6f, () =>
         {
             StartCoroutine(FieldFx.Flash(flash, CutFlash, CutFlashTime));
