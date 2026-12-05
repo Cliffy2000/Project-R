@@ -1,7 +1,7 @@
 {
   "_about": "The lines of the conversations in Data/dialogue.json, by the key each line names.",
   "dialogue.introduction1.1": "[en]（派对礼炮炸裂声）",
-  "dialogue.introduction1.2": "[en]（……）我来了！",
+  "dialogue.introduction1.2": "[en]我来了！",
   "dialogue.introduction1.3": "[en]哦，这个点就来了？我拜托你炼制的药水怎么样了？",
   "dialogue.introduction1.4": "[en]嗯，那个我带来了哦",
   "dialogue.introduction1.5": "[en]还有，能不能不要每次都趁领主<sup>父亲</sup>大人外出的时候用魔法帽在我家放派对礼炮了……",
@@ -94,6 +94,7 @@
   "dialogue.name.gold_hair": "[en]金发少女",
   "dialogue.name.silver_hair": "[en]银发少女",
   "dialogue.name.player": "[en]我",
+  "dialogue.name.unseen": "[en]……",
   "dialogue.name.freude": "Freude",
   "dialogue.name.namiki": "Namiki",
   "dialogue.drill_yard1.1": "[en]优秀的精灵只需要用弓就能解决他们的敌人了",

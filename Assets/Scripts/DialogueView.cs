@@ -314,9 +314,10 @@ public sealed class DialogueView : MonoBehaviour
         _index = index;
         var l = _def.Lines[index];
         if (_def.Captions) { StartCoroutine(ShowCaption(l.Text, index > 0)); return; }
-        bool narration = l.Speakers.Length == 0;
+        bool narration = l.Speakers.Length == 0 && l.Voice == null;
         speaker.gameObject.SetActive(!narration);
-        if (l.Speakers.Length == 1) speaker.Key = _def.NameKey(l.Speakers[0]);
+        if (l.Voice != null) speaker.Key = l.Voice; // heard, not seen: a name, no character lit
+        else if (l.Speakers.Length == 1) speaker.Key = _def.NameKey(l.Speakers[0]);
         else if (l.Speakers.Length == 2)
         {
             speaker.SetValue("first", "@" + _def.NameKey(l.Speakers[0]));

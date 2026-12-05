@@ -120,6 +120,7 @@ public sealed class DialogueDef
 public sealed class DialogueLine
 {
     public string[] Speakers; // one or two of Left's, Right's character and the player; empty: narration
+    public string Voice;      // instead of speakers: a name (a text key) for a voice no character on screen is tied to, or null
     public string Text;       // a key in Data/Text/<language>/dialogue.json
 }
 
@@ -219,6 +220,7 @@ public sealed class GameData
                     if (text(lang, line.Text) == line.Text) problems.Add($"{lang}: dialogue {d.Id} has no text for {line.Text}");
                     foreach (var who in line.Speakers)
                         if (text(lang, d.NameKey(who)) == d.NameKey(who)) problems.Add($"{lang}: dialogue {d.Id}: {who} has no name ({d.NameKey(who)})");
+                    if (line.Voice != null && text(lang, line.Voice) == line.Voice) problems.Add($"{lang}: dialogue {d.Id}: no text for the voice {line.Voice}");
                     if (line.Speakers.Length == 2 && text(lang, "dialogue.together") == "dialogue.together") problems.Add($"{lang}: no text for dialogue.together");
                 }
             }
@@ -521,8 +523,11 @@ public sealed class GameData
                         JArray a => a.Select(x => (string)x).ToArray(),
                         var one => new[] { (string)one },
                     },
+                    Voice = (string)l["voice"],
                     Text = (string)l["text"] ?? throw new FormatException($"dialogue {id}, line {i + 1}: no text"),
                 };
+                if (line.Voice != null && (line.Speakers.Length > 0 || def.Captions || def.Bubbles))
+                    throw new FormatException($"dialogue {id}, line {i + 1}: a voice line has no speaker, and isn't a caption or a bubble");
                 if (def.Captions && line.Speakers.Length > 0)
                     throw new FormatException($"dialogue {id}, line {i + 1}: captions have no speakers");
                 if (def.Bubbles)
