@@ -246,13 +246,13 @@ const steel = (s, freq, index, tau) => mul(fm(s, freq, 1.414, index, tau * 0.4),
 
 const SOUNDS = {
   // Not a sword sound: card_land, reworked here (its old version came from the web tool).
-  // A card played (a support with no cast of its own): a soft paper brush on the table. No
-  // low body and no tick: a gentle airy flick and a faint papery touch, rounded at the start
-  // and dark at the top so nothing in it is sharp. Very quiet.
+  // A card played (a support with no cast of its own): a gentle slap of a card on the table.
+  // Dark, soft-edged noise in the low mids, swelling in over a few milliseconds so there's no
+  // click at the front, and gone quickly. No low body and nothing bright. Very quiet.
   card_land: { variants: 3, trim: -19, make(rand, v) {
-    const s = 0.1;
-    let x = mul(lp(hp(noise(s, rand), 1200), glide(3600 + v * 250, 1500, 0.04)), env(s, { a: 0.004, tau: 0.014 }));
-    x = mixIn(x, mul(bp(noise(s, rand), 1700 + v * 150, 1.2), env(s, { a: 0.004, tau: 0.016 })), 0, 0.45);
+    const s = 0.12;
+    let x = mul(lp(hp(noise(s, rand), 250), glide(1600 + v * 100, 700, 0.05)), env(s, { a: 0.007, tau: 0.022 }));
+    x = mixIn(x, mul(bp(noise(s, rand), 800 + v * 60, 0.9), env(s, { a: 0.006, tau: 0.026 })), 0, 0.5);
     return x;
   } },
 
