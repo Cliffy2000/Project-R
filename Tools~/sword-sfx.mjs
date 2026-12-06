@@ -354,6 +354,67 @@ const SOUNDS = {
   } },
 };
 
+// ---------- Candidates ----------
+// Takes on a sound to choose between, written only with --candidates to Tools~/candidates
+// (outside Assets, so the game never sees them) with list.json for the dashboard. The chosen
+// one moves into SOUNDS.
+
+const CANDIDATES = {
+  pierce_a: { of: 'arrow_pierce', what: 'Crit snap: a hard, bright crack with a short metallic ping on top (the crit), a quick tear, no tail.', trim: -3, make(rand) {
+    const s = 0.14;
+    let x = mul(hp(noise(s, rand), 3000), env(s, { a: 0.0002, tau: 0.003 }));
+    x = mixIn(x, mul(osc(s, (t) => 340 * Math.exp(-t * 60) + 120), env(s, { a: 0.0006, tau: 0.02 })), 0, 0.8);
+    x = mixIn(x, hp(steel(s, 3600, 2.2, 0.03), 2000), 0.002, 0.35);
+    x = mixIn(x, mul(bp(noise(s, rand), 5200, 2.5), env(s, { a: 0.0008, tau: 0.01 })), 0.005, 0.5);
+    return drive(x, 2.2);
+  } },
+  pierce_b: { of: 'arrow_pierce', what: 'Punch-through: a solid hit, then a second, drier crack 15 ms later as it bursts out the back, and a short zip away.', trim: -3, make(rand) {
+    const s = 0.18;
+    let x = mul(osc(s, (t) => 240 * Math.exp(-t * 35) + 80), env(s, { a: 0.0008, tau: 0.035 }));
+    x = mixIn(x, mul(lp(noise(s, rand), 4000), env(s, { a: 0.0004, tau: 0.007 })), 0, 0.7);
+    x = mixIn(x, mul(hp(noise(s, rand), 2200), env(s, { a: 0.0003, tau: 0.005 })), 0.015, 0.8);
+    x = mixIn(x, mul(bp(noise(s, rand), glide(4500, 1600, 0.06), 1.4), env(s, { a: 0.005, tau: 0.03 })), 0.025, 0.35);
+    return drive(x, 2);
+  } },
+  pierce_c: { of: 'arrow_pierce', what: 'Whip: a whip-crack snap (a very fast swept burst) with a thin high sizzle that dies at once.', trim: -3, make(rand) {
+    const s = 0.12;
+    let x = mul(bp(noise(s, rand), (t) => (t < 0.006 ? 2000 * Math.pow(4, t / 0.006) : 8000 * Math.pow(0.4, Math.min(1, (t - 0.006) / 0.03))), 1.8), env(s, { a: 0.0005, tau: 0.012 }));
+    x = mixIn(x, mul(hp(noise(s, rand), 6500), env(s, { a: 0.001, tau: 0.02 })), 0.004, 0.35);
+    x = mixIn(x, mul(osc(s, (t) => 320 * Math.exp(-t * 55) + 120), env(s, { a: 0.0006, tau: 0.018 })), 0, 0.6);
+    return drive(x, 1.8);
+  } },
+  pierce_d: { of: 'arrow_pierce', what: 'Splitting: a dry wood-splitting crack, driven hard, with a falling zip through and a touch of room.', trim: -3, make(rand) {
+    const s = 0.2;
+    let x = mul(bp(noise(s, rand), 1300, 3), env(s, { a: 0.0005, tau: 0.018 }));
+    x = mixIn(x, mul(hp(noise(s, rand), 3500), env(s, { a: 0.0003, tau: 0.004 })), 0, 0.9);
+    x = mixIn(x, mul(osc(s, (t) => 260 * Math.exp(-t * 40) + 90), env(s, { a: 0.0008, tau: 0.03 })), 0, 0.6);
+    x = mixIn(x, mul(bp(noise(s, rand), glide(5500, 2000, 0.08), 1.6), env(s, { a: 0.005, tau: 0.035 })), 0.015, 0.35);
+    return reverb(drive(x, 2.6), { mix: 0.1, size: 0.7, tail: 0.2 });
+  } },
+  pierce_e: { of: 'arrow_pierce', what: 'Chirp: a sharp tick and a very quick falling tone (a short "pew" through the target), bright and clean.', trim: -3, make(rand) {
+    const s = 0.12;
+    let x = mul(hp(noise(s, rand), 2500), env(s, { a: 0.0003, tau: 0.004 }));
+    x = mixIn(x, mul(osc(s, glide(2400, 500, 0.04), 'triangle'), env(s, { a: 0.0008, tau: 0.025 })), 0.002, 0.5);
+    x = mixIn(x, mul(osc(s, (t) => 300 * Math.exp(-t * 50) + 110), env(s, { a: 0.0006, tau: 0.02 })), 0, 0.6);
+    return drive(x, 1.5);
+  } },
+};
+
+if (process.argv.includes('--candidates')) {
+  const dir = join(dirname(fileURLToPath(import.meta.url)), 'candidates');
+  mkdirSync(dir, { recursive: true });
+  const list = [];
+  for (const [name, c] of Object.entries(CANDIDATES)) {
+    const seed = [...name].reduce((h, ch) => Math.imul(h ^ ch.charCodeAt(0), 16777619), 2166136261);
+    const x = finish(c.make(rng(seed)), c.trim);
+    writeFileSync(join(dir, `${name}.wav`), wav(x));
+    list.push({ name, of: c.of, what: c.what, file: `${name}.wav` });
+    console.log(`${name.padEnd(12)} ${(x.length / SR * 1000).toFixed(0).padStart(5)} ms`);
+  }
+  writeFileSync(join(dir, 'list.json'), JSON.stringify(list, null, 2) + '\n');
+  process.exit(0);
+}
+
 // ---------- Write ----------
 
 mkdirSync(OUT, { recursive: true });
