@@ -363,25 +363,24 @@ const SOUNDS = {
     return darken(sat(cut(rand, { c: 2600 + v * 250, tau: 0.016, body: 280 + v * 20, bodyGain: 0.6, draw: 0.45, drawTau: 0.035 }), 2.2));
   } },
 
-  // Iai Slash's draw: a crisp, small "ting" of the blade leaving the scabbard. A sharp contact
-  // tick and a bright, clean bell-like ring that fades fast, with only a touch of room.
-  iai_ring: { trim: -12, make(rand) {
-    const s = 0.7, f = 2960;
-    let x = new Float32Array(len(s));
-    for (const [ratio, tau, g] of [[1, 0.22, 1], [2, 0.11, 0.3], [2.76, 0.07, 0.35], [5.4, 0.025, 0.2]]) {
-      x = mixIn(x, mul(osc(s, f * ratio), env(s, { a: 0.0004, tau })), 0, g);
-    }
-    x = mixIn(x, mul(hp(noise(0.004, rand), 6000), env(0.004, { a: 0.0001, tau: 0.0008 })), 0, 0.5);
-    return reverb(x, { mix: 0.1, size: 0.8, tail: 0.4 });
-  } },
-
-  // Iai Slash's cut: one fast, clean, airy longsword stroke. The blade crosses the enemy 75 ms
-  // in (the cut's arc), a bright edge on the swing, a clean slice and a little room.
+  // Iai Slash, the whole move in one sound (played as the draw starts, IaiSlash.cs). The draw:
+  // a crisp, small "ting" of the blade leaving the scabbard, a sharp contact tick and a bright,
+  // clean ring that fades fast, dry (no room). Then 0.3 s in (DrawRise + CutPause) the cut: one
+  // fast, clean, airy longsword stroke crossing the enemy 75 ms later, a bright edge on the
+  // swing, a clean slice and a little room. Each part is set to its own level first, the ring
+  // 8 dB under the cut, as when they were two sounds.
   iai_slash: { trim: -4, make(rand) {
-    const at = 0.075;
-    let x = swing(rand, { sec: 0.4, at, low: 700, high: 3600, end: 1200, q: 1.5, edge: 0.6, decay: 0.08 });
-    x = mixIn(x, cut(rand, { c: 3000, tau: 0.014, body: 340, bodyGain: 0.35, draw: 0.5, drawTau: 0.05 }), at, 0.8);
-    return room(darken(sat(x, 1.8), 9000), 0.3);
+    const cutAt = 0.3, f = 2960, s = 0.7;
+    let ring = new Float32Array(len(s));
+    for (const [ratio, tau, g] of [[1, 0.22, 1], [2, 0.11, 0.3], [2.76, 0.07, 0.35], [5.4, 0.025, 0.2]]) {
+      ring = mixIn(ring, mul(osc(s, f * ratio), env(s, { a: 0.0004, tau })), 0, g);
+    }
+    ring = mixIn(ring, mul(hp(noise(0.004, rand), 6000), env(0.004, { a: 0.0001, tau: 0.0008 })), 0, 0.5);
+    let stroke = swing(rand, { sec: 0.4, at: 0.075, low: 700, high: 3600, end: 1200, q: 1.5, edge: 0.6, decay: 0.08 });
+    stroke = mixIn(stroke, cut(rand, { c: 3000, tau: 0.014, body: 340, bodyGain: 0.35, draw: 0.5, drawTau: 0.05 }), 0.075, 0.8);
+    stroke = room(darken(sat(stroke, 1.8), 9000), 0.3);
+    const level = (x, d) => x.map((v) => (v * db(d)) / (loudness(x) || 1));
+    return mixIn(level(ring, -8), level(stroke, 0), cutAt, 1);
   } },
 
   // Dragon Blade's cut: one heavy, fast downward stroke (its line takes 78 ms). A big, low
