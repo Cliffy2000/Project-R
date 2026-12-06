@@ -9,7 +9,10 @@
 // without art (portraits) stands as a placeholder with its name. A character is an outfit
 // (freude1, freude2...): when another outfit of the one standing on a side speaks, it takes
 // that side (e.g. she changes partway through). A conversation can have its characters enter:
-// each stays off screen until their first line, and fades in with it. Each line types out; a
+// each stays off screen until their first line, and fades in with it. A conversation can name
+// music: it starts with the conversation (from silence, slowly, as the screen goes black if it
+// starts from black), loops, and fades out as the conversations end (a later one naming
+// another track changes to it). Each line types out; a
 // click (or Space / Enter) shows the whole line, the next click moves on. Auto moves on by
 // itself a while after a line is shown, longer the longer the line; Skip ends the conversation.
 // A conversation can instead play as captions (a cinematic): no box and no characters, each
@@ -65,6 +68,8 @@ public sealed class DialogueView : MonoBehaviour
     const float DEFAULT_TRANSITION_SECONDS = 0.25f;
     const float BLACK_SCREEN_FADE_SECONDS = 0.6f;
     const float ENTER_FADE_SECONDS = 0.3f;                   // a character entering with their first line
+    const float MUSIC_FADE_IN_SECONDS = 4f;                  // a conversation's music rising from silence as it starts
+    const float MUSIC_FADE_OUT_SECONDS = 1.5f;               // and falling away as the conversations end
 
     // Colors.
     static Color SILENT_CHARACTER_TINT => new Color(0.42f, 0.43f, 0.46f, 1f); // multiplies the character who isn't speaking
@@ -86,6 +91,8 @@ public sealed class DialogueView : MonoBehaviour
     [SerializeField] Portrait[] portraits = Array.Empty<Portrait>();
     [Tooltip("The pictures a conversation's background can name (by the picture's name).")]
     [SerializeField] Sprite[] backgrounds = Array.Empty<Sprite>();
+    [Tooltip("The tracks a conversation's music can name (by the clip's name).")]
+    [SerializeField] AudioClip[] music = Array.Empty<AudioClip>();
 
     [Header("Parts")]
     [Tooltip("The conversation's layer (background, dim, characters, box, caption): it fades as one, under the black screen.")]
@@ -115,6 +122,7 @@ public sealed class DialogueView : MonoBehaviour
     string _leftNow, _rightNow;  // the outfit standing on each side now (null: none)
     bool _leftIn, _rightIn;      // whether each side's character is on screen (enter: not until their first line)
     readonly List<Coroutine> _entering = new();
+    bool _music;                 // whether music a conversation named is playing
     int _row;                    // captions: the row of the line showing (1, 2...)
     float _shown, _wait;
     bool _auto, _playing;
@@ -168,6 +176,7 @@ public sealed class DialogueView : MonoBehaviour
         _done = null;
         _covered = null;
         _queue = Array.Empty<DialogueDef>();
+        StopMusic(0f);
         Language.Locked = false;
         ShowOthers();
         group.alpha = 0f;
@@ -186,6 +195,7 @@ public sealed class DialogueView : MonoBehaviour
         if (_at >= _queue.Length)
         {
             Language.Locked = false;
+            StopMusic(MUSIC_FADE_OUT_SECONDS);
             yield return Fade(group.alpha, 0f);
             ShowOthers();
             gameObject.SetActive(false);
@@ -195,6 +205,7 @@ public sealed class DialogueView : MonoBehaviour
             yield break;
         }
         var def = _queue[_at];
+        StartMusic(def);
         if (def.Black > 0f)
         {
             // The black fades in alone, over whatever is showing (nothing new shows through it);
@@ -233,6 +244,27 @@ public sealed class DialogueView : MonoBehaviour
             _playing = true;
             yield return Fade(0f, 1f);
         }
+    }
+
+    // A conversation's music, if it names any (the track already on carries on).
+    void StartMusic(DialogueDef def)
+    {
+        if (def.Music == null) return;
+        var clip = music.FirstOrDefault(m => m != null && m.name == def.Music);
+        if (clip == null)
+        {
+            Debug.LogWarning($"[Dialogue] {def.Id}: no music named \"{def.Music}\" on the DialogueView", this);
+            return;
+        }
+        Music.Play(clip, MUSIC_FADE_IN_SECONDS);
+        _music = true;
+    }
+
+    void StopMusic(float fadeSeconds)
+    {
+        if (!_music) return;
+        Music.Stop(fadeSeconds);
+        _music = false;
     }
 
     void Begin(DialogueDef def)

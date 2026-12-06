@@ -636,6 +636,8 @@ MonoBehaviour:
     art: {fileID: 21300000, guid: 673c507e1fed453685c674a5238e3578, type: 3}
   backgrounds:
   - {fileID: 21300000, guid: 74594e4080a8af5499def92e55600c18, type: 3}
+  music:
+  - {fileID: 8300000, guid: ecdf75fd72d9484e91a8ba4ad73c0571, type: 3}
   group: {fileID: 6534004899233497198}
   background: {fileID: 7819290003862603644}
   dim: {fileID: 6042418689596283469}

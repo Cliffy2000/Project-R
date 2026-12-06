@@ -108,6 +108,7 @@ public sealed class DialogueDef
     public float Black;       // seconds of black screen before it starts (0: none)
     public string Left, Right; // the characters on each side at the start, by outfit (freude1...; null: none)
     public bool Enter;        // each side's character stays off screen until their first line
+    public string Music;      // a track's name (DialogueView's music), looping from its start until the conversations end; null: none
     public Dictionary<string, string> Names = new(); // a person's shown name in this conversation, by person (freude): a text key
     public DialogueLine[] Lines;
 
@@ -521,6 +522,7 @@ public sealed class GameData
                 Left = (string)d["left"],
                 Right = (string)d["right"],
                 Enter = (bool?)d["enter"] ?? false,
+                Music = (string)d["music"],
             };
             if (d["names"] is JObject names)
                 foreach (var n in names.Properties()) def.Names[n.Name] = (string)n.Value;
