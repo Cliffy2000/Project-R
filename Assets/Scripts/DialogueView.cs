@@ -198,11 +198,11 @@ public sealed class DialogueView : MonoBehaviour
             // From a conversation over black, the next comes straight out of the black (never
             // through the screen behind): the black fades in over the box and characters (the
             // backdrop is black already), the next is set up under it, and the black lifts onto
-            // its look. Each half takes twice the fade time.
-            yield return BlackTo(1f, 2f * fadeTime);
+            // its look. Each half takes 2.8 times the fade time (0.7 s).
+            yield return BlackTo(1f, 2.8f * fadeTime);
             Covered();
             Begin(def);
-            yield return BlackTo(0f, 2f * fadeTime);
+            yield return BlackTo(0f, 2.8f * fadeTime);
             _playing = true;
         }
         else
