@@ -352,6 +352,86 @@ function shing({ f = 3800, tau = 0.09, octaves = [[1, 1], [2, 0.25], [3, 0.1]] }
   return x;
 }
 
+// ---------- Lightning and thunder: the bolt's channel ----------
+// What a lightning bolt sounds like comes from its shape. The channel is a jagged line of short
+// segments; each one, heated in an instant, sends out a shock wave (an N-wave: a sharp jump up,
+// a fall through zero, a sharp jump back). The listener hears every segment's wave arrive at the
+// time its distance takes to cross, so a near bolt is a dense, violent crackle of overlapping
+// cracks, and the far parts arrive later as a long rumble. Distance also stretches each wave and
+// air soaks up its highs, so far thunder is deep. Segments lying across the line of sight are
+// heard loudest. (The model is Few's tortuous-channel thunder.)
+
+// A unit vector at random, then the channel: segments from the strike point upward, each turning
+// a little from the last, rising on the whole.
+function unit(rand) {
+  const z = rand() * 2 - 1, a = rand() * 2 * Math.PI, r = Math.sqrt(1 - z * z);
+  return [r * Math.cos(a), r * Math.sin(a), z];
+}
+const norm = (v) => { const l = Math.hypot(...v) || 1; return v.map((c) => c / l); };
+
+function channel(rand, { distance, height, step = 10 }) {
+  const segs = [];
+  let p = [distance, 0, 0], dir = [0, 0, 1];
+  while (p[2] < height) {
+    const r = unit(rand);
+    dir = norm(dir.map((c, k) => c * 0.75 + r[k] * 0.55 + (k === 2 ? 0.25 : 0)));
+    const l = step * (0.15 + 1.7 * rand() * rand() * 1.5); // uneven: mostly short, some long
+    const q = p.map((c, k) => c + dir[k] * l);
+    segs.push({ mid: p.map((c, k) => (c + q[k]) / 2), dir, l });
+    p = q;
+  }
+  return segs;
+}
+
+// The bolt heard from the origin (ears 1.7 m up). time scales the arrival spread (1: real; less
+// compresses it for the game), bright scales the highs that survive the air, jitter (seconds)
+// shifts each arrival a little at random: an evenly climbing channel's waves arrive evenly and
+// buzz like a zipper; real ones don't.
+function bolt(rand, { distance, height, step = 10, time = 1, bright = 1, jitter = 0, sec }) {
+  const segs = channel(rand, { distance, height, step });
+  const ear = [0, 0, 1.7];
+  const r = segs.map((s) => Math.hypot(...s.mid.map((c, k) => c - ear[k])));
+  const near = Math.min(...r);
+  const out = new Float32Array(len(sec));
+  segs.forEach((s, i) => {
+    const at = Math.max(0, ((r[i] - near) / 343) * time + (rand() - 0.5) * jitter);
+    if (at >= sec) return;
+    const los = norm(s.mid.map((c, k) => c - ear[k]));
+    const across = Math.sqrt(Math.max(0, 1 - Math.pow(s.dir[0] * los[0] + s.dir[1] * los[1] + s.dir[2] * los[2], 2)));
+    const amp = (s.l / r[i]) * (0.25 + 0.75 * across) * (0.5 + rand());
+    // The N-wave, longer the further it came (and varying at random: waves of one width all
+    // notch the same frequencies, heard as a sweeping tone), then its highs taken by the air.
+    const w = Math.max(2, len(0.0003 * Math.sqrt(r[i] / 10) * (0.4 + 1.6 * rand())));
+    const fc = Math.min(16000, bright * 16000 / (1 + r[i] / 300));
+    const a = Math.exp(-2 * Math.PI * fc / SR);
+    let y1 = 0, y2 = 0;
+    const off = len(at), tail = len(0.02);
+    for (let k = 0; k < w + tail && off + k < out.length; k++) {
+      const v = k < w ? 1 - 2 * (k / w) : 0;
+      y1 = (1 - a) * v + a * y1; // two one-pole passes: the air
+      y2 = (1 - a) * y1 + a * y2;
+      out[off + k] += y2 * amp;
+    }
+  });
+  return out;
+}
+
+// Echoes of the thunder off the clouds and the land: later, darker, quieter copies.
+function echoes(x, taps) {
+  let out = new Float32Array(x.length);
+  out.set(x);
+  for (const [at, gain, dark] of taps) out = mixIn(out, lp(lp(x, dark), dark), at, gain);
+  return out;
+}
+
+// The clear end: held to `at`, then closed off over `close` seconds.
+function closeAt(x, at, close) {
+  const end = Math.min(x.length, len(at + close)), n = len(close);
+  x = x.slice(0, end);
+  for (let i = 0; i < n; i++) x[end - n + i] *= 0.5 + 0.5 * Math.cos(Math.PI * i / n);
+  return x;
+}
+
 // Crackle: noise switched on and off at random every 0.4 to 3 ms, the texture of electricity.
 function crackle(sec, rand) {
   const x = noise(sec, rand);
@@ -426,45 +506,25 @@ const SOUNDS = {
 
   // (arrow_pierce is made by Tools~/pierce-sfx.mjs.)
 
-  // Not a sword sound: zap, reworked here (its old version, a gritty saw buzz under gated
-  // crackle, came from the web tool and reads as a charge effect, not a strike). A lightning
-  // bolt striking (every lightning hit but Thunderbolt's): a sharp, bright snap, the crack of
-  // the strike, a few forked sparks and a very brief sizzle, with a little weight. Short and
-  // dry, so fast multi-hit cards stay readable.
-  zap: { variants: 3, trim: -3, make(rand, v) {
-    const s = 0.2;
-    const sparks = [];
-    for (let k = 0; k < 4; k++) sparks.push([lvl(mul(bp(noise(0.004, rand), 3000 + rand() * 3500, 1.5), env(0.004, { a: 0.0003, tau: 0.001 })), -6), 0.004 + rand() * 0.05]);
-    return sparkle(sat(layers([
-      [lvl(mul(hp(noise(0.03, rand), 1500), env(0.03, { a: 0.0005, tau: 0.005 })), 0), 0],
-      [lvl(mul(bp(noise(s, rand), 2200 + v * 200, 0.8), env(s, { a: 0.0008, tau: 0.018 })), -2), 0],
-      [lvl(mul(hp(crackle(0.08, rand), 3000), env(0.08, { a: 0.001, tau: 0.03 })), -8), 0.002],
-      ...sparks,
-      [lvl(thump(120 + v * 10, 0.03, 0.15), -8), 0],
-    ]), 2.2));
+  // Not a sword sound: zap (every lightning hit but Thunderbolt's), reworked here: a bolt
+  // striking close by, 40 m away, from the bolt model above. Its near segments tear out a dense,
+  // bright crackle of overlapping cracks, the rest trailing off; the arrivals squeezed to a
+  // fifth of real time so it lasts about a quarter of a second, for fast multi-hit cards.
+  zap: { variants: 3, trim: -3, make(rand) {
+    const x = bolt(rand, { distance: 40, height: 600, step: 6, time: 0.2, bright: 1, jitter: 0.004, sec: 0.4 });
+    // Starts 3 ms in, so the start's 1 ms fade-in doesn't shave its loudest crack.
+    return closeAt(mixIn(new Float32Array(1), sat(x, 3.5), 0.003, 1), 0.26, 0.04);
   } },
 
-  // Not a sword sound: thunder, reworked here (its old version came from the web tool: 2.4 s,
-  // all low end, a saturated boom that buzzed, and a reverb tail). Thunderbolt's strike: the
-  // bolt's crack made huge (a bright snap, a broad crack, the air ripping for 80 ms), a deep,
-  // clean boom under it (outside the saturation) and a short rolling rumble, closed off at 0.9 s.
-  // No room.
-  thunder: { variants: 2, trim: -1, make(rand, v) {
-    const s = 1;
-    const strike = sat(layers([
-      [lvl(mul(hp(noise(0.04, rand), 1200), env(0.04, { a: 0.0005, tau: 0.008 })), 0), 0],
-      [lvl(mul(bp(noise(0.3, rand), 1800 + v * 200, 0.6), env(0.3, { a: 0.0008, tau: 0.03 })), -1), 0],
-      [lvl(mul(bp(crackle(0.12, rand), 2500, 0.7), env(0.12, { a: 0.001, tau: 0.05 })), -4), 0.002],
-    ]), 1.5);
-    const boom = lp(mul(osc(s, (t) => (48 + v * 4) * Math.exp(-t * 3) + 30), env(s, { a: 0.006, tau: 0.25 })), 300);
-    const roll = new Float32Array(len(s));
-    for (let i = 0; i < roll.length; i++) roll[i] = 0.7 + 0.3 * Math.sin(2 * Math.PI * (6 + v) * i / SR);
-    const rumble = mul(mul(lp(noise(s, rand), glide(400, 120, 0.4), 0.9), env(s, { a: 0.02, hold: 0.05, tau: 0.2 })), roll);
-    let x = sparkle(layers([[lvl(strike, 0), 0], [lvl(boom, 1), 0.01], [lvl(rumble, -4), 0.02]]));
-    const end = len(0.9), close = len(0.05);
-    x = x.slice(0, end);
-    for (let i = 0; i < close; i++) x[end - close + i] *= 0.5 + 0.5 * Math.cos(Math.PI * i / close);
-    return x;
+  // Not a sword sound: thunder (Thunderbolt), reworked here: the same bolt far off in the
+  // thunderclouds, 1.2 km away and reaching 3 km up. The air leaves it deep: a strong low crack
+  // as the nearest part arrives, then the long rolling rumble of the rest, squeezed to a third
+  // of real time, with echoes off the clouds and the land.
+  thunder: { variants: 2, trim: -1, make(rand) {
+    let x = bolt(rand, { distance: 1200, height: 3000, step: 12, time: 0.33, bright: 1, jitter: 0.03, sec: 2.6 });
+    x = mixIn(x, lp(lp(x, 160), 160), 0, 1.2); // more of its depth
+    x = echoes(x, [[0.35, 0.45, 600], [0.75, 0.32, 450], [1.25, 0.22, 350], [1.8, 0.14, 300]]);
+    return closeAt(x, 3.6, 0.3);
   } },
 
   // A sword cut (Slash, Blade Dance, Cross Slash, Afterimage, Pursuit's first hits): an anime
