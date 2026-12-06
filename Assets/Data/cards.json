@@ -55,7 +55,7 @@
       "id": "slash", "owner": "elf", "rarity": "common", "cost": 1, "tags": [],
       "values": {"d": 18},
       "effects": [{"op": "attack", "damage": "d", "keyword": "sword", "shows": "d"}],
-      "upgrade": {"values": {"d": 28}}
+      "upgrade": {"values": {"d": 23}}
     },
     {
       "id": "jab", "owner": "elf", "rarity": "common", "cost": 1, "tags": [],
@@ -71,13 +71,13 @@
         {"op": "attack", "hits": 2, "damage": "d", "keyword": "sword", "shows": "d", "fx": "pursuit"},
         {"op": "onLevelUp", "steps": [{"op": "attack", "damage": "d", "keyword": "sword", "shows": "d", "fx": "pursuit"}]}
       ],
-      "upgrade": {"values": {"d": 14}}
+      "upgrade": {"values": {"d": 10}}
     },
     {
       "id": "blade_dance", "owner": "elf", "rarity": "common", "cost": 2, "tags": [],
       "values": {"d": 8},
       "effects": [{"op": "attack", "hits": 5, "damage": "d", "keyword": "sword", "shows": "d", "fx": "blade_dance"}],
-      "upgrade": {"values": {"d": 12}}
+      "upgrade": {"values": {"d": 11}}
     },
     {
       "id": "cross_slash", "owner": "elf", "rarity": "uncommon", "cost": 1, "tags": [],
@@ -117,7 +117,7 @@
       "cast": "dragon_blade",
       "values": {"d": 25},
       "effects": [{"op": "attack", "hits": 3, "damage": "d", "keyword": "sword", "shows": "d", "fx": "dragon_blade"}],
-      "upgrade": {"values": {"d": 29}}
+      "upgrade": {"values": {"d": 33}}
     },
     {"_section": "Elf · Rune"},
     {
