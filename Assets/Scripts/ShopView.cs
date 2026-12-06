@@ -130,9 +130,10 @@ public sealed class ShopView : MonoBehaviour
         if (_shop.Reroll()) { Rerolls++; Bought(); }
     }
 
+    // A purchase (a card, a relic, a service or a reroll). It makes no sound: the coins are for
+    // tokens received (BattleView, on the way to the shop).
     void Bought()
     {
-        Sfx.Play("coins");
         _changed?.Invoke();
         Draw();
     }

@@ -647,7 +647,7 @@ const SOUNDS = {
     return reverb(lp(x, 4500), { mix: 0.28, size: 1, tail: 0.9 });
   } },
 
-  // Not a sword sound: coins (a purchase, tokens received), from the web version, 3 dB quieter.
+  // Not a sword sound: coins (tokens received, on the way to the shop), from the web version, 3 dB quieter.
   // A few coins dropped onto a hard floor. Each coin is a click of contact plus a handful of
   // inharmonic metal modes ringing briefly, and it bounces two or three times, each bounce
   // sooner and softer than the last.
