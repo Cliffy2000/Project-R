@@ -131,7 +131,7 @@
     {
       "id": "sparring_ring1",
       "_about": "When the second tutorial fight (Sparring Ring) starts, over the fight (Tutorial's secondFightTalk): the bandit leader arrives, and Freude draws her sword.",
-      "left": "freude4",
+      "left": "freude3",
       "right": "namiki3",
       "names": {"freude": "dialogue.name.freude", "namiki": "dialogue.name.namiki"},
       "lines": [
