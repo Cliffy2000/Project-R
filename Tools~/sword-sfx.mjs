@@ -245,6 +245,18 @@ function swish(s, rand, from, top, to, rise, { a = 0.02, tau = 0.05, q = 1.1 } =
 const steel = (s, freq, index, tau) => mul(fm(s, freq, 1.414, index, tau * 0.4), env(s, { a: 0.002, tau }));
 
 const SOUNDS = {
+  // Not a sword sound: card_land, reworked here (its old version came from the web tool).
+  // A card played (a support with no cast of its own): a light paper tap on the table. No low
+  // body, so it reads as a thin card, not a weight landing; a brief papery flick, a soft tap
+  // in the upper mids and the faintest tick under it. Quiet.
+  card_land: { variants: 3, trim: -13, make(rand, v) {
+    const s = 0.1;
+    let x = mul(lp(hp(noise(s, rand), 1500), glide(6000 + v * 400, 2000, 0.03)), env(s, { a: 0.0008, tau: 0.009 }));
+    x = mixIn(x, mul(bp(noise(s, rand), 2200 + v * 180, 1.5), env(s, { a: 0.0008, tau: 0.014 })), 0, 0.6);
+    x = mixIn(x, mul(osc(0.05, (t) => (420 + v * 30) * Math.exp(-t * 40) + 220), env(0.05, { a: 0.001, tau: 0.012 })), 0, 0.15);
+    return x;
+  } },
+
   // A sword cut (every cut that names no other sound): a quick close swish, a short steel
   // shing and a crisp, light cut through the target.
   sword_slash: { variants: 3, trim: -6, make(rand, v) {

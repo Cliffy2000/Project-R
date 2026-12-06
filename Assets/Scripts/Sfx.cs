@@ -24,7 +24,7 @@ public sealed class Sfx : MonoBehaviour
     // Sounds that fire in quick bursts get fewer (or more) voices.
     static readonly Dictionary<string, int> Voices = new()
     {
-        ["hp_chunk"] = 2, ["card_draw"] = 3, ["card_toss"] = 3, ["denied"] = 1,
+        ["hp_chunk"] = 2, ["card_draw"] = 3, ["denied"] = 1,
         ["arrow_volley"] = 4, ["thunder"] = 2, ["rune_cast"] = 2, ["coins"] = 2,
         ["blade_hit"] = 4, ["sword_slash"] = 4,
     };

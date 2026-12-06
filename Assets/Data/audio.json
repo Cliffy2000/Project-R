@@ -9,10 +9,6 @@
     "card_land_2.wav",
     "card_land_3.wav"
   ],
-  "card_toss": [
-    "card_toss_1.wav",
-    "card_toss_2.wav"
-  ],
   "select": [
     "select.wav"
   ],
