@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Project R · Sound effects</title>
+<style>
+  :root { --bg: #0e0f12; --panel: #17191e; --line: #2a2d34; --text: #ecebe8; --muted: #a3a8b0; --accent: #f2a65a; --warn: #e5534b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line); padding: 14px 24px; display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+  h1 { font-size: 18px; margin: 0; }
+  header label { color: var(--muted); display: flex; gap: 8px; align-items: center; }
+  main { padding: 8px 24px 48px; max-width: 1100px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 28px 0 8px; }
+  .sound { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin: 8px 0; display: grid; grid-template-columns: 44px 1fr auto; gap: 4px 14px; align-items: start; }
+  .num { font-size: 20px; font-weight: 700; color: var(--accent); text-align: right; }
+  .name { font-weight: 600; font-family: ui-monospace, Consolas, monospace; }
+  .tag { font-size: 11px; padding: 1px 7px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); margin-left: 6px; }
+  .tag.unused { border-color: var(--warn); color: var(--warn); }
+  .use { color: var(--muted); }
+  .use b { color: var(--text); font-weight: 600; }
+  .meta { color: var(--muted); font-size: 12px; }
+  .buttons { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; grid-row: span 3; }
+  button { background: #ffffff10; color: var(--text); border: 1px solid var(--line); border-radius: 7px; padding: 6px 11px; font: inherit; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.game { background: var(--accent); color: #1b1208; border-color: var(--accent); font-weight: 600; }
+  .missing { color: var(--warn); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Project R · Sound effects</h1>
+  <label>Volume <input id="volume" type="range" min="0" max="1" step="0.01" value="0.7"></label>
+  <span class="meta">"In game" plays a random variant with the game's pitch shift. "Burst" plays 5 in a row, 0.09 s apart, like a multi-hit card.</span>
+</header>
+<main id="list"></main>
+<script>
+// Every sound in Assets/Data/audio.json, numbered for discussion, grouped by whose cards play it.
+// Which cards play a sound is worked out from Data/cards.json with the game's own rules, so it
+// stays right as cards change:
+//   hit   Sfx.CardSound: the card's own sfx.hit, else its keyword's (arrow arrow_impact, sword
+//         sword_slash, lightning zap, anything else impact); a hit effect can override it
+//         (HitEffect.HitSound: Dragon Blade's hits blade_hit, Pursuit's third hit on sword_thrust).
+//   play  a card that doesn't attack and has no cast: a rune rune_cast, anything else card_land.
+//   cast  a card's own cast effect plays its sounds (Iai Slash, Dragon Blade).
+// what: how the sound is made; vary: the game's random pitch shift (Sfx.Play's vary).
+
+const HIT_DEFAULT = { arrow: "arrow_impact", sword: "sword_slash", lightning: "zap" };
+const EFFECT_HITS = { dragon_blade: [["blade_hit", "every hit"]], pursuit: [["sword_slash", "first two hits"], ["sword_thrust", "third hit on"]] };
+const CASTS = { iai_slash: [["iai_ring", "the draw"], ["iai_slash", "the cut"]], dragon_blade: [["db_slash", "the cut"]] };
+
+// [sound, what it is, vary, burst?]; the cards that play it are added from cards.json.
+const GROUPS = [
+  ["Elf · arrows", [
+    ["arrow_impact", "A woody crack and a dull thunk.", 0.05, true],
+    ["arrow_volley", "Lighter, quicker thwacks that read as many small hits.", 0.05, true],
+    ["arrow_pierce", "Through something hard: a sharp crack, then a crumble of small pieces for about 0.1 s.", 0.05, true],
+  ]],
+  ["Elf · sword", [
+    ["sword_slash", "A quick close swish, a short steel shing and a crisp, light cut.", 0.05, true],
+    ["sword_thrust", "A short hiss of air, a thin whistle at the point and a small sharp tick.", 0.05],
+    ["sword_heavy", "A lower, fuller swish, a deeper ring and a heavy weight landing, with a little room.", 0.05],
+    ["iai_ring", "The blade leaving the scabbard: a small high ding that shimmers and hangs, over a tiny click.", 0],
+    ["iai_slash", "A high, clean, airy swish with a bright ring of steel and a little room.", 0],
+    ["db_slash", "One heavy downward stroke: a falling swish, a big ring of steel, a crack, a deep boom and a long room.", 0],
+    ["blade_hit", "No swish: a crisp cut, a light body and a faint tick of steel.", 0.05, true],
+  ]],
+  ["Elf · runes", [
+    ["rune_cast", "Three low plucked strings (D3 A3 D4) brushed in quick succession, with one faint echo.", 0.03],
+  ]],
+  ["Mage · lightning", [
+    ["zap", "A bright snap, then crackling and a gritty buzz that flickers with the bolt.", 0.05, true],
+    ["thunder", "A crack from above, a deep boom and a long, low rolling rumble.", 0.05],
+  ]],
+  ["Mage · wind", [
+    ["impact", "A generic melee hit: a punchy body with a darkening noise burst. Wind has no sound of its own, so its hits fall back to this.", 0.05, true],
+  ]],
+  ["Mage · support cards", [
+    ["card_land", "A gentle, soft slap of a card on the table. Very quiet.", 0.03],
+  ]],
+  ["Turn and hand", [
+    ["card_draw", "A card sliding off the deck: a soft paper swish brightening as it travels. Very faint: six play every turn.", 0.04, false, "Each card drawn at the start of a turn, staggered."],
+    ["denied", "A deep du-du: two short, equal low buzzes.", 0, false, "Trying to play a card without enough actions."],
+  ]],
+  ["Battle", [
+    ["hp_chunk", "A small crisp chip, under the hit itself.", 0.06, true, "The enemy's health bar losing a chunk, with each hit."],
+    ["replay", "A quick rising whoosh resolving into two chime notes.", 0, false, "A card replaying (the Replay callout)."],
+    ["defeated", "A heavy thud, a falling groan and a bit of room.", 0, false, "An enemy going down."],
+    ["boss_defeated", "A deep boom, a warm chord swelling in, and a long bright arpeggio.", 0, false, "A location's last enemy going down."],
+  ]],
+  ["Rewards and shop", [
+    ["reward", "A rising C-major arpeggio of bells with a sparkle.", 0, false, "The location cleared."],
+    ["coins", "A few coins dropped on a hard floor, each bouncing two or three times.", 0, false, "A wave won (tokens received), and each shop purchase."],
+  ]],
+  ["Not used in the game", [
+    ["select", "A quick rising glassy blip.", 0],
+    ["deselect", "The select blip, falling.", 0],
+    ["zoom_in", "An airy rise.", 0],
+    ["zoom_out", "An airy fall.", 0],
+  ]],
+];
+
+let ctx, master, files = {};
+const buffers = {};
+const fresh = (url) => fetch(url + "?t=" + Date.now()); // always the current file
+
+function audio() {
+  if (!ctx) { ctx = new AudioContext(); master = ctx.createGain(); master.connect(ctx.destination); setVolume(); }
+  return ctx;
+}
+// The game's volume follows a square law (Sfx.Curve).
+function setVolume() { if (master) { const v = +document.getElementById("volume").value; master.gain.value = v * v; } }
+document.getElementById("volume").addEventListener("input", setVolume);
+
+async function buffer(path) {
+  if (!buffers[path]) buffers[path] = await audio().decodeAudioData(await (await fresh(path)).arrayBuffer());
+  return buffers[path];
+}
+async function play(path, pitch = 1, at = 0) {
+  const src = audio().createBufferSource();
+  src.buffer = await buffer(path);
+  src.playbackRate.value = pitch;
+  src.connect(master);
+  src.start(ctx.currentTime + at);
+}
+const clip = (file) => "../Assets/Audio/" + file;
+const vary = (amount) => 1 + (Math.random() * 2 - 1) * amount;
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
+
+// Which cards play which sound, by the game's rules (see the top).
+function cardUses(cards, text) {
+  const uses = {};
+  const add = (sound, card, how) => (uses[sound] ??= []).push(`<b>${text[`cards.${card.id}.name`] ?? card.id}</b>${how ? ` (${how})` : ""}`);
+  const attacks = (steps) => steps.flatMap((s) => (s.op === "attack" ? [s] : attacks(s.steps ?? []).concat(attacks(s.then ?? []), attacks(s.else ?? []))));
+  for (const card of cards.cards.filter((c) => c.id)) {
+    const hits = attacks(card.effects ?? []);
+    for (const [sound, how] of CASTS[card.id] ?? []) add(sound, card, how);
+    if (!hits.length) {
+      if (!card.cast) add(card.sfx?.play ?? ((card.tags ?? []).includes("rune") ? "rune_cast" : "card_land"), card);
+      continue;
+    }
+    const seen = new Set();
+    for (const a of hits) {
+      const own = EFFECT_HITS[a.fx];
+      const pairs = own ?? [[card.sfx?.hit ?? HIT_DEFAULT[a.keyword] ?? "impact", ""]];
+      for (const [sound, how] of pairs) if (!seen.has(sound)) { seen.add(sound); add(sound, card, how); }
+    }
+  }
+  return uses;
+}
+
+function row(num, name, variants, playable) {
+  const el = document.createElement("div");
+  el.className = "sound";
+  el.innerHTML = `<div class="num">${num}</div>
+    <div><span class="name">${name}</span>${variants > 1 ? `<span class="tag">${variants} variants</span>` : ""}</div>
+    <div class="buttons"></div><div></div><div class="desc"></div><div></div><div class="use"></div>`;
+  return el;
+}
+
+async function main() {
+  const [cards, text] = await Promise.all([fresh("../Assets/Data/cards.json").then((r) => r.json()), fresh("../Assets/Data/Text/en/cards.json").then((r) => r.json())]);
+  files = await (await fresh("../Assets/Data/audio.json")).json();
+  const uses = cardUses(cards, text);
+  const list = document.getElementById("list");
+
+  // Candidates (Tools~/candidates, from Tools~/pierce-sfx.mjs): takes on a sound to choose
+  // between, next to the current one.
+  try {
+    const cands = await (await fresh("candidates/list.json")).json();
+    if (cands.length) {
+      const h = document.createElement("h2");
+      h.textContent = "Candidates";
+      list.append(h);
+      for (const c of cands) {
+        const el = row(c.name.split("_").pop().toUpperCase(), c.name, 1);
+        el.querySelector(".desc").textContent = c.what;
+        el.querySelector(".use").textContent = "For " + c.of;
+        const b = el.querySelector(".buttons");
+        const btn = (label, fn) => { const x = document.createElement("button"); x.textContent = label; x.onclick = fn; b.append(x); };
+        btn("Play", () => play("candidates/" + c.file));
+        btn("Burst", () => { for (let i = 0; i < 3; i++) play("candidates/" + c.file, vary(0.05), i * 0.09); });
+        btn("Current", () => files[c.of] && play(clip(pick(files[c.of]))));
+        list.append(el);
+      }
+    }
+  } catch { /* no candidates */ }
+
+  let n = 0;
+  const listed = new Set();
+  for (const [group, sounds] of GROUPS) {
+    const h = document.createElement("h2");
+    h.textContent = group;
+    list.append(h);
+    for (const [name, what, pitchVary, burst, other] of sounds) {
+      n++;
+      listed.add(name);
+      const variants = files[name] || [];
+      const el = row(n, name, variants.length);
+      el.querySelector(".desc").textContent = what;
+      const cardList = uses[name];
+      el.querySelector(".use").innerHTML = cardList ? "Cards: " + cardList.join(", ") : other ?? '<span class="missing">Nothing in the game plays it.</span>';
+      const b = el.querySelector(".buttons");
+      if (!variants.length) b.innerHTML = '<span class="missing">no files</span>';
+      variants.forEach((file, i) => {
+        const x = document.createElement("button");
+        x.textContent = variants.length > 1 ? `Variant ${i + 1}` : "Play";
+        x.onclick = () => play(clip(file));
+        b.append(x);
+      });
+      if (variants.length) {
+        const g = document.createElement("button");
+        g.className = "game";
+        g.textContent = "In game";
+        g.onclick = () => play(clip(pick(variants)), vary(pitchVary));
+        b.append(g);
+      }
+      if (burst && variants.length) {
+        const x = document.createElement("button");
+        x.textContent = "Burst";
+        x.onclick = () => { for (let i = 0; i < 5; i++) play(clip(pick(variants)), vary(pitchVary), i * 0.09); };
+        b.append(x);
+      }
+      list.append(el);
+    }
+  }
+  // Anything played or listed that this page doesn't show.
+  const notShown = [...new Set([...Object.keys(files), ...Object.keys(uses)])].filter((k) => !listed.has(k));
+  if (notShown.length) {
+    const p = document.createElement("p");
+    p.className = "missing";
+    p.textContent = "Not on this page yet: " + notShown.join(", ");
+    list.append(p);
+  }
+}
+main();
+</script>
+</body>
+</html>
