@@ -70,6 +70,7 @@ public sealed class DialogueView : MonoBehaviour
     const float ENTER_FADE_SECONDS = 0.3f;                   // a character entering with their first line
     const float MUSIC_FADE_IN_SECONDS = 4f;                  // a conversation's music rising from silence as it starts
     const float MUSIC_FADE_OUT_SECONDS = 1.5f;               // and falling away as the conversations end
+    const float MUSIC_GAIN = 0.5f;                           // a conversation's music, under the music volume (0.5: half as loud)
 
     // Colors.
     static Color SILENT_CHARACTER_TINT => new Color(0.42f, 0.43f, 0.46f, 1f); // multiplies the character who isn't speaking
@@ -256,7 +257,7 @@ public sealed class DialogueView : MonoBehaviour
             Debug.LogWarning($"[Dialogue] {def.Id}: no music named \"{def.Music}\" on the DialogueView", this);
             return;
         }
-        Music.Play(clip, MUSIC_FADE_IN_SECONDS);
+        Music.Play(clip, MUSIC_FADE_IN_SECONDS, MUSIC_GAIN);
         _music = true;
     }
 
