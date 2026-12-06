@@ -7,7 +7,8 @@
 // from nothing, the hole starts as the whole screen and closes in on its target. Hide
 // fades the overlay out. Note shows a line of text in a box just above where the hole is
 // headed (below it when there's no room above, over its edge when there's room for neither; centred on it, kept on screen), optionally with a "click to continue" line under
-// it; the box stays where it was put, so a card lifting on hover doesn't move it. With PassClicks
+// it; the box is as wide as its text (up to the width the scene gives it, wrapping beyond
+// that); the box stays where it was put, so a card lifting on hover doesn't move it. With PassClicks
 // off, the hole only shows what's under it: clicks there are caught too. Every click the
 // overlay catches counts in Clicks (a step can wait for the next one). Darkness can be
 // changed (0: no darkness at all, only the ring and the note); a change while it's showing
@@ -75,8 +76,11 @@ public sealed class TutorialOverlay : MonoBehaviour, ICanvasRaycastFilter, IPoin
 
     public void OnPointerClick(PointerEventData e) => Clicks++;
 
+    float _noteMax; // the text box's widest (its width in the scene)
+
     void Awake()
     {
+        _noteMax = note.sizeDelta.x;
         if (!Showing) gameObject.SetActive(false);
     }
 
@@ -115,6 +119,12 @@ public sealed class TutorialOverlay : MonoBehaviour, ICanvasRaycastFilter, IPoin
         if (key == null) return;
         noteText.Key = key;
         noteHint.SetActive(clickToContinue);
+        // As wide as its longest line unwrapped (the text or the hint), padded, at most _noteMax.
+        float Wide(GameObject g) => g.activeSelf ? g.GetComponent<TMPro.TMP_Text>().GetPreferredValues(float.PositiveInfinity, float.PositiveInfinity).x : 0f;
+        if (_noteMax <= 0f) _noteMax = note.sizeDelta.x; // (before Awake has run)
+        float text = Mathf.Max(Wide(noteText.gameObject), Wide(noteHint));
+        float padding = note.GetComponent<HorizontalOrVerticalLayoutGroup>().padding.horizontal;
+        note.sizeDelta = new Vector2(Mathf.Min(_noteMax, Mathf.Ceil(text) + 2f + padding), note.sizeDelta.y);
         LayoutRebuilder.ForceRebuildLayoutImmediate(note);
         var hole = Goal();
         var size = ((RectTransform)transform).rect.size;
