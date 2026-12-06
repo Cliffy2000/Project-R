@@ -617,7 +617,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogueView
   data: {fileID: 0}
-  portraits: []
+  portraits:
+  - id: freude1
+    art: {fileID: 21300000, guid: ce8aa339f9d148b0a6eaf5d6b767b17d, type: 3}
+  - id: freude2
+    art: {fileID: 21300000, guid: b2d4f7ca521f46ae8a04ce3d0e62d2e3, type: 3}
+  - id: freude3
+    art: {fileID: 21300000, guid: 60bb5eea0fb242bdae4c6fe67311e688, type: 3}
+  - id: freude4
+    art: {fileID: 21300000, guid: 1184cefd987d41ad93cfd14b8db55b30, type: 3}
+  - id: namiki1
+    art: {fileID: 21300000, guid: 7095cbd4cf774e38a1fa0c7982f52aee, type: 3}
+  - id: namiki2
+    art: {fileID: 21300000, guid: 42a3e2c4061043d08ab00667c0bb62b5, type: 3}
+  - id: namiki3
+    art: {fileID: 21300000, guid: acc02085b50f4dc7a6f3df26c91f02d9, type: 3}
+  - id: namiki4
+    art: {fileID: 21300000, guid: 673c507e1fed453685c674a5238e3578, type: 3}
   backgrounds:
   - {fileID: 21300000, guid: 74594e4080a8af5499def92e55600c18, type: 3}
   group: {fileID: 6534004899233497198}

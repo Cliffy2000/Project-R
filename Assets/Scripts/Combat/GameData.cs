@@ -106,21 +106,25 @@ public sealed class DialogueDef
     public bool Captions;     // lines shown as captions at the bottom: no box, no characters
     public bool Bubbles;      // lines shown as speech bubbles over the speakers' standees in a fight
     public float Black;       // seconds of black screen before it starts (0: none)
-    public string Left, Right; // the characters on each side (null: none)
-    public Dictionary<string, string> Names = new(); // a character's shown name in this conversation, by id: a text key
+    public string Left, Right; // the characters on each side at the start, by outfit (freude1...; null: none)
+    public Dictionary<string, string> Names = new(); // a person's shown name in this conversation, by person (freude): a text key
     public DialogueLine[] Lines;
 
     public const string Player = "player"; // the speaker id for the player, who doesn't stand on either side
 
-    // The text key of a character's shown name: this conversation's name for it, else its
-    // usual one (unit.<id>; the player's is dialogue.name.player).
+    // A character id is an outfit: its person and a number (freude1, freude2...: the same
+    // person, Freude, dressed differently). The person is the id without its number.
+    public static string Person(string character) => character?.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
+
+    // The text key of a character's shown name: this conversation's name for its person, else
+    // its person's usual one (dialogue.name.<person>; the player's is dialogue.name.player).
     public string NameKey(string character) =>
-        Names.TryGetValue(character, out var key) ? key : character == Player ? "dialogue.name.player" : $"unit.{character}";
+        Names.TryGetValue(Person(character), out var key) ? key : character == Player ? "dialogue.name.player" : $"dialogue.name.{Person(character)}";
 }
 
 public sealed class DialogueLine
 {
-    public string[] Speakers; // one or two of Left's, Right's character and the player; empty: narration
+    public string[] Speakers; // one or two of the characters (an outfit of Left's or Right's person) and the player; empty: narration
     public string Voice;      // instead of speakers: a name (a text key) for a voice no character on screen is tied to, or null
     public string Text;       // a key in Data/Text/<language>/dialogue.json; for captions, the key of its rows (Text.1, Text.2...); null on a pause
     public string Background; // captions: the picture behind this line (a name in DialogueView's backgrounds)
@@ -224,7 +228,7 @@ public sealed class GameData
                     if (line.Text == null) continue; // a pause
                     string first = d.Captions ? line.Text + ".1" : line.Text; // captions: at least a first row
                     if (text(lang, first) == first) problems.Add($"{lang}: dialogue {d.Id} has no text for {first}");
-                    foreach (var who in line.Speakers)
+                    foreach (var who in d.Bubbles ? Array.Empty<string>() : line.Speakers) // bubbles show no names
                         if (text(lang, d.NameKey(who)) == d.NameKey(who)) problems.Add($"{lang}: dialogue {d.Id}: {who} has no name ({d.NameKey(who)})");
                     if (line.Voice != null && text(lang, line.Voice) == line.Voice) problems.Add($"{lang}: dialogue {d.Id}: no text for the voice {line.Voice}");
                     if (line.Speakers.Length == 2 && text(lang, "dialogue.together") == "dialogue.together") problems.Add($"{lang}: no text for dialogue.together");
@@ -518,6 +522,8 @@ public sealed class GameData
             };
             if (d["names"] is JObject names)
                 foreach (var n in names.Properties()) def.Names[n.Name] = (string)n.Value;
+            if (def.Left != null && DialogueDef.Person(def.Left) == DialogueDef.Person(def.Right))
+                throw new FormatException($"dialogue {id}: left and right are the same person");
             if (def.Bubbles && def.Captions) throw new FormatException($"dialogue {id}: bubbles and captions can't both be on");
             if (def.Black < 0f) throw new FormatException($"dialogue {id}: black should be 0 or more seconds");
             def.Lines = d["lines"]?.Select((l, i) =>
@@ -566,8 +572,8 @@ public sealed class GameData
                 if (line.Speakers.Length > 2)
                     throw new FormatException($"dialogue {id}, line {i + 1}: at most two speakers at once");
                 foreach (var who in line.Speakers)
-                    if (who != DialogueDef.Player && who != def.Left && who != def.Right)
-                        throw new FormatException($"dialogue {id}, line {i + 1}: {who} isn't standing on either side (left or right) and isn't the player");
+                    if (who != DialogueDef.Player && DialogueDef.Person(who) != DialogueDef.Person(def.Left) && DialogueDef.Person(who) != DialogueDef.Person(def.Right))
+                        throw new FormatException($"dialogue {id}, line {i + 1}: {who} isn't (an outfit of) the character standing on either side (left or right) and isn't the player");
                 return line;
             }).ToArray();
             if (def.Lines == null || def.Lines.Length == 0) throw new FormatException($"dialogue {id}: no lines");

@@ -6,7 +6,9 @@
 // stand on either side), or is narration (no name, in italics). Speakers are shown bright
 // and the others darkened; two at once share the name plate ("A&B"). A conversation can
 // give its characters other shown names (e.g. before they're introduced); a character
-// without art (portraits) stands as a placeholder with its name. Each line types out; a
+// without art (portraits) stands as a placeholder with its name. A character is an outfit
+// (freude1, freude2...): when another outfit of the one standing on a side speaks, it takes
+// that side (e.g. she changes partway through). Each line types out; a
 // click (or Space / Enter) shows the whole line, the next click moves on. Auto moves on by
 // itself a while after a line is shown, longer the longer the line; Skip ends the conversation.
 // A conversation can instead play as captions (a cinematic): no box and no characters, each
@@ -72,12 +74,12 @@ public sealed class DialogueView : MonoBehaviour
     [Serializable]
     public struct Portrait
     {
-        public string id;  // a character id, as in Data/dialogue.json
+        public string id;  // a character id (an outfit: freude1...), as in Data/dialogue.json
         public Sprite art;
     }
 
     [SerializeField] GameDataSource data;
-    [Tooltip("Character art by id. A character without art stands as a placeholder with its name.")]
+    [Tooltip("Character art by id (an outfit: freude1...). A character without art stands as a placeholder with its name.")]
     [SerializeField] Portrait[] portraits = Array.Empty<Portrait>();
     [Tooltip("The pictures a conversation's background can name (by the picture's name).")]
     [SerializeField] Sprite[] backgrounds = Array.Empty<Sprite>();
@@ -107,6 +109,7 @@ public sealed class DialogueView : MonoBehaviour
 
     DialogueDef _def;
     int _index;
+    string _leftNow, _rightNow;  // the outfit standing on each side now (null: none)
     int _row;                    // captions: the row of the line showing (1, 2...)
     float _shown, _wait;
     bool _auto, _playing;
@@ -350,8 +353,8 @@ public sealed class DialogueView : MonoBehaviour
         SetBackground(_def.Background);
         var c = dim.FillColor;
         dim.FillColor = new Color(c.r, c.g, c.b, DimAlpha(_def.Dim));
-        Stand(left, _def.Captions ? null : _def.Left);
-        Stand(right, _def.Captions ? null : _def.Right);
+        Stand(left, _leftNow = _def.Captions ? null : _def.Left);
+        Stand(right, _rightNow = _def.Captions ? null : _def.Right);
         box.gameObject.SetActive(!_def.Captions);
         caption.gameObject.SetActive(_def.Captions);
         _captionText ??= caption.GetComponent<TMP_Text>();
@@ -461,8 +464,14 @@ public sealed class DialogueView : MonoBehaviour
         _shown = 0f;
         _wait = 0f;
         Reveal();
-        Tint(left, l.Speakers.Contains(_def.Left));
-        Tint(right, l.Speakers.Contains(_def.Right));
+        foreach (var who in l.Speakers) // another outfit of the one standing on a side takes it
+        {
+            if (who == _leftNow || who == _rightNow || who == DialogueDef.Player) continue;
+            if (DialogueDef.Person(who) == DialogueDef.Person(_leftNow)) Stand(left, _leftNow = who);
+            else if (DialogueDef.Person(who) == DialogueDef.Person(_rightNow)) Stand(right, _rightNow = who);
+        }
+        Tint(left, l.Speakers.Contains(_leftNow));
+        Tint(right, l.Speakers.Contains(_rightNow));
     }
 
     // A caption line's row n: its key's .n text.
