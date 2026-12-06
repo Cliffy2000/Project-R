@@ -1,16 +1,16 @@
-// Piercing sounds, built from what physically happens when a point goes through something,
-// instead of layered noise and tones:
-//   friction  the point forcing through material is stick-slip: a train of tiny catches and
-//             releases whose rate rises as the point bites and falls as the arrow slows. The
-//             rate is heard as the pitch of the tear (the "shhk").
-//   material  each catch rings the material's resonances (a bank of decaying resonators):
-//             leather, mail, wood, cloth sound different because their modes differ.
-//   fibers    splintering and tearing: bursts of tiny grains, each a fiber snapping.
-//   shaft     an arrow left standing in the target quivers: a low mode, buzzing as it flexes.
-// Each take is a timeline of those events. Written to Tools~/candidates (outside Assets, so the
-// game never sees them) with list.json for Tools~/sfx-dashboard.html; the chosen take goes into
-// the game as arrow_pierce. 16-bit mono 44.1 kHz WAVs on the same loudness scale as the other
-// sounds (loudest 30 ms at -8 dB plus the trim, peaks under -1 dB). Seeded: every run is identical.
+// Piercing sounds. The pierce itself is the sound: a stab, a tearing "shk" as the point goes
+// through, with the plain arrow's woody crack and thunk mostly gone (those make it sound like
+// an ordinary hit). Built from smooth parts only (filtered noise, gentle envelopes, soft
+// saturation): no raw impulses, nothing tonal that sweeps (that reads as a laser).
+//   tear     band-passed noise whose centre slides down as the point slows, roughened by a
+//            fast, smooth flutter so it tears rather than hisses
+//   pop      the skin of the target giving way: a short low-mid burst
+//   tick     the arrowhead's steel: a tiny, bright, short ring
+//   thunk    a little weight, only where a take needs it
+// Takes go to Tools~/candidates (outside Assets, so the game never sees them) with list.json
+// for Tools~/sfx-dashboard.html; the chosen one goes into the game as arrow_pierce. 16-bit mono
+// 44.1 kHz WAVs on the other sounds' loudness scale (loudest 30 ms at -8 dB plus the trim,
+// peaks under -1 dB). Seeded: every run writes identical files.
 // Usage: node "Tools~/pierce-sfx.mjs"
 
 import { mkdirSync, writeFileSync, readdirSync, rmSync } from 'node:fs';
@@ -21,6 +21,8 @@ const SR = 44100;
 const OUT = join(dirname(fileURLToPath(import.meta.url)), 'candidates');
 const len = (sec) => Math.max(1, Math.round(sec * SR));
 const db = (d) => Math.pow(10, d / 20);
+const val = (v, t) => (typeof v === 'function' ? v(t) : v);
+const glide = (a, b, dur) => (t) => a * Math.pow(b / a, Math.min(1, t / dur));
 
 function rng(seed) {
   let a = seed >>> 0;
@@ -32,86 +34,91 @@ function rng(seed) {
   };
 }
 
-// ---------- Excitations ----------
+// ---------- Parts ----------
 
-// Stick-slip friction: impulses at rate(t) per second (a curve over the duration), each with a
-// random strength and a little timing jitter, scaled by level(t).
-function friction(sec, rate, level, rand, jitter = 0.25) {
+function noise(sec, rand) {
   const out = new Float32Array(len(sec));
-  let phase = 0;
+  for (let i = 0; i < out.length; i++) out[i] = rand() * 2 - 1;
+  return out;
+}
+
+function osc(sec, freq) {
+  const out = new Float32Array(len(sec));
+  let ph = 0;
+  for (let i = 0; i < out.length; i++) { out[i] = Math.sin(2 * Math.PI * ph); ph += val(freq, i / SR) / SR; }
+  return out;
+}
+
+// Rise over a (a quarter sine, no click), hold, then decay with time constant tau.
+function env(sec, { a = 0.001, hold = 0, tau = 0.03 } = {}) {
+  const out = new Float32Array(len(sec));
   for (let i = 0; i < out.length; i++) {
     const t = i / SR;
-    phase += (rate(t) / SR) * (1 + (rand() * 2 - 1) * jitter);
-    if (phase >= 1) {
-      phase -= 1;
-      out[i] = level(t) * (0.5 + 0.5 * rand()) * (rand() < 0.5 ? -1 : 1);
-    }
+    out[i] = t < a ? Math.sin((t / a) * Math.PI / 2) : t < a + hold ? 1 : Math.exp(-(t - a - hold) / tau);
   }
   return out;
 }
 
-// Fibers snapping: grains at density(t) per second, each a few milliseconds of a sine at a
-// random pitch in [lo, hi], under a short smooth window.
-function fibers(sec, density, lo, hi, rand, level = () => 1) {
-  const out = new Float32Array(len(sec));
-  for (let i = 0; i < out.length; i++) {
-    const t = i / SR;
-    if (rand() >= density(t) / SR) continue;
-    const f = lo * Math.pow(hi / lo, rand()), n = len(0.0015 + rand() * 0.004), a = level(t) * (0.4 + 0.6 * rand());
-    for (let k = 0; k < n && i + k < out.length; k++) out[i + k] += a * Math.sin(2 * Math.PI * f * k / SR) * Math.sin(Math.PI * k / n);
-  }
-  return out;
-}
+const mul = (x, e) => x.map((v, i) => v * (i < e.length ? e[i] : 0));
 
-// One sharp impulse (the point's first contact).
-function strike(sec, at = 0, amp = 1) {
-  const out = new Float32Array(len(sec));
-  out[Math.min(out.length - 1, len(at))] = amp;
-  return out;
-}
-
-// ---------- Materials: resonator banks ----------
-
-// A two-pole resonator per mode: [frequency Hz, decay seconds, gain]. The excitation rings each one.
-function resonate(x, modes) {
+// RBJ biquad; the cutoff may move (coefficients refreshed every 16 samples).
+function biquad(x, type, freq, q = 0.707) {
   const out = new Float32Array(x.length);
-  for (const [f, decay, gain] of modes) {
-    const r = Math.exp(-1 / (decay * SR)), c = 2 * r * Math.cos(2 * Math.PI * f / SR), g = gain * (1 - r * r);
-    let y1 = 0, y2 = 0;
-    for (let i = 0; i < x.length; i++) {
-      const y = c * y1 - r * r * y2 + g * x[i];
-      y2 = y1; y1 = y;
-      out[i] += y;
+  let b0, b1, b2, a1, a2, x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+  for (let i = 0; i < x.length; i++) {
+    if (i % 16 === 0) {
+      const f = Math.min(SR * 0.45, Math.max(20, val(freq, i / SR)));
+      const w = (2 * Math.PI * f) / SR, cs = Math.cos(w), al = Math.sin(w) / (2 * q);
+      let n0, n1, n2;
+      if (type === 'lp') { n0 = (1 - cs) / 2; n1 = 1 - cs; n2 = n0; }
+      else if (type === 'hp') { n0 = (1 + cs) / 2; n1 = -(1 + cs); n2 = n0; }
+      else { n0 = al; n1 = 0; n2 = -al; }
+      const a0 = 1 + al;
+      b0 = n0 / a0; b1 = n1 / a0; b2 = n2 / a0; a1 = (-2 * cs) / a0; a2 = (1 - al) / a0;
     }
+    const y = b0 * x[i] + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+    x2 = x1; x1 = x[i]; y2 = y1; y1 = y;
+    out[i] = y;
   }
   return out;
 }
+const lp = (x, f, q) => biquad(x, 'lp', f, q);
+const hp = (x, f, q) => biquad(x, 'hp', f, q);
+const bp = (x, f, q) => biquad(x, 'bp', f, q);
 
-const MATERIAL = {
-  // Hide and leather: dull, damped, a few low-mid modes and a papery top.
-  leather: [[620, 0.012, 1], [1150, 0.009, 0.8], [1900, 0.006, 0.6], [3100, 0.004, 0.45], [4700, 0.003, 0.3]],
-  // Mail and plate: bright, inharmonic, ringing longer.
-  mail: [[2150, 0.05, 0.7], [3720, 0.04, 0.8], [5230, 0.03, 0.6], [6890, 0.025, 0.5], [8400, 0.018, 0.35]],
-  // A wooden shield or plank: woody body, hollow mids.
-  wood: [[340, 0.03, 1], [780, 0.02, 0.8], [1450, 0.012, 0.6], [2600, 0.008, 0.4]],
-  // Cloth and straw: almost no ring, just a soft band of air.
-  cloth: [[1800, 0.003, 0.6], [2900, 0.002, 0.6], [4200, 0.002, 0.5], [6000, 0.0015, 0.4]],
-};
-
-// The arrow's own shaft, standing in the target: a low bending mode and its overtone, buzzing
-// (rattling against the wound) as it flexes, dying away.
-function quiver(sec, f, rand) {
-  const out = new Float32Array(len(sec));
-  for (let i = 0; i < out.length; i++) {
-    const t = i / SR, e = Math.exp(-t / (sec * 0.3));
-    const flex = Math.sin(2 * Math.PI * f * t) + 0.35 * Math.sin(2 * Math.PI * f * 2.76 * t);
-    const rattle = 0.5 + 0.5 * Math.sin(2 * Math.PI * (f / 6) * t); // slaps the sides a few times per flex
-    out[i] = e * flex * (0.55 + 0.45 * rattle) + e * 0.08 * (rand() * 2 - 1);
+// Soft saturation, 4x oversampled so its new overtones don't fold back as grit. The input is
+// first scaled to a peak of 1, so amt means the same whatever the mix's level: 1 is nearly
+// clean, 2 to 3 rounds off the peaks and thickens the body.
+function drive(x, amt) {
+  const pk = x.reduce((m, v) => Math.max(m, Math.abs(v)), 1e-9);
+  x = x.map((v) => v / pk);
+  const up = new Float32Array(x.length * 4);
+  for (let i = 0; i < x.length; i++) {
+    const a = x[i], b = i + 1 < x.length ? x[i + 1] : a;
+    for (let k = 0; k < 4; k++) up[i * 4 + k] = Math.tanh((a + (b - a) * k / 4) * amt) / Math.tanh(amt);
   }
+  // Low-pass at the original Nyquist before taking every fourth sample (two passes, steep).
+  let y = up;
+  for (let pass = 0; pass < 2; pass++) {
+    const o = new Float32Array(y.length);
+    const w = Math.PI * 0.22, cs = Math.cos(w), al = Math.sin(w) / (2 * 0.707), a0 = 1 + al;
+    const b0 = (1 - cs) / 2 / a0, b1 = (1 - cs) / a0, b2 = b0, a1 = (-2 * cs) / a0, a2 = (1 - al) / a0;
+    let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    for (let i = 0; i < y.length; i++) { const v = b0 * y[i] + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = y[i]; y2 = y1; y1 = v; o[i] = v; }
+    y = o;
+  }
+  const out = new Float32Array(x.length);
+  for (let i = 0; i < out.length; i++) out[i] = y[i * 4];
   return out;
 }
 
-// ---------- Mixing and shaping ----------
+// A slow-changing random curve around 1 (low-passed noise): roughens a tear so it reads as
+// material giving way, not air. rate: how fast it moves (Hz); depth: 0 none, 1 full.
+function flutter(sec, rand, rate, depth) {
+  const n = lp(lp(noise(sec, rand), rate), rate);
+  const p = n.reduce((m, v) => Math.max(m, Math.abs(v)), 1e-9);
+  return n.map((v) => 1 - depth * 0.5 + depth * 0.5 * (v / p));
+}
 
 function mix(sec, parts) {
   const out = new Float32Array(len(sec));
@@ -122,81 +129,105 @@ function mix(sec, parts) {
   return out;
 }
 
-// A curve through points [[t, v], ...], straight between them.
-const curve = (...pts) => (t) => {
-  if (t <= pts[0][0]) return pts[0][1];
-  for (let k = 1; k < pts.length; k++) if (t <= pts[k][0]) {
-    const [t0, v0] = pts[k - 1], [t1, v1] = pts[k];
-    return v0 + (v1 - v0) * (t - t0) / (t1 - t0);
-  }
-  return pts[pts.length - 1][1];
-};
-
-// One-pole high-pass (removes rumble and offset).
-function highpass(x, f) {
-  const a = Math.exp(-2 * Math.PI * f / SR), out = new Float32Array(x.length);
-  let px = 0, py = 0;
-  for (let i = 0; i < x.length; i++) { py = a * (py + x[i] - px); px = x[i]; out[i] = py; }
-  return out;
+// The tear: noise through a band that slides from f0 to f1 over `slide` seconds.
+function tear(rand, { sec = 0.12, f0 = 3800, f1 = 1600, slide = 0.05, q = 2, a = 0.0015, tau = 0.03, rough = 0.6, roughRate = 300 } = {}) {
+  let x = bp(noise(sec, rand), glide(f0, f1, slide), q);
+  x = mul(x, flutter(sec, rand, roughRate, rough));
+  return mul(x, env(sec, { a, tau }));
 }
 
-const saturate = (x, amt) => x.map((v) => Math.tanh(v * amt) / Math.tanh(amt));
+// The target's skin giving way: a short, soft low-mid burst.
+const pop = (rand, { f = 750, tau = 0.007 } = {}) => mul(bp(noise(0.05, rand), f, 1.4), env(0.05, { a: 0.0006, tau }));
+
+// The arrowhead's steel: a tiny bright ring, very short.
+function tick({ f = 5200, tau = 0.012 } = {}) {
+  const s = 0.06;
+  let x = mul(osc(s, f), env(s, { a: 0.0004, tau }));
+  x = mix(s, [[x, 0, 1], [mul(osc(s, f * 1.47), env(s, { a: 0.0004, tau: tau * 0.6 })), 0, 0.5]]);
+  return x;
+}
+
+// A little weight underneath.
+const thunk = ({ f = 170, tau = 0.03 } = {}) => mul(osc(0.12, (t) => f * Math.exp(-t * 30) + 70), env(0.12, { a: 0.001, tau }));
+
+// The very front of the hit: a short crack in the body's band (0.8 ms rise, so no spike).
+const crack = (rand, tau = 0.0035) => mul(bp(noise(0.03, rand), 2400, 0.8), env(0.03, { a: 0.0008, tau }));
 
 // ---------- The takes ----------
-// Each: what it is (shown on the dashboard), its length, and its events.
+// Each ends in a gentle low-pass at 7 kHz (darken): the game's other hits keep almost nothing
+// above 6 kHz, and a pierce that does sounds like hiss.
+const darken = (x) => lp(lp(x, 7000), 7000);
 
 const TAKES = {
-  pierce_leather: {
-    what: 'Through leather: the point bites with a dull click, the friction rises into a short squeaking tear as it forces through the hide, then pops free out the back.',
+  pierce_stab: {
+    what: 'Stab: the tear is the sound. A crisp front and one dense "shk" sliding down from high to mid as the point goes in, a soft pop under it.',
     make(rand) {
-      const s = 0.16;
-      const bite = resonate(strike(s, 0, 1.2), MATERIAL.leather);
-      const tear = resonate(friction(0.05, curve([0, 400], [0.02, 2200], [0.05, 900]), curve([0, 0.3], [0.012, 1], [0.05, 0]), rand), MATERIAL.leather);
-      const exit = resonate(strike(0.04, 0, 0.7), MATERIAL.cloth);
-      return mix(s, [[bite, 0, 1], [tear, 0.004, 1.3], [exit, 0.05, 0.8]]);
+      return darken(drive(mix(0.14, [
+        [crack(rand), 0, 0.5],
+        [pop(rand), 0, 0.5],
+        [tear(rand, { f0: 4000, f1: 1700, slide: 0.05, q: 2.2, tau: 0.032 }), 0.001, 1.3],
+      ]), 2.6));
     },
   },
-  pierce_mail: {
-    what: 'Through mail: a bright tick of steel on steel, then the point scraping through the rings, a quick metallic shhink, and a soft tear behind it.',
+  pierce_through: {
+    what: 'In and out: a pop and a tear going in, then a second, lighter and higher tear 40 ms later as the point comes out the back ("pk-shk ... tsk").',
     make(rand) {
-      const s = 0.22;
-      const ting = resonate(strike(s, 0, 1), MATERIAL.mail);
-      const scrape = resonate(friction(0.045, curve([0, 1500], [0.015, 4200], [0.045, 1800]), curve([0, 1], [0.03, 0.6], [0.045, 0]), rand, 0.4), MATERIAL.mail);
-      const tear = resonate(friction(0.04, curve([0, 900], [0.04, 500]), curve([0, 0.6], [0.04, 0]), rand), MATERIAL.leather);
-      return mix(s, [[ting, 0, 0.7], [scrape, 0.003, 0.9], [tear, 0.035, 0.7]]);
+      return darken(drive(mix(0.16, [
+        [crack(rand), 0, 0.4],
+        [pop(rand, { f: 650 }), 0, 0.8],
+        [tear(rand, { f0: 3600, f1: 1900, slide: 0.03, q: 2, tau: 0.022 }), 0.003, 1.2],
+        [tear(rand, { f0: 4800, f1: 2900, slide: 0.025, q: 2.4, tau: 0.016 }), 0.04, 0.55],
+      ]), 2.6));
     },
   },
-  pierce_wood: {
-    what: 'Through a shield: the point splits the wood, a dense crackle of fibres snapping as it drives in, then a spray of splinters as it breaks out the back.',
+  pierce_armour: {
+    what: 'Through armour: the steel point ticks bright on contact, then a grittier tear as it punches through, with a short, low pop of the padding behind.',
     make(rand) {
-      const s = 0.2;
-      const bite = resonate(strike(s, 0, 1.4), MATERIAL.wood);
-      const split = resonate(fibers(0.05, curve([0, 4000], [0.02, 9000], [0.05, 0]), 900, 4500, rand, curve([0, 1], [0.05, 0.4])), MATERIAL.wood);
-      const splinters = fibers(0.06, curve([0, 6000], [0.06, 0]), 2500, 7000, rand, curve([0, 0.7], [0.06, 0]));
-      return saturate(mix(s, [[bite, 0, 1], [split, 0.002, 1.2], [splinters, 0.045, 0.5]]), 1.6);
+      return darken(drive(mix(0.15, [
+        [tick({ f: 4800, tau: 0.014 }), 0, 0.35],
+        [crack(rand), 0, 0.4],
+        [tear(rand, { f0: 3400, f1: 1500, slide: 0.05, q: 1.8, tau: 0.034, rough: 0.85, roughRate: 450 }), 0.002, 1.2],
+        [pop(rand, { f: 520, tau: 0.009 }), 0.01, 0.6],
+      ]), 2.4));
     },
   },
-  pierce_cloth: {
-    what: 'A clean stab: almost no impact, all pierce. One fast, high friction tear that drops as the arrow slows, a "tsshk" through cloth and flesh, ending in a dull stop.',
+  pierce_heavy: {
+    what: 'Heavy pierce (it always crits): a longer, deeper "shhhk" sliding further down, a little weight under it and a touch of room.',
     make(rand) {
-      const s = 0.14;
-      const tear = resonate(friction(0.07, curve([0, 2600], [0.012, 3800], [0.07, 700]), curve([0, 0.2], [0.008, 1], [0.07, 0]), rand, 0.35), MATERIAL.cloth);
-      const body = resonate(friction(0.06, curve([0, 900], [0.06, 400]), curve([0, 0.5], [0.06, 0]), rand), MATERIAL.leather);
-      const stop = resonate(strike(0.05, 0, 0.5), MATERIAL.leather);
-      return mix(s, [[tear, 0, 1.2], [body, 0.01, 0.6], [stop, 0.065, 0.6]]);
+      const x = drive(mix(0.2, [
+        [crack(rand, 0.004), 0, 0.5],
+        [thunk({ f: 160, tau: 0.03 }), 0, 0.55],
+        [tear(rand, { sec: 0.18, f0: 4200, f1: 1300, slide: 0.08, q: 1.8, tau: 0.05, rough: 0.7 }), 0.002, 1.3],
+      ]), 1.7);
+      return darken(room(x, 0.08));
     },
   },
-  pierce_quiver: {
-    what: 'Pierce and stick: a short leather tear as it goes in, then the arrow left standing in the target, its shaft quivering with a low buzz.',
+  pierce_barbed: {
+    what: 'Barbed head: two quick tears close together ("shk-shk"), the second lower, as the head and then the barbs go through.',
     make(rand) {
-      const s = 0.4;
-      const bite = resonate(strike(s, 0, 1), MATERIAL.leather);
-      const tear = resonate(friction(0.035, curve([0, 600], [0.015, 2400], [0.035, 1000]), curve([0, 0.4], [0.01, 1], [0.035, 0]), rand), MATERIAL.leather);
-      const shaft = quiver(0.33, 190, rand);
-      return mix(s, [[bite, 0, 0.9], [tear, 0.003, 1.2], [shaft, 0.03, 0.35]]);
+      return darken(drive(mix(0.13, [
+        [crack(rand), 0, 0.45],
+        [pop(rand), 0, 0.45],
+        [tear(rand, { f0: 3900, f1: 2400, slide: 0.02, q: 2.2, tau: 0.015 }), 0.001, 1.2],
+        [tear(rand, { f0: 3000, f1: 1500, slide: 0.03, q: 2, tau: 0.024 }), 0.022, 1.0],
+      ]), 2.6));
     },
   },
 };
+
+// A small, short room: a few early reflections, darker each time.
+function room(x, mixAmt) {
+  const taps = [[0.011, 0.5], [0.017, 0.4], [0.026, 0.3], [0.037, 0.2]];
+  const out = new Float32Array(x.length + len(0.06));
+  out.set(x);
+  let dark = x;
+  for (const [at, g] of taps) {
+    dark = lp(dark, 3500);
+    const off = len(at);
+    for (let i = 0; i < dark.length && off + i < out.length; i++) out[off + i] += dark[i] * g * mixAmt * 4;
+  }
+  return out;
+}
 
 // ---------- Finishing and writing ----------
 
@@ -214,7 +245,7 @@ function loudness(x) {
 const peak = (x) => x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
 
 function finish(x, trimDb = -3) {
-  x = highpass(x, 40);
+  x = hp(x, 30);
   let g = db(-8 + trimDb) / (loudness(x) || 1);
   g = Math.min(g, db(-1) / (peak(x) || 1));
   x = x.map((v) => v * g);
