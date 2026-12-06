@@ -587,6 +587,18 @@ const SOUNDS = {
   // blade_hit, after it): Slash's cut, 2.4 times as long and 15% higher, half its fade held
   // out so it carries on, then cut off at 0.4 s.
   db_slash: { trim: -2, make: (rand) => slash(rand, 0, { time: 2.4, pitch: 1.15, hold: 0.5, end: 0.4 }) },
+
+  // Dragon Blade's thrust (DragonBlade.cs plays it as the thrust's streak starts; it strikes 63 ms
+  // in, with the flash and jolt, and deals nothing): a thin rush driving forward, rising fast to
+  // the strike, and the strike with weight: a hard crack and a short low thud under it. No ring.
+  db_thrust: { trim: -4, make(rand) {
+    const at = 0.063;
+    return closeAt(sparkle(sat(layers([
+      [lvl(zip(rand, { at, from: 1400, to: 5200, q: 3, time: 1.5 }), -4), 0],
+      [lvl(bite(rand, { bright: 5200, mid: 2200, weight: 240, tau: 0.014, weightGain: 0.8, time: 0.8 }), 0), at],
+      [lvl(thump(130, 0.05, 0.2), -3), at],
+    ]), 1.8)), 0.24, 0.03);
+  } },
 };
 
 // ---------- Candidates ----------
@@ -594,32 +606,7 @@ const SOUNDS = {
 // (outside Assets, so the game never sees them) with list.json for the dashboard. The chosen
 // one moves into SOUNDS.
 
-// Dragon Blade's thrust (DragonBlade.cs, ThrustAt): the streak drives in over 90 ms and strikes
-// 63 ms in (its flash and jolt). It deals nothing.
-const STAB = 0.063;
-const CANDIDATES = {
-  thrust_stab: { of: 'db_thrust', trim: -4, what: 'Stab: a thin rush driving forward and rising fast to the strike at 63 ms, a tight, sharp stab, and a short ring at the cut\'s pitch, dry, gone by 0.25 s.', make(rand) {
-    return closeAt(sparkle(sat(layers([
-      [lvl(zip(rand, { at: STAB, from: 1600, to: 6000, q: 3.5, time: 1.5 }), -3), 0],
-      [lvl(bite(rand, { bright: 5800, mid: 2600, weight: 300, tau: 0.012, weightGain: 0.45, time: 0.8 }), 0), STAB],
-      [lvl(shing({ f: 4370, tau: 0.04 }), -12), STAB + 0.002],
-    ]), 1.6)), 0.22, 0.03);
-  } },
-  thrust_punch: { of: 'db_thrust', trim: -4, what: 'Punch: the same rush, but the strike lands with weight, a hard crack and a short low thud under it, like the jolt on screen; no ring.', make(rand) {
-    return closeAt(sparkle(sat(layers([
-      [lvl(zip(rand, { at: STAB, from: 1400, to: 5200, q: 3, time: 1.5 }), -4), 0],
-      [lvl(bite(rand, { bright: 5200, mid: 2200, weight: 240, tau: 0.014, weightGain: 0.8, time: 0.8 }), 0), STAB],
-      [lvl(thump(130, 0.05, 0.2), -3), STAB],
-    ]), 1.8)), 0.24, 0.03);
-  } },
-  thrust_slash: { of: 'db_thrust', trim: -4, what: 'Short cut: Dragon Blade\'s cut itself (Slash at 15% higher), shorter than the cut (1.4 times Slash\'s length instead of 2.4), with a longer rush leading in so it strikes at 63 ms, cut off at 0.22 s.', make(rand) {
-    const lead = STAB - 0.02 * 1.4;
-    return layers([
-      [lvl(zip(rand, { at: lead, from: 1500, to: 3500, q: 3, time: 1.4 }), -9), 0],
-      [lvl(slash(rand, 0, { time: 1.4, pitch: 1.15, end: 0.22 - lead }), 0), lead],
-    ]);
-  } },
-};
+const CANDIDATES = {};
 
 if (process.argv.includes('--candidates')) {
   const dir = join(dirname(fileURLToPath(import.meta.url)), 'candidates');

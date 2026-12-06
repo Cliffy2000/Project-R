@@ -3,7 +3,7 @@
 //   The dash: the elf darts forward fast, all the way to where the thrust starts, fading as she
 //     goes and gone the instant the thrust begins, there (her figure only; the Fervor gauge stays).
 //   The thrust: a bright streak drives rightward into the enemy, with a glint, a flash and a
-//     jolt. It deals nothing.
+//     jolt, and its sound (db_thrust, striking with the jolt). It deals nothing.
 //   The leap: her own figure, as a blur of motion, shoots straight up from where the thrust ended:
 //     a few see-through copies of her figure (its shape only), one just behind another, each
 //     stretching tall and thin as it speeds up, its top reaching the gleam's height just as it
@@ -140,6 +140,7 @@ public sealed class DragonBlade : CastEffect
 
         // The thrust.
         yield return Until(ThrustAt);
+        Sfx.Play("db_thrust");
         Streak(space, thrustStart, thrustEnd,
             new SlashTrail.Look { Width = ThrustWidth * s, Glow = 10f * s, Glint = 22f * s, Sweep = ThrustSweep, Trail = 0.8f, Shine = 0.08f, Fade = 0.2f, Alpha = 1f, Ease = 1f, Depth = k => 0.5f + 0.5f * k });
         StartCoroutine(After(ThrustSweep * 0.7f, () =>

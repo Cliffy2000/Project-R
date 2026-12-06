@@ -6352,6 +6352,7 @@ RectTransform:
 --- !u!114 &2018366007
 MonoBehaviour:
   m_ObjectHideFlags: 0
+  - {fileID: 8300000, guid: 3fdf99d2b9def1a4aa6129d37f001639, type: 3}
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
