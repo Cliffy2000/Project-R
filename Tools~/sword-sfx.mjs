@@ -588,16 +588,19 @@ const SOUNDS = {
   // out so it carries on, then cut off at 0.4 s.
   db_slash: { trim: -2, make: (rand) => slash(rand, 0, { time: 2.4, pitch: 1.15, hold: 0.5, end: 0.4 }) },
 
-  // Dragon Blade's thrust (DragonBlade.cs plays it as the thrust's streak starts; it strikes 63 ms
-  // in, with the flash and jolt, and deals nothing): a thin rush driving forward, rising fast to
-  // the strike, and the strike with weight: a hard crack and a short low thud under it. No ring.
+  // Dragon Blade's thrust (DragonBlade.cs plays it as the thrust's streak starts; the streak
+  // strikes 63 ms in, with the flash and jolt, and deals nothing): a very short rush into the
+  // strike, and the strike with weight: a hard crack and a short low thud under it. No ring.
   db_thrust: { trim: -4, make(rand) {
-    const at = 0.063;
+    // Struck 12 ms in, not at the flash's 63: Unity's audio output runs some 40 to 80 ms behind
+    // the picture, so this lands with the flash. Gone by 0.12 s, before the leap (LeapAt, 120 ms
+    // after the thrust).
+    const at = 0.012;
     return closeAt(sparkle(sat(layers([
-      [lvl(zip(rand, { at, from: 1400, to: 5200, q: 3, time: 1.5 }), -4), 0],
+      [lvl(zip(rand, { at, from: 2000, to: 5200, q: 3, time: 0.5 }), -6), 0],
       [lvl(bite(rand, { bright: 5200, mid: 2200, weight: 240, tau: 0.014, weightGain: 0.8, time: 0.8 }), 0), at],
-      [lvl(thump(130, 0.05, 0.2), -3), at],
-    ]), 1.8)), 0.24, 0.03);
+      [lvl(thump(130, 0.035, 0.2), -3), at],
+    ]), 1.8)), 0.1, 0.02);
   } },
 };
 
