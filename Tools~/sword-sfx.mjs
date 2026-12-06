@@ -449,27 +449,35 @@ const SOUNDS = {
     ]), 1.6)), 0.25);
   } },
 
-  // Dragon Blade's cut: one extremely sharp, straight downward stroke (its line takes 78 ms,
-  // DragonBlade.cs CutSweep, stopping hard), built like Slash's anime cut but deep and strong.
-  // No rush of air, no edge whistle and no room. A sharp crack and a deep, heavy bite as it
-  // starts, a deep, hard blow where it stops (78 ms), and a deep, clean ring of steel (one pitch
-  // and its octaves) carrying it, held until 0.6 s and then closed off in 40 ms: a clear end.
+  // Dragon Blade's cut (DragonBlade.cs plays it as its line starts; its damage ticks are
+  // blade_hit, after it): the landing cut, its weight, and the spirit "shing".
+  //   the cut     one clean, heavy downward slice: a hard, bright bite with weight in it,
+  //               lightly saturated (heavy saturation squares the low end into a buzz)
+  //   the weight  a deep, clean impact under the cut, added after the saturation
+  //   the shing   the signature: a high, glassy ring blooming out of the cut over 25 ms,
+  //               shimmering gently (a quieter partial a hair apart, about 4 dB of beating),
+  //               holding, then closed off at 0.6 s
+  // No rush of air and no room.
   db_slash: { trim: -2, make(rand) {
-    const stop = 0.078;
-    const crack = mul(bp(noise(0.05, rand), 3000, 0.8), env(0.05, { a: 0.0005, tau: 0.006 }));
-    const blow = layers([[thump(55, 0.12, 0.6), 0], [mul(bp(noise(0.1, rand), 700, 1), env(0.1, { a: 0.0008, tau: 0.02 })), 0]]);
-    let x = sat(layers([
-      [lvl(crack, -3), 0],
-      [lvl(bite(rand, { bright: 3600, mid: 1500, weight: 140, weightGain: 0.9, tau: 0.03 }), 0), 0],
-      [lvl(blow, 1), stop],
-      [lvl(shing({ f: 1450, tau: 0.35, octaves: [[1, 1], [2, 0.4], [3, 0.15]] }), -7), 0.002],
-      [lvl(shing({ f: 2900, tau: 0.05 }), -12), 0.001], // the edge's brief bright octave
-    ]), 2.2);
-    // The clear end: everything held to 0.6 s, then closed off over 40 ms.
+    const cutPart = sat(bite(rand, { bright: 4600, mid: 1900, weight: 160, weightGain: 0.6, tau: 0.028 }), 1.3);
+    const weight = lp(layers([[thump(55, 0.12, 0.5), 0], [mul(bp(noise(0.12, rand), 300, 0.9), env(0.12, { a: 0.002, tau: 0.03 })), 0]]), 900);
+    const s = 0.7, f = 3400;
+    let ring = new Float32Array(len(s));
+    for (const [ratio, g, tau] of [[1, 1, 0.3], [1.003, 0.25, 0.3], [2, 0.35, 0.16], [3, 0.12, 0.08]]) {
+      ring = mixIn(ring, mul(osc(s, f * ratio), env(s, { a: 0.025, tau })), 0, g);
+    }
+    const glow = mul(bp(noise(s, rand), 6500, 2), env(s, { a: 0.03, tau: 0.12 })); // a faint airy shimmer on the ring
+    ring = mixIn(ring, glow, 0, 0.04);
+    let x = layers([
+      [lvl(cutPart, 0), 0],
+      [lvl(weight, -2), 0],
+      [lvl(ring, -4), 0.004],
+    ]);
+    // The clear end: held to 0.6 s, then closed off over 40 ms.
     const end = len(0.64), close = len(0.04);
     x = x.slice(0, end);
     for (let i = 0; i < close; i++) x[end - close + i] *= 0.5 + 0.5 * Math.cos(Math.PI * i / close);
-    return darken(x, 9000);
+    return sparkle(x);
   } },
 };
 
@@ -478,67 +486,7 @@ const SOUNDS = {
 // (outside Assets, so the game never sees them) with list.json for the dashboard. The chosen
 // one moves into SOUNDS.
 
-// Dragon Blade's cut, in the manner of a long sword's helm breaker: a plunging downward cut that
-// is both very sharp (bright, tearing metal) and huge (a deep impact), ringing clean, ending
-// clearly. No rush of air and no room. Its line takes 78 ms (DragonBlade.cs CutSweep).
-
-// Metal tearing: dense, tiny bright grains run through a comb tuned to `pitch`, so the tear
-// itself rings like steel rather than hissing like air.
-function rip(rand, { sec, pitch = 1450, lo = 2500, hi = 7000, density = 3500, feedback = 0.55 }) {
-  let x = new Float32Array(len(sec));
-  for (let i = 0; i < x.length; i++) {
-    if (rand() >= density / SR) continue;
-    const g = grainAt(rand, lo * Math.pow(hi / lo, rand()), 0.001 + rand() * 0.002);
-    for (let k = 0; k < g.length && i + k < x.length; k++) x[i + k] += g[k] * (0.5 + 0.5 * rand());
-  }
-  const d = Math.round(SR / pitch), y = new Float32Array(x.length);
-  for (let i = 0; i < x.length; i++) y[i] = x[i] + (i >= d ? feedback * y[i - d] : 0);
-  return mul(y, env(sec, { a: 0.001, hold: sec * 0.7, tau: sec * 0.15 }));
-}
-const grainAt = (rand, f, dur) => mul(bp(noise(dur, rand), f, 2), env(dur, { a: 0.0003, tau: dur / 3 }));
-
-// The clear end: everything held to `at`, then closed off over `close` seconds.
-function closeAt(x, at, close = 0.04) {
-  const end = len(at + close), n = len(close);
-  x = x.slice(0, end);
-  for (let i = 0; i < n; i++) x[end - n + i] *= 0.5 + 0.5 * Math.cos(Math.PI * i / n);
-  return x;
-}
-
-const STOP = 0.078;
-const dbCrack = (rand) => mul(bp(noise(0.05, rand), 3800, 0.8), env(0.05, { a: 0.0004, tau: 0.005 }));
-const dbBoom = (rand, f = 50) => layers([[thump(f, 0.15, 0.7), 0], [mul(bp(noise(0.12, rand), 320, 0.9), env(0.12, { a: 0.0008, tau: 0.03 })), 0]]);
-
-const CANDIDATES = {
-  db_rip: { of: 'db_slash', trim: -2, what: 'Rip: the blade tears down through steel for the whole 78 ms, a bright, ringing metal rip, then a huge deep impact where it stops, a deep ring over a short bright one, closed off at 0.65 s.', make(rand) {
-    return closeAt(sparkle(sat(layers([
-      [lvl(dbCrack(rand), -2), 0],
-      [lvl(rip(rand, { sec: STOP }), 0), 0],
-      [lvl(dbBoom(rand), 2), STOP],
-      [lvl(shing({ f: 1450, tau: 0.35, octaves: [[1, 1], [2, 0.4], [3, 0.15]] }), -8), STOP],
-      [lvl(shing({ f: 4350, tau: 0.08 }), -12), STOP],
-    ]), 2.2)), 0.62);
-  } },
-  db_kiin: { of: 'db_slash', trim: -2, what: 'Kiiin: a very sharp, bright cut (Slash\'s bite, bigger) with a deep impact under it, and a bright, clean "kiiin" of steel blooming over a deep ring, closed off at 0.7 s.', make(rand) {
-    return closeAt(sparkle(sat(layers([
-      [lvl(dbCrack(rand), -2), 0],
-      [lvl(bite(rand, { bright: 5200, mid: 2300, weight: 160, weightGain: 0.8, tau: 0.03 }), 0), 0],
-      [lvl(dbBoom(rand), 1), STOP],
-      [lvl(shing({ f: 2900, tau: 0.3, octaves: [[1, 1], [2, 0.3]] }), -6), 0.004],
-      [lvl(shing({ f: 1450, tau: 0.35, octaves: [[1, 1], [2, 0.3]] }), -8), 0.004],
-    ]), 2.2)), 0.66);
-  } },
-  db_land: { of: 'db_slash', trim: -2, what: 'Land: a sharp cut as it starts, then at the stop a second, harder crack and a huge deep boom ("shk... DOOM") with the ring blooming out of the impact, closed off at 0.75 s.', make(rand) {
-    return closeAt(sparkle(sat(layers([
-      [lvl(dbCrack(rand), -3), 0],
-      [lvl(bite(rand, { bright: 4800, mid: 2100, weight: 200, weightGain: 0.5, tau: 0.025 }), -2), 0],
-      [lvl(dbCrack(rand), 0), STOP],
-      [lvl(dbBoom(rand, 45), 2), STOP],
-      [lvl(shing({ f: 1450, tau: 0.4, octaves: [[1, 1], [2, 0.45], [3, 0.2]] }), -7), STOP + 0.002],
-      [lvl(shing({ f: 2900, tau: 0.12 }), -11), STOP + 0.002],
-    ]), 2.4)), 0.71);
-  } },
-};
+const CANDIDATES = {};
 
 if (process.argv.includes('--candidates')) {
   const dir = join(dirname(fileURLToPath(import.meta.url)), 'candidates');
