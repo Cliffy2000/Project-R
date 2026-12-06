@@ -231,7 +231,7 @@ function wav(x) {
   return Buffer.concat([h, data]);
 }
 
-// ---------- The sword sounds ----------
+// ---------- The sounds ----------
 // Each takes (rand, v) where v is the variant index, and returns raw samples. `trim` sets
 // how loud it sits relative to the others (the same scale as the web project's sounds).
 
@@ -243,6 +243,69 @@ function swish(s, rand, from, top, to, rise, { a = 0.02, tau = 0.05, q = 1.1 } =
 
 // Steel ringing: an FM pair a tritone-ish ratio apart, its brightness dying fast.
 const steel = (s, freq, index, tau) => mul(fm(s, freq, 1.414, index, tau * 0.4), env(s, { a: 0.002, tau }));
+
+// ---------- Sword parts ----------
+// A sword hit is two things: the swing (air torn by the moving blade) and the cut (the blade
+// through the target). No metal rings: steel tones a few apart clash like pots and pans.
+
+// Saturation, 4x oversampled so its overtones don't fold back as grit; the input is scaled to
+// a peak of 1 first, so amt means the same at any level (1 nearly clean, 2 to 3 dense).
+function sat(x, amt) {
+  const pk = x.reduce((m, v) => Math.max(m, Math.abs(v)), 1e-9);
+  const up = new Float32Array(x.length * 4);
+  for (let i = 0; i < x.length; i++) {
+    const a = x[i] / pk, b = (i + 1 < x.length ? x[i + 1] : x[i]) / pk;
+    for (let k = 0; k < 4; k++) up[i * 4 + k] = Math.tanh((a + (b - a) * k / 4) * amt) / Math.tanh(amt);
+  }
+  // lp reads its cutoff against SR; on the 4x signal SR * 0.11 lands at 0.44 of the original
+  // rate, just under its Nyquist (0.5).
+  const down = lp(lp(up, SR * 0.11), SR * 0.11);
+  const out = new Float32Array(x.length);
+  for (let i = 0; i < out.length; i++) out[i] = down[i * 4];
+  return out;
+}
+
+// Nothing above about `f` Hz (two gentle passes): the cuts keep their bite without hiss.
+const darken = (x, f = 7500) => lp(lp(x, f), f);
+
+// The swing: a body band and a thinner edge band of noise whose centres follow the blade's
+// speed, rising to the moment it passes closest (`at` seconds) and falling away after
+// (`decay`); the loudness follows the speed too.
+function swing(rand, { sec, at, low, high, end, q = 1.3, edge = 0.4, decay = 0.05 }) {
+  const speed = (t) => (t < at ? Math.pow(t / at, 2) : Math.exp(-(t - at) / decay));
+  const centre = (t) => (t < at ? low + (high - low) * speed(t) : end + (high - end) * speed(t));
+  const loud = new Float32Array(len(sec));
+  for (let i = 0; i < loud.length; i++) loud[i] = Math.pow(speed(i / SR), 1.5);
+  const body = bp(noise(sec, rand), centre, q);
+  const thin = bp(noise(sec, rand), (t) => centre(t) * 1.9, q * 2.5);
+  return mul(mixIn(body, thin, 0, edge), loud);
+}
+
+// The cut: the blade biting in (a dense, short burst in the upper mids), the weight behind it
+// (a low-mid thud) and the blade drawing through (a band sliding down).
+function cut(rand, { c = 2400, tau = 0.018, body = 300, bodyGain = 0.5, draw = 0.4, drawTau = 0.04 } = {}) {
+  const s = 0.2;
+  let x = mul(bp(noise(s, rand), c, 0.9), env(s, { a: 0.001, tau }));
+  x = mixIn(x, mul(bp(noise(s, rand), body, 1), env(s, { a: 0.0015, tau: 0.03 })), 0, bodyGain);
+  if (draw > 0) x = mixIn(x, mul(bp(noise(s, rand), glide(c, c * 0.6, 0.04), 1.6), env(s, { a: 0.003, tau: drawTau })), 0.004, draw);
+  return x;
+}
+
+// A heavy blow's weight: a short falling low tone.
+const thump = (f, tau, sec = 0.4) => mul(osc(sec, (t) => f * Math.exp(-t * 20) + f * 0.45), env(sec, { a: 0.0015, tau }));
+
+// A small, short room: a few early reflections, darker each time.
+function room(x, amount) {
+  const out = new Float32Array(x.length + len(0.06));
+  out.set(x);
+  let dark = x;
+  for (const [at, g] of [[0.011, 0.5], [0.017, 0.4], [0.026, 0.3], [0.037, 0.2]]) {
+    dark = lp(dark, 3500);
+    const off = len(at);
+    for (let i = 0; i < dark.length && off + i < out.length; i++) out[off + i] += dark[i] * g * amount;
+  }
+  return out;
+}
 
 const SOUNDS = {
   // Not a sword sound: card_land, reworked here (its old version came from the web tool).
@@ -267,79 +330,68 @@ const SOUNDS = {
 
   // (arrow_pierce is made by Tools~/pierce-sfx.mjs.)
 
-  // A sword cut (every cut that names no other sound): a quick close swish, a short steel
-  // shing and a crisp, light cut through the target.
+  // A sword cut (Slash, Blade Dance, Cross Slash, Afterimage, Pursuit's first hits): a quick
+  // swing whose blade passes 30 ms in, cutting there, and its follow-through.
   sword_slash: { variants: 3, trim: -6, make(rand, v) {
-    const s = 0.3;
-    let x = swish(s, rand, 1300 + v * 150, 5200 + v * 300, 2000, 0.06, { a: 0.025, tau: 0.05 });
-    x = mixIn(x, hp(steel(s, 2600 + v * 180, 2.5, 0.07), 1200), 0.03, 0.22);
-    x = mixIn(x, mul(lp(noise(0.1, rand), 2600), env(0.1, { a: 0.0005, tau: 0.012 })), 0.045, 0.5);
-    x = mixIn(x, mul(osc(0.12, (t) => 180 * Math.exp(-t * 30) + 70), env(0.12, { a: 0.001, tau: 0.03 })), 0.045, 0.35);
-    return drive(x, 1.5);
+    const at = 0.03;
+    const x = mixIn(swing(rand, { sec: 0.24, at, low: 500 + v * 60, high: 2200 + v * 200, end: 700, q: 1.2, edge: 0.35, decay: 0.05 }),
+      cut(rand, { c: 2400 + v * 250, tau: 0.018, body: 300 + v * 30 }), at, 0.9);
+    return darken(sat(x, 2));
   } },
 
-  // Cleave: the heavy overhead cut. A lower, fuller swish, a deeper ring and a real weight
-  // landing under it, with a little room.
+  // Cleave: the heavy chop. A big, low swing, a chop with real weight landing under it, and
+  // a little room.
   sword_heavy: { variants: 2, trim: -3, make(rand, v) {
-    const s = 0.55;
-    let x = swish(s, rand, 700 + v * 80, 2900 + v * 200, 900, 0.07, { a: 0.04, tau: 0.07 });
-    x = mixIn(x, hp(steel(s, 1500 + v * 120, 3, 0.12), 700), 0.05, 0.3);
-    x = mixIn(x, mul(osc(s, (t) => (120 + v * 10) * Math.exp(-t * 18) + 45), env(s, { a: 0.001, tau: 0.09 })), 0.06, 1.0);
-    x = mixIn(x, mul(lp(noise(0.3, rand), glide(3500, 400, 0.08)), env(0.3, { a: 0.0005, tau: 0.03 })), 0.06, 0.7);
-    return reverb(drive(x, 2.4), { mix: 0.12, size: 0.9, tail: 0.3 });
+    const at = 0.05;
+    let x = swing(rand, { sec: 0.45, at, low: 250 + v * 30, high: 1300 + v * 120, end: 350, q: 1, edge: 0.25, decay: 0.09 });
+    x = mixIn(x, cut(rand, { c: 1800 + v * 150, tau: 0.025, body: 220, bodyGain: 0.6, draw: 0.5, drawTau: 0.05 }), at, 1);
+    x = mixIn(x, thump(110 + v * 10, 0.08), at, 0.9);
+    return room(darken(sat(x, 2.6)), 0.35);
   } },
 
-  // A thrust (Jab, Pursuit's pursuing thrust): a short hiss of air, a thin whistle at the
-  // point and a small, sharp tick as it goes in.
+  // A thrust (Jab, Pursuit's later hits): a short lunge of air and a tight stab, no
+  // drawing cut.
   sword_thrust: { variants: 2, trim: -6, make(rand, v) {
-    const s = 0.24;
-    let x = swish(s, rand, 2500, 6500 + v * 400, 5000, 0.04, { a: 0.015, tau: 0.02 });
-    x = mixIn(x, mul(bp(noise(s, rand), glide(3500 + v * 200, 5200, 0.05), 8), env(s, { a: 0.004, tau: 0.04 })), 0, 0.5);
-    x = mixIn(x, mul(osc(0.1, (t) => (260 + v * 20) * Math.exp(-t * 40) + 90), env(0.1, { a: 0.001, tau: 0.03 })), 0.045, 0.6);
-    x = mixIn(x, mul(hp(noise(0.03, rand), 2000), env(0.03, { a: 0.0003, tau: 0.006 })), 0.045, 0.5);
-    return drive(x, 1.6);
+    const at = 0.022;
+    const x = mixIn(swing(rand, { sec: 0.15, at, low: 900 + v * 80, high: 2800 + v * 200, end: 1500, q: 1.6, edge: 0.2, decay: 0.025 }),
+      cut(rand, { c: 3000 + v * 200, tau: 0.012, body: 380, draw: 0 }), at, 0.9);
+    return darken(sat(x, 2));
   } },
 
-  // Dragon Blade's hits, landing after its cut: no swish of their own, just a crisp cut, a
-  // light body and a faint tick of steel.
+  // Dragon Blade's hits, landing after its cut: the cuts alone, no swing of their own.
   blade_hit: { variants: 3, trim: -5, make(rand, v) {
-    const s = 0.2;
-    let x = mul(bp(noise(s, rand), 2800 + v * 300, 1), env(s, { a: 0.0005, tau: 0.015 }));
-    x = mixIn(x, mul(osc(s, (t) => (170 + v * 15) * Math.exp(-t * 30) + 60), env(s, { a: 0.001, tau: 0.05 })), 0, 0.9);
-    x = mixIn(x, hp(steel(s, 3200 + v * 200, 1.5, 0.04), 1500), 0, 0.15);
-    return drive(x, 2);
+    return darken(sat(cut(rand, { c: 2600 + v * 250, tau: 0.016, body: 280 + v * 20, bodyGain: 0.6, draw: 0.45, drawTau: 0.035 }), 2.2));
   } },
 
-  // Iai Slash's draw: the blade leaving the scabbard, a slight bright ring, a small high ding
-  // that hangs a moment (two close partials beating, so it shimmers), over a tiny click.
+  // Iai Slash's draw: a crisp, small "ting" of the blade leaving the scabbard. A sharp contact
+  // tick and a bright, clean bell-like ring that fades fast, with only a touch of room.
   iai_ring: { trim: -12, make(rand) {
-    const s = 1.3, f = 2960;
-    let x = bell(s, f, { tau: 0.35, bright: 0.8 });
-    x = mixIn(x, bell(s, f * 1.006, { tau: 0.3, bright: 0.5 }), 0, 0.5);
-    x = mixIn(x, mul(osc(s, f * 1.51), env(s, { a: 0.001, tau: 0.12 })), 0, 0.12);
-    x = mixIn(x, mul(hp(noise(0.01, rand), 4000), env(0.01, { a: 0.0002, tau: 0.002 })), 0, 0.3);
-    return reverb(x, { mix: 0.3, size: 1, tail: 0.9 });
+    const s = 0.7, f = 2960;
+    let x = new Float32Array(len(s));
+    for (const [ratio, tau, g] of [[1, 0.22, 1], [2, 0.11, 0.3], [2.76, 0.07, 0.35], [5.4, 0.025, 0.2]]) {
+      x = mixIn(x, mul(osc(s, f * ratio), env(s, { a: 0.0004, tau })), 0, g);
+    }
+    x = mixIn(x, mul(hp(noise(0.004, rand), 6000), env(0.004, { a: 0.0001, tau: 0.0008 })), 0, 0.5);
+    return reverb(x, { mix: 0.1, size: 0.8, tail: 0.4 });
   } },
 
-  // Iai Slash's cut: brighter and airier than the other cuts, a high, clean swish with a
-  // bright ring of steel and a little room.
+  // Iai Slash's cut: one fast, clean, airy longsword stroke. The blade crosses the enemy 75 ms
+  // in (the cut's arc), a bright edge on the swing, a clean slice and a little room.
   iai_slash: { trim: -4, make(rand) {
-    const s = 0.5;
-    let x = swish(s, rand, 2200, 9000, 5000, 0.08, { a: 0.02, tau: 0.07, q: 1.3 });
-    x = mixIn(x, mul(hp(noise(s, rand), 6000), env(s, { a: 0.02, tau: 0.05 })), 0, 0.3);
-    x = mixIn(x, hp(steel(s, 4200, 2, 0.1), 2500), 0.03, 0.3);
-    return reverb(x, { mix: 0.2, size: 0.9, tail: 0.5 });
+    const at = 0.075;
+    let x = swing(rand, { sec: 0.4, at, low: 700, high: 3600, end: 1200, q: 1.5, edge: 0.6, decay: 0.08 });
+    x = mixIn(x, cut(rand, { c: 3000, tau: 0.014, body: 340, bodyGain: 0.35, draw: 0.5, drawTau: 0.05 }), at, 0.8);
+    return room(darken(sat(x, 1.8), 9000), 0.3);
   } },
 
-  // Dragon Blade's cut: one heavy, sharp downward stroke. A falling swish, a big ring of
-  // steel, a crack and a deep boom under it, and a long room.
+  // Dragon Blade's cut: one heavy, fast downward stroke (its line takes 78 ms). A big, low
+  // swing, a powerful cut with a deep boom under it, and a longer room.
   db_slash: { trim: -2, make(rand) {
-    const s = 0.9;
-    let x = swish(s, rand, 5000, 6000, 1500, 0.01, { a: 0.01, tau: 0.06 });
-    x = mixIn(x, hp(steel(s, 2000, 3.5, 0.18), 900), 0.03, 0.35);
-    x = mixIn(x, mul(hp(noise(0.05, rand), 1500), env(0.05, { a: 0.0003, tau: 0.008 })), 0.05, 0.7);
-    x = mixIn(x, mul(osc(s, (t) => 90 * Math.exp(-t * 8) + 40), env(s, { a: 0.002, tau: 0.15 })), 0.05, 0.8);
-    return reverb(drive(x, 2), { mix: 0.22, size: 1.1, tail: 0.8 });
+    const at = 0.065;
+    let x = swing(rand, { sec: 0.8, at, low: 300, high: 1800, end: 300, q: 1, edge: 0.4, decay: 0.1 });
+    x = mixIn(x, cut(rand, { c: 2000, tau: 0.03, body: 180, bodyGain: 0.7, draw: 0.55, drawTau: 0.06 }), at + 0.005, 1.1);
+    x = mixIn(x, thump(80, 0.18, 0.8), at + 0.005, 1);
+    return reverb(darken(sat(x, 2.4)), { mix: 0.15, size: 1.1, tail: 0.7 });
   } },
 };
 
