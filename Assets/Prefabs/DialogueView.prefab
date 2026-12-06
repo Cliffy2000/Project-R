@@ -164,6 +164,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1817434626013356137}
   - component: {fileID: 9087263428179730528}
+  - component: {fileID: 3557593207753128950}
   m_Layer: 5
   m_Name: Buttons
   m_TagString: Untagged
@@ -219,6 +220,18 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!225 &3557593207753128950
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 713302603788019818}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &745488995181466745
 GameObject:
   m_ObjectHideFlags: 0
@@ -645,6 +658,7 @@ GameObject:
   - component: {fileID: 5471620332742316999}
   - component: {fileID: 2815629409717807585}
   - component: {fileID: 8272781531812429901}
+  - component: {fileID: 3126176441779938640}
   m_Layer: 5
   m_Name: Caption
   m_TagString: Untagged
@@ -787,6 +801,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
   key: dialogue.introduction1.5
   values: []
+--- !u!225 &3126176441779938640
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2765385669888618545}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &2973388309928478396
 GameObject:
   m_ObjectHideFlags: 0
@@ -1409,6 +1435,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1983851605342666520}
+  - component: {fileID: 4866771799414496402}
   m_Layer: 5
   m_Name: Left
   m_TagString: Untagged
@@ -1438,6 +1465,18 @@ RectTransform:
   m_AnchoredPosition: {x: 140, y: -70}
   m_SizeDelta: {x: 430, y: 820}
   m_Pivot: {x: 0, y: 0}
+--- !u!225 &4866771799414496402
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4765911248467573497}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &5193818250797687737
 GameObject:
   m_ObjectHideFlags: 0
@@ -1734,6 +1773,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7755093452685737660}
+  - component: {fileID: 1179347539194794930}
   m_Layer: 5
   m_Name: Right
   m_TagString: Untagged
@@ -1763,6 +1803,18 @@ RectTransform:
   m_AnchoredPosition: {x: -140, y: -70}
   m_SizeDelta: {x: 430, y: 820}
   m_Pivot: {x: 1, y: 0}
+--- !u!225 &1179347539194794930
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5272014029761083265}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &6217537488249855015
 GameObject:
   m_ObjectHideFlags: 0
@@ -2269,6 +2321,7 @@ GameObject:
   - component: {fileID: 2464161746958429728}
   - component: {fileID: 9029546093255456460}
   - component: {fileID: 8841256215671387127}
+  - component: {fileID: 3895292048217938149}
   m_Layer: 5
   m_Name: Box
   m_TagString: Untagged
@@ -2391,6 +2444,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!225 &3895292048217938149
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8425743499879323691}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &8851755504884551619
 GameObject:
   m_ObjectHideFlags: 0

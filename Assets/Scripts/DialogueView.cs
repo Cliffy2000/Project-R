@@ -16,8 +16,12 @@
 // A pause line shows its background alone for a while. Captions start on Auto and each row
 // stays a little longer the longer it is; Auto and Skip sit in the bottom right corner.
 // Several conversations can play one after another; one can start from a black screen,
-// held a moment (the screen fades to black, then into it); one following a conversation
-// shown over black comes straight out of that black. Things outside the dialogue
+// held a moment (the screen fades to black, then into it). Otherwise one conversation changes
+// straight into the next: the old box, characters and caption fade out, the backdrop (the
+// background picture and the dim) changes from the old to the new, and the new box,
+// characters and caption fade in. The screen behind shows in between only when one of the two
+// shows it. Each step takes the fade time, or the old conversation's last line's transition.
+// Things outside the dialogue
 // (hideDuringDialogue, e.g. the gem counter) are hidden until the last one ends.
 // The black screen is its own layer (its own canvas, drawn over every screen but the top bar,
 // the main menu included), over the conversation's (Content, which fades as one), so
@@ -113,6 +117,7 @@ public sealed class DialogueView : MonoBehaviour
     Vector2 _buttonsMin, _buttonsMax, _buttonsPivot, _buttonsPos;
     Action _done, _covered;
     TMP_Text _lineText;
+    CanvasGroup[] _parts;
     float _boxEdge = float.NaN;
 
     public bool Playing => _playing;
@@ -157,6 +162,7 @@ public sealed class DialogueView : MonoBehaviour
         ShowOthers();
         group.alpha = 0f;
         group.blocksRaycasts = false;
+        SetParts(1f);
         SetBlack(0f);
         gameObject.SetActive(false);
     }
@@ -187,27 +193,30 @@ public sealed class DialogueView : MonoBehaviour
             yield return BlackTo(1f);
             Covered();
             yield return new WaitForSeconds(def.Black);
+            SetParts(1f);
             Begin(def);
             group.alpha = 1f;
             group.blocksRaycasts = true;
             yield return BlackTo(0f);
             _playing = true;
         }
-        else if (showing && OverBlack(_def))
+        else if (showing)
         {
-            // From a conversation over black, the next comes straight out of the black (never
-            // through the screen behind): the black fades in over the box and characters (the
-            // backdrop is black already), the next is set up under it, and the black lifts onto
-            // its look. Each half takes 2.8 times the fade time (0.7 s).
-            yield return BlackTo(1f, 2.8f * fadeTime);
+            // Straight into the next: the old parts fade out, the backdrop changes, the new parts
+            // fade in (the new conversation plays from then on).
+            float time = _def.Lines[^1].Transition > 0f ? _def.Lines[^1].Transition : fadeTime;
+            yield return FadeParts(0f, time);
+            Sprite artWas = background.gameObject.activeSelf ? background.sprite : null;
+            float dimWas = dim.FillColor.a;
             Covered();
             Begin(def);
-            yield return BlackTo(0f, 2.8f * fadeTime);
+            yield return ChangeBackdrop(artWas, dimWas, time);
             _playing = true;
+            yield return FadeParts(1f, time);
         }
         else
         {
-            if (showing) yield return Fade(group.alpha, 0f);
+            SetParts(1f);
             SetBlack(0f);
             Covered();
             Begin(def);
@@ -226,14 +235,66 @@ public sealed class DialogueView : MonoBehaviour
         Show(0);
     }
 
-    // A conversation shown over black: no background picture and fully dimmed.
-    static bool OverBlack(DialogueDef d) => d != null && !d.Captions && string.IsNullOrEmpty(d.Background) && d.Dim >= 1f;
+    // The parts that fade on their own in a change between conversations (each has a CanvasGroup).
+    CanvasGroup[] Parts => _parts ??= new Component[] { left, right, box, caption, buttons }.Select(c => c.GetComponent<CanvasGroup>()).ToArray();
 
-    IEnumerator BlackTo(float to, float time = -1f)
+    void SetParts(float alpha)
+    {
+        foreach (var p in Parts) p.alpha = alpha;
+    }
+
+    IEnumerator FadeParts(float to, float time)
+    {
+        var from = Parts.Select(p => p.alpha).ToArray();
+        yield return WorldMap.Animate(time, WorldMap.FadeEase, t =>
+        {
+            for (int i = 0; i < Parts.Length; i++) Parts[i].alpha = Mathf.Lerp(from[i], to, t);
+        });
+        SetParts(to);
+    }
+
+    // From the old backdrop (its picture, or none, and its dim) to the one now set: the picture
+    // fades in or out as the dim moves, so nothing else shows unless one side lets the screen
+    // behind show. Two different pictures go through black (there is one picture layer).
+    IEnumerator ChangeBackdrop(Sprite artWas, float dimWas, float time)
+    {
+        Sprite art = background.gameObject.activeSelf ? background.sprite : null;
+        float dimNow = dim.FillColor.a;
+        if (artWas != null && art != null && artWas != art)
+        {
+            ShowArt(artWas, 1f);
+            yield return WorldMap.Animate(time, WorldMap.FadeEase, t => SetDim(Mathf.Lerp(dimWas, 1f, t)));
+            ShowArt(art, 1f);
+            yield return WorldMap.Animate(time, WorldMap.FadeEase, t => SetDim(Mathf.Lerp(1f, dimNow, t)));
+            yield break;
+        }
+        // A side that is solid black (fully dimmed) hides the picture anyway: the picture stays
+        // whole under the dim while only the dim moves, so the screen behind never shows through.
+        float from = artWas != null || dimWas >= 0.999f ? 1f : 0f, to = art != null || dimNow >= 0.999f ? 1f : 0f;
+        ShowArt(art ?? artWas, from);
+        yield return WorldMap.Animate(time, WorldMap.FadeEase, t =>
+        {
+            ShowArt(art ?? artWas, Mathf.Lerp(from, to, t));
+            SetDim(Mathf.Lerp(dimWas, dimNow, t));
+        });
+        ShowArt(art, 1f);
+        SetDim(dimNow);
+    }
+
+    void ShowArt(Sprite art, float alpha)
+    {
+        background.gameObject.SetActive(art != null);
+        background.sprite = art;
+        background.color = Clear(background.color, alpha);
+    }
+
+    void SetDim(float a) => dim.FillColor = Clear(dim.FillColor, a);
+
+    IEnumerator BlackTo(float to)
     {
         float from = black.FillColor.a;
         black.raycastTarget = true; // nothing behind it takes clicks while it's on
-        yield return WorldMap.Animate(time >= 0f ? time : blackFadeTime, WorldMap.FadeEase, t => SetBlack(Mathf.Lerp(from, to, t)));
+        yield return WorldMap.Animate(blackFadeTime, WorldMap.FadeEase, t => SetBlack(Mathf.Lerp(from, to, t)));
         SetBlack(to);
     }
 
@@ -349,6 +410,7 @@ public sealed class DialogueView : MonoBehaviour
             Debug.LogWarning($"[Dialogue] {_def.Id}: no background picture named \"{name}\" on the DialogueView", this);
         background.gameObject.SetActive(art != null);
         background.sprite = art;
+        background.color = Clear(background.color, 1f); // whole again, should a change have stopped partway
     }
 
     // The dim layer's alpha for a darkness as it looks (0.6: the screen looks 60% darker).

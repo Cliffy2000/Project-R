@@ -125,6 +125,7 @@ public sealed class DialogueLine
     public string Text;       // a key in Data/Text/<language>/dialogue.json; for captions, the key of its rows (Text.1, Text.2...); null on a pause
     public string Background; // captions: the picture behind this line (a name in DialogueView's backgrounds)
     public float Pause;       // captions: a line with no text, held this many seconds (the background alone)
+    public float Transition;  // a conversation's last line: seconds for each step of the change into the next conversation (0: DialogueView's fade time)
 }
 
 // The shop's numbers (Data/shop.json).
@@ -533,7 +534,13 @@ public sealed class GameData
                     Text = (string)l["text"],
                     Background = (string)l["background"],
                     Pause = (float?)l["pause"] ?? 0f,
+                    Transition = (float?)l["transition"] ?? 0f,
                 };
+                if (l["transition"] != null)
+                {
+                    if (i != d["lines"].Count() - 1) throw new FormatException($"dialogue {id}, line {i + 1}: only a conversation's last line has a transition");
+                    if (line.Transition <= 0f) throw new FormatException($"dialogue {id}, line {i + 1}: a transition should be more than 0 seconds");
+                }
                 if (line.Background != null && !def.Captions)
                     throw new FormatException($"dialogue {id}, line {i + 1}: only caption lines name a background");
                 if (def.Captions && line.Background == null)
