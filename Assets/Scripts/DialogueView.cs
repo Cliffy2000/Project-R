@@ -8,7 +8,8 @@
 // give its characters other shown names (e.g. before they're introduced); a character
 // without art (portraits) stands as a placeholder with its name. A character is an outfit
 // (freude1, freude2...): when another outfit of the one standing on a side speaks, it takes
-// that side (e.g. she changes partway through). Each line types out; a
+// that side (e.g. she changes partway through). A conversation can have its characters enter:
+// each stays off screen until their first line, and fades in with it. Each line types out; a
 // click (or Space / Enter) shows the whole line, the next click moves on. Auto moves on by
 // itself a while after a line is shown, longer the longer the line; Skip ends the conversation.
 // A conversation can instead play as captions (a cinematic): no box and no characters, each
@@ -35,6 +36,7 @@
 
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using TMPro;
 using UnityEngine;
@@ -62,6 +64,7 @@ public sealed class DialogueView : MonoBehaviour
     // (and the dialogue fading in at the start and out at the end); fading to and from black.
     const float DEFAULT_TRANSITION_SECONDS = 0.25f;
     const float BLACK_SCREEN_FADE_SECONDS = 0.6f;
+    const float ENTER_FADE_SECONDS = 0.3f;                   // a character entering with their first line
 
     // Colors.
     static Color SILENT_CHARACTER_TINT => new Color(0.42f, 0.43f, 0.46f, 1f); // multiplies the character who isn't speaking
@@ -110,6 +113,8 @@ public sealed class DialogueView : MonoBehaviour
     DialogueDef _def;
     int _index;
     string _leftNow, _rightNow;  // the outfit standing on each side now (null: none)
+    bool _leftIn, _rightIn;      // whether each side's character is on screen (enter: not until their first line)
+    readonly List<Coroutine> _entering = new();
     int _row;                    // captions: the row of the line showing (1, 2...)
     float _shown, _wait;
     bool _auto, _playing;
@@ -353,6 +358,9 @@ public sealed class DialogueView : MonoBehaviour
         SetBackground(_def.Background);
         var c = dim.FillColor;
         dim.FillColor = new Color(c.r, c.g, c.b, DimAlpha(_def.Dim));
+        foreach (var e in _entering) if (e != null) StopCoroutine(e);
+        _entering.Clear();
+        _leftIn = _rightIn = !_def.Enter;
         Stand(left, _leftNow = _def.Captions ? null : _def.Left);
         Stand(right, _rightNow = _def.Captions ? null : _def.Right);
         box.gameObject.SetActive(!_def.Captions);
@@ -425,7 +433,7 @@ public sealed class DialogueView : MonoBehaviour
 
     void Stand(RectTransform side, string character)
     {
-        side.gameObject.SetActive(!string.IsNullOrEmpty(character));
+        side.gameObject.SetActive(!string.IsNullOrEmpty(character) && (side == left ? _leftIn : _rightIn));
         if (string.IsNullOrEmpty(character)) return;
         var sprite = portraits.FirstOrDefault(p => p.id == character).art;
         var image = side.Find("Art").GetComponent<Image>();
@@ -470,6 +478,8 @@ public sealed class DialogueView : MonoBehaviour
             if (DialogueDef.Person(who) == DialogueDef.Person(_leftNow)) Stand(left, _leftNow = who);
             else if (DialogueDef.Person(who) == DialogueDef.Person(_rightNow)) Stand(right, _rightNow = who);
         }
+        if (!_leftIn && l.Speakers.Contains(_leftNow)) { _leftIn = true; Enter(left); }
+        if (!_rightIn && l.Speakers.Contains(_rightNow)) { _rightIn = true; Enter(right); }
         Tint(left, l.Speakers.Contains(_leftNow));
         Tint(right, l.Speakers.Contains(_rightNow));
     }
@@ -503,6 +513,15 @@ public sealed class DialogueView : MonoBehaviour
         _shown = Total;
         if (key != null) yield return WorldMap.Animate(CINEMATIC_CAPTION_FADE_SECONDS, WorldMap.FadeEase, t => _captionText.alpha = t);
         _wait = 0f;
+    }
+
+    // A character comes on screen, fading in.
+    void Enter(RectTransform side)
+    {
+        side.gameObject.SetActive(true);
+        var g = side.GetComponent<CanvasGroup>();
+        g.alpha = 0f;
+        _entering.Add(StartCoroutine(WorldMap.Animate(ENTER_FADE_SECONDS, WorldMap.FadeEase, t => g.alpha = t)));
     }
 
     void Tint(RectTransform side, bool speaking)

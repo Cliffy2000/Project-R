@@ -107,6 +107,7 @@ public sealed class DialogueDef
     public bool Bubbles;      // lines shown as speech bubbles over the speakers' standees in a fight
     public float Black;       // seconds of black screen before it starts (0: none)
     public string Left, Right; // the characters on each side at the start, by outfit (freude1...; null: none)
+    public bool Enter;        // each side's character stays off screen until their first line
     public Dictionary<string, string> Names = new(); // a person's shown name in this conversation, by person (freude): a text key
     public DialogueLine[] Lines;
 
@@ -519,11 +520,13 @@ public sealed class GameData
                 Black = (float?)d["black"] ?? 0f,
                 Left = (string)d["left"],
                 Right = (string)d["right"],
+                Enter = (bool?)d["enter"] ?? false,
             };
             if (d["names"] is JObject names)
                 foreach (var n in names.Properties()) def.Names[n.Name] = (string)n.Value;
             if (def.Left != null && DialogueDef.Person(def.Left) == DialogueDef.Person(def.Right))
                 throw new FormatException($"dialogue {id}: left and right are the same person");
+            if (def.Enter && (def.Captions || def.Bubbles)) throw new FormatException($"dialogue {id}: enter is for conversations with characters standing (not captions or bubbles)");
             if (def.Bubbles && def.Captions) throw new FormatException($"dialogue {id}: bubbles and captions can't both be on");
             if (def.Black < 0f) throw new FormatException($"dialogue {id}: black should be 0 or more seconds");
             def.Lines = d["lines"]?.Select((l, i) =>
