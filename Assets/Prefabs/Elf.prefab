@@ -279,6 +279,7 @@ GameObject:
   - component: {fileID: 9146517049471802735}
   - component: {fileID: 7857355402455748233}
   - component: {fileID: 3233737692983662281}
+  - component: {fileID: 8341063207883066252}
   m_Layer: 5
   m_Name: Glyph
   m_TagString: Untagged
@@ -334,7 +335,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: E
+  m_text: Freude
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e3f7fbca466f93142bfd4e96bf458953, type: 2}
   m_sharedMaterial: {fileID: 1677118096504193089, guid: e3f7fbca466f93142bfd4e96bf458953, type: 2}
@@ -364,7 +365,7 @@ MonoBehaviour:
   m_fontSize: 61.500004
   m_fontSizeBase: 61.500004
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
@@ -481,3 +482,17 @@ MonoBehaviour:
   borderWidth: 0
   borderColor: {r: 0, g: 0, b: 0, a: 0}
   softness: 10.25
+--- !u!114 &8341063207883066252
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4945809103029879538}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aab852a8e20c3444aaa667db1997f20a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  key: dialogue.name.freude
+  values: []

@@ -343,7 +343,15 @@ public sealed class BattleScene : MonoBehaviour
         float round = size * 0.27f, flat = size * 0.08f;
         shape.Corners = new Vector4(round, round, flat, flat);
         var glyph = body.Find("Glyph")?.GetComponent<TMP_Text>();
-        if (glyph != null) glyph.fontSize = size * 0.2f;
+        if (glyph != null)
+        {
+            // The character's name (in the language), as big as the body's width lets it be.
+            glyph.enableAutoSizing = true;
+            glyph.fontSizeMax = size * 0.2f;
+            glyph.fontSizeMin = size * 0.04f;
+            float pad = size * 0.06f;
+            glyph.margin = new Vector4(pad, 0f, pad, 0f);
+        }
 
         var shadow = (RectTransform)unit.Find("Shadow");
         shadow.sizeDelta = new Vector2(size * 0.84f, size * 0.14f);

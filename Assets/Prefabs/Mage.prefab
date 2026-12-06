@@ -310,6 +310,7 @@ GameObject:
   - component: {fileID: 3286247336180588912}
   - component: {fileID: 1569168629648752799}
   - component: {fileID: 1872575642274157664}
+  - component: {fileID: 8240186119226834920}
   m_Layer: 5
   m_Name: Glyph
   m_TagString: Untagged
@@ -365,7 +366,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: M
+  m_text: Namiki
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e3f7fbca466f93142bfd4e96bf458953, type: 2}
   m_sharedMaterial: {fileID: 1677118096504193089, guid: e3f7fbca466f93142bfd4e96bf458953, type: 2}
@@ -395,7 +396,7 @@ MonoBehaviour:
   m_fontSize: 61.500004
   m_fontSizeBase: 61.500004
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
@@ -477,3 +478,17 @@ RectTransform:
   m_AnchoredPosition: {x: 470, y: -346}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8240186119226834920
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7956736109522428310}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aab852a8e20c3444aaa667db1997f20a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  key: dialogue.name.namiki
+  values: []
