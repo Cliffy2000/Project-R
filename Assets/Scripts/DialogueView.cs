@@ -15,8 +15,8 @@
 // another track changes to it). Each line types out; a
 // click (or Space / Enter) shows the whole line, the next click moves on. Auto moves on by
 // itself a while after a line is shown, longer the longer the line; Skip ends the conversation.
-// Log (or the mouse wheel rolled up) opens the backlog (BacklogView): this conversation's lines
-// so far, while the conversation holds still.
+// Log opens the backlog (BacklogView): this conversation's lines so far, while the
+// conversation holds still.
 // A conversation can instead play as captions (a cinematic): no box and no characters, each
 // line over its own background picture. A caption line's text is cut into rows, one caption
 // each at the bottom of the screen, fading in and out: its key's .1, .2 ... in the current
@@ -387,7 +387,7 @@ public sealed class DialogueView : MonoBehaviour
         ShowAuto();
     }
 
-    // Hooked to the Log button (and the mouse wheel rolled up): this conversation's lines so far.
+    // Hooked to the Log button: this conversation's lines so far.
     public void OpenBacklog()
     {
         if (!_playing || _def == null || _def.Captions || backlog == null) return;
@@ -624,8 +624,6 @@ public sealed class DialogueView : MonoBehaviour
         }
         var k = Keyboard.current;
         if (k != null && (k.spaceKey.wasPressedThisFrame || k.enterKey.wasPressedThisFrame)) Advance();
-        var m = Mouse.current;
-        if (!_def.Captions && m != null && m.scroll.ReadValue().y > 0f) OpenBacklog();
     }
 
     void ShowAuto()

@@ -1,10 +1,10 @@
 // The dialogue's backlog: the lines of the conversation playing (its dialogue id), from its
 // first up to the one on screen, each with its speaker's name as the name plate shows it
-// (none for narration, which is in italics), in a panel the player scrolls, the newest at the
-// bottom. DialogueView opens it (the Log button, or the mouse wheel rolled up over a
-// conversation) and holds the conversation still while it's open (no typing, no Auto, clicks
-// and keys don't move on). It closes on a click outside the panel, Escape, or the wheel rolled
-// down past the newest line. It follows the language while open. Not for captions.
+// (none for narration, which is in italics), in a panel the newest at the bottom, which the
+// mouse wheel scrolls once the lines run longer than it. DialogueView opens it (the Log
+// button) and holds the conversation still while it's open (no typing, no Auto, clicks and
+// keys don't move on). It closes on its X button in the top right corner, or Escape; the
+// screen around it takes no clicks. It follows the language while open. Not for captions.
 
 using System.Collections.Generic;
 using TMPro;
@@ -22,7 +22,6 @@ public sealed class BacklogView : MonoBehaviour
     DialogueDef _def;
     int _upTo;
     float _nameSize = -1f, _textSize = -1f; // the template's sizes, before the language's offset
-    bool _openedThisFrame;
 
     public bool IsOpen => gameObject.activeSelf;
 
@@ -33,10 +32,9 @@ public sealed class BacklogView : MonoBehaviour
         _upTo = upTo;
         gameObject.SetActive(true);
         Fill();
-        _openedThisFrame = true;
     }
 
-    // Hooked to the click catcher around the panel.
+    // Hooked to the X button.
     public void Close() => gameObject.SetActive(false);
 
     void OnEnable() => Language.Changed += Fill;
@@ -76,12 +74,8 @@ public sealed class BacklogView : MonoBehaviour
     void Update()
     {
         var k = Keyboard.current;
-        if (k != null && k.escapeKey.wasPressedThisFrame) { Close(); return; }
-        // Rolled down at the bottom (or with nothing to scroll): back to the conversation. Not
-        // on the frame it opened, whose wheel roll opened it.
-        var m = Mouse.current;
-        bool atBottom = scroll.verticalNormalizedPosition <= 0.001f || scroll.content.rect.height <= scroll.viewport.rect.height;
-        if (!_openedThisFrame && m != null && m.scroll.ReadValue().y < 0f && atBottom) Close();
-        _openedThisFrame = false;
+        if (k != null && k.escapeKey.wasPressedThisFrame) Close();
+        // The wheel scrolls only lines longer than the panel (shorter ones stay put).
+        scroll.vertical = scroll.content.rect.height > scroll.viewport.rect.height + 0.5f;
     }
 }
