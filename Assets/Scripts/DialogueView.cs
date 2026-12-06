@@ -16,7 +16,8 @@
 // A pause line shows its background alone for a while. Captions start on Auto and each row
 // stays a little longer the longer it is; Auto and Skip sit in the bottom right corner.
 // Several conversations can play one after another; one can start from a black screen,
-// held a moment (the screen fades to black, then into it). Things outside the dialogue
+// held a moment (the screen fades to black, then into it); one following a conversation
+// shown over black comes straight out of that black. Things outside the dialogue
 // (hideDuringDialogue, e.g. the gem counter) are hidden until the last one ends.
 // The black screen is its own layer (its own canvas, drawn over every screen but the top bar,
 // the main menu included), over the conversation's (Content, which fades as one), so
@@ -192,6 +193,18 @@ public sealed class DialogueView : MonoBehaviour
             yield return BlackTo(0f);
             _playing = true;
         }
+        else if (showing && OverBlack(_def))
+        {
+            // From a conversation over black, the next comes straight out of the black (never
+            // through the screen behind): the black fades in over the box and characters (the
+            // backdrop is black already), the next is set up under it, and the black lifts onto
+            // its look. Each half takes twice the fade time.
+            yield return BlackTo(1f, 2f * fadeTime);
+            Covered();
+            Begin(def);
+            yield return BlackTo(0f, 2f * fadeTime);
+            _playing = true;
+        }
         else
         {
             if (showing) yield return Fade(group.alpha, 0f);
@@ -213,11 +226,14 @@ public sealed class DialogueView : MonoBehaviour
         Show(0);
     }
 
-    IEnumerator BlackTo(float to)
+    // A conversation shown over black: no background picture and fully dimmed.
+    static bool OverBlack(DialogueDef d) => d != null && !d.Captions && string.IsNullOrEmpty(d.Background) && d.Dim >= 1f;
+
+    IEnumerator BlackTo(float to, float time = -1f)
     {
         float from = black.FillColor.a;
         black.raycastTarget = true; // nothing behind it takes clicks while it's on
-        yield return WorldMap.Animate(blackFadeTime, WorldMap.FadeEase, t => SetBlack(Mathf.Lerp(from, to, t)));
+        yield return WorldMap.Animate(time >= 0f ? time : blackFadeTime, WorldMap.FadeEase, t => SetBlack(Mathf.Lerp(from, to, t)));
         SetBlack(to);
     }
 
