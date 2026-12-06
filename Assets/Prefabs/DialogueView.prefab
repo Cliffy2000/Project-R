@@ -633,19 +633,6 @@ MonoBehaviour:
   caption: {fileID: 8272781531812429901}
   black: {fileID: 463012620185027394}
   hideDuringDialogue: []
-  charactersPerSecond: 45
-  autoDelay: 1.4
-  fadeTime: 0.25
-  captionSecondsPerCharacter: 0.15
-  captionFadeTime: 0.4
-  captionButtonsCorner: {x: -40, y: 40}
-  blackFadeTime: 0.6
-  listening: {r: 0.42, g: 0.43, b: 0.46, a: 1}
-  placeholderFill: {r: 0.925, g: 0.922, b: 0.91, a: 1}
-  autoOff: {r: 1, g: 1, b: 1, a: 0.06}
-  autoOn: {r: 0.949, g: 0.651, b: 0.353, a: 1}
-  autoTextOff: {r: 0.925, g: 0.922, b: 0.91, a: 1}
-  autoTextOn: {r: 0.106, g: 0.071, b: 0.031, a: 1}
 --- !u!1 &2765385669888618545
 GameObject:
   m_ObjectHideFlags: 0
