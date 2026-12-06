@@ -21,13 +21,19 @@
 // waveOrders in Data/decks.json), then select the 6th, 4th and 5th in that order and play
 // the sequence. Once the location is cleared and the
 // region map is back, the hole points at the second tutorial fight; entering it plays its
-// conversation, and clearing it plays the demo's closing conversation, then goes back to
-// the world map.
+// conversation. Then the overlay frames the elf's Fervor gauge with a note on why card order
+// matters (a click moves on), and the darkness fades away: the fight's four cards must be
+// played in order (Blade Dance, Pursuit, Iai Slash, then Dragon Blade once it comes to the
+// hand), each marked only by the ring and a short note, with no darkness, so the cards' effects
+// show clearly; while a card is held and plays out, the ring and note are gone too (clicks stay
+// blocked). Clearing the fight plays the demo's closing conversation, then goes back to the
+// world map.
 
 using System.Collections;
 using System.Linq;
 using UnityEngine;
 
+[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] // SecondFightPlays is fixed data
 public sealed class Tutorial : MonoBehaviour
 {
     [Tooltip("In the scene: the overlay, the world map's Training Grounds pin, the region and its first battle pin, and the battle.")]
@@ -66,6 +72,18 @@ public sealed class Tutorial : MonoBehaviour
     [SerializeField] string closingTalk = "demo_end";
     [Tooltip("Where the hole shows the field while a card is held (x, y from the screen's top left, in 1920 x 1080 units).")]
     [SerializeField] Rect fieldSpot = new Rect(0f, 100f, 1920f, 560f);
+
+    // The second fight: the note on the Fervor gauge, then its four cards in order, each with
+    // its note (keys in the text files).
+    const string FervorNote = "tutorial2.1";
+    static readonly (string card, string note)[] SecondFightPlays =
+    {
+        ("blade_dance", "tutorial2.2"), ("pursuit", "tutorial2.3"), ("iai_slash", "tutorial2.4"), ("dragon_blade", "tutorial2.5"),
+    };
+
+    float _darkness; // the overlay's usual darkness (the second fight's plays turn it off)
+
+    void Awake() => _darkness = overlay.Darkness;
 
     // Called when the opening conversation ends.
     public void Begin() => StartCoroutine(Steps());
@@ -153,6 +171,7 @@ public sealed class Tutorial : MonoBehaviour
         Dialogue.Stop();
         overlay.Note(null);
         overlay.Hide();
+        overlay.Darkness = _darkness;
         PinHover.Paused = false;
     }
 
@@ -409,14 +428,30 @@ public sealed class Tutorial : MonoBehaviour
     // The second tutorial fight, once it's on, to the demo's end.
     IEnumerator SecondFightSteps(Progress progress)
     {
-        // A moment to look at the fight (the dock blocked, not grayed), its conversation, then
-        // (for now) the fight as it is.
+        // A moment to look at the fight (the dock blocked, not grayed), and its conversation.
         battle.LockDock(true, gray: false);
         yield return new WaitForSeconds(1.2f);
         bool spoken = false;
         Dialogue.Play(secondFightTalk, () => spoken = true);
         yield return new WaitUntil(() => spoken);
         battle.LockDock(false);
+
+        // The Fervor gauge, and why card order matters; a click anywhere moves on.
+        battle.Allowed = BattleView.HandActions.None;
+        overlay.Point(new[] { battle.FervorGauge }, 12f);
+        overlay.PassClicks = false;
+        overlay.Note(FervorNote, clickToContinue: true);
+        int clicks = overlay.Clicks;
+        yield return new WaitUntil(() => overlay.Clicks > clicks);
+
+        // The four cards in order, with no darkness (it fades out as the hole moves to the first).
+        overlay.Darkness = 0f;
+        foreach (var (card, note) in SecondFightPlays)
+            yield return Play(card, note);
+        battle.Allowed = BattleView.HandActions.All;
+        overlay.Hide();
+        yield return new WaitForSeconds(0.5f); // faded out: the usual darkness back for next time
+        overlay.Darkness = _darkness;
 
         // Cleared: the demo's closing conversation, then the world map.
         yield return new WaitUntil(() => !battle.InFight);
@@ -433,6 +468,36 @@ public sealed class Tutorial : MonoBehaviour
         Dialogue.Play(closingTalk, () => closed = true);
         yield return new WaitUntil(() => closed);
         region.Back();
+    }
+
+    // Points at the card with this id until it's dragged out and played (only it can be). While
+    // it's held, and as it plays out, the overlay is invisible (still blocking other clicks);
+    // let go too early and it points at the card again. Waits for the card to be in the hand
+    // (Dragon Blade comes there once Fervor turns red) and for the board to settle, before and
+    // after.
+    IEnumerator Play(string id, string note)
+    {
+        battle.Allowed = BattleView.HandActions.None;
+        yield return new WaitUntil(() => !battle.Busy && battle.HandCardOf(id) != null);
+        yield return new WaitForSeconds(0.4f); // the hand settles (a new card flies in)
+        battle.Allowed = BattleView.HandActions.Play;
+        int played = battle.CardsPlayed;
+        while (true)
+        {
+            overlay.Point(new[] { battle.HandCardOf(id) }, 16f);
+            overlay.Note(note);
+            yield return new WaitUntil(() => battle.Dragging || battle.CardsPlayed > played);
+            overlay.Note(null);
+            overlay.Hide(blockClicks: true);
+            if (battle.CardsPlayed > played) break;
+            yield return new WaitUntil(() => !battle.Dragging);
+            yield return null;
+            if (battle.CardsPlayed > played) break;
+            yield return new WaitForSeconds(0.25f); // let go too early: the card flies back
+        }
+        battle.Allowed = BattleView.HandActions.None;
+        yield return new WaitForSeconds(0.3f);
+        yield return new WaitUntil(() => !battle.Busy); // its effects play out
     }
 
     // Points at one card until it's right-clicked into the sequence.

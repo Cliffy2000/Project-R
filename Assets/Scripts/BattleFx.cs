@@ -215,6 +215,9 @@ public sealed class BattleFx : MonoBehaviour
         }
     }
 
+    // The Fervor gauge on screen (beside the elf).
+    public RectTransform FervorGauge => fervor != null ? (RectTransform)fervor.transform : null;
+
     // The Fervor gauge: level 0 (none) to 3 (red), and the points inside it.
     public void ShowFervor(int level, int points, bool animate = true)
     {

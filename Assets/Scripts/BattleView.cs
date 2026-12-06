@@ -468,6 +468,16 @@ public sealed class BattleView : MonoBehaviour
     // The hand's cards on screen, left to right.
     public RectTransform[] HandCards => _slots.Where(s => s.Rect.gameObject.activeSelf).Select(s => s.Rect).OrderBy(r => r.position.x).ToArray();
 
+    // The leftmost card in the hand with this card id (as in Data/cards.json), or null.
+    public RectTransform HandCardOf(string id) => _combat == null ? null : HandCards.FirstOrDefault(r =>
+    {
+        int uid = r.GetComponent<HandCard>().Uid;
+        return _combat.Hand.Any(c => c.Uid == uid && c.Def.Id == id);
+    });
+
+    // The elf's Fervor gauge on screen.
+    public RectTransform FervorGauge => fx.FervorGauge;
+
     // Grays out the dock (the hand and the side panels) and blocks it, or lifts that; with
     // gray off it only blocks it (everything stays as it looks). With the battle closed it
     // changes at once.

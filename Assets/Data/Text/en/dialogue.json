@@ -158,5 +158,10 @@
   "tutorial1.20": "Last, this one.",
   "tutorial1.21": "Click this button to play the selected cards in that order.",
   "tutorial1.22": "Click Reroll offers to swap these cards for new ones. It costs a token.",
-  "tutorial1.23": "A rare card! Buy it to add it to your deck."
+  "tutorial1.23": "A rare card! Buy it to add it to your deck.",
+  "tutorial2.1": "Some of Freude's cards raise her Fervor, and her Fervor level boosts her cards, so the order you play them in can matter a lot.",
+  "tutorial2.2": "Start with Blade Dance.",
+  "tutorial2.3": "Then Pursuit.",
+  "tutorial2.4": "Then Iai Slash. It sets up what comes next.",
+  "tutorial2.5": "Now Dragon Blade."
 }

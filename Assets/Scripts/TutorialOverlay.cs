@@ -9,7 +9,9 @@
 // headed (below it when there's no room above, over its edge when there's room for neither; centred on it, kept on screen), optionally with a "click to continue" line under
 // it; the box stays where it was put, so a card lifting on hover doesn't move it. With PassClicks
 // off, the hole only shows what's under it: clicks there are caught too. Every click the
-// overlay catches counts in Clicks (a step can wait for the next one).
+// overlay catches counts in Clicks (a step can wait for the next one). Darkness can be
+// changed (0: no darkness at all, only the ring and the note); a change while it's showing
+// fades to the new darkness. Hide can keep blocking clicks while it's invisible.
 // The darkness is one shape: a box much bigger than the screen with a border so wide it
 // covers everything, whose inside edge is the hole.
 
@@ -61,6 +63,9 @@ public sealed class TutorialOverlay : MonoBehaviour, ICanvasRaycastFilter, IPoin
     bool _round;                 // a target asked for a round hole
 
     public bool Showing => gameObject.activeSelf && group.blocksRaycasts;
+
+    // How much darker the screen looks outside the hole (0 to 1; the scene sets the usual one).
+    public float Darkness { get => darkness; set => darkness = Mathf.Clamp01(value); }
 
     // Whether clicks in the hole reach what's under it (on again with every Point).
     public bool PassClicks { get; set; } = true;
@@ -123,11 +128,13 @@ public sealed class TutorialOverlay : MonoBehaviour, ICanvasRaycastFilter, IPoin
         note.anchoredPosition = new Vector2(x, y);
     }
 
-    public void Hide()
+    // Fades the overlay out. With blockClicks it stays, invisible, still catching every click
+    // outside the hole (until the next Point or Hide).
+    public void Hide(bool blockClicks = false)
     {
         if (!gameObject.activeSelf) return;
         StopAllCoroutines();
-        StartCoroutine(Fade(group.alpha, 0f, () => gameObject.SetActive(false)));
+        StartCoroutine(Fade(group.alpha, 0f, blockClicks ? null : () => gameObject.SetActive(false), blockClicks));
     }
 
     void Begin()
@@ -136,8 +143,8 @@ public sealed class TutorialOverlay : MonoBehaviour, ICanvasRaycastFilter, IPoin
         PassClicks = true;
         gameObject.SetActive(true);
         StopAllCoroutines();
-        var c = shade.FillColor;
-        shade.BorderColor = new Color(c.r, c.g, c.b, DarkAlpha(darkness));
+        // Shown from nothing: at its darkness at once (sliding on, LateUpdate fades to it).
+        if (!wasShowing) Shade(DarkAlpha(darkness));
         var goal = Goal();
         if (wasShowing) _from = _hole;
         else
@@ -199,6 +206,7 @@ public sealed class TutorialOverlay : MonoBehaviour, ICanvasRaycastFilter, IPoin
         }
         else _hole = goal;
         Place(_hole);
+        Shade(Mathf.MoveTowards(shade.BorderColor.a, DarkAlpha(darkness), Time.deltaTime / fadeTime));
         float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time / pulseTime * Mathf.PI * 2f);
         var rc = ring.BorderColor;
         ring.BorderColor = new Color(rc.r, rc.g, rc.b, Mathf.Lerp(0.35f, 1f, pulse));
@@ -218,6 +226,12 @@ public sealed class TutorialOverlay : MonoBehaviour, ICanvasRaycastFilter, IPoin
         ring.Radius = _radius + ringGap;
     }
 
+    void Shade(float alpha)
+    {
+        var c = shade.FillColor;
+        shade.BorderColor = new Color(c.r, c.g, c.b, alpha);
+    }
+
     // Clicks inside the hole go through to what's underneath, once it has landed.
     public bool IsRaycastLocationValid(Vector2 screenPoint, Camera eventCamera)
     {
@@ -226,9 +240,9 @@ public sealed class TutorialOverlay : MonoBehaviour, ICanvasRaycastFilter, IPoin
         return !_hole.Contains(p);
     }
 
-    IEnumerator Fade(float from, float to, System.Action done)
+    IEnumerator Fade(float from, float to, System.Action done, bool blockClicks = false)
     {
-        group.blocksRaycasts = to > 0f;
+        group.blocksRaycasts = to > 0f || blockClicks;
         yield return WorldMap.Animate(fadeTime, WorldMap.FadeEase, t => group.alpha = Mathf.Lerp(from, to, t));
         done?.Invoke();
     }
