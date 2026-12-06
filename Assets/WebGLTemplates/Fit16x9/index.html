@@ -7,7 +7,8 @@
     <title>{{{ PRODUCT_NAME }}}</title>
     <style>
       /* The game always renders at 1920 x 1080 (the player's default size, see the canvas and
-         matchWebGLToCanvasSize below) and is scaled to fit whatever frame it is embedded in,
+         matchWebGLToCanvasSize below) and is shown at that size at most: in a smaller frame it is
+         scaled down to fit, in a bigger one it stays 1920 x 1080 (never upscaled), centered,
          letterboxed on the game's background color, with no scrollbars. */
       html, body {
         margin: 0;
@@ -22,8 +23,8 @@
         left: 50%;
         top: 50%;
         transform: translate(-50%, -50%);
-        width: min(100vw, calc(100vh * 16 / 9));
-        height: min(100vh, calc(100vw * 9 / 16));
+        width: min(100vw, calc(100vh * 16 / 9), 1920px);
+        height: min(100vh, calc(100vw * 9 / 16), 1080px);
       }
       #unity-canvas {
         display: block;
