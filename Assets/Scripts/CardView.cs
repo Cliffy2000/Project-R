@@ -2,7 +2,8 @@
 // card is (frame, picture, ribbon, name, text, cost) from its data. During a fight,
 // SetNumber and SetCost change just the numbers (after a buff, a relic, Combo...) without
 // touching the rest. A number or cost that differs from the card's own is colored: green
-// when higher, red when lower (for the cost: green when cheaper). The text comes from
+// when higher, red when lower. A changed cost swaps the orb for a green one (cheaper) or a
+// red one (dearer), its number in light ink with a soft shadow. The text comes from
 // Data/Text/<language>/cards.json and follows the language; keyword names are bold (every
 // keyword in Data/keywords.json: whoever loads the game data sets Keywords).
 // The card is a fixed size with fixed parts (no layout groups); the only layout is the two
@@ -56,7 +57,6 @@ public sealed class CardView : MonoBehaviour
     [SerializeField] TMP_Text line1;
     [SerializeField] TMP_Text line2;
     [SerializeField] Image orb;
-    [SerializeField] UIShape costTint;
     [SerializeField] TMP_Text costText;
     [SerializeField] GameObject order;
     [SerializeField] TMP_Text orderText;
@@ -69,6 +69,11 @@ public sealed class CardView : MonoBehaviour
     [SerializeField] Sprite mageFrame;
     [SerializeField] Sprite elfOrb;
     [SerializeField] Sprite mageOrb;
+    [Tooltip("The orb when the cost is lower than the card's own, and higher.")]
+    [SerializeField] Sprite cheaperOrb;
+    [SerializeField] Sprite dearerOrb;
+    [Tooltip("The cost number's material on a changed cost: its font with a soft shadow.")]
+    [SerializeField] Material costShadow;
     [Tooltip("Common, uncommon, rare, red.")]
     [SerializeField] Sprite[] ribbons = new Sprite[4];
     [Tooltip("The name's color, on every ribbon.")]
@@ -89,8 +94,6 @@ public sealed class CardView : MonoBehaviour
     [SerializeField] Color elfLower = Hex("#b02a2a");
     [SerializeField] Color mageHigher = Hex("#8fe39a");
     [SerializeField] Color mageLower = Hex("#ff8f8f");
-    [SerializeField] Color cheaper = Hex("#4f8a5b");
-    [SerializeField] Color dearer = Hex("#a4483f");
     [Tooltip("Space between the two text lines, in pixels.")]
     [SerializeField] float lineGap = 4.22f;
 
@@ -122,14 +125,13 @@ public sealed class CardView : MonoBehaviour
         _liveCost = cost;
         bool elf = owner == Owner.Elf;
         frame.sprite = elf ? elfFrame : mageFrame;
-        orb.sprite = elf ? elfOrb : mageOrb;
         window.FillColor = elf ? elfWindow : mageWindow;
         art.sprite = picture;
         art.enabled = picture != null;
         ribbon.sprite = ribbons[(int)rarity];
         title.color = titleInk;
         line1.color = line2.color = elf ? elfInk : mageInk;
-        costText.color = elf ? elfCostInk : mageCostInk;
+        RefreshCost(); // the orb and its number, even before the language is ready
         Refresh();
     }
 
@@ -209,8 +211,10 @@ public sealed class CardView : MonoBehaviour
     void RefreshCost()
     {
         costText.text = _liveCost.ToString();
-        costTint.gameObject.SetActive(_liveCost != cost);
-        costTint.FillColor = _liveCost < cost ? cheaper : dearer;
+        bool elf = owner == Owner.Elf, changed = _liveCost != cost;
+        orb.sprite = !changed ? (elf ? elfOrb : mageOrb) : _liveCost < cost ? cheaperOrb : dearerOrb;
+        costText.color = changed || !elf ? mageCostInk : elfCostInk;
+        costText.fontSharedMaterial = changed && costShadow != null ? costShadow : costText.font.material;
     }
 
     // The text with its numbers filled in (colored where they differ from the card's own)

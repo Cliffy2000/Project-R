@@ -1080,80 +1080,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -55.569416}
   m_SizeDelta: {x: -23.620384, y: -124.6362}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!1 &6130117700467941646
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2790250487647265394}
-  - component: {fileID: 4552020144570573134}
-  - component: {fileID: 5684837959455596893}
-  m_Layer: 5
-  m_Name: Tint
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 0
---- !u!224 &2790250487647265394
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6130117700467941646}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1592720863720563354}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 32.056236, y: 32.056236}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &4552020144570573134
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6130117700467941646}
-  m_CullTransparentMesh: 1
---- !u!114 &5684837959455596893
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6130117700467941646}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 15a775f8ebc772d419412d91472022ee, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::UIShape
-  m_Material: {fileID: 2100000, guid: f49471f9868abb044a4ead40c50b7c2e, type: 2}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 0
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  shape: 1
-  radius: 0
-  perCorner: 0
-  corners: {x: 12, y: 12, z: 12, w: 12}
-  fillColor: {r: 0.30980393, g: 0.5411765, b: 0.35686275, a: 1}
-  borderWidth: 0
-  borderColor: {r: 1, g: 1, b: 1, a: 0}
-  softness: 0
 --- !u!1 &6215488202798280234
 GameObject:
   m_ObjectHideFlags: 0
@@ -1391,7 +1317,6 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 2790250487647265394}
   - {fileID: 6403036731300589236}
   m_Father: {fileID: 6640765817719264763}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -1516,7 +1441,6 @@ MonoBehaviour:
   line1: {fileID: 5683593162617284157}
   line2: {fileID: 8745312658815752535}
   orb: {fileID: 1989566861966639966}
-  costTint: {fileID: 5684837959455596893}
   costText: {fileID: 1001026216956216716}
   order: {fileID: 7452901677362974316}
   orderText: {fileID: 958589349182195605}
@@ -1526,6 +1450,9 @@ MonoBehaviour:
   mageFrame: {fileID: 21300000, guid: 90b9de98d8aa3144c82b309f067c1bde, type: 3}
   elfOrb: {fileID: 21300000, guid: b7e422ec18ae9754e8d2663e2898204f, type: 3}
   mageOrb: {fileID: 21300000, guid: 3677787d9bc803a4f867f85507e7e0de, type: 3}
+  cheaperOrb: {fileID: 21300000, guid: 9b993b68ad134f5c82c16bdd3e6ceda0, type: 3}
+  dearerOrb: {fileID: 21300000, guid: b0d4788877744f96854df56969001bcc, type: 3}
+  costShadow: {fileID: 2100000, guid: 3caa378d13934a5eb0657c226e576c2e, type: 2}
   ribbons:
   - {fileID: 3286163911610860551, guid: 8563b60de09151c4ca3f2991f27489d8, type: 3}
   - {fileID: 3286163911610860551, guid: 6c4d3b494f6efc34ca6d54b231f19807, type: 3}
@@ -1553,8 +1480,6 @@ MonoBehaviour:
   elfLower: {r: 0.6901961, g: 0.16470589, b: 0.16470589, a: 1}
   mageHigher: {r: 0.56078434, g: 0.8901961, b: 0.6039216, a: 1}
   mageLower: {r: 1, g: 0.56078434, b: 0.56078434, a: 1}
-  cheaper: {r: 0.30980393, g: 0.5411765, b: 0.35686275, a: 1}
-  dearer: {r: 0.6431373, g: 0.28235295, b: 0.24705882, a: 1}
   lineGap: 4.22
 --- !u!1 &8377644937910585144
 GameObject:
