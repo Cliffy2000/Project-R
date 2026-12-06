@@ -125,7 +125,7 @@ public sealed class DialogueLine
     public string Text;       // a key in Data/Text/<language>/dialogue.json; for captions, the key of its rows (Text.1, Text.2...); null on a pause
     public string Background; // captions: the picture behind this line (a name in DialogueView's backgrounds)
     public float Pause;       // captions: a line with no text, held this many seconds (the background alone)
-    public float Transition;  // a conversation's last line: seconds for each step of the change into the next conversation (0: DialogueView's fade time)
+    public float Transition;  // a conversation's last line: seconds for each step of the change into the next conversation (0: DialogueView's DEFAULT_TRANSITION_SECONDS)
 }
 
 // The shop's numbers (Data/shop.json).

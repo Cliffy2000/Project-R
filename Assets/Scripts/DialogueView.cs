@@ -20,7 +20,7 @@
 // straight into the next: the old box, characters and caption fade out, the backdrop (the
 // background picture and the dim) changes from the old to the new, and the new box,
 // characters and caption fade in. The screen behind shows in between only when one of the two
-// shows it. Each step takes the fade time, or the old conversation's last line's transition.
+// shows it. Each step takes the old conversation's last line's transition, or DEFAULT_TRANSITION_SECONDS.
 // Things outside the dialogue
 // (hideDuringDialogue, e.g. the gem counter) are hidden until the last one ends.
 // The black screen is its own layer (its own canvas, drawn over every screen but the top bar,
@@ -43,25 +43,31 @@ using UnityEngine.UI;
 public sealed class DialogueView : MonoBehaviour
 {
     // ---------- Tuning ----------
-    // Typing, holding (with Auto on), fading. A line or caption holds for its characters times
-    // the per-character time plus the base, counted once it's fully shown.
-    const float TYPE_CHARACTERS_PER_SECOND = 45f;  // how fast a box line types out
-    const float BOX_HOLD_PER_CHARACTER = 0.15f;    // box line: seconds per character...
-    const float BOX_HOLD_BASE = 1.4f;              // ...plus this
-    const float CAPTION_HOLD_PER_CHARACTER = 0.15f; // caption row: seconds per character...
-    const float CAPTION_HOLD_BASE = 1.4f;          // ...plus this
-    const float CAPTION_FADE_TIME = 0.4f;          // a caption fading in or out
-    const float FADE_TIME = 0.25f;                 // the dialogue fading in and out, and each step of a change between conversations (unless the line sets its transition)
-    const float BLACK_FADE_TIME = 0.6f;            // the screen fading to black, or from black into a conversation
-    static Vector2 CAPTION_BUTTONS_CORNER => new Vector2(-40f, 40f); // captions: the Auto and Skip buttons, from the bottom right corner
+    // Dialogue box: typing, and with Auto on, how long a fully typed line stays
+    // (seconds per character x characters + base seconds).
+    const float DIALOGUE_TYPING_SPEED = 45f;                 // characters typed per second
+    const float DIALOGUE_AUTO_SECONDS_PER_CHARACTER = 0.15f;
+    const float DIALOGUE_AUTO_BASE_SECONDS = 1.4f;
+
+    // Cinematic captions: with Auto on, how long a caption stays once faded in (same formula),
+    // its fade, and where Auto and Skip sit (from the bottom right corner).
+    const float CINEMATIC_AUTO_SECONDS_PER_CHARACTER = 0.15f;
+    const float CINEMATIC_AUTO_BASE_SECONDS = 1.4f;
+    const float CINEMATIC_CAPTION_FADE_SECONDS = 0.4f;
+    static Vector2 CINEMATIC_BUTTONS_OFFSET => new Vector2(-40f, 40f);
+
+    // Transitions: each step of a change between conversations when its line sets no transition
+    // (and the dialogue fading in at the start and out at the end); fading to and from black.
+    const float DEFAULT_TRANSITION_SECONDS = 0.25f;
+    const float BLACK_SCREEN_FADE_SECONDS = 0.6f;
 
     // Colors.
-    static Color LISTENING => new Color(0.42f, 0.43f, 0.46f, 1f);        // multiplies the character who isn't speaking
-    static Color PLACEHOLDER_FILL => new Color(0.925f, 0.922f, 0.91f, 1f);
-    static Color AUTO_OFF => new Color(1f, 1f, 1f, 0.06f);
-    static Color AUTO_ON => new Color(0.949f, 0.651f, 0.353f, 1f);
-    static Color AUTO_TEXT_OFF => new Color(0.925f, 0.922f, 0.91f, 1f);
-    static Color AUTO_TEXT_ON => new Color(0.106f, 0.071f, 0.031f, 1f);
+    static Color SILENT_CHARACTER_TINT => new Color(0.42f, 0.43f, 0.46f, 1f); // multiplies the character who isn't speaking
+    static Color PLACEHOLDER_COLOR => new Color(0.925f, 0.922f, 0.91f, 1f);
+    static Color AUTO_BUTTON_OFF_COLOR => new Color(1f, 1f, 1f, 0.06f);
+    static Color AUTO_BUTTON_ON_COLOR => new Color(0.949f, 0.651f, 0.353f, 1f);
+    static Color AUTO_LABEL_OFF_COLOR => new Color(0.925f, 0.922f, 0.91f, 1f);
+    static Color AUTO_LABEL_ON_COLOR => new Color(0.106f, 0.071f, 0.031f, 1f);
 
     [Serializable]
     public struct Portrait
@@ -200,7 +206,7 @@ public sealed class DialogueView : MonoBehaviour
         {
             // Straight into the next: the old parts fade out, the backdrop changes, the new parts
             // fade in (the new conversation plays from then on).
-            float time = _def.Lines[^1].Transition > 0f ? _def.Lines[^1].Transition : FADE_TIME;
+            float time = _def.Lines[^1].Transition > 0f ? _def.Lines[^1].Transition : DEFAULT_TRANSITION_SECONDS;
             yield return FadeParts(0f, time);
             Sprite artWas = background.gameObject.activeSelf ? background.sprite : null;
             float dimWas = dim.FillColor.a;
@@ -290,7 +296,7 @@ public sealed class DialogueView : MonoBehaviour
     {
         float from = black.FillColor.a;
         black.raycastTarget = true; // nothing behind it takes clicks while it's on
-        yield return WorldMap.Animate(BLACK_FADE_TIME, WorldMap.FadeEase, t => SetBlack(Mathf.Lerp(from, to, t)));
+        yield return WorldMap.Animate(BLACK_SCREEN_FADE_SECONDS, WorldMap.FadeEase, t => SetBlack(Mathf.Lerp(from, to, t)));
         SetBlack(to);
     }
 
@@ -388,7 +394,7 @@ public sealed class DialogueView : MonoBehaviour
             buttons.SetParent(group.transform, false); // in the conversation's layer, under the black screen
             buttons.SetAsLastSibling();
             buttons.anchorMin = buttons.anchorMax = buttons.pivot = Vector2.right;
-            buttons.anchoredPosition = CAPTION_BUTTONS_CORNER;
+            buttons.anchoredPosition = CINEMATIC_BUTTONS_OFFSET;
         }
         else
         {
@@ -481,21 +487,21 @@ public sealed class DialogueView : MonoBehaviour
         if (fadeOld)
         {
             float from = _captionText.alpha;
-            yield return WorldMap.Animate(CAPTION_FADE_TIME, WorldMap.FadeEase, t => _captionText.alpha = Mathf.Lerp(from, 0f, t));
+            yield return WorldMap.Animate(CINEMATIC_CAPTION_FADE_SECONDS, WorldMap.FadeEase, t => _captionText.alpha = Mathf.Lerp(from, 0f, t));
         }
         caption.Key = key ?? "";
         _captionText.ForceMeshUpdate();
         _shown = Total;
-        if (key != null) yield return WorldMap.Animate(CAPTION_FADE_TIME, WorldMap.FadeEase, t => _captionText.alpha = t);
+        if (key != null) yield return WorldMap.Animate(CINEMATIC_CAPTION_FADE_SECONDS, WorldMap.FadeEase, t => _captionText.alpha = t);
         _wait = 0f;
     }
 
     void Tint(RectTransform side, bool speaking)
     {
         if (!side.gameObject.activeSelf) return;
-        var c = speaking ? Color.white : LISTENING;
+        var c = speaking ? Color.white : SILENT_CHARACTER_TINT;
         side.Find("Art").GetComponent<Image>().color = c;
-        side.Find("Placeholder").GetComponent<UIShape>().FillColor = PLACEHOLDER_FILL * c;
+        side.Find("Placeholder").GetComponent<UIShape>().FillColor = PLACEHOLDER_COLOR * c;
     }
 
     int Total => (_def != null && _def.Captions ? _captionText : _lineText) is TMP_Text t ? t.textInfo.characterCount : 0;
@@ -510,15 +516,15 @@ public sealed class DialogueView : MonoBehaviour
         if (!_playing) return;
         if (_shown < Total)
         {
-            _shown = Mathf.Min(Total, _shown + TYPE_CHARACTERS_PER_SECOND * Time.deltaTime);
+            _shown = Mathf.Min(Total, _shown + DIALOGUE_TYPING_SPEED * Time.deltaTime);
             Reveal();
         }
         else if (_wait >= 0f && (_auto || Pausing)) // a pause moves on by itself, Auto or not
         {
             _wait += Time.deltaTime;
             float hold = Pausing ? _def.Lines[_index].Pause
-                : _def.Captions ? CAPTION_HOLD_BASE + Total * CAPTION_HOLD_PER_CHARACTER
-                : BOX_HOLD_BASE + Total * BOX_HOLD_PER_CHARACTER;
+                : _def.Captions ? CINEMATIC_AUTO_BASE_SECONDS + Total * CINEMATIC_AUTO_SECONDS_PER_CHARACTER
+                : DIALOGUE_AUTO_BASE_SECONDS + Total * DIALOGUE_AUTO_SECONDS_PER_CHARACTER;
             if (_wait >= hold) Advance();
         }
         var k = Keyboard.current;
@@ -527,8 +533,8 @@ public sealed class DialogueView : MonoBehaviour
 
     void ShowAuto()
     {
-        autoButton.FillColor = _auto ? AUTO_ON : AUTO_OFF;
-        autoButton.GetComponentInChildren<TMP_Text>().color = _auto ? AUTO_TEXT_ON : AUTO_TEXT_OFF;
+        autoButton.FillColor = _auto ? AUTO_BUTTON_ON_COLOR : AUTO_BUTTON_OFF_COLOR;
+        autoButton.GetComponentInChildren<TMP_Text>().color = _auto ? AUTO_LABEL_ON_COLOR : AUTO_LABEL_OFF_COLOR;
     }
 
     void Finish()
@@ -541,6 +547,6 @@ public sealed class DialogueView : MonoBehaviour
     IEnumerator Fade(float from, float to)
     {
         group.blocksRaycasts = to > 0f;
-        yield return WorldMap.Animate(FADE_TIME, WorldMap.FadeEase, t => group.alpha = Mathf.Lerp(from, to, t));
+        yield return WorldMap.Animate(DEFAULT_TRANSITION_SECONDS, WorldMap.FadeEase, t => group.alpha = Mathf.Lerp(from, to, t));
     }
 }
