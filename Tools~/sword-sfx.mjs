@@ -331,6 +331,17 @@ function bite(rand, { bright = 5200, mid = 2300, weight = 260, tau = 0.02, weigh
   return x;
 }
 
+// A blade sweeping round in an arc (Iai Slash): a thin band rising in pitch and loudness as the
+// blade comes round to its nearest point (peakAt, where it crosses the enemy), then falling away
+// smoothly over the rest of the arc and its follow-through, never cut off.
+function arc(rand, { sec, peakAt, low, high, end, q = 2.5 }) {
+  const speed = (t) => (t < peakAt ? Math.pow(t / peakAt, 2) : Math.exp(-Math.pow((t - peakAt) / ((sec - peakAt) * 0.45), 2)));
+  const centre = (t) => (t < peakAt ? low + (high - low) * speed(t) : end + (high - end) * speed(t));
+  const amp = new Float32Array(len(sec));
+  for (let i = 0; i < amp.length; i++) amp[i] = Math.pow(speed(i / SR), 1.4);
+  return mul(bp(noise(sec, rand), centre, q), amp);
+}
+
 const edge = (rand, { f0 = 7000, f1 = 4000, slide = 0.08, tau = 0.05, q = 10 } = {}) =>
   mul(bp(noise(slide + tau * 4, rand), glide(f0, f1, slide), q), env(slide + tau * 4, { a: 0.004, tau }));
 
@@ -413,10 +424,12 @@ const SOUNDS = {
 
   // Iai Slash, the whole move in one sound (played as the draw starts, IaiSlash.cs). The draw:
   // a crisp, small "ting" of the blade leaving the scabbard, a sharp contact tick and a bright,
-  // clean ring that fades fast, dry (no room). Then 0.3 s in (DrawRise + CutPause) the cut, an
-  // anime cut crossing the enemy 75 ms later: a long thin rush of the blade rising to it, a
-  // sharp bright bite, a longer whistle of the edge and a high, clean shing, with a little room.
-  // Each part is set to its own level first, the ring 8 dB under the cut.
+  // clean ring that fades fast, dry (no room). Then 0.3 s in (DrawRise + CutPause, IaiSlash.cs:
+  // change those and this gap must change too) the cut, a wide arc: the blade sweeping round,
+  // rising to its nearest point where it crosses the enemy 75 ms in and falling away over the
+  // rest of the arc (Sweep, 0.22 s) and the follow-through; a bite as it crosses, the edge's
+  // long whistle and a clean shing, lower than Slash's, with a little room. Each part is set to
+  // its own level first, the ring 8 dB under the cut.
   iai_slash: { trim: -4, make(rand) {
     const cutAt = 0.3, f = 2960, s = 0.7;
     let ring = new Float32Array(len(s));
@@ -426,28 +439,43 @@ const SOUNDS = {
     ring = mixIn(ring, mul(hp(noise(0.004, rand), 6000), env(0.004, { a: 0.0001, tau: 0.0008 })), 0, 0.5);
     const at = 0.075;
     const stroke = room(sparkle(sat(layers([
-      [lvl(zip(rand, { at, from: 2000, to: 7000 }), -3), 0],
-      [lvl(bite(rand, { bright: 5600, mid: 2600, weightGain: 0.25 }), 0), at],
-      [lvl(edge(rand, { f0: 7500, f1: 4000, slide: 0.12, tau: 0.07 }), -8), at + 0.004],
-      [lvl(shing({ f: 4400, tau: 0.16 }), -9), at + 0.003],
+      [lvl(arc(rand, { sec: 0.4, peakAt: at, low: 700, high: 3800, end: 900 }), -2), 0],
+      [lvl(bite(rand, { bright: 4200, mid: 2000, weightGain: 0.35 }), 0), at],
+      [lvl(edge(rand, { f0: 5500, f1: 2600, slide: 0.18, tau: 0.09, q: 8 }), -8), at + 0.004],
+      [lvl(shing({ f: 3100, tau: 0.16 }), -9), at + 0.003],
     ]), 1.6)), 0.25);
     const level = (x, d) => x.map((v) => (v * db(d)) / (loudness(x) || 1));
     return mixIn(level(ring, -8), level(stroke, 0), cutAt, 1);
   } },
 
-  // Dragon Blade's cut: one heavy, fast downward stroke (its line takes 78 ms), an anime cut with
-  // weight: a wider rush of the blade, a big bright bite, a deep boom under it, the edge's
-  // whistle, a lower, longer shing, and a longer room.
+  // Dragon Blade's cut: one extremely sharp, straight downward stroke that ends precisely (its
+  // line takes 78 ms, DragonBlade.cs CutSweep, stopping hard). No rush of air and no room: a
+  // sharp crack as it starts, a deep, dense, held stroke falling in pitch as the blade goes
+  // straight down for exactly those 78 ms, then a deep, hard blow where it stops, and silence
+  // by 0.17 s. A short, low steel ring at the start, gone with the rest.
   db_slash: { trim: -2, make(rand) {
-    const at = 0.065;
-    const x = sat(layers([
-      [lvl(zip(rand, { at, from: 1200, to: 5500, q: 2.5 }), -4), 0],
-      [lvl(bite(rand, { bright: 4500, mid: 2000, weight: 180, weightGain: 0.7, tau: 0.03 }), 0), at],
-      [lvl(thump(80, 0.18, 0.8), -3), at],
-      [lvl(edge(rand, { f0: 6500, f1: 3000, slide: 0.1, tau: 0.08 }), -10), at + 0.005],
-      [lvl(shing({ f: 2900, tau: 0.3 }), -9), at + 0.004],
-    ]), 2.2);
-    return reverb(sparkle(x), { mix: 0.15, size: 1.1, tail: 0.7 });
+    const stroke = 0.078, s = 0.25;
+    const held = new Float32Array(len(s));
+    for (let i = 0; i < held.length; i++) {
+      const t = i / SR;
+      held[i] = t < 0.002 ? t / 0.002 : t < stroke ? 1 : Math.exp(-(t - stroke) / 0.006); // held, then stopped
+    }
+    const body = mul(bp(noise(s, rand), glide(1300, 650, stroke), 1.2), held);
+    const crack = mul(bp(noise(0.05, rand), 3000, 0.8), env(0.05, { a: 0.0005, tau: 0.006 }));
+    const blow = layers([[thump(62, 0.035, 0.3), 0], [mul(bp(noise(0.1, rand), 850, 1), env(0.1, { a: 0.0008, tau: 0.012 })), 0]]);
+    const steel = shing({ f: 1800, tau: 0.05, octaves: [[1, 1], [2, 0.3]] });
+    let x = sat(layers([
+      [lvl(crack, -4), 0],
+      [lvl(body, 0), 0],
+      [lvl(mul(osc(stroke + 0.02, 58), held), -4), 0], // the weight under the stroke
+      [lvl(steel, -13), 0.002],
+      [lvl(blow, 1), stroke],
+    ]), 2.6);
+    // Nothing after 0.17 s: a 12 ms fade to silence.
+    const end = len(0.17), fade = len(0.012);
+    x = x.slice(0, end);
+    for (let i = 0; i < fade; i++) x[end - 1 - i] *= i / fade;
+    return darken(x, 9000);
   } },
 };
 
