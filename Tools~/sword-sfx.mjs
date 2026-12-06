@@ -636,6 +636,41 @@ const SOUNDS = {
       [lvl(thump(130, 0.035, 0.2), -3), at],
     ]), 1.8)), 0.1, 0.02);
   } },
+  // (Exact copies of the web version, adv-balatro-game-demo/tools/sfx.mjs, for now.)
+  reward: { trim: -4, make(rand) {
+    let x = new Float32Array(len(1.2));
+    [72, 76, 79, 84].forEach((n, i) => { x = mixIn(x, bell(1.0, NOTE(n), { tau: 0.32 }), i * 0.075, 0.5); });
+    x = mixIn(x, mul(hp(noise(0.8, rand), 6500), env(0.8, { a: 0.15, tau: 0.18 })), 0.15, 0.12);
+    return reverb(x, { mix: 0.28, size: 1, tail: 0.9 });
+  } },
+
+  coins: { variants: 2, trim: -7, make(rand, v) {
+    let x = new Float32Array(len(0.9));
+    const coins = 3 + v;
+    for (let c = 0; c < coins; c++) {
+      const base = 2300 + rand() * 1400;                       // each coin its own size
+      const modes = [1, 1.47 + rand() * 0.06, 2.09 + rand() * 0.08, 2.74 + rand() * 0.1];
+      let at = c * (0.06 + rand() * 0.05) + rand() * 0.02;
+      let gap = 0.07 + rand() * 0.04, amp = 0.9;
+      const bounces = 2 + Math.floor(rand() * 2);
+      for (let b = 0; b <= bounces; b++) {
+        const s = 0.16;
+        let hit = mul(hp(noise(0.006, rand), 2500), env(0.006, { a: 0.0002, tau: 0.0012 }));
+        hit = mixIn(new Float32Array(len(s)), hit, 0, 0.9);
+        modes.forEach((m, k) => {
+          const tau = (0.05 - k * 0.009) * (1 - b * 0.15);
+          hit = mixIn(hit, mul(osc(s, base * m * (1 + (rand() - 0.5) * 0.01)), env(s, { a: 0.0004, tau })), 0, 0.5 / (k + 1));
+        });
+        // The floor: a dull knock under the first contact only.
+        if (b === 0) hit = mixIn(hit, mul(lp(noise(0.03, rand), 700), env(0.03, { a: 0.0005, tau: 0.008 })), 0, 0.6);
+        x = mixIn(x, hit, at, amp);
+        at += gap;
+        gap *= 0.62;
+        amp *= 0.55;
+      }
+    }
+    return reverb(lp(x, 7000), { mix: 0.08, size: 0.5, tail: 0.2 });
+  } },
 };
 
 // ---------- Candidates ----------
