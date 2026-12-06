@@ -442,10 +442,10 @@ const SOUNDS = {
   iai_slash: { trim: -4, make(rand) {
     const at = 0.075;
     return room(sparkle(sat(layers([
-      [lvl(arc(rand, { sec: 0.4, peakAt: at, low: 700, high: 3800, end: 900 }), -2), 0],
+      [lvl(arc(rand, { sec: 0.4, peakAt: at, low: 700, high: 3800, end: 900 }), -4), 0],
       [lvl(bite(rand, { bright: 4200, mid: 2000, weightGain: 0.35 }), 0), at],
-      [lvl(edge(rand, { f0: 5500, f1: 2600, slide: 0.18, tau: 0.09, q: 8 }), -8), at + 0.004],
-      [lvl(shing({ f: 2200, tau: 0.16 }), -9), at + 0.003],
+      [lvl(edge(rand, { f0: 5500, f1: 2600, slide: 0.18, tau: 0.09, q: 8 }), -9), at + 0.004],
+      [lvl(shing({ f: 2200, tau: 0.16 }), -7), at + 0.003],
     ]), 1.6)), 0.25);
   } },
 
