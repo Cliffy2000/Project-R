@@ -7,9 +7,10 @@
 // fight goes on underneath. A click on the bubble shows the whole line, or moves on once
 // it's shown. Game time throughout, so fast mode speeds it up.
 // A line with the bubble_wobble style is an ellipse around its text instead (the text
-// centered), off to the speaker's upper right: its tail comes out of its bottom left and
-// points down at 45 degrees to just off the standee's top right corner. As it appears it
-// wobbles: a few swings on the tail's tip with a slight squash, dying away.
+// centered), tilted, off to the speaker's right: its tail comes out of its bottom left and
+// points down and left at 45 degrees (on screen, whatever the tilt) at the round top of the
+// standee's right side. As it appears it wobbles: a few swings either side of the tilt, on
+// the tail's tip, with a slight squash, dying away.
 
 using System;
 using System.Collections;
@@ -57,8 +58,18 @@ public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
     [SerializeField] float fadeTime = 0.2f;
 
     [Header("Wobble (bubble_wobble lines)")]
-    [Tooltip("Where the tail's tip points: in from the standee's top right corner, down and left, as a fraction of the standee's width.")]
-    [SerializeField] float wobbleTipIn = 0.12f;
+    [Tooltip("How far the bubble tilts to the right, in degrees (its tail still points at 45 degrees).")]
+    [SerializeField] float wobbleTilt = 12f;
+    [Tooltip("Where on the standee's round top the tail points: degrees up from its right side (60: one o'clock, 90: the very top).")]
+    [SerializeField] float wobbleTipAt = 60f;
+    [Tooltip("The tail's direction on screen, in degrees (225: down and left at 45 degrees).")]
+    [SerializeField] float wobbleTailDirection = 225f;
+    [Tooltip("The tail stretched into a slim point: its width and length, times the plain tail's.")]
+    [SerializeField] Vector2 wobbleTailShape = new Vector2(0.8f, 1.7f);
+    [Tooltip("How much of the tail's length is sunk into the bubble, the rest showing (over half hides its widest part).")]
+    [SerializeField] float wobbleTailSunk = 0.55f;
+    [Tooltip("Room between the drawn characters and the ellipse's edge.")]
+    [SerializeField] float wobblePadding = 8f;
     [Tooltip("The ellipse's height at least this much of its width (1: a circle).")]
     [SerializeField] float wobbleRoundness = 0.62f;
     [Tooltip("The first swing's tilt, in degrees; each swing after is smaller.")]
@@ -74,6 +85,7 @@ public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
     UIShape _boxShape;
     UIShape.Shape _plainShape;
     TextAlignmentOptions _plainAlignment;
+    TextWrappingModes _plainWrapping;
     bool _round;              // this line's bubble is round (bubble_wobble)
     Standee _speaker;         // who's talking now
     float _shown;             // characters shown
@@ -88,6 +100,7 @@ public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
         _boxShape = box.GetComponent<UIShape>();
         _plainShape = _boxShape.ShapeType;
         _plainAlignment = _text.alignment;
+        _plainWrapping = _text.textWrappingMode;
         if (!Playing) Hide();
     }
 
@@ -137,7 +150,8 @@ public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
             }
             _round = l.Style == DialogueLine.BubbleWobble;
             _boxShape.ShapeType = _round ? UIShape.Shape.Ellipse : _plainShape;
-            _text.alignment = _round ? TextAlignmentOptions.Center : _plainAlignment;
+            _text.alignment = _round ? TextAlignmentOptions.CenterGeoAligned : _plainAlignment; // centered on the drawn characters
+            _text.textWrappingMode = _round ? TextWrappingModes.NoWrap : _plainWrapping; // one line, as wide as the ellipse makes room for
             line.Key = l.Text;
             Fit();
             _shown = 0f;
@@ -176,11 +190,16 @@ public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
         size = _text.GetPreferredValues(_text.text, w, 0f);
         if (_round)
         {
-            // An ellipse through the text block's corners (no flatter than wobbleRoundness),
-            // with room around them.
-            float h = size.y, ratio = Mathf.Clamp(h / Mathf.Max(w, 1f), wobbleRoundness, 1f);
-            float across = Mathf.Sqrt(w * w + (h / ratio) * (h / ratio));
-            box.sizeDelta = new Vector2(across + 2f * padding.x, across * ratio + 2f * padding.y);
+            // An ellipse through the corners of the drawn characters (not the font's line,
+            // which runs much taller than the characters in Japanese and Chinese), no flatter
+            // than wobbleRoundness, with wobblePadding of room around them.
+            box.sizeDelta = new Vector2(w + 2f * padding.x, size.y + 2f * padding.y);
+            _text.maxVisibleCharacters = 99999; // measured whole (the typing hides it again after)
+            _text.ForceMeshUpdate();
+            var drawn = _text.textBounds.size;
+            float tw = drawn.x, th = drawn.y, ratio = Mathf.Clamp(th / Mathf.Max(tw, 1f), wobbleRoundness, 1f);
+            float across = Mathf.Sqrt(tw * tw + (th / ratio) * (th / ratio));
+            box.sizeDelta = new Vector2(across + 2f * wobblePadding, across * ratio + 2f * wobblePadding);
         }
         else box.sizeDelta = new Vector2(w + 2f * padding.x, size.y + 2f * padding.y);
         _text.ForceMeshUpdate();
@@ -204,26 +223,38 @@ public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
             var head = _speaker.body.TransformPoint(new Vector3(r.center.x, r.yMax, 0f));
             me.localPosition = (Vector2)me.parent.InverseTransformPoint(head) + new Vector2(0f, gap);
             tail.localRotation = Quaternion.identity;
+            tail.localScale = Vector3.one;
             tail.anchoredPosition = new Vector2(0f, rise);
             box.anchoredPosition = new Vector2(-_speaker.tailAt * maxWidth, rise);
             return;
         }
-        float inset = wobbleTipIn * r.width;
-        var corner = _speaker.body.TransformPoint(new Vector3(r.xMax - inset, r.yMax - inset, 0f));
-        var up = new Vector2(1f, 1f).normalized; // up and to the right
-        me.localPosition = (Vector2)me.parent.InverseTransformPoint(corner) + up * gap;
-        tail.localRotation = Quaternion.Euler(0f, 0f, 45f); // a corner pointing down and left
-        Vector2 middle = up * rise;
+        // The tip: just off the standee's round top (a half circle as wide as it), wobbleTipAt
+        // degrees up from its right side, out along the tail.
+        float half = r.width / 2f, at = wobbleTipAt * Mathf.Deg2Rad;
+        var onTop = new Vector3(r.center.x + half * Mathf.Cos(at), r.yMax - half + half * Mathf.Sin(at), 0f);
+        float aim = wobbleTailDirection * Mathf.Deg2Rad;
+        var outward = -new Vector2(Mathf.Cos(aim), Mathf.Sin(aim)); // from the standee back toward the bubble
+        me.localPosition = (Vector2)me.parent.InverseTransformPoint(_speaker.body.TransformPoint(onTop)) + outward * gap;
+        // In the bubble's own (tilted) frame the tail's screen direction turns back by the tilt.
+        float phi = (wobbleTailDirection + wobbleTilt) * Mathf.Deg2Rad;
+        var point = new Vector2(Mathf.Cos(phi), Mathf.Sin(phi)); // the way the tail points
+        tail.localRotation = Quaternion.Euler(0f, 0f, wobbleTailDirection + wobbleTilt - 270f); // its point (down when upright) that way
+        tail.localScale = new Vector3(wobbleTailShape.x, wobbleTailShape.y, 1f); // a slim point
+        float length = rise * wobbleTailShape.y; // the tail's middle to its tip
+        Vector2 middle = -point * length;
         tail.anchoredPosition = middle;
-        // The ellipse's edge, seen down and left from its center, runs through the tail's middle.
+        // The tail sits square on the ellipse: at the edge point whose outward normal is the
+        // tail's direction, with wobbleTailSunk of its length inside (its wide part hidden).
         float a = box.sizeDelta.x / 2f, b = box.sizeDelta.y / 2f;
-        float toEdge = 1f / Mathf.Sqrt(0.5f / (a * a) + 0.5f / (b * b));
-        Vector2 center = middle + up * toEdge;
+        float s = Mathf.Atan2(b * point.y, a * point.x);
+        var edge = new Vector2(a * Mathf.Cos(s), b * Mathf.Sin(s));
+        Vector2 onEdge = middle + point * (wobbleTailSunk * 2f * length - length);
+        Vector2 center = onEdge - edge;
         box.anchoredPosition = center - box.sizeDelta / 2f;
     }
 
-    // Swings side to side on the tail's tip (the bubble's own origin), squashing a little with
-    // each swing, smaller each time, then still.
+    // Swings either side of its tilt on the tail's tip (the bubble's own origin), squashing a
+    // little with each swing, smaller each time, then still at the tilt.
     IEnumerator Wobble()
     {
         var me = transform;
@@ -231,7 +262,7 @@ public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
         {
             float k = t / wobbleTime, left = 1f - k;
             float swing = Mathf.Sin(k * wobbleSwings * 2f * Mathf.PI) * left;
-            me.localRotation = Quaternion.Euler(0f, 0f, wobbleAngle * swing);
+            me.localRotation = Quaternion.Euler(0f, 0f, -wobbleTilt + wobbleAngle * swing);
             float squash = wobbleSquash * Mathf.Abs(swing);
             me.localScale = new Vector3(1f + squash, 1f - squash, 1f);
             yield return null;
@@ -239,9 +270,10 @@ public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
         Still();
     }
 
+    // At rest: upright, or at its tilt for a round bubble.
     void Still()
     {
-        transform.localRotation = Quaternion.identity;
+        transform.localRotation = Quaternion.Euler(0f, 0f, _round ? -wobbleTilt : 0f);
         transform.localScale = Vector3.one;
     }
 
