@@ -9,9 +9,12 @@
 // without art (portraits) stands as a placeholder with its name. Each line types out; a
 // click (or Space / Enter) shows the whole line, the next click moves on. Auto moves on by
 // itself a moment after a line is shown; Skip ends the conversation.
-// A conversation can instead play as captions: no box and no characters, each line on its
-// own at the bottom of the screen, fading in and out. Captions start on Auto and stay a
-// little longer the longer the line; Auto and Skip sit in the bottom right corner.
+// A conversation can instead play as captions (a cinematic): no box and no characters, each
+// line over its own background picture. A caption line's text is cut into rows, one caption
+// each at the bottom of the screen, fading in and out: its key's .1, .2 ... in the current
+// language, as many as that language has (so the language is locked while captions play).
+// A pause line shows its background alone for a while. Captions start on Auto and each row
+// stays a little longer the longer it is; Auto and Skip sit in the bottom right corner.
 // Several conversations can play one after another; one can start from a black screen,
 // held a moment (the screen fades to black, then into it). Things outside the dialogue
 // (hideDuringDialogue, e.g. the gem counter) are hidden until the last one ends.
@@ -97,6 +100,7 @@ public sealed class DialogueView : MonoBehaviour
 
     DialogueDef _def;
     int _index;
+    int _row;                    // captions: the row of the line showing (1, 2...)
     float _shown, _wait;
     bool _auto, _playing;
     bool _dialogueAuto;          // the player's Auto choice for ordinary conversations
@@ -148,6 +152,7 @@ public sealed class DialogueView : MonoBehaviour
         _done = null;
         _covered = null;
         _queue = Array.Empty<DialogueDef>();
+        Language.Locked = false;
         ShowOthers();
         group.alpha = 0f;
         group.blocksRaycasts = false;
@@ -163,6 +168,7 @@ public sealed class DialogueView : MonoBehaviour
         bool showing = group.alpha > 0f;
         if (_at >= _queue.Length)
         {
+            Language.Locked = false;
             yield return Fade(group.alpha, 0f);
             ShowOthers();
             gameObject.SetActive(false);
@@ -200,6 +206,7 @@ public sealed class DialogueView : MonoBehaviour
     void Begin(DialogueDef def)
     {
         _def = def;
+        Language.Locked = def.Captions; // a caption line's rows differ by language
         _auto = def.Captions || _dialogueAuto;
         Look();
         ShowAuto();
@@ -239,6 +246,7 @@ public sealed class DialogueView : MonoBehaviour
         if (!_playing) return;
         if (_def.Captions && _wait < 0f) return; // the caption is still changing
         if (_shown < Total) { _shown = Total; Reveal(); return; }
+        if (_def.Captions && NextRow()) return;
         if (_index + 1 < _def.Lines.Length) Show(_index + 1);
         else Finish();
     }
@@ -260,11 +268,7 @@ public sealed class DialogueView : MonoBehaviour
 
     void Look()
     {
-        var art = string.IsNullOrEmpty(_def.Background) ? null : backgrounds.FirstOrDefault(b => b != null && b.name == _def.Background);
-        if (!string.IsNullOrEmpty(_def.Background) && art == null)
-            Debug.LogWarning($"[Dialogue] {_def.Id}: no background picture named \"{_def.Background}\" on the DialogueView", this);
-        background.gameObject.SetActive(art != null);
-        background.sprite = art;
+        SetBackground(_def.Background);
         var c = dim.FillColor;
         dim.FillColor = new Color(c.r, c.g, c.b, DimAlpha(_def.Dim));
         Stand(left, _def.Captions ? null : _def.Left);
@@ -321,6 +325,16 @@ public sealed class DialogueView : MonoBehaviour
         }
     }
 
+    // The background picture by its name (none: hidden, the screen behind shows through).
+    void SetBackground(string name)
+    {
+        var art = string.IsNullOrEmpty(name) ? null : backgrounds.FirstOrDefault(b => b != null && b.name == name);
+        if (!string.IsNullOrEmpty(name) && art == null)
+            Debug.LogWarning($"[Dialogue] {_def.Id}: no background picture named \"{name}\" on the DialogueView", this);
+        background.gameObject.SetActive(art != null);
+        background.sprite = art;
+    }
+
     // The dim layer's alpha for a darkness as it looks (0.6: the screen looks 60% darker).
     // The project blends in linear light, where a layer at that alpha darkens far less.
     static float DimAlpha(float darkness) =>
@@ -343,7 +357,13 @@ public sealed class DialogueView : MonoBehaviour
     {
         _index = index;
         var l = _def.Lines[index];
-        if (_def.Captions) { StartCoroutine(ShowCaption(l.Text, index > 0)); return; }
+        if (_def.Captions)
+        {
+            _row = 1;
+            SetBackground(l.Background);
+            StartCoroutine(ShowCaption(l.Text == null ? null : RowKey(1), index > 0));
+            return;
+        }
         bool narration = l.Speakers.Length == 0 && l.Voice == null;
         speaker.gameObject.SetActive(!narration);
         if (l.Voice != null) speaker.Key = l.Voice; // heard, not seen: a name, no character lit
@@ -365,7 +385,22 @@ public sealed class DialogueView : MonoBehaviour
         Tint(right, l.Speakers.Contains(_def.Right));
     }
 
-    // Fades the old caption out (if there was one) and the new one in; Auto waits meanwhile.
+    // A caption line's row n: its key's .n text.
+    string RowKey(int n) => $"{_def.Lines[_index].Text}.{n}";
+
+    // The caption line's next row, if the current language has one.
+    bool NextRow()
+    {
+        if (_def.Lines[_index].Text == null || !Language.Has(RowKey(_row + 1))) return false;
+        _row++;
+        StartCoroutine(ShowCaption(RowKey(_row), true));
+        return true;
+    }
+
+    bool Pausing => _def.Captions && _def.Lines[_index].Text == null;
+
+    // Fades the old caption out (if there was one) and the new one in (none on a pause); Auto
+    // waits meanwhile.
     IEnumerator ShowCaption(string key, bool fadeOld)
     {
         _wait = -1f;
@@ -374,10 +409,10 @@ public sealed class DialogueView : MonoBehaviour
             float from = _captionText.alpha;
             yield return WorldMap.Animate(captionFadeTime, WorldMap.FadeEase, t => _captionText.alpha = Mathf.Lerp(from, 0f, t));
         }
-        caption.Key = key;
+        caption.Key = key ?? "";
         _captionText.ForceMeshUpdate();
         _shown = Total;
-        yield return WorldMap.Animate(captionFadeTime, WorldMap.FadeEase, t => _captionText.alpha = t);
+        if (key != null) yield return WorldMap.Animate(captionFadeTime, WorldMap.FadeEase, t => _captionText.alpha = t);
         _wait = 0f;
     }
 
@@ -404,10 +439,11 @@ public sealed class DialogueView : MonoBehaviour
             _shown = Mathf.Min(Total, _shown + charactersPerSecond * Time.deltaTime);
             Reveal();
         }
-        else if (_auto && _wait >= 0f)
+        else if (_wait >= 0f && (_auto || Pausing)) // a pause moves on by itself, Auto or not
         {
             _wait += Time.deltaTime;
-            float hold = _def.Captions ? autoDelay + Total * captionSecondsPerCharacter : autoDelay;
+            float hold = Pausing ? _def.Lines[_index].Pause
+                : _def.Captions ? autoDelay + Total * captionSecondsPerCharacter : autoDelay;
             if (_wait >= hold) Advance();
         }
         var k = Keyboard.current;

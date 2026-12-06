@@ -79,7 +79,8 @@ for Unity, or that cost more than they should. Strike items off as they're done.
 - The main menu shows on every launch and Start game always plays the prologue and
   introduction1 to introduction3 (no save yet).
 - The opening conversations' English and Japanese lines (and the girls' and the player's
-  shown names in introduction1) are the Chinese with [en] / [jp] in front, until translated; line 11 stands in for the races, not yet decided.
+  shown names in introduction1) are the Chinese with [en] / [jp] in front, until translated
+  (prologue_reading and the prologue's captions are translated); line 11 stands in for the races, not yet decided.
 - The settings button (TopCanvas) stays on top during conversations; the gem counter is
   hidden during them (DialogueView's hideDuringDialogue) and on the main menu
   (MainMenu's hideWhileShowing).

@@ -51,9 +51,19 @@ public sealed class Language : MonoBehaviour
     public static bool Ready => _instance != null;
     public static event Action Changed;
 
+    // While locked, the language can't be changed (a cinematic's captions, whose rows differ by language).
+    public static bool Locked
+    {
+        get => _locked;
+        set { if (_locked == value) return; _locked = value; LockChanged?.Invoke(); }
+    }
+    public static event Action LockChanged;
+    static bool _locked;
+
     void Awake()
     {
         _instance = this;
+        _locked = false;
         _tables.Clear();
         _fallback = Table(languages[0]);
         string saved = PlayerPrefs.GetString(SavedKey, languages[0].code);
@@ -69,7 +79,7 @@ public sealed class Language : MonoBehaviour
 
     public static void Set(string code)
     {
-        if (_instance == null || code == Current) return;
+        if (_instance == null || _locked || code == Current) return;
         var entry = _instance.Find(code);
         if (entry == null) { Debug.LogWarning($"[Language] No language '{code}'"); return; }
         _instance.Use(entry);
@@ -86,6 +96,9 @@ public sealed class Language : MonoBehaviour
         if (_current.TryGetValue(key, out var text) || _fallback.TryGetValue(key, out text)) return text;
         return key;
     }
+
+    // Whether the current language itself has this text (not falling back to the first language's).
+    public static bool Has(string key) => !string.IsNullOrEmpty(key) && _current.ContainsKey(key);
 
     // Every language's code, and a text in any of them (for checks that cover every language).
     public static IEnumerable<string> Codes

@@ -136,6 +136,7 @@ MonoBehaviour:
   dialogue: {fileID: 0}
   opening:
   - introduction1
+  - prologue_reading
   - prologue
   - introduction2
   - introduction3

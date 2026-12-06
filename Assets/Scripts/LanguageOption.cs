@@ -20,13 +20,19 @@ public sealed class LanguageOption : MonoBehaviour
     void OnEnable()
     {
         Language.Changed += Show;
+        Language.LockChanged += Show;
         Show();
     }
 
-    void OnDisable() => Language.Changed -= Show;
+    void OnDisable()
+    {
+        Language.Changed -= Show;
+        Language.LockChanged -= Show;
+    }
 
     void Show()
     {
+        GetComponent<Button>().interactable = !Language.Locked; // no switching during a cinematic's captions
         bool chosen = Language.Current == code;
         background.FillColor = chosen ? chosenFill : new Color(chosenFill.r, chosenFill.g, chosenFill.b, 0f);
         label.color = chosen ? chosenText : otherText;

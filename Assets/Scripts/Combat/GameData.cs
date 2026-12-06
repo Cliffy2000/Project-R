@@ -122,7 +122,9 @@ public sealed class DialogueLine
 {
     public string[] Speakers; // one or two of Left's, Right's character and the player; empty: narration
     public string Voice;      // instead of speakers: a name (a text key) for a voice no character on screen is tied to, or null
-    public string Text;       // a key in Data/Text/<language>/dialogue.json
+    public string Text;       // a key in Data/Text/<language>/dialogue.json; for captions, the key of its rows (Text.1, Text.2...); null on a pause
+    public string Background; // captions: the picture behind this line (a name in DialogueView's backgrounds)
+    public float Pause;       // captions: a line with no text, held this many seconds (the background alone)
 }
 
 // The shop's numbers (Data/shop.json).
@@ -218,7 +220,9 @@ public sealed class GameData
             {
                 foreach (var line in d.Lines)
                 {
-                    if (text(lang, line.Text) == line.Text) problems.Add($"{lang}: dialogue {d.Id} has no text for {line.Text}");
+                    if (line.Text == null) continue; // a pause
+                    string first = d.Captions ? line.Text + ".1" : line.Text; // captions: at least a first row
+                    if (text(lang, first) == first) problems.Add($"{lang}: dialogue {d.Id} has no text for {first}");
                     foreach (var who in line.Speakers)
                         if (text(lang, d.NameKey(who)) == d.NameKey(who)) problems.Add($"{lang}: dialogue {d.Id}: {who} has no name ({d.NameKey(who)})");
                     if (line.Voice != null && text(lang, line.Voice) == line.Voice) problems.Add($"{lang}: dialogue {d.Id}: no text for the voice {line.Voice}");
@@ -503,7 +507,7 @@ public sealed class GameData
             {
                 Id = id,
                 Background = (string)d["background"],
-                Dim = (float?)d["dim"] ?? (d["background"] != null ? 0f : 0.6f),
+                Dim = (float?)d["dim"] ?? (d["background"] != null || (d["lines"] as JArray)?.Any(l => l["background"] != null) == true ? 0f : 0.6f),
                 BoxTop = box == "top",
                 Captions = (bool?)d["captions"] ?? false,
                 Bubbles = (bool?)d["bubbles"] ?? false,
@@ -526,8 +530,22 @@ public sealed class GameData
                         var one => new[] { (string)one },
                     },
                     Voice = (string)l["voice"],
-                    Text = (string)l["text"] ?? throw new FormatException($"dialogue {id}, line {i + 1}: no text"),
+                    Text = (string)l["text"],
+                    Background = (string)l["background"],
+                    Pause = (float?)l["pause"] ?? 0f,
                 };
+                if (line.Background != null && !def.Captions)
+                    throw new FormatException($"dialogue {id}, line {i + 1}: only caption lines name a background");
+                if (def.Captions && line.Background == null)
+                    throw new FormatException($"dialogue {id}, line {i + 1}: every caption line names its background");
+                if (l["pause"] != null)
+                {
+                    if (!def.Captions) throw new FormatException($"dialogue {id}, line {i + 1}: only captions have pauses");
+                    if (line.Text != null) throw new FormatException($"dialogue {id}, line {i + 1}: a pause has no text");
+                    if (line.Pause <= 0f) throw new FormatException($"dialogue {id}, line {i + 1}: a pause should be more than 0 seconds");
+                    return line;
+                }
+                if (line.Text == null) throw new FormatException($"dialogue {id}, line {i + 1}: no text");
                 if (line.Voice != null && (line.Speakers.Length > 0 || def.Captions || def.Bubbles))
                     throw new FormatException($"dialogue {id}, line {i + 1}: a voice line has no speaker, and isn't a caption or a bubble");
                 if (def.Captions && line.Speakers.Length > 0)
