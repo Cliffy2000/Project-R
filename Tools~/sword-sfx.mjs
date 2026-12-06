@@ -609,7 +609,68 @@ const SOUNDS = {
 // (outside Assets, so the game never sees them) with list.json for the dashboard. The chosen
 // one moves into SOUNDS.
 
-const CANDIDATES = {};
+// Lightning, from the web version (adv-balatro-game-demo/tools/sfx.mjs): electric, not a bolt's
+// acoustic crack. A bright snap, crackling static (noise gated on and off at random, 0.4 to 3 ms
+// at a time) and a gritty low buzz (two saws, 58 and 117 Hz, driven hard), all flickering with
+// the bolt on screen: it dims 60 ms in and flashes back at 100 ms (Bolt.cs, flicker).
+function gated(rand, sec, open = 0.55) {
+  const x = noise(sec, rand);
+  let on = 1, left = 0;
+  for (let i = 0; i < x.length; i++) {
+    if (left-- <= 0) { on = rand() < open ? 1 : 0.1; left = len(0.0004 + rand() * 0.0026); }
+    x[i] *= on;
+  }
+  return x;
+}
+const flicker = (sec, tau = 0.1) => Float32Array.from({ length: len(sec) }, (_, i) => {
+  const t = i / SR;
+  return (t > 0.05 && t < 0.1 ? 0.45 : 1) * (t < 0.001 ? t / 0.001 : Math.exp(-t / tau));
+});
+const electricBuzz = (sec, f = 58) => lp(drive(mixIn(osc(sec, f, 'saw'), osc(sec, f * 2 + 1, 'saw'), 0, 0.6), 3), 2600);
+
+const CANDIDATES = {
+  zap_web: { of: 'zap', trim: -3, what: 'The web version\'s lightning, exactly: a bright snap, crackling static and a gritty low electric buzz, dimming and flashing back with the bolt, 0.34 s.', make(rand) {
+    const s = 0.34, flick = flicker(s);
+    const hiss = mul(hp(bp(gated(rand, s), 3200, 0.6), 900), flick);
+    const buzz = mul(electricBuzz(s), flick);
+    const snap = mul(hp(noise(0.03, rand), 1800), env(0.03, { a: 0.0003, tau: 0.006 }));
+    return drive(mixIn(mixIn(hiss.map((y) => y * 1.2), buzz, 0, 0.45), snap, 0, 0.9), 1.8);
+  } },
+  zap_web_plus: { of: 'zap', trim: -3, what: 'The web version with more to it: a harder snap with a bright tick on top, the crackle in two layers (the web\'s, and a finer, brighter sizzle over it), a thicker buzz (a third saw an octave up), and a second little snap of static as the bolt flashes back at 100 ms, 0.36 s.', make(rand) {
+    const s = 0.36, flick = flicker(s, 0.11);
+    const hiss = mul(hp(bp(gated(rand, s), 3200, 0.6), 900), flick);
+    const sizzle = mul(bp(gated(rand, s, 0.4), 6500, 1), flick);
+    const buzz = mul(mixIn(electricBuzz(s), lp(drive(osc(s, 234, 'saw'), 2), 3000), 0, 0.3), flick);
+    const snap = mixIn(mul(hp(noise(0.03, rand), 1800), env(0.03, { a: 0.0003, tau: 0.007 })),
+      mul(bp(noise(0.01, rand), 7000, 1.2), env(0.01, { a: 0.0002, tau: 0.002 })), 0, 0.8);
+    const back = mul(hp(gated(rand, 0.04, 0.7), 2500), env(0.04, { a: 0.0005, tau: 0.01 }));
+    let x = mixIn(hiss.map((y) => y * 1.2), sizzle, 0, 0.5);
+    x = mixIn(mixIn(mixIn(x, buzz, 0, 0.5), snap, 0, 1.1), back, 0.1, 0.5);
+    return drive(x, 1.8);
+  } },
+
+  // Thunder: today's tone (the far bolt) with more layers and echoes.
+  thunder_peals: { of: 'thunder', trim: -1, what: 'Layers: today\'s thunder, with two more peals rolling in behind it from further off in the clouds (at 0.35 s and 0.9 s, each deeper and quieter), a deep boom under the first crack, and a long train of echoes off the clouds and the land, out to 4 s, in a wide reverb. About 5 s.', make(rand) {
+    const main = bolt(rand, { distance: 1200, height: 3000, step: 12, time: 0.33, bright: 1, jitter: 0.03, sec: 2.6 });
+    const p2 = bolt(rand, { distance: 1700, height: 3500, step: 12, time: 0.33, bright: 1, jitter: 0.03, sec: 2.4 });
+    const p3 = bolt(rand, { distance: 2300, height: 4000, step: 12, time: 0.33, bright: 1, jitter: 0.03, sec: 2.2 });
+    const boom = mul(osc(2.5, (t) => 52 * Math.exp(-t * 2.2) + 27), env(2.5, { a: 0.006, tau: 0.5 }));
+    let x = layers([[lvl(main, 0), 0], [lvl(p2, -4), 0.35], [lvl(p3, -8), 0.9], [lvl(boom, -4), 0]]);
+    x = mixIn(x, lp(lp(x, 160), 160), 0, 1.2);
+    x = echoes(x, [[0.3, 0.5, 700], [0.55, 0.4, 600], [0.9, 0.34, 500], [1.3, 0.28, 420], [1.8, 0.22, 360], [2.4, 0.16, 300], [3.1, 0.11, 260], [3.9, 0.07, 220]]);
+    return closeAt(reverb(x, { mix: 0.3, size: 1.6, tail: 1.5 }), 5, 0.6);
+  } },
+  thunder_canyon: { of: 'thunder', trim: -1, what: 'Echoes: today\'s single thunder with a deep boom under it, then clear, distinct echoes bouncing back and forth between the clouds and the land (a dozen of them, each later, darker and quieter), in a wide reverb. About 5 s.', make(rand) {
+    const main = bolt(rand, { distance: 1200, height: 3000, step: 12, time: 0.33, bright: 1, jitter: 0.03, sec: 2.6 });
+    const boom = mul(osc(2.5, (t) => 52 * Math.exp(-t * 2.2) + 27), env(2.5, { a: 0.006, tau: 0.5 }));
+    let x = layers([[lvl(main, 0), 0], [lvl(boom, -4), 0]]);
+    x = mixIn(x, lp(lp(x, 160), 160), 0, 1.2);
+    const taps = [];
+    for (let k = 1; k <= 12; k++) taps.push([0.27 * k + (k % 2) * 0.08, 0.6 * Math.pow(0.8, k), 800 * Math.pow(0.9, k)]);
+    x = echoes(x, taps);
+    return closeAt(reverb(x, { mix: 0.25, size: 1.4, tail: 1.2 }), 5, 0.6);
+  } },
+};
 
 if (process.argv.includes('--candidates')) {
   const dir = join(dirname(fileURLToPath(import.meta.url)), 'candidates');
