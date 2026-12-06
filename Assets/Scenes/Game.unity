@@ -5820,6 +5820,7 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 3a0e90a27742dd54f8fa660e25741311, type: 3}
   - {fileID: 8300000, guid: 4721f06a2e2942948824c559445a759e, type: 3}
   - {fileID: 8300000, guid: 9f590037ea1e83b46bca665df30dc5b0, type: 3}
+  - {fileID: 8300000, guid: 3fdf99d2b9def1a4aa6129d37f001639, type: 3}
 --- !u!4 &1790119811
 Transform:
   m_ObjectHideFlags: 0
@@ -6352,7 +6353,6 @@ RectTransform:
 --- !u!114 &2018366007
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  - {fileID: 8300000, guid: 3fdf99d2b9def1a4aa6129d37f001639, type: 3}
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
