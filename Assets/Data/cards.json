@@ -53,7 +53,7 @@
     {"_section": "Elf · Sword"},
     {
       "id": "slash", "owner": "elf", "rarity": "common", "cost": 1, "tags": [],
-      "values": {"d": 22},
+      "values": {"d": 18},
       "effects": [{"op": "attack", "damage": "d", "keyword": "sword", "shows": "d"}],
       "upgrade": {"values": {"d": 28}}
     },
@@ -66,7 +66,7 @@
     },
     {
       "id": "pursuit", "owner": "elf", "rarity": "common", "cost": 1, "tags": [],
-      "values": {"d": 11},
+      "values": {"d": 8},
       "effects": [
         {"op": "attack", "hits": 2, "damage": "d", "keyword": "sword", "shows": "d", "fx": "pursuit"},
         {"op": "onLevelUp", "steps": [{"op": "attack", "damage": "d", "keyword": "sword", "shows": "d", "fx": "pursuit"}]}
@@ -75,7 +75,7 @@
     },
     {
       "id": "blade_dance", "owner": "elf", "rarity": "common", "cost": 2, "tags": [],
-      "values": {"d": 9},
+      "values": {"d": 8},
       "effects": [{"op": "attack", "hits": 5, "damage": "d", "keyword": "sword", "shows": "d", "fx": "blade_dance"}],
       "upgrade": {"values": {"d": 12}}
     },
@@ -115,7 +115,7 @@
     {
       "id": "dragon_blade", "owner": "elf", "rarity": "red", "cost": 2, "tags": [], "unique": true, "toHandOnFirstRed": true,
       "cast": "dragon_blade",
-      "values": {"d": 22},
+      "values": {"d": 25},
       "effects": [{"op": "attack", "hits": 3, "damage": "d", "keyword": "sword", "shows": "d", "fx": "dragon_blade"}],
       "upgrade": {"values": {"d": 29}}
     },
