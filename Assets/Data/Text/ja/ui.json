@@ -4,6 +4,7 @@
   "menu.start": "ゲームを始める",
   "dialogue.auto": "AUTO",
   "dialogue.skip": "SKIP",
+  "dialogue.log": "LOG",
   "settings.title": "設定",
   "settings.language": "言語",
   "lang.en": "EN",

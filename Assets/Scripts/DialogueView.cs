@@ -15,6 +15,8 @@
 // another track changes to it). Each line types out; a
 // click (or Space / Enter) shows the whole line, the next click moves on. Auto moves on by
 // itself a while after a line is shown, longer the longer the line; Skip ends the conversation.
+// Log (or the mouse wheel rolled up) opens the backlog (BacklogView): this conversation's lines
+// so far, while the conversation holds still.
 // A conversation can instead play as captions (a cinematic): no box and no characters, each
 // line over its own background picture. A caption line's text is cut into rows, one caption
 // each at the bottom of the screen, fading in and out: its key's .1, .2 ... in the current
@@ -108,6 +110,9 @@ public sealed class DialogueView : MonoBehaviour
     [SerializeField] LocalizedText speaker;
     [SerializeField] LocalizedText line;
     [SerializeField] UIShape autoButton;
+    [Tooltip("The Log button (hidden for captions) and the backlog it opens.")]
+    [SerializeField] GameObject logButton;
+    [SerializeField] BacklogView backlog;
     [Tooltip("The Auto and Skip buttons; in the box, or in the bottom right corner for captions.")]
     [SerializeField] RectTransform buttons;
     [Tooltip("The caption line at the bottom of the screen.")]
@@ -177,6 +182,7 @@ public sealed class DialogueView : MonoBehaviour
         _done = null;
         _covered = null;
         _queue = Array.Empty<DialogueDef>();
+        CloseBacklog();
         StopMusic(0f);
         Language.Locked = false;
         ShowOthers();
@@ -270,6 +276,7 @@ public sealed class DialogueView : MonoBehaviour
 
     void Begin(DialogueDef def)
     {
+        CloseBacklog(); // the backlog is this conversation's
         _def = def;
         Language.Locked = def.Captions; // a caption line's rows differ by language
         _auto = def.Captions || _dialogueAuto;
@@ -363,7 +370,7 @@ public sealed class DialogueView : MonoBehaviour
     // Hooked to the click catcher behind the box (and the box itself).
     public void Advance()
     {
-        if (!_playing) return;
+        if (!_playing || BacklogOpen) return;
         if (_def.Captions && _wait < 0f) return; // the caption is still changing
         if (_shown < Total) { _shown = Total; Reveal(); return; }
         if (_def.Captions && NextRow()) return;
@@ -378,6 +385,32 @@ public sealed class DialogueView : MonoBehaviour
         if (!_def.Captions) _dialogueAuto = _auto;
         if (_wait > 0f) _wait = 0f;
         ShowAuto();
+    }
+
+    // Hooked to the Log button (and the mouse wheel rolled up): this conversation's lines so far.
+    public void OpenBacklog()
+    {
+        if (!_playing || _def == null || _def.Captions || backlog == null) return;
+        backlog.Open(_def, _index);
+    }
+
+    bool BacklogOpen => backlog != null && backlog.IsOpen;
+
+    void CloseBacklog()
+    {
+        if (BacklogOpen) backlog.Close();
+    }
+
+    // A line's speaker as the name plate shows it, in the current language (null: narration).
+    public static string NameOf(DialogueDef def, DialogueLine l)
+    {
+        if (l.Voice != null) return Language.Get(l.Voice);
+        if (l.Speakers.Length == 1) return Language.Get(def.NameKey(l.Speakers[0]));
+        if (l.Speakers.Length == 2)
+            return Language.Get("dialogue.together")
+                .Replace("{first}", Language.Get(def.NameKey(l.Speakers[0])))
+                .Replace("{second}", Language.Get(def.NameKey(l.Speakers[1])));
+        return null;
     }
 
     // Hooked to the Skip button.
@@ -397,6 +430,7 @@ public sealed class DialogueView : MonoBehaviour
         Stand(left, _leftNow = _def.Captions ? null : _def.Left);
         Stand(right, _rightNow = _def.Captions ? null : _def.Right);
         box.gameObject.SetActive(!_def.Captions);
+        if (logButton != null) logButton.SetActive(!_def.Captions);
         caption.gameObject.SetActive(_def.Captions);
         _captionText ??= caption.GetComponent<TMP_Text>();
         _captionText.alpha = 0f;
@@ -574,7 +608,7 @@ public sealed class DialogueView : MonoBehaviour
 
     void Update()
     {
-        if (!_playing) return;
+        if (!_playing || BacklogOpen) return; // the backlog holds the conversation still
         if (_shown < Total)
         {
             _shown = Mathf.Min(Total, _shown + DIALOGUE_TYPING_SPEED * Time.deltaTime);
@@ -590,6 +624,8 @@ public sealed class DialogueView : MonoBehaviour
         }
         var k = Keyboard.current;
         if (k != null && (k.spaceKey.wasPressedThisFrame || k.enterKey.wasPressedThisFrame)) Advance();
+        var m = Mouse.current;
+        if (!_def.Captions && m != null && m.scroll.ReadValue().y > 0f) OpenBacklog();
     }
 
     void ShowAuto()
@@ -600,6 +636,7 @@ public sealed class DialogueView : MonoBehaviour
 
     void Finish()
     {
+        CloseBacklog();
         _playing = false;
         StopAllCoroutines();
         StartCoroutine(Next());
