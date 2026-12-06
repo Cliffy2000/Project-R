@@ -12,6 +12,7 @@ using System.Collections.Generic;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 
+[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] // set again each session: Awake sets the player in use (OnDestroy clears it), the settings menu the volume; Voices never changes
 public sealed class Sfx : MonoBehaviour
 {
     [Tooltip("Data/audio.json: each sound's name and its variants' files.")]

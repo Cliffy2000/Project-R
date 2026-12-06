@@ -21,6 +21,7 @@
 using System.Collections;
 using UnityEngine;
 
+[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] // Crossing is worked out from the arc's fixed shape, the same every session
 public sealed class IaiSlash : CastEffect
 {
     [Tooltip("The trail (copied each time; hidden itself).")]

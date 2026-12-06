@@ -12,7 +12,8 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public sealed class SettingsMenu : MonoBehaviour
+[Unity.Scripting.LifecycleManagement.AutoStaticsCleanup] // MusicVolume is per play session (set again from the saved sliders on Awake)
+public sealed partial class SettingsMenu : MonoBehaviour
 {
     [SerializeField] RectTransform button;
     [SerializeField] RectTransform panel;
