@@ -60,6 +60,8 @@ public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
     [Header("Wobble (bubble_wobble lines)")]
     [Tooltip("How far the bubble tilts to the right, in degrees (its tail still points at 45 degrees).")]
     [SerializeField] float wobbleTilt = 12f;
+    [Tooltip("How far the text turns back from the bubble's tilt, in degrees: the tail out of its lower left makes the bubble read flatter than its tilt, and the text follows how it reads.")]
+    [SerializeField] float wobbleTextBack = 4f;
     [Tooltip("Where on the standee's round top the tail points: degrees up from its right side (60: one o'clock, 90: the very top).")]
     [SerializeField] float wobbleTipAt = 60f;
     [Tooltip("The tail's direction on screen, in degrees (225: down and left at 45 degrees).")]
@@ -152,6 +154,7 @@ public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
             _boxShape.ShapeType = _round ? UIShape.Shape.Ellipse : _plainShape;
             _text.alignment = _round ? TextAlignmentOptions.CenterGeoAligned : _plainAlignment; // centered on the drawn characters
             _text.textWrappingMode = _round ? TextWrappingModes.NoWrap : _plainWrapping; // one line, as wide as the ellipse makes room for
+            line.transform.localRotation = Quaternion.Euler(0f, 0f, _round ? wobbleTextBack : 0f);
             line.Key = l.Text;
             Fit();
             _shown = 0f;
