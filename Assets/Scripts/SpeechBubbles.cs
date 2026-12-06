@@ -6,6 +6,9 @@
 // Each line types out, stays a reading time that grows with its length, and fades; the
 // fight goes on underneath. A click on the bubble shows the whole line, or moves on once
 // it's shown. Game time throughout, so fast mode speeds it up.
+// A line with the bubble_wobble style is a circle around its text instead (the text centered,
+// the tail still pointing at the speaker from the circle's bottom), and as it appears it
+// wobbles: a few side-to-side swings on the tail's tip with a slight squash, dying away.
 
 using System;
 using System.Collections;
@@ -52,7 +55,21 @@ public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
     [Tooltip("Seconds for a bubble to fade in or out.")]
     [SerializeField] float fadeTime = 0.2f;
 
+    [Header("Wobble (bubble_wobble lines)")]
+    [Tooltip("The first swing's tilt, in degrees; each swing after is smaller.")]
+    [SerializeField] float wobbleAngle = 9f;
+    [Tooltip("How many swings back and forth.")]
+    [SerializeField] float wobbleSwings = 3f;
+    [Tooltip("Seconds the wobble takes, from the bubble appearing to still.")]
+    [SerializeField] float wobbleTime = 0.6f;
+    [Tooltip("How much the bubble squashes with each swing (0.06: 6% wider and shorter at most).")]
+    [SerializeField] float wobbleSquash = 0.06f;
+
     TMP_Text _text;
+    UIShape _boxShape;
+    UIShape.Shape _plainShape;
+    TextAlignmentOptions _plainAlignment;
+    bool _round;              // this line's bubble is round (bubble_wobble)
     Standee _speaker;         // who's talking now
     float _shown;             // characters shown
     bool _skip;               // a click asked to move on
@@ -63,6 +80,9 @@ public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
     void Awake()
     {
         _text = line.GetComponent<TMP_Text>();
+        _boxShape = box.GetComponent<UIShape>();
+        _plainShape = _boxShape.ShapeType;
+        _plainAlignment = _text.alignment;
         if (!Playing) Hide();
     }
 
@@ -87,6 +107,7 @@ public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
     void OnDisable()
     {
         StopAllCoroutines();
+        Still();
         _done = null;
         Playing = false;
         if (group != null) group.alpha = 0f;
@@ -108,12 +129,16 @@ public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
                 Debug.LogWarning($"[Bubbles] {def.Id}: no standee for {l.Speakers[0]} on the SpeechBubbles", this);
                 continue;
             }
+            _round = l.Style == DialogueLine.BubbleWobble;
+            _boxShape.ShapeType = _round ? UIShape.Shape.Circle : _plainShape;
+            _text.alignment = _round ? TextAlignmentOptions.Center : _plainAlignment;
             line.Key = l.Text;
             Fit();
             _shown = 0f;
             _skip = false;
             _text.maxVisibleCharacters = 0;
             Place();
+            if (_round) StartCoroutine(Wobble());
             yield return Fade(0f, 1f);
             while (_shown < Total)
             {
@@ -142,7 +167,13 @@ public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
         var size = _text.GetPreferredValues(_text.text, inner, 0f);
         float w = Mathf.Min(size.x, inner);
         size = _text.GetPreferredValues(_text.text, w, 0f);
-        box.sizeDelta = new Vector2(w + 2f * padding.x, size.y + 2f * padding.y);
+        if (_round)
+        {
+            // A circle through the text block's corners, with room around them.
+            float d = Mathf.Sqrt(w * w + size.y * size.y) + 2f * padding.y;
+            box.sizeDelta = new Vector2(Mathf.Max(d, w + 2f * padding.x), Mathf.Max(d, w + 2f * padding.x));
+        }
+        else box.sizeDelta = new Vector2(w + 2f * padding.x, size.y + 2f * padding.y);
         _text.ForceMeshUpdate();
     }
 
@@ -161,7 +192,30 @@ public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
         me.localPosition = local + new Vector2(0f, gap);
         float rise = tail.rect.height / 2f;
         tail.anchoredPosition = new Vector2(0f, rise);
-        box.anchoredPosition = new Vector2(-_speaker.tailAt * maxWidth, rise);
+        box.anchoredPosition = new Vector2(_round ? -box.sizeDelta.x / 2f : -_speaker.tailAt * maxWidth, rise);
+    }
+
+    // Swings side to side on the tail's tip (the bubble's own origin), squashing a little with
+    // each swing, smaller each time, then still.
+    IEnumerator Wobble()
+    {
+        var me = transform;
+        for (float t = 0f; t < wobbleTime; t += Time.deltaTime)
+        {
+            float k = t / wobbleTime, left = 1f - k;
+            float swing = Mathf.Sin(k * wobbleSwings * 2f * Mathf.PI) * left;
+            me.localRotation = Quaternion.Euler(0f, 0f, wobbleAngle * swing);
+            float squash = wobbleSquash * Mathf.Abs(swing);
+            me.localScale = new Vector3(1f + squash, 1f - squash, 1f);
+            yield return null;
+        }
+        Still();
+    }
+
+    void Still()
+    {
+        transform.localRotation = Quaternion.identity;
+        transform.localScale = Vector3.one;
     }
 
     IEnumerator Fade(float from, float to)
@@ -177,6 +231,7 @@ public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
 
     void Hide()
     {
+        Still();
         Playing = false;
         _speaker = default;
         if (group != null) { group.alpha = 0f; group.blocksRaycasts = false; }

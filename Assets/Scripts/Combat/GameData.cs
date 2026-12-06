@@ -132,6 +132,9 @@ public sealed class DialogueLine
     public string Background; // captions: the picture behind this line (a name in DialogueView's backgrounds)
     public float Pause;       // captions: a line with no text, held this many seconds (the background alone)
     public float Transition;  // a conversation's last line: seconds for each step of the change into the next conversation (0: DialogueView's DEFAULT_TRANSITION_SECONDS)
+    public string Style;      // bubbles: how the bubble looks and moves (BubbleWobble), or null for the plain one
+
+    public const string BubbleWobble = "bubble_wobble"; // a round bubble around the text, still pointing at the speaker, that wobbles as it appears
 }
 
 // The shop's numbers (Data/shop.json).
@@ -544,7 +547,10 @@ public sealed class GameData
                     Background = (string)l["background"],
                     Pause = (float?)l["pause"] ?? 0f,
                     Transition = (float?)l["transition"] ?? 0f,
+                    Style = (string)l["style"],
                 };
+                if (line.Style != null && (!def.Bubbles || line.Style != DialogueLine.BubbleWobble))
+                    throw new FormatException($"dialogue {id}, line {i + 1}: style \"{line.Style}\" isn't one (a bubbles line can be {DialogueLine.BubbleWobble})");
                 if (l["transition"] != null)
                 {
                     if (i != d["lines"].Count() - 1) throw new FormatException($"dialogue {id}, line {i + 1}: only a conversation's last line has a transition");
