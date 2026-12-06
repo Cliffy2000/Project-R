@@ -5,6 +5,8 @@
 // button) and holds the conversation still while it's open (no typing, no Auto, clicks and
 // keys don't move on). It closes on its X button in the top right corner, or Escape; the
 // screen around it takes no clicks. It follows the language while open. Not for captions.
+// A line's text sits in a TextBox the layout sizes, its height taken from the drawn text: TMP
+// can't measure text with a superscript (<sup>) without failing, though it draws it fine.
 
 using System.Collections.Generic;
 using TMPro;
@@ -15,7 +17,7 @@ using UnityEngine.UI;
 public sealed class BacklogView : MonoBehaviour
 {
     [SerializeField] ScrollRect scroll;
-    [Tooltip("One line of the backlog (its Name and Text), copied for each line; it stays hidden itself.")]
+    [Tooltip("One line of the backlog (its Name, and its Text in a TextBox), copied for each line; it stays hidden itself.")]
     [SerializeField] RectTransform entryTemplate;
 
     readonly List<RectTransform> _entries = new();
@@ -44,7 +46,7 @@ public sealed class BacklogView : MonoBehaviour
     {
         if (_def == null || !gameObject.activeSelf) return;
         var name = entryTemplate.Find("Name").GetComponent<TMP_Text>();
-        var text = entryTemplate.Find("Text").GetComponent<TMP_Text>();
+        var text = entryTemplate.Find("TextBox/Text").GetComponent<TMP_Text>();
         if (_nameSize < 0f) { _nameSize = name.fontSize; _textSize = text.fontSize; }
         entryTemplate.gameObject.SetActive(false);
         int count = Mathf.Min(_upTo + 1, _def.Lines.Length);
@@ -57,7 +59,7 @@ public sealed class BacklogView : MonoBehaviour
             var line = _def.Lines[i];
             string speaker = DialogueView.NameOf(_def, line);
             var n = e.Find("Name").GetComponent<TMP_Text>();
-            var t = e.Find("Text").GetComponent<TMP_Text>();
+            var t = e.Find("TextBox/Text").GetComponent<TMP_Text>();
             n.gameObject.SetActive(speaker != null);
             n.text = speaker ?? "";
             n.fontSize = _nameSize + Language.TextSizeOffset;
@@ -65,9 +67,19 @@ public sealed class BacklogView : MonoBehaviour
             t.fontSize = _textSize + Language.TextSizeOffset;
             t.fontStyle = speaker == null ? FontStyles.Italic : FontStyles.Normal;
         }
-        // The newest line at the bottom, in view.
-        Canvas.ForceUpdateCanvases();
+        // The widths first, then each text drawn at its width gives its box's height.
         LayoutRebuilder.ForceRebuildLayoutImmediate(scroll.content);
+        for (int i = 0; i < count; i++)
+        {
+            var box = _entries[i].Find("TextBox");
+            var t = box.Find("Text").GetComponent<TMP_Text>();
+            t.ForceMeshUpdate();
+            var info = t.textInfo;
+            box.GetComponent<LayoutElement>().preferredHeight =
+                info.lineCount > 0 ? info.lineInfo[0].ascender - info.lineInfo[info.lineCount - 1].descender : 0f;
+        }
+        LayoutRebuilder.ForceRebuildLayoutImmediate(scroll.content);
+        // The newest line at the bottom, in view.
         scroll.verticalNormalizedPosition = 0f;
     }
 
