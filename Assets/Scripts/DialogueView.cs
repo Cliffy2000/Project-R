@@ -46,8 +46,8 @@ public sealed class DialogueView : MonoBehaviour
     // Dialogue box: typing, and with Auto on, how long a fully typed line stays
     // (seconds per character x characters + base seconds).
     const float DIALOGUE_TYPING_SPEED = 45f;                 // characters typed per second
-    const float DIALOGUE_AUTO_SECONDS_PER_CHARACTER = 0.15f;
-    const float DIALOGUE_AUTO_BASE_SECONDS = 1.4f;
+    const float DIALOGUE_AUTO_SECONDS_PER_CHARACTER = 0.13f;
+    const float DIALOGUE_AUTO_BASE_SECONDS = 1.5f;
 
     // Cinematic captions: with Auto on, how long a caption stays once faded in (same formula),
     // its fade, and where Auto and Skip sit (from the bottom right corner).
