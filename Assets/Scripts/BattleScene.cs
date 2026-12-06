@@ -281,16 +281,18 @@ public sealed class BattleScene : MonoBehaviour
         Bob(mage, up);
     }
 
-    // A language change gives the party's boxes new names (their LocalizedText): fitted
-    // again, after every text has changed.
+    // A language change gives the party's boxes new names and sizes (their LocalizedText sets
+    // its own size plus the language's offset, even when the name stays the same, as from
+    // English to Chinese): fitted again, after every text has changed.
     void LateUpdate()
     {
         if (!Application.isPlaying) return;
         var a = Glyph(elf); var b = Glyph(mage);
-        if (a != null && b != null && (a.text != _namesMatched[0] || b.text != _namesMatched[1])) MatchNames();
+        if (a != null && b != null && (a.text != _namesMatched[0] || b.text != _namesMatched[1] || a.fontSize != _nameSize || b.fontSize != _nameSize)) MatchNames();
     }
 
     readonly string[] _namesMatched = new string[2];
+    float _nameSize = -1f;
 
     static TMP_Text Glyph(RectTransform unit) => unit != null ? unit.Find("Body/Glyph")?.GetComponent<TMP_Text>() : null;
 
@@ -306,6 +308,7 @@ public sealed class BattleScene : MonoBehaviour
             g.enableAutoSizing = false;
             g.fontSize = size;
         }
+        _nameSize = size;
         _namesMatched[0] = a.text;
         _namesMatched[1] = b.text;
     }
