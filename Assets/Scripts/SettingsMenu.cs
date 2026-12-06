@@ -3,9 +3,9 @@
 // game's speed (every animation runs on game time), and is saved between launches. During
 // a fight the panel also shows the give-up button: the first click asks to confirm, the
 // second leaves the fight for the region map, with the location still uncleared. Dev mode
-// asks for a passkey first (a text box with an Enter button opens under its row); the right
-// one turns it on, which for now jumps straight into the first tutorial fight (the fight's
-// tutorial still runs). It isn't saved. Three volume sliders: master (everything), sound
+// asks for a passkey first (a text box with an Enter button opens under its row); each of the
+// passkeys turns it on and jumps to its point in the demo (Tutorial.Jump: dev1 to dev6 along
+// the demo, rrd past its end). It isn't saved. Three volume sliders: master (everything), sound
 // effects and music (kept for the music to come); sound effects play at master × effects. All
 // three are saved between launches.
 
@@ -34,7 +34,6 @@ public sealed partial class SettingsMenu : MonoBehaviour
 
     const float FastSpeed = 2f;
     const string FastModeKey = "fastMode";
-    const string Passkey = "rrd";
     const string MasterKey = "masterVolume", EffectsKey = "effectsVolume", MusicKey = "musicVolume";
     const float MasterStart = 1f, EffectsStart = 0.7f, MusicStart = 0.7f;
 
@@ -108,7 +107,8 @@ public sealed partial class SettingsMenu : MonoBehaviour
     // Hooked to the passkey's Enter button (and Enter in the text box).
     public void SubmitPasskey()
     {
-        if (passkeyField.text != Passkey)
+        var tutorial = FindAnyObjectByType<Tutorial>(FindObjectsInactive.Include);
+        if (tutorial == null || !tutorial.Jump(passkeyField.text.Trim()))
         {
             passkeyField.text = "";
             passkeyField.placeholder.GetComponent<LocalizedText>().Key = "settings.passkeyWrong";
@@ -119,8 +119,6 @@ public sealed partial class SettingsMenu : MonoBehaviour
         ShowSwitch(devSwitch, true);
         passkeyRow.SetActive(false);
         panel.gameObject.SetActive(false);
-        var tutorial = FindAnyObjectByType<Tutorial>(FindObjectsInactive.Include);
-        if (tutorial != null) tutorial.SkipTutorial();
     }
 
     // Hooked to the give-up button's On Click in the prefab. Two clicks, to avoid accidents.

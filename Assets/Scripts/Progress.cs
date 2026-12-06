@@ -31,4 +31,11 @@ public sealed class Progress : MonoBehaviour
         cleared.Add(location);
         Changed?.Invoke();
     }
+
+    // Dev mode: exactly these locations cleared, and no others.
+    public void SetCleared(params string[] locations)
+    {
+        cleared = new List<string>(locations);
+        Changed?.Invoke();
+    }
 }

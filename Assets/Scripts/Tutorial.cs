@@ -25,6 +25,7 @@
 // the world map.
 
 using System.Collections;
+using System.Linq;
 using UnityEngine;
 
 public sealed class Tutorial : MonoBehaviour
@@ -69,39 +70,112 @@ public sealed class Tutorial : MonoBehaviour
     // Called when the opening conversation ends.
     public void Begin() => StartCoroutine(Steps());
 
-    // Dev mode: straight to the second tutorial fight: the main menu, any conversation and any
-    // fight closed, the first tutorial fight cleared, the Training Grounds opened and the second
-    // fight entered, then its conversation and the rest of the tutorial as usual.
-    public void SkipTutorial()
+    // Dev mode's jumps, by passkey: dev1, dev2 and dev3 play the opening from prologue_reading,
+    // introduction2 or introduction4 (then the tutorial as usual); dev4 goes straight into the
+    // first tutorial fight, dev5 into the second (its conversation first), dev6 to the demo's
+    // closing conversation on the Training Grounds; rrd past all of it, on the world map. Each
+    // first closes whatever is on (the main menu, any conversation, any fight, the overlay) and
+    // sets which locations are cleared to match the point it jumps to. False for a passkey
+    // that isn't one of them.
+    public bool Jump(string passkey)
     {
+        IEnumerator to = passkey switch
+        {
+            "dev1" => Opening("prologue_reading"),
+            "dev2" => Opening("introduction2"),
+            "dev3" => Opening("introduction4"),
+            "dev4" => FirstFight(),
+            "dev5" => SecondFight(),
+            "dev6" => Closing(),
+            "rrd" => PastTheDemo(),
+            _ => null,
+        };
+        if (to == null) return false;
         StopAllCoroutines();
-        StartCoroutine(Skip());
+        StartCoroutine(to);
+        return true;
     }
 
-    IEnumerator Skip()
+    IEnumerator Opening(string from)
+    {
+        yield return CloseAll();
+        Progress.SetCleared();
+        yield return ToWorld();
+        var opening = FindAnyObjectByType<MainMenu>(FindObjectsInactive.Include).Opening;
+        Dialogue.Play(opening.SkipWhile(id => id != from).ToArray(), Begin);
+    }
+
+    IEnumerator FirstFight()
+    {
+        yield return CloseAll();
+        Progress.SetCleared();
+        yield return ToRegion();
+        region.Enter(firstFight.GetComponent<BattlePin>());
+        yield return new WaitUntil(() => battle.InFight);
+        yield return FightSteps();
+    }
+
+    IEnumerator SecondFight()
+    {
+        yield return CloseAll();
+        Progress.SetCleared(firstFight.name);
+        yield return ToRegion();
+        region.Enter(region.transform.Find("Pins/" + secondFight).GetComponent<BattlePin>()); // past its lock, whatever the pin last drew
+        yield return new WaitUntil(() => battle.InFight);
+        yield return SecondFightSteps(Progress);
+    }
+
+    IEnumerator Closing()
+    {
+        yield return CloseAll();
+        Progress.SetCleared(firstFight.name, secondFight);
+        yield return ToRegion();
+        yield return ClosingTalk();
+    }
+
+    IEnumerator PastTheDemo()
+    {
+        yield return CloseAll();
+        Progress.SetCleared(firstFight.name, secondFight);
+        yield return ToWorld();
+    }
+
+    // Whatever is on, closed: the fight (given up), the main menu, any conversation, the
+    // overlay, and anything the tutorial had locked.
+    IEnumerator CloseAll()
     {
         if (battle.InFight) { battle.GiveUp(); yield return new WaitUntil(() => !battle.InFight); yield return new WaitForSeconds(0.6f); }
         battle.LockDock(false);
+        battle.Allowed = BattleView.HandActions.All;
         battle.Shop.AllowZoom = true;
         var menu = FindAnyObjectByType<MainMenu>(FindObjectsInactive.Include);
         if (menu != null) menu.Close();
-        var dialogue = FindAnyObjectByType<DialogueView>(FindObjectsInactive.Include);
-        if (dialogue != null) dialogue.Stop();
+        Dialogue.Stop();
         overlay.Note(null);
         overlay.Hide();
         PinHover.Paused = false;
-        var progress = FindAnyObjectByType<Progress>(FindObjectsInactive.Include);
-        progress.Clear(firstFight.name);
-        if (!region.gameObject.activeInHierarchy)
-        {
-            FindAnyObjectByType<WorldMap>(FindObjectsInactive.Include).Travel(region);
-            yield return new WaitUntil(() => region.gameObject.activeInHierarchy);
-            yield return new WaitForSeconds(0.6f); // the zoom settles
-        }
-        region.Enter(region.transform.Find("Pins/" + secondFight).GetComponent<BattlePin>()); // past its lock, whatever the pin last drew
-        yield return new WaitUntil(() => battle.InFight);
-        yield return SecondFightSteps(progress);
     }
+
+    // The Training Grounds on screen (zoomed in from the world map if it wasn't).
+    IEnumerator ToRegion()
+    {
+        if (region.gameObject.activeInHierarchy) yield break;
+        FindAnyObjectByType<WorldMap>(FindObjectsInactive.Include).Travel(region);
+        yield return new WaitUntil(() => region.gameObject.activeInHierarchy);
+        yield return new WaitForSeconds(0.6f); // the zoom settles
+    }
+
+    // The world map on screen (zoomed back out of the Training Grounds if it was there).
+    IEnumerator ToWorld()
+    {
+        if (!region.gameObject.activeInHierarchy) yield break;
+        region.Back();
+        yield return new WaitUntil(() => !region.gameObject.activeInHierarchy);
+        yield return new WaitForSeconds(0.8f); // the zoom settles
+    }
+
+    static DialogueView Dialogue => FindAnyObjectByType<DialogueView>(FindObjectsInactive.Include);
+    static Progress Progress => FindAnyObjectByType<Progress>(FindObjectsInactive.Include);
 
     void OnDisable() => PinHover.Paused = false;
 
@@ -337,11 +411,10 @@ public sealed class Tutorial : MonoBehaviour
     {
         // A moment to look at the fight (the dock blocked, not grayed), its conversation, then
         // (for now) the fight as it is.
-        var dialogue = FindAnyObjectByType<DialogueView>(FindObjectsInactive.Include);
         battle.LockDock(true, gray: false);
         yield return new WaitForSeconds(1.2f);
         bool spoken = false;
-        dialogue.Play(secondFightTalk, () => spoken = true);
+        Dialogue.Play(secondFightTalk, () => spoken = true);
         yield return new WaitUntil(() => spoken);
         battle.LockDock(false);
 
@@ -350,8 +423,14 @@ public sealed class Tutorial : MonoBehaviour
         if (!progress.IsCleared(secondFight)) yield break;
         yield return new WaitUntil(() => region.gameObject.activeInHierarchy);
         yield return new WaitForSeconds(0.8f);
+        yield return ClosingTalk();
+    }
+
+    // The demo's closing conversation, then back to the world map.
+    IEnumerator ClosingTalk()
+    {
         bool closed = false;
-        dialogue.Play(closingTalk, () => closed = true);
+        Dialogue.Play(closingTalk, () => closed = true);
         yield return new WaitUntil(() => closed);
         region.Back();
     }

@@ -21,6 +21,8 @@ public sealed class MainMenu : MonoBehaviour
 
     bool[] _hiddenWere; // whether each of hideWhileShowing was showing, while hidden
 
+    public string[] Opening => opening;
+
     void Awake()
     {
         gameObject.SetActive(true);
