@@ -455,26 +455,24 @@ const SOUNDS = {
   //               lightly saturated (heavy saturation squares the low end into a buzz)
   //   the weight  a deep, clean impact under the cut, added after the saturation
   //   the shing   the signature: a high, glassy ring blooming out of the cut over 25 ms,
-  //               shimmering gently (a quieter partial a hair apart, about 4 dB of beating),
-  //               holding, then closed off at 0.6 s
+  //               one steady tone and its octaves (no beating: its pulses read as echoes),
+  //               decaying slowly, then closed off at 0.95 s
   // No rush of air and no room.
   db_slash: { trim: -2, make(rand) {
     const cutPart = sat(bite(rand, { bright: 4600, mid: 1900, weight: 160, weightGain: 0.6, tau: 0.028 }), 1.3);
     const weight = lp(layers([[thump(55, 0.12, 0.5), 0], [mul(bp(noise(0.12, rand), 300, 0.9), env(0.12, { a: 0.002, tau: 0.03 })), 0]]), 900);
-    const s = 0.7, f = 3400;
+    const s = 1, f = 3400;
     let ring = new Float32Array(len(s));
-    for (const [ratio, g, tau] of [[1, 1, 0.3], [1.003, 0.25, 0.3], [2, 0.35, 0.16], [3, 0.12, 0.08]]) {
+    for (const [ratio, g, tau] of [[1, 1, 0.5], [2, 0.35, 0.25], [3, 0.12, 0.12]]) {
       ring = mixIn(ring, mul(osc(s, f * ratio), env(s, { a: 0.025, tau })), 0, g);
     }
-    const glow = mul(bp(noise(s, rand), 6500, 2), env(s, { a: 0.03, tau: 0.12 })); // a faint airy shimmer on the ring
-    ring = mixIn(ring, glow, 0, 0.04);
     let x = layers([
       [lvl(cutPart, 0), 0],
       [lvl(weight, -2), 0],
       [lvl(ring, -4), 0.004],
     ]);
-    // The clear end: held to 0.6 s, then closed off over 40 ms.
-    const end = len(0.64), close = len(0.04);
+    // The clear end: held to 0.95 s, then closed off over 50 ms.
+    const end = len(1), close = len(0.05);
     x = x.slice(0, end);
     for (let i = 0; i < close; i++) x[end - close + i] *= 0.5 + 0.5 * Math.cos(Math.PI * i / close);
     return sparkle(x);
