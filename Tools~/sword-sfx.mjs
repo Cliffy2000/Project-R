@@ -636,15 +636,22 @@ const SOUNDS = {
       [lvl(thump(130, 0.035, 0.2), -3), at],
     ]), 1.8)), 0.1, 0.02);
   } },
-  // (Exact copies of the web version, adv-balatro-game-demo/tools/sfx.mjs, for now.)
-  reward: { trim: -4, make(rand) {
+  // Not a sword sound: reward (the reward panel), from the web version
+  // (adv-balatro-game-demo/tools/sfx.mjs): a rising C-major arpeggio of bells with a sparkle.
+  // At a third of the web's level (about 10 dB down) and softer: the bells' upper partials
+  // halved, the whole taken through a gentle low-pass, and the sparkle at half.
+  reward: { trim: -13.6, make(rand) {
     let x = new Float32Array(len(1.2));
-    [72, 76, 79, 84].forEach((n, i) => { x = mixIn(x, bell(1.0, NOTE(n), { tau: 0.32 }), i * 0.075, 0.5); });
-    x = mixIn(x, mul(hp(noise(0.8, rand), 6500), env(0.8, { a: 0.15, tau: 0.18 })), 0.15, 0.12);
-    return reverb(x, { mix: 0.28, size: 1, tail: 0.9 });
+    [72, 76, 79, 84].forEach((n, i) => { x = mixIn(x, bell(1.0, NOTE(n), { tau: 0.32, bright: 0.5 }), i * 0.075, 0.5); });
+    x = mixIn(x, mul(hp(noise(0.8, rand), 6500), env(0.8, { a: 0.15, tau: 0.18 })), 0.15, 0.06);
+    return reverb(lp(x, 4500), { mix: 0.28, size: 1, tail: 0.9 });
   } },
 
-  coins: { variants: 2, trim: -7, make(rand, v) {
+  // Not a sword sound: coins (a purchase, tokens received), from the web version, 3 dB quieter.
+  // A few coins dropped onto a hard floor. Each coin is a click of contact plus a handful of
+  // inharmonic metal modes ringing briefly, and it bounces two or three times, each bounce
+  // sooner and softer than the last.
+  coins: { variants: 2, trim: -10, make(rand, v) {
     let x = new Float32Array(len(0.9));
     const coins = 3 + v;
     for (let c = 0; c < coins; c++) {
