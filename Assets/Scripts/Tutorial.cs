@@ -15,7 +15,8 @@
 // play more to finish off the first dummy (the hole frames the hand, the field while a card
 // is held). Then the shop: the tokens fights drop (a click moves on), rerolling its three
 // fixed commons, buying the rare that comes first after the reroll (Conductor; the offers are
-// the wave's shopOffers in Data/locations.json), and Continue to the second fight. There:
+// the wave's shopOffers in Data/locations.json: first the card, a click moves on, then its buy
+// button), and Continue to the second fight. There:
 // right-click selects cards for a sequence; select the 2nd, 3rd and 4th (one at a time) and
 // discard them together, which draws the bought card into the 6th place (the deck's
 // waveOrders in Data/decks.json), then select the 6th, 4th and 5th in that order and play
@@ -60,6 +61,7 @@ public sealed class Tutorial : MonoBehaviour
     [SerializeField] string tokensNote = "tutorial1.12";
     [SerializeField] string rerollNote = "tutorial1.22";
     [SerializeField] string buyNote = "tutorial1.23";
+    [SerializeField] string buyButtonNote = "tutorial1.24";
     [SerializeField] string continueNote = "tutorial1.14";
     [SerializeField] string sequenceNote = "tutorial1.15";
     [SerializeField] string selectNote = "tutorial1.16";
@@ -355,11 +357,18 @@ public sealed class Tutorial : MonoBehaviour
         overlay.Note(null);
         yield return null; // the new offers are drawn
 
-        // Buy the rare that comes first (clicking the card itself doesn't zoom it meanwhile).
+        // Buy the rare that comes first: the card (a click moves on), then its buy button
+        // (clicking the card itself doesn't zoom it meanwhile).
         int bought = shop.CardsBought;
         shop.AllowZoom = false;
-        overlay.Point(new[] { shop.FirstCardOffer }, 16f);
-        overlay.Note(buyNote);
+        var offer = shop.FirstCardOffer;
+        overlay.Point(new[] { (RectTransform)offer.Find("Card") }, 16f);
+        overlay.PassClicks = false;
+        overlay.Note(buyNote, clickToContinue: true);
+        clicks = overlay.Clicks;
+        yield return new WaitUntil(() => overlay.Clicks > clicks);
+        overlay.Point(new[] { (RectTransform)offer.Find("Buy") }, 12f);
+        overlay.Note(buyButtonNote);
         yield return new WaitUntil(() => shop.CardsBought > bought);
         shop.AllowZoom = true;
 
