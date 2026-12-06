@@ -158,59 +158,69 @@ const crack = (rand, tau = 0.0035) => mul(bp(noise(0.03, rand), 2400, 0.8), env(
 // above 6 kHz, and a pierce that does sounds like hiss.
 const darken = (x) => lp(lp(x, 7000), 7000);
 
+// A short grain: band-passed noise of `dur` seconds, a sharp start and a quick fade.
+const grain = (rand, f, q, dur) => mul(bp(noise(dur, rand), f, q), env(dur, { a: 0.0005, tau: dur / 3 }));
+
+// Metal ringing: a few inharmonic partials (sines at fixed pitches, no sweep), each dying away.
+function ring(sec, partials) {
+  let x = new Float32Array(len(sec));
+  for (const [f, tau, g] of partials) x = mix(sec, [[x], [mul(osc(sec, f), env(sec, { a: 0.002, tau })), 0, g]]);
+  return x;
+}
+
+// Five takes, each built differently, so they differ in shape and timing, not only in numbers.
 const TAKES = {
-  pierce_stab: {
-    what: 'Stab: the tear is the sound. A crisp front and one dense "shk" sliding down from high to mid as the point goes in, a soft pop under it.',
+  pierce_speed: {
+    what: 'Speed: the arrow arrives fast, a short rising rush of air in the 45 ms before it lands, cut off by a tight "tk" and a quick tear. Piercing as speed.',
     make(rand) {
-      return darken(drive(mix(0.14, [
-        [crack(rand), 0, 0.5],
-        [pop(rand), 0, 0.5],
-        [tear(rand, { f0: 4000, f1: 1700, slide: 0.05, q: 2.2, tau: 0.032 }), 0.001, 1.3],
-      ]), 2.6));
-    },
-  },
-  pierce_through: {
-    what: 'In and out: a pop and a tear going in, then a second, lighter and higher tear 40 ms later as the point comes out the back ("pk-shk ... tsk").',
-    make(rand) {
-      return darken(drive(mix(0.16, [
-        [crack(rand), 0, 0.4],
-        [pop(rand, { f: 650 }), 0, 0.8],
-        [tear(rand, { f0: 3600, f1: 1900, slide: 0.03, q: 2, tau: 0.022 }), 0.003, 1.2],
-        [tear(rand, { f0: 4800, f1: 2900, slide: 0.025, q: 2.4, tau: 0.016 }), 0.04, 0.55],
-      ]), 2.6));
-    },
-  },
-  pierce_armour: {
-    what: 'Through armour: the steel point ticks bright on contact, then a grittier tear as it punches through, with a short, low pop of the padding behind.',
-    make(rand) {
-      return darken(drive(mix(0.15, [
-        [tick({ f: 4800, tau: 0.014 }), 0, 0.35],
-        [crack(rand), 0, 0.4],
-        [tear(rand, { f0: 3400, f1: 1500, slide: 0.05, q: 1.8, tau: 0.034, rough: 0.85, roughRate: 450 }), 0.002, 1.2],
-        [pop(rand, { f: 520, tau: 0.009 }), 0.01, 0.6],
-      ]), 2.4));
-    },
-  },
-  pierce_heavy: {
-    what: 'Heavy pierce (it always crits): a longer, deeper "shhhk" sliding further down, a little weight under it and a touch of room.',
-    make(rand) {
-      const x = drive(mix(0.2, [
-        [crack(rand, 0.004), 0, 0.5],
-        [thunk({ f: 160, tau: 0.03 }), 0, 0.55],
-        [tear(rand, { sec: 0.18, f0: 4200, f1: 1300, slide: 0.08, q: 1.8, tau: 0.05, rough: 0.7 }), 0.002, 1.3],
-      ]), 1.7);
-      return darken(room(x, 0.08));
-    },
-  },
-  pierce_barbed: {
-    what: 'Barbed head: two quick tears close together ("shk-shk"), the second lower, as the head and then the barbs go through.',
-    make(rand) {
+      const sec = 0.045;
+      const rush = mul(bp(noise(sec, rand), glide(900, 3600, sec), 1.2), env(sec, { a: sec * 0.9, tau: 1 }));
       return darken(drive(mix(0.13, [
-        [crack(rand), 0, 0.45],
-        [pop(rand), 0, 0.45],
-        [tear(rand, { f0: 3900, f1: 2400, slide: 0.02, q: 2.2, tau: 0.015 }), 0.001, 1.2],
-        [tear(rand, { f0: 3000, f1: 1500, slide: 0.03, q: 2, tau: 0.024 }), 0.022, 1.0],
-      ]), 2.6));
+        [rush, 0, 0.55],
+        [crack(rand, 0.004), sec, 1],
+        [tear(rand, { f0: 3400, f1: 1800, slide: 0.02, q: 1.8, tau: 0.015 }), sec + 0.001, 1],
+      ]), 2.2));
+    },
+  },
+  pierce_steel: {
+    what: 'Steel: the arrowhead scraping through, a short bright metallic "shhing", rings of steel sounding under a scrape, about 0.2 s.',
+    make(rand) {
+      const s = 0.22;
+      const scrape = mul(mul(bp(noise(s, rand), glide(3600, 2600, 0.1), 3), flutter(s, rand, 500, 0.6)), env(s, { a: 0.003, tau: 0.05 }));
+      const steel = mul(ring(s, [[2310, 0.07, 0.5], [3670, 0.06, 0.4], [5120, 0.04, 0.3]]), env(s, { a: 0.004, tau: 0.08 }));
+      return darken(drive(mix(s, [[crack(rand), 0, 0.5], [scrape, 0.001, 1], [steel, 0.002, 0.45]]), 1.8));
+    },
+  },
+  pierce_flesh: {
+    what: 'Flesh: low and wet, a dark "thlk" whose narrow band drops fast from mid to low, over a soft bump. No highs at all.',
+    make(rand) {
+      const s = 0.14;
+      const wet = mul(bp(noise(s, rand), glide(1400, 350, 0.04), 4), env(s, { a: 0.001, tau: 0.035 }));
+      const bump = mul(osc(s, (t) => 130 * Math.exp(-t * 25) + 60), env(s, { a: 0.001, tau: 0.03 }));
+      return darken(lp(drive(mix(s, [[crack(rand, 0.003), 0, 0.25], [wet, 0, 1.2], [bump, 0, 0.6]]), 2.6), 3000));
+    },
+  },
+  pierce_shell: {
+    what: 'Shell: punching through something hard, a sharp crack, then a crumble of small pieces falling for about 0.1 s.',
+    make(rand) {
+      const s = 0.2;
+      const parts = [[mul(bp(noise(0.04, rand), 1800, 0.7), env(0.04, { a: 0.0008, tau: 0.011 })), 0, 1.1]];
+      for (let k = 0; k < 18; k++) {
+        const at = 0.012 + 0.11 * Math.pow(rand(), 1.6), f = 1800 + rand() * 3200;
+        parts.push([grain(rand, f, 2, 0.003 + rand() * 0.005), at, 0.8 * (1 - at / 0.15)]);
+      }
+      return darken(drive(mix(s, parts), 2.8));
+    },
+  },
+  pierce_behind: {
+    what: 'Through and behind: a short tear going through, then 70 ms later a wooden "tunk" as the arrow sticks in the post behind the target.',
+    make(rand) {
+      const knock = mix(0.1, [[mul(osc(0.1, (t) => 240 * Math.exp(-t * 20) + 110), env(0.1, { a: 0.001, tau: 0.03 })), 0, 0.8], [mul(bp(noise(0.1, rand), 620, 3), env(0.1, { a: 0.0008, tau: 0.02 })), 0, 0.8]]);
+      return darken(drive(mix(0.2, [
+        [crack(rand), 0, 0.5],
+        [tear(rand, { f0: 3800, f1: 2000, slide: 0.02, q: 2, tau: 0.018 }), 0.001, 1.1],
+        [knock, 0.07, 0.7],
+      ]), 2));
     },
   },
 };
