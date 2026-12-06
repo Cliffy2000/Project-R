@@ -352,6 +352,17 @@ function shing({ f = 3800, tau = 0.09, octaves = [[1, 1], [2, 0.25], [3, 0.1]] }
   return x;
 }
 
+// Crackle: noise switched on and off at random every 0.4 to 3 ms, the texture of electricity.
+function crackle(sec, rand) {
+  const x = noise(sec, rand);
+  let on = 1, left = 0;
+  for (let i = 0; i < x.length; i++) {
+    if (left-- <= 0) { on = rand() < 0.55 ? 1 : 0.1; left = len(0.0004 + rand() * 0.0026); }
+    x[i] *= on;
+  }
+  return x;
+}
+
 // Brighter than the plain cuts (anime cuts sparkle) but still nothing hissing above 11 kHz.
 const sparkle = (x) => lp(lp(x, 11000), 11000);
 
@@ -414,6 +425,47 @@ const SOUNDS = {
   } },
 
   // (arrow_pierce is made by Tools~/pierce-sfx.mjs.)
+
+  // Not a sword sound: zap, reworked here (its old version, a gritty saw buzz under gated
+  // crackle, came from the web tool and reads as a charge effect, not a strike). A lightning
+  // bolt striking (every lightning hit but Thunderbolt's): a sharp, bright snap, the crack of
+  // the strike, a few forked sparks and a very brief sizzle, with a little weight. Short and
+  // dry, so fast multi-hit cards stay readable.
+  zap: { variants: 3, trim: -3, make(rand, v) {
+    const s = 0.2;
+    const sparks = [];
+    for (let k = 0; k < 4; k++) sparks.push([lvl(mul(bp(noise(0.004, rand), 3000 + rand() * 3500, 1.5), env(0.004, { a: 0.0003, tau: 0.001 })), -6), 0.004 + rand() * 0.05]);
+    return sparkle(sat(layers([
+      [lvl(mul(hp(noise(0.03, rand), 1500), env(0.03, { a: 0.0005, tau: 0.005 })), 0), 0],
+      [lvl(mul(bp(noise(s, rand), 2200 + v * 200, 0.8), env(s, { a: 0.0008, tau: 0.018 })), -2), 0],
+      [lvl(mul(hp(crackle(0.08, rand), 3000), env(0.08, { a: 0.001, tau: 0.03 })), -8), 0.002],
+      ...sparks,
+      [lvl(thump(120 + v * 10, 0.03, 0.15), -8), 0],
+    ]), 2.2));
+  } },
+
+  // Not a sword sound: thunder, reworked here (its old version came from the web tool: 2.4 s,
+  // all low end, a saturated boom that buzzed, and a reverb tail). Thunderbolt's strike: the
+  // bolt's crack made huge (a bright snap, a broad crack, the air ripping for 80 ms), a deep,
+  // clean boom under it (outside the saturation) and a short rolling rumble, closed off at 0.9 s.
+  // No room.
+  thunder: { variants: 2, trim: -1, make(rand, v) {
+    const s = 1;
+    const strike = sat(layers([
+      [lvl(mul(hp(noise(0.04, rand), 1200), env(0.04, { a: 0.0005, tau: 0.008 })), 0), 0],
+      [lvl(mul(bp(noise(0.3, rand), 1800 + v * 200, 0.6), env(0.3, { a: 0.0008, tau: 0.03 })), -1), 0],
+      [lvl(mul(bp(crackle(0.12, rand), 2500, 0.7), env(0.12, { a: 0.001, tau: 0.05 })), -4), 0.002],
+    ]), 1.5);
+    const boom = lp(mul(osc(s, (t) => (48 + v * 4) * Math.exp(-t * 3) + 30), env(s, { a: 0.006, tau: 0.25 })), 300);
+    const roll = new Float32Array(len(s));
+    for (let i = 0; i < roll.length; i++) roll[i] = 0.7 + 0.3 * Math.sin(2 * Math.PI * (6 + v) * i / SR);
+    const rumble = mul(mul(lp(noise(s, rand), glide(400, 120, 0.4), 0.9), env(s, { a: 0.02, hold: 0.05, tau: 0.2 })), roll);
+    let x = sparkle(layers([[lvl(strike, 0), 0], [lvl(boom, 1), 0.01], [lvl(rumble, -4), 0.02]]));
+    const end = len(0.9), close = len(0.05);
+    x = x.slice(0, end);
+    for (let i = 0; i < close; i++) x[end - close + i] *= 0.5 + 0.5 * Math.cos(Math.PI * i / close);
+    return x;
+  } },
 
   // A sword cut (Slash, Blade Dance, Cross Slash, Afterimage, Pursuit's first hits): an anime
   // cut, landing 20 ms in: the blade's thin rush, a sharp bright bite, the edge's whistle and a
