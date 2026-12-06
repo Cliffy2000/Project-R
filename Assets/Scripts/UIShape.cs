@@ -11,7 +11,7 @@ using UnityEngine.UI;
 [RequireComponent(typeof(CanvasRenderer))]
 public sealed class UIShape : MaskableGraphic
 {
-    public enum Shape { Box, Circle, Diamond }
+    public enum Shape { Box, Circle, Diamond, Ellipse }
 
     [SerializeField] Shape shape = Shape.Box;
     [Tooltip("Corner radius in pixels (Box, Diamond). Larger than half the short side makes a pill.")]

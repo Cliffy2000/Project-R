@@ -2,7 +2,7 @@
 // at any size (anti-aliased over one screen pixel). Supports UI masks and RectMask2D like
 // the default UI shader.
 //   uv0.xy  pixel offset from the shape's center      uv0.zw  half size
-//   uv1.x   corner radius   uv1.y  border width        uv1.z   shape (0 Box, 1 Circle, 2 Diamond)
+//   uv1.x   corner radius   uv1.y  border width        uv1.z   shape (0 Box, 1 Circle, 2 Diamond, 3 Ellipse)
 //   uv1.w   softness (edge blur width; 0 = sharp)
 //   uv2     fill color (linear rgb, alpha)            uv3     border color
 //   color   overall tint (Graphic color x CanvasRenderer color)
@@ -111,12 +111,19 @@ Shader "UI/UIShape"
                 float d;
                 if (kind < 0.5) d = BoxDist(p, b, r);
                 else if (kind < 1.5) d = length(p) - min(b.x, b.y);
-                else
+                else if (kind < 2.5)
                 {
                     // A square turned 45 degrees, corners touching the rect's edges.
                     float2 q = float2(p.x + p.y, p.y - p.x) * 0.70710678;
                     float s = min(b.x, b.y) * 0.70710678;
                     d = BoxDist(q, float2(s, s), r);
+                }
+                else
+                {
+                    // An ellipse filling the rect (a close distance estimate, good for its edge).
+                    float k0 = length(p / b);
+                    float k1 = length(p / (b * b));
+                    d = k0 * (k0 - 1.0) / max(k1, 1e-5);
                 }
 
                 float aa = max(fwidth(d), 1e-4);
