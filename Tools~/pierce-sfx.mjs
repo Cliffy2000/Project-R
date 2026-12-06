@@ -8,7 +8,8 @@
 //   tick     the arrowhead's steel: a tiny, bright, short ring
 //   thunk    a little weight, only where a take needs it
 // Takes go to Tools~/candidates (outside Assets, so the game never sees them) with list.json
-// for Tools~/sfx-dashboard.html; the chosen one goes into the game as arrow_pierce. 16-bit mono
+// for Tools~/sfx-dashboard.html. The chosen one (GAME, at the end) is also written into the
+// game: arrow_pierce is the shell take, in two variants. 16-bit mono
 // 44.1 kHz WAVs on the other sounds' loudness scale (loudest 30 ms at -8 dB plus the trim,
 // peaks under -1 dB). Seeded: every run writes identical files.
 // Usage: node "Tools~/pierce-sfx.mjs"
@@ -202,9 +203,9 @@ const TAKES = {
   },
   pierce_shell: {
     what: 'Shell: punching through something hard, a sharp crack, then a crumble of small pieces falling for about 0.1 s.',
-    make(rand) {
+    make(rand, v = 0) {
       const s = 0.2;
-      const parts = [[mul(bp(noise(0.04, rand), 1800, 0.7), env(0.04, { a: 0.0008, tau: 0.011 })), 0, 1.1]];
+      const parts = [[mul(bp(noise(0.04, rand), 1800 + v * 220, 0.7), env(0.04, { a: 0.0008, tau: 0.011 })), 0, 1.1]];
       for (let k = 0; k < 18; k++) {
         const at = 0.012 + 0.11 * Math.pow(rand(), 1.6), f = 1800 + rand() * 3200;
         parts.push([grain(rand, f, 2, 0.003 + rand() * 0.005), at, 0.8 * (1 - at / 0.15)]);
@@ -290,3 +291,16 @@ for (const [name, take] of Object.entries(TAKES)) {
   console.log(`${name.padEnd(16)} ${(x.length / SR * 1000).toFixed(0).padStart(5)} ms  peak ${(20 * Math.log10(peak(x))).toFixed(1).padStart(5)} dBFS`);
 }
 writeFileSync(join(OUT, 'list.json'), JSON.stringify(list, null, 2) + '\n');
+
+// The chosen take, into the game: Assets/Audio, files named as audio.json lists them.
+const GAME = { arrow_pierce: { take: TAKES.pierce_shell, variants: 2 } };
+const AUDIO = join(dirname(fileURLToPath(import.meta.url)), '..', 'Assets', 'Audio');
+for (const [name, { take, variants }] of Object.entries(GAME)) {
+  for (let v = 0; v < variants; v++) {
+    const seed = [...`${name}:${v}`].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261);
+    const x = finish(take.make(rng(seed), v), take.trim);
+    const file = `${name}_${v + 1}.wav`;
+    writeFileSync(join(AUDIO, file), wav(x));
+    console.log(`${file.padEnd(16)} ${(x.length / SR * 1000).toFixed(0).padStart(5)} ms  peak ${(20 * Math.log10(peak(x))).toFixed(1).padStart(5)} dBFS  (game)`);
+  }
+}

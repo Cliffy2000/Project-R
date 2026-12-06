@@ -265,18 +265,7 @@ const SOUNDS = {
     return x;
   } },
 
-  // Not a sword sound: arrow_pierce, reworked here (its old version came from the web tool).
-  // Piercing Arrow: a sharp, needle-like snap as the point punches in, a short tearing "tch"
-  // as it goes through, and a quick broad zip falling away behind the target (air, not a
-  // whistle). Brighter and tighter than a plain arrow hit.
-  arrow_pierce: { variants: 2, trim: -3, make(rand, v) {
-    const s = 0.16;
-    let x = mul(hp(noise(s, rand), 2500), env(s, { a: 0.0003, tau: 0.004 }));
-    x = mixIn(x, mul(osc(s, (t) => (300 + v * 25) * Math.exp(-t * 50) + 110), env(s, { a: 0.0008, tau: 0.025 })), 0, 0.7);
-    x = mixIn(x, mul(bp(noise(s, rand), 4500 + v * 300, 2), env(s, { a: 0.001, tau: 0.012 })), 0.006, 0.6);
-    x = mixIn(x, mul(bp(noise(s, rand), glide(5000 + v * 300, 1800, 0.07), 1.5), env(s, { a: 0.006, tau: 0.035 })), 0.02, 0.4);
-    return drive(x, 1.6);
-  } },
+  // (arrow_pierce is made by Tools~/pierce-sfx.mjs.)
 
   // A sword cut (every cut that names no other sound): a quick close swish, a short steel
   // shing and a crisp, light cut through the target.
