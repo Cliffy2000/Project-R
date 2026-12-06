@@ -281,6 +281,45 @@ public sealed class BattleScene : MonoBehaviour
         Bob(mage, up);
     }
 
+    // A language change gives the party's boxes new names (their LocalizedText): fitted
+    // again, after every text has changed.
+    void LateUpdate()
+    {
+        if (!Application.isPlaying) return;
+        var a = Glyph(elf); var b = Glyph(mage);
+        if (a != null && b != null && (a.text != _namesMatched[0] || b.text != _namesMatched[1])) MatchNames();
+    }
+
+    readonly string[] _namesMatched = new string[2];
+
+    static TMP_Text Glyph(RectTransform unit) => unit != null ? unit.Find("Body/Glyph")?.GetComponent<TMP_Text>() : null;
+
+    // The party's two names at one size: the largest both fit their boxes at (never bigger
+    // than PlaceUnit's size for a glyph), so a short name doesn't come out bigger.
+    void MatchNames()
+    {
+        var a = Glyph(elf); var b = Glyph(mage);
+        if (a == null || b == null) return;
+        float size = Mathf.Min(FitSize(a), FitSize(b));
+        foreach (var g in new[] { a, b })
+        {
+            g.enableAutoSizing = false;
+            g.fontSize = size;
+        }
+        _namesMatched[0] = a.text;
+        _namesMatched[1] = b.text;
+    }
+
+    static float FitSize(TMP_Text g)
+    {
+        float max = g.fontSizeMax;
+        g.enableAutoSizing = false;
+        g.fontSize = max;
+        float room = g.rectTransform.rect.width - g.margin.x - g.margin.z;
+        float wide = g.GetPreferredValues(g.text, float.PositiveInfinity, float.PositiveInfinity).x - g.margin.x - g.margin.z;
+        return wide > room && wide > 0f ? max * room / wide : max;
+    }
+
     void Bob(RectTransform unit, float up)
     {
         var body = (RectTransform)unit.Find("Body");
@@ -295,6 +334,7 @@ public sealed class BattleScene : MonoBehaviour
     {
         PlaceUnit(elf, _partyX + elfPlace.x, elfPlace.y, elfPlace.z);
         PlaceUnit(mage, _partyX + magePlace.x, magePlace.y, magePlace.z);
+        MatchNames();
         _enemyX0 = Project(0f, enemyDepth).x;
         foreach (var e in _enemies) PlaceUnit(e.Root, 0f, enemyDepth, e.Height);
 
