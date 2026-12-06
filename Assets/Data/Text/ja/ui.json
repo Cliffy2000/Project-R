@@ -47,7 +47,7 @@
   "map.unlockAfter": "{name}をクリアで解放",
   "map.unlockTier1": "訓練場をクリアで解放",
   "map.unlockTier2": "森の王国をクリアで解放",
-  "map.unlockTier3": "他のすべての場所をクリアで解放",
+  "map.unlockTier3": "北の王国の他の場所と火の国をすべてクリアで解放",
   "gallery.title": "カード図鑑",
   "gallery.count": "{n}枚",
   "top.wave": "{location} · ウェーブ {n}/{total}",
