@@ -1,5 +1,5 @@
 {
-  "_about": "Starting decks. A deck with fixed true is never offered in the deck selector and is drawn in its listed order (the first listed first): a location names it as its fixedDeck (Data/locations.json) to always use it, e.g. the tutorial fights. list is the deck's cards (ids from data/cards.json, repeats allowed). directions decides which cards the shop offers (every card tagged with one of them). Starters are 15 cards with 1 or 2 uncommons and no rares.",
+  "_about": "Starting decks. A deck with fixed true is never offered in the deck selector and is drawn in its listed order (the first listed first): a location names it as its fixedDeck (Data/locations.json) to always use it, e.g. the tutorial fights. list is the deck's cards (ids from data/cards.json, repeats allowed). Starters are 15 cards with 1 or 2 uncommons and no rares.",
   "decks": [
     {
       "id": "arrow-lightning",
@@ -7,7 +7,6 @@
       "pairing": "Arrow + Lightning",
       "description": "Steady. Arrows hit hard and build Combo; lightning cashes it in.",
       "zh": {"name": "箭矢 + 闪电", "pairing": "箭矢 + 闪电", "description": "稳定。箭矢伤害高并积累连击，闪电将其兑现。"},
-      "directions": ["arrow", "lightning"],
       "list": ["longshot", "longshot", "twin_shot", "twin_shot", "steady_aim", "steady_aim", "volley", "piercing_arrow", "spark", "spark", "chain_lightning", "chain_lightning", "thunderbolt", "thunderbolt", "discharge"]
     },
     {
@@ -16,7 +15,6 @@
       "pairing": "Rune + Lightning",
       "description": "Risky. Runes turn a lightning chain into extra hits for one huge strike.",
       "zh": {"name": "符文 + 闪电", "pairing": "符文 + 闪电", "description": "高风险。符文把一串闪电变成额外命中，打出一次巨大的爆发。"},
-      "directions": ["rune", "lightning"],
       "list": ["longshot", "longshot", "twin_shot", "twin_shot", "volley", "spark", "spark", "chain_lightning", "chain_lightning", "thunderbolt", "thunderbolt", "static_charge", "gather_rune", "gather_rune", "rune_of_many"]
     },
     {
@@ -25,14 +23,12 @@
       "pairing": "Sword + Wind",
       "description": "Explosive. Swords build Fervor fast; wind adds hits, and red pays it all off.",
       "zh": {"name": "剑 + 风", "pairing": "剑 + 风", "description": "爆发。剑迅速积累斗志，风增加命中，红色一击兑现一切。"},
-      "directions": ["sword", "wind"],
       "list": ["slash", "slash", "slash", "jab", "jab", "pursuit", "pursuit", "blade_dance", "cross_slash", "iai_slash", "updraft", "updraft", "gale", "gale", "cutting_wind"]
     },
     {
       "id": "tutorial1",
       "fixed": true,
       "_about": "The first tutorial fight (Drill Yard). waveOrders: its draw order in each wave (each id takes a copy from list; ids with no copy, like a card not bought, are skipped; unnamed cards go last). Wave 1 is all arrows up front: the tutorial plays the third card (Twin Shot, 36) and discards the fourth, and any card then finishes the 50 HP dummy. Wave 2: discarding the 2nd to 4th draws Chain Lightning, Discharge and the bought Conductor (6th place); Conductor, Chain Lightning (2 hits of 22, 16 Combo), Discharge (64) deal 108 against 100 HP, and no three cards left reach 100 without Conductor (86 at best).",
-      "directions": ["arrow", "lightning"],
       "list": ["longshot", "longshot", "longshot", "twin_shot", "twin_shot", "steady_aim", "steady_aim", "piercing_arrow", "volley", "chain_lightning", "chain_lightning", "spark", "discharge"],
       "waveOrders": [
         ["longshot", "piercing_arrow", "twin_shot", "longshot", "steady_aim", "steady_aim", "twin_shot", "longshot", "volley", "chain_lightning", "spark", "chain_lightning", "discharge"],
@@ -43,7 +39,6 @@
       "id": "tutorial2",
       "fixed": true,
       "_about": "The second tutorial fight (Sparring Ring): the sword deck, one turn. The first hand is Blade Dance, Pursuit, Iai Slash, Slash, Updraft, Gale; Dragon Blade is the last card, pulled into the hand when Fervor first turns red. The sequence: Blade Dance (40, Fervor to white), Pursuit (27 with its level-up hit, to yellow), Iai Slash (to red: Dragon Blade comes to the hand, free, and the enemy takes 50% more), Dragon Blade (at least 235 at red). The first two cards can't crit, so 67 comes before Dragon Blade, and the 250 HP enemy (Data/locations.json) always falls to it.",
-      "directions": ["sword", "wind"],
       "list": ["blade_dance", "pursuit", "iai_slash", "slash", "updraft", "gale", "slash", "jab", "cross_slash", "cutting_wind", "jab", "pursuit", "updraft", "gale", "slash", "dragon_blade"]
     }
   ]

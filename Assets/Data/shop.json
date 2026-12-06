@@ -1,8 +1,8 @@
 {
-  "_about": "The shop between a location's waves (after every wave but the last). Everything bought or changed here lasts the rest of the location: cards bought, upgraded or removed change the deck for its remaining waves only, like relics and tokens. Cards offered come from the deck's directions (Data/decks.json: every card tagged with one of them), each offer's rarity rolled by rarityOdds (weights: red cards come up as often as rares; a deck with no card of the rolled rarity gets any); relics offered are ones not owned (how many can be owned is the location's relicSlots, Data/locations.json). removePrice goes up by removePriceStep for each card removed in the location. minDeck: removing can't take the deck below this.",
+  "_about": "The shop between a location's waves (after every wave but the last). Everything bought or changed here lasts the rest of the location: cards bought, upgraded or removed change the deck for its remaining waves only, like relics and tokens. Cards offered come from every card in the game, whatever the deck, each offer's rarity rolled by rarityOdds (weights; a red card is sold as a rare, at the rare odds and price; when every card of the rolled rarity is already offered, any other); relics offered are ones not owned (how many can be owned is the location's relicSlots, Data/locations.json). removePrice goes up by removePriceStep for each card removed in the location. minDeck: removing can't take the deck below this.",
   "cardOffers": 3,
-  "rarityOdds": { "common": 60, "uncommon": 30, "rare": 10, "red": 10 },
-  "cardPrice": { "common": 3, "uncommon": 4, "rare": 6, "red": 6 },
+  "rarityOdds": { "common": 60, "uncommon": 30, "rare": 10 },
+  "cardPrice": { "common": 3, "uncommon": 4, "rare": 6 },
   "relicOffers": 2,
   "upgradePrice": 2,
   "removePrice": 2,

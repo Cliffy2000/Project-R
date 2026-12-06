@@ -4,8 +4,9 @@
 // the deck for the location's remaining waves, relics last the location, tokens are spent.
 //
 // Open rolls fresh offers for this gap between waves: each card offer rolls a rarity by the
-// odds, then a card of that rarity from the deck's directions not already offered (any
-// rarity if that one's used up); relic offers are relics not owned. A unique card is never
+// odds, then a card of that rarity from every card in the game not already offered (any
+// rarity if that one's used up); a red card counts as a rare here, for its odds and its price.
+// Relic offers are relics not owned. A unique card is never
 // offered once its only copy is upgraded; buying it while owning it upgrades that copy.
 
 using System;
@@ -37,15 +38,13 @@ public sealed class Shop
     public int RelicSlots => _relicSlots; // -1: no limit
     public bool RelicSlotsFull => _relicSlots >= 0 && _c.Relics.Count >= _relicSlots;
 
-    // directions: the deck's (Data/decks.json); the shop offers every card tagged with one of them.
     // relicSlots: how many relics can be owned (the location's, Data/locations.json; -1: no limit).
-    public Shop(Combat combat, IEnumerable<string> directions, int relicSlots = -1, int seed = 0)
+    public Shop(Combat combat, int relicSlots = -1, int seed = 0)
     {
         _c = combat;
         _relicSlots = relicSlots;
         _rules = combat.Data.Shop;
-        var tags = new HashSet<string>(directions);
-        _pool = combat.Data.CardList.Where(d => d.Tags.Overlaps(tags)).ToList();
+        _pool = combat.Data.CardList.ToList();
         _rng = seed == 0 ? new Random() : new Random(seed);
     }
 
@@ -112,7 +111,7 @@ public sealed class Shop
         var fixedOffers = _c.Wave.ShopOffers;
         if (fixedOffers != null && _rolls < fixedOffers.Length)
         {
-            foreach (var id in fixedOffers[_rolls]) _cards.Add(new Offer { Id = id, Price = _rules.CardPrice[_c.Data.Cards[id].Rarity] });
+            foreach (var id in fixedOffers[_rolls]) _cards.Add(new Offer { Id = id, Price = _rules.CardPrice[ShopRarity(_c.Data.Cards[id].Rarity)] });
             _rolls++;
             RollRelics();
             return;
@@ -122,10 +121,10 @@ public sealed class Shop
         for (int n = 0; n < _rules.CardOffers && left.Count > 0; n++)
         {
             var rarity = RollRarity();
-            var of = left.Where(d => d.Rarity == rarity).ToList();
+            var of = left.Where(d => ShopRarity(d.Rarity) == rarity).ToList();
             var pick = (of.Count > 0 ? of : left)[_rng.Next(of.Count > 0 ? of.Count : left.Count)];
             left.Remove(pick);
-            _cards.Add(new Offer { Id = pick.Id, Price = _rules.CardPrice[pick.Rarity] });
+            _cards.Add(new Offer { Id = pick.Id, Price = _rules.CardPrice[ShopRarity(pick.Rarity)] });
         }
         RollRelics();
     }
@@ -136,6 +135,9 @@ public sealed class Shop
         var relics = _c.Data.Relics.Values.Where(r => !owned.Contains(r.Id)).OrderBy(_ => _rng.Next()).Take(_rules.RelicOffers);
         foreach (var r in relics) _relics.Add(new Offer { Id = r.Id, Price = r.Price });
     }
+
+    // The rarity a card is sold as: a red card as a rare.
+    static CardView.Rarity ShopRarity(CardView.Rarity r) => r == CardView.Rarity.Red ? CardView.Rarity.Rare : r;
 
     CardView.Rarity RollRarity()
     {

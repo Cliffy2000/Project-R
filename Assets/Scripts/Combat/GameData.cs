@@ -149,7 +149,6 @@ public sealed class GameData
     public readonly Dictionary<string, double> Settings = new();
     public readonly Dictionary<string, RelicDef> Relics = new();
     public readonly Dictionary<string, string[]> Decks = new();
-    public readonly Dictionary<string, string[]> DeckDirections = new(); // the tags the shop offers cards from
     public readonly Dictionary<string, string[][]> DeckWaveOrders = new(); // a fixed deck's draw order in each wave (waveOrders)
     public ShopRules Shop;
     public readonly List<string> DeckOrder = new();          // the decks the selector offers (fixed decks aren't)
@@ -431,7 +430,6 @@ public sealed class GameData
             foreach (var card in list)
                 if (!Cards.ContainsKey(card)) throw new FormatException($"deck {id}: \"{card}\" isn't a card");
             Decks[id] = list;
-            DeckDirections[id] = d["directions"]?.Select(t => (string)t).ToArray() ?? Array.Empty<string>();
             if ((bool?)d["fixed"] ?? false) FixedDecks.Add(id);
             if (d["waveOrders"] is JArray orders)
             {
@@ -593,7 +591,8 @@ public sealed class GameData
         Dictionary<CardView.Rarity, int> ByRarity(string f)
         {
             var map = new Dictionary<CardView.Rarity, int>();
-            foreach (var r in new[] { ("common", CardView.Rarity.Common), ("uncommon", CardView.Rarity.Uncommon), ("rare", CardView.Rarity.Rare), ("red", CardView.Rarity.Red) })
+            // No red: the shop sells a red card as a rare.
+            foreach (var r in new[] { ("common", CardView.Rarity.Common), ("uncommon", CardView.Rarity.Uncommon), ("rare", CardView.Rarity.Rare) })
                 map[r.Item2] = (int?)o[f]?[r.Item1] ?? throw new FormatException($"shop: {f} has no {r.Item1}");
             return map;
         }
