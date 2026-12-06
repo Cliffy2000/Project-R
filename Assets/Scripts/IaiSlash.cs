@@ -109,15 +109,15 @@ public sealed class IaiSlash : CastEffect
         Vector2 c = middle + Centre * h;
         Vector2 Arc(float deg) => c + new Vector2(Mathf.Cos(deg * Mathf.Deg2Rad) * Radius.x, Mathf.Sin(deg * Mathf.Deg2Rad) * Radius.y) * h;
 
-        // The draw, after a beat. Its sound is the whole move: the draw's ring, then the cut
-        // DrawRise + CutPause (0.3 s) in, the blade crossing the enemy 75 ms after that.
+        // The draw, after a beat.
         yield return new WaitForSeconds(DrawDelay);
-        Sfx.Play("iai_slash");
+        Sfx.Play("iai_ring");
         var flash = Plain(_pool.Get("Draw"));
         StartCoroutine(Release(flash, flash.Star(flash.ToLocal(space, at.From + DrawAt), DrawShine * size, DrawRise, DrawFade, DrawAlpha)));
         yield return new WaitForSeconds(DrawRise + CutPause);
 
         // The cut, and the stillness after it.
+        Sfx.Play("iai_slash");
         var cut = Plain(_pool.Get("Cut"));
         // The arc's points spaced evenly along its length (so the tip's speed is its real speed),
         // each with its angle round the enemy.

@@ -47,7 +47,7 @@
 
 const HIT_DEFAULT = { arrow: "arrow_impact", sword: "sword_slash", lightning: "zap" };
 const EFFECT_HITS = { dragon_blade: [["blade_hit", "every hit"]], pursuit: [["sword_slash", "first two hits"], ["sword_thrust", "third hit on"]] };
-const CASTS = { iai_slash: [["iai_slash", "the draw and the cut, one sound"]], dragon_blade: [["db_slash", "the cut"]] };
+const CASTS = { iai_slash: [["iai_ring", "the draw"], ["iai_slash", "the cut"]], dragon_blade: [["db_slash", "the cut"]] };
 
 // [sound, what it is, vary, burst?]; the cards that play it are added from cards.json.
 const GROUPS = [
@@ -60,8 +60,9 @@ const GROUPS = [
     ["sword_slash", "A quick close swish, a short steel shing and a crisp, light cut.", 0.05, true],
     ["sword_thrust", "A short hiss of air, a thin whistle at the point and a small sharp tick.", 0.05],
     ["sword_heavy", "A lower, fuller swish, a deeper ring and a heavy weight landing, with a little room.", 0.05],
-    ["iai_slash", "The whole move: the draw's crisp, dry ting, then 0.3 s later one fast, clean, airy longsword stroke crossing the enemy, a clean slice and a little room.", 0],
-    ["db_slash", "One heavy downward stroke: a falling swish, a big ring of steel, a crack, a deep boom and a long room.", 0],
+    ["iai_ring", "The draw: a crisp, dry ting of the blade leaving the scabbard.", 0],
+    ["iai_slash", "The cut: a wide arc sweeping round to cross the enemy 75 ms in and falling away, a bite, the edge's long whistle and a low, clean shing.", 0],
+    ["db_slash", "One sharp, straight, deep stroke: a crack and a heavy bite, a deep blow where it stops (78 ms), a deep clean ring closed off at 0.6 s. No rush of air, no room.", 0],
     ["blade_hit", "No swish: a crisp cut, a light body and a faint tick of steel.", 0.05, true],
   ]],
   ["Elf · runes", [
