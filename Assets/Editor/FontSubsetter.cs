@@ -11,6 +11,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
+[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] // Dropped is fixed data
 public static class FontSubsetter
 {
     // Tables no renderer here reads: glyph names are cut from post, the rest go.
