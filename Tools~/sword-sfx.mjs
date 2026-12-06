@@ -360,12 +360,15 @@ const sparkle = (x) => lp(lp(x, 11000), 11000);
 const lvl = (x, d) => x.map((v) => (v * db(d)) / (loudness(x) || 1));
 const layers = (parts) => parts.reduce((out, [x, at]) => mixIn(out, x, at, 1), new Float32Array(1));
 
-// Slash's cut (sword_slash), with two dials: time stretches every length in it (1: Slash),
-// pitch scales every frequency (1: Slash). Dragon Blade's cut is this with both turned up.
-function slash(rand, v, { time = 1, pitch = 1 } = {}) {
+// Slash's cut (sword_slash), with dials: time stretches every length in it (1: Slash), pitch
+// scales every frequency (1: Slash), hold (0 to 1, optional) takes that share of the fade out
+// after the loudest moment so the slash carries on, and end (seconds, optional) cuts it off
+// there with a 12 ms fade: an abrupt end, heard because it's still sounding. Dragon Blade's
+// cut is this with them turned up.
+function slash(rand, v, { time = 1, pitch = 1, hold = 0, end } = {}) {
   const T = (sec) => sec * time, P = (f) => f * pitch;
   const at = T(0.02);
-  return sparkle(sat(layers([
+  const x = sparkle(sat(layers([
     [lvl(zip(rand, { at, from: P(2500 + v * 200), to: P(6500 + v * 300), time }), -4), 0],
     [lvl(bite(rand, { bright: P(5200 + v * 300), mid: P(2300 + v * 150), weight: P(260), tau: T(0.02), time }), 0), at],
     [lvl(edge(rand, { f0: P(7000 + v * 300), f1: P(4200), slide: T(0.08), tau: T(0.05) }), -9), at + T(0.004)],
@@ -373,6 +376,20 @@ function slash(rand, v, { time = 1, pitch = 1 } = {}) {
     // pitches ringing together clash.
     [lvl(shing({ f: P(3800), tau: T(0.06) }), -11), at + T(0.003)],
   ]), 1.6));
+  if (hold > 0) {
+    // The loudness curve (10 ms windows); after its peak, each sample is lifted by hold's share
+    // of how far the curve has fallen (at most 24 dB).
+    const w = len(0.01), curve = new Float32Array(x.length);
+    let sum = 0;
+    for (let i = 0; i < x.length; i++) { sum += x[i] * x[i]; if (i >= w) sum -= x[i - w] * x[i - w]; curve[i] = Math.sqrt(Math.max(sum, 0) / w); }
+    let top = 0, topAt = 0;
+    for (let i = 0; i < curve.length; i++) if (curve[i] > top) { top = curve[i]; topAt = i; }
+    for (let i = topAt; i < x.length; i++) x[i] *= Math.min(db(24), Math.pow(top / Math.max(curve[i], 1e-9), hold));
+  }
+  if (end === undefined) return x;
+  const stop = len(end), fade = len(0.012), out = x.slice(0, stop);
+  for (let i = 0; i < fade && i < stop; i++) out[stop - 1 - i] *= i / fade;
+  return out;
 }
 
 const SOUNDS = {
@@ -455,8 +472,9 @@ const SOUNDS = {
   } },
 
   // Dragon Blade's cut (DragonBlade.cs plays it as its line starts; its damage ticks are
-  // blade_hit, after it): Slash's cut, 1.6 times as long and 8% higher.
-  db_slash: { trim: -2, make: (rand) => slash(rand, 0, { time: 1.6, pitch: 1.08 }) },
+  // blade_hit, after it): Slash's cut, 2.4 times as long and 15% higher, half its fade held
+  // out so it carries on, then cut off at 0.4 s.
+  db_slash: { trim: -2, make: (rand) => slash(rand, 0, { time: 2.4, pitch: 1.15, hold: 0.5, end: 0.4 }) },
 };
 
 // ---------- Candidates ----------
