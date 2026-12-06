@@ -450,29 +450,36 @@ const SOUNDS = {
   } },
 
   // Dragon Blade's cut (DragonBlade.cs plays it as its line starts; its damage ticks are
-  // blade_hit, after it): the landing cut, its weight, and the spirit "shing".
-  //   the cut     one clean, heavy downward slice: a hard, bright bite with weight in it,
-  //               lightly saturated (heavy saturation squares the low end into a buzz)
+  // blade_hit, after it): a big blade's fast, strong cut, its weight, and the spirit "shing".
+  //   the cut     a heavy blade, fast: a hard crack, a bright band dropping fast as the blade
+  //               comes down (the speed), a dense mid slice and a heavy low-mid chunk (the
+  //               blade's mass), lightly saturated (heavy saturation squares the low end into
+  //               a buzz)
   //   the weight  a deep, clean impact under the cut, added after the saturation
-  //   the shing   the signature: a high, glassy ring blooming out of the cut over 25 ms,
-  //               one steady tone and its octaves (no beating: its pulses read as echoes),
-  //               decaying slowly, then closed off at 0.95 s
-  // No rush of air and no room.
+  //   the shing   a high, glassy ring blooming out of the cut over 20 ms, one steady tone and its
+  //               octaves (no beating: its pulses read as echoes), short and dry, so nothing
+  //               hangs after it like an echo
+  // Everything about 10% lower than the first version of this. No rush of air and no room.
   db_slash: { trim: -2, make(rand) {
-    const cutPart = sat(bite(rand, { bright: 4600, mid: 1900, weight: 160, weightGain: 0.6, tau: 0.028 }), 1.3);
-    const weight = lp(layers([[thump(55, 0.12, 0.5), 0], [mul(bp(noise(0.12, rand), 300, 0.9), env(0.12, { a: 0.002, tau: 0.03 })), 0]]), 900);
-    const s = 1, f = 3400;
-    let ring = new Float32Array(len(s));
-    for (const [ratio, g, tau] of [[1, 1, 0.5], [2, 0.35, 0.25], [3, 0.12, 0.12]]) {
-      ring = mixIn(ring, mul(osc(s, f * ratio), env(s, { a: 0.025, tau })), 0, g);
+    const s = 0.2;
+    const crack = mul(bp(noise(0.03, rand), 3200, 0.8), env(0.03, { a: 0.0008, tau: 0.004 }));
+    const speed = mul(bp(noise(s, rand), glide(5000, 1800, 0.02), 0.9), env(s, { a: 0.0008, tau: 0.012 }));
+    const slice = mul(bp(noise(s, rand), 1550, 0.9), env(s, { a: 0.001, tau: 0.04 }));
+    const chunk = mul(bp(noise(s, rand), 320, 0.8), env(s, { a: 0.0015, tau: 0.05 }));
+    const cutPart = sat(layers([[lvl(crack, -3), 0], [lvl(speed, 0), 0], [lvl(slice, -1), 0.002], [lvl(chunk, -3), 0.002]]), 1.5);
+    const weight = lp(layers([[thump(50, 0.13, 0.5), 0], [lvl(thump(85, 0.05, 0.3), -4), 0], [mul(bp(noise(0.15, rand), 270, 0.9), env(0.15, { a: 0.002, tau: 0.035 })), 0]]), 900);
+    const r = 0.8, f = 3060;
+    let ring = new Float32Array(len(r));
+    for (const [ratio, g, tau] of [[1, 1, 0.2], [2, 0.3, 0.1], [3, 0.1, 0.05]]) {
+      ring = mixIn(ring, mul(osc(r, f * ratio), env(r, { a: 0.02, tau })), 0, g);
     }
     let x = layers([
       [lvl(cutPart, 0), 0],
-      [lvl(weight, -2), 0],
-      [lvl(ring, -4), 0.004],
+      [lvl(weight, 0), 0],
+      [lvl(ring, -6), 0.004],
     ]);
-    // The clear end: held to 0.95 s, then closed off over 50 ms.
-    const end = len(1), close = len(0.05);
+    // The clear end: held to 0.7 s, then closed off over 40 ms.
+    const end = len(0.74), close = len(0.04);
     x = x.slice(0, end);
     for (let i = 0; i < close; i++) x[end - close + i] *= 0.5 + 0.5 * Math.cos(Math.PI * i / close);
     return sparkle(x);
