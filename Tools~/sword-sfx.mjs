@@ -478,44 +478,65 @@ const SOUNDS = {
 // (outside Assets, so the game never sees them) with list.json for the dashboard. The chosen
 // one moves into SOUNDS.
 
+// Dragon Blade's cut, in the manner of a long sword's helm breaker: a plunging downward cut that
+// is both very sharp (bright, tearing metal) and huge (a deep impact), ringing clean, ending
+// clearly. No rush of air and no room. Its line takes 78 ms (DragonBlade.cs CutSweep).
+
+// Metal tearing: dense, tiny bright grains run through a comb tuned to `pitch`, so the tear
+// itself rings like steel rather than hissing like air.
+function rip(rand, { sec, pitch = 1450, lo = 2500, hi = 7000, density = 3500, feedback = 0.55 }) {
+  let x = new Float32Array(len(sec));
+  for (let i = 0; i < x.length; i++) {
+    if (rand() >= density / SR) continue;
+    const g = grainAt(rand, lo * Math.pow(hi / lo, rand()), 0.001 + rand() * 0.002);
+    for (let k = 0; k < g.length && i + k < x.length; k++) x[i + k] += g[k] * (0.5 + 0.5 * rand());
+  }
+  const d = Math.round(SR / pitch), y = new Float32Array(x.length);
+  for (let i = 0; i < x.length; i++) y[i] = x[i] + (i >= d ? feedback * y[i - d] : 0);
+  return mul(y, env(sec, { a: 0.001, hold: sec * 0.7, tau: sec * 0.15 }));
+}
+const grainAt = (rand, f, dur) => mul(bp(noise(dur, rand), f, 2), env(dur, { a: 0.0003, tau: dur / 3 }));
+
+// The clear end: everything held to `at`, then closed off over `close` seconds.
+function closeAt(x, at, close = 0.04) {
+  const end = len(at + close), n = len(close);
+  x = x.slice(0, end);
+  for (let i = 0; i < n; i++) x[end - n + i] *= 0.5 + 0.5 * Math.cos(Math.PI * i / n);
+  return x;
+}
+
+const STOP = 0.078;
+const dbCrack = (rand) => mul(bp(noise(0.05, rand), 3800, 0.8), env(0.05, { a: 0.0004, tau: 0.005 }));
+const dbBoom = (rand, f = 50) => layers([[thump(f, 0.15, 0.7), 0], [mul(bp(noise(0.12, rand), 320, 0.9), env(0.12, { a: 0.0008, tau: 0.03 })), 0]]);
+
 const CANDIDATES = {
-  pierce_a: { of: 'arrow_pierce', what: 'Crit snap: a hard, bright crack with a short metallic ping on top (the crit), a quick tear, no tail.', trim: -3, make(rand) {
-    const s = 0.14;
-    let x = mul(hp(noise(s, rand), 3000), env(s, { a: 0.0002, tau: 0.003 }));
-    x = mixIn(x, mul(osc(s, (t) => 340 * Math.exp(-t * 60) + 120), env(s, { a: 0.0006, tau: 0.02 })), 0, 0.8);
-    x = mixIn(x, hp(steel(s, 3600, 2.2, 0.03), 2000), 0.002, 0.35);
-    x = mixIn(x, mul(bp(noise(s, rand), 5200, 2.5), env(s, { a: 0.0008, tau: 0.01 })), 0.005, 0.5);
-    return drive(x, 2.2);
+  db_rip: { of: 'db_slash', trim: -2, what: 'Rip: the blade tears down through steel for the whole 78 ms, a bright, ringing metal rip, then a huge deep impact where it stops, a deep ring over a short bright one, closed off at 0.65 s.', make(rand) {
+    return closeAt(sparkle(sat(layers([
+      [lvl(dbCrack(rand), -2), 0],
+      [lvl(rip(rand, { sec: STOP }), 0), 0],
+      [lvl(dbBoom(rand), 2), STOP],
+      [lvl(shing({ f: 1450, tau: 0.35, octaves: [[1, 1], [2, 0.4], [3, 0.15]] }), -8), STOP],
+      [lvl(shing({ f: 4350, tau: 0.08 }), -12), STOP],
+    ]), 2.2)), 0.62);
   } },
-  pierce_b: { of: 'arrow_pierce', what: 'Punch-through: a solid hit, then a second, drier crack 15 ms later as it bursts out the back, and a short zip away.', trim: -3, make(rand) {
-    const s = 0.18;
-    let x = mul(osc(s, (t) => 240 * Math.exp(-t * 35) + 80), env(s, { a: 0.0008, tau: 0.035 }));
-    x = mixIn(x, mul(lp(noise(s, rand), 4000), env(s, { a: 0.0004, tau: 0.007 })), 0, 0.7);
-    x = mixIn(x, mul(hp(noise(s, rand), 2200), env(s, { a: 0.0003, tau: 0.005 })), 0.015, 0.8);
-    x = mixIn(x, mul(bp(noise(s, rand), glide(4500, 1600, 0.06), 1.4), env(s, { a: 0.005, tau: 0.03 })), 0.025, 0.35);
-    return drive(x, 2);
+  db_kiin: { of: 'db_slash', trim: -2, what: 'Kiiin: a very sharp, bright cut (Slash\'s bite, bigger) with a deep impact under it, and a bright, clean "kiiin" of steel blooming over a deep ring, closed off at 0.7 s.', make(rand) {
+    return closeAt(sparkle(sat(layers([
+      [lvl(dbCrack(rand), -2), 0],
+      [lvl(bite(rand, { bright: 5200, mid: 2300, weight: 160, weightGain: 0.8, tau: 0.03 }), 0), 0],
+      [lvl(dbBoom(rand), 1), STOP],
+      [lvl(shing({ f: 2900, tau: 0.3, octaves: [[1, 1], [2, 0.3]] }), -6), 0.004],
+      [lvl(shing({ f: 1450, tau: 0.35, octaves: [[1, 1], [2, 0.3]] }), -8), 0.004],
+    ]), 2.2)), 0.66);
   } },
-  pierce_c: { of: 'arrow_pierce', what: 'Whip: a whip-crack snap (a very fast swept burst) with a thin high sizzle that dies at once.', trim: -3, make(rand) {
-    const s = 0.12;
-    let x = mul(bp(noise(s, rand), (t) => (t < 0.006 ? 2000 * Math.pow(4, t / 0.006) : 8000 * Math.pow(0.4, Math.min(1, (t - 0.006) / 0.03))), 1.8), env(s, { a: 0.0005, tau: 0.012 }));
-    x = mixIn(x, mul(hp(noise(s, rand), 6500), env(s, { a: 0.001, tau: 0.02 })), 0.004, 0.35);
-    x = mixIn(x, mul(osc(s, (t) => 320 * Math.exp(-t * 55) + 120), env(s, { a: 0.0006, tau: 0.018 })), 0, 0.6);
-    return drive(x, 1.8);
-  } },
-  pierce_d: { of: 'arrow_pierce', what: 'Splitting: a dry wood-splitting crack, driven hard, with a falling zip through and a touch of room.', trim: -3, make(rand) {
-    const s = 0.2;
-    let x = mul(bp(noise(s, rand), 1300, 3), env(s, { a: 0.0005, tau: 0.018 }));
-    x = mixIn(x, mul(hp(noise(s, rand), 3500), env(s, { a: 0.0003, tau: 0.004 })), 0, 0.9);
-    x = mixIn(x, mul(osc(s, (t) => 260 * Math.exp(-t * 40) + 90), env(s, { a: 0.0008, tau: 0.03 })), 0, 0.6);
-    x = mixIn(x, mul(bp(noise(s, rand), glide(5500, 2000, 0.08), 1.6), env(s, { a: 0.005, tau: 0.035 })), 0.015, 0.35);
-    return reverb(drive(x, 2.6), { mix: 0.1, size: 0.7, tail: 0.2 });
-  } },
-  pierce_e: { of: 'arrow_pierce', what: 'Chirp: a sharp tick and a very quick falling tone (a short "pew" through the target), bright and clean.', trim: -3, make(rand) {
-    const s = 0.12;
-    let x = mul(hp(noise(s, rand), 2500), env(s, { a: 0.0003, tau: 0.004 }));
-    x = mixIn(x, mul(osc(s, glide(2400, 500, 0.04), 'triangle'), env(s, { a: 0.0008, tau: 0.025 })), 0.002, 0.5);
-    x = mixIn(x, mul(osc(s, (t) => 300 * Math.exp(-t * 50) + 110), env(s, { a: 0.0006, tau: 0.02 })), 0, 0.6);
-    return drive(x, 1.5);
+  db_land: { of: 'db_slash', trim: -2, what: 'Land: a sharp cut as it starts, then at the stop a second, harder crack and a huge deep boom ("shk... DOOM") with the ring blooming out of the impact, closed off at 0.75 s.', make(rand) {
+    return closeAt(sparkle(sat(layers([
+      [lvl(dbCrack(rand), -3), 0],
+      [lvl(bite(rand, { bright: 4800, mid: 2100, weight: 200, weightGain: 0.5, tau: 0.025 }), -2), 0],
+      [lvl(dbCrack(rand), 0), STOP],
+      [lvl(dbBoom(rand, 45), 2), STOP],
+      [lvl(shing({ f: 1450, tau: 0.4, octaves: [[1, 1], [2, 0.45], [3, 0.2]] }), -7), STOP + 0.002],
+      [lvl(shing({ f: 2900, tau: 0.12 }), -11), STOP + 0.002],
+    ]), 2.4)), 0.71);
   } },
 };
 
