@@ -256,6 +256,15 @@ const SOUNDS = {
     return x;
   } },
 
+  // Not a sword sound: denied, reworked here (its old version came from the web tool).
+  // Not enough actions: a deep "du-du", two short, equal buzzes at the same low pitch. The
+  // same pitch twice reads as a refusal; a falling pair read as a sad little tune.
+  denied: { trim: -7, make() {
+    let x = new Float32Array(len(0.24));
+    for (const at of [0, 0.1]) x = mixIn(x, mul(lp(osc(0.09, 98, 'square'), 600), env(0.09, { a: 0.004, hold: 0.035, tau: 0.018 })), at, 1);
+    return x;
+  } },
+
   // A sword cut (every cut that names no other sound): a quick close swish, a short steel
   // shing and a crisp, light cut through the target.
   sword_slash: { variants: 3, trim: -6, make(rand, v) {
