@@ -307,6 +307,48 @@ function room(x, amount) {
   return out;
 }
 
+// ---------- The anime cut ----------
+// A sharp, bright longsword cut with a ring (Slash, Iai Slash, Dragon Blade's cut), where a
+// plain swing (a broad, low-mid band of air) would sound like a broom waved through the air:
+//   zip    the blade's rush just before it lands: a thin, high band rising fast and loud, cut off
+//   bite   the cut itself: a sharp, bright crack over a short slice in the mids, a little weight
+//   edge   the edge's thin whistle trailing after, falling away
+//   shing  a short, clean ring of steel: one pitch and its octaves (harmonic, so it rings clean;
+//          tones a few apart clash and clatter)
+
+function zip(rand, { at, from, to, q = 3 }) {
+  const sec = at + 0.03;
+  const amp = new Float32Array(len(sec));
+  for (let i = 0; i < amp.length; i++) { const t = i / SR; amp[i] = t < at ? Math.pow(t / at, 3) : Math.exp(-(t - at) / 0.006); }
+  return mul(bp(noise(sec, rand), glide(from, to, at), q), amp);
+}
+
+function bite(rand, { bright = 5200, mid = 2300, weight = 260, tau = 0.02, weightGain = 0.35 } = {}) {
+  const s = 0.15;
+  let x = mul(bp(noise(s, rand), bright, 0.8), env(s, { a: 0.0005, tau: 0.007 }));
+  x = mixIn(x, mul(bp(noise(s, rand), mid, 1), env(s, { a: 0.001, tau })), 0, 0.8);
+  x = mixIn(x, mul(bp(noise(s, rand), weight, 1), env(s, { a: 0.0015, tau: 0.025 })), 0, weightGain);
+  return x;
+}
+
+const edge = (rand, { f0 = 7000, f1 = 4000, slide = 0.08, tau = 0.05, q = 10 } = {}) =>
+  mul(bp(noise(slide + tau * 4, rand), glide(f0, f1, slide), q), env(slide + tau * 4, { a: 0.004, tau }));
+
+function shing({ f = 3800, tau = 0.09, octaves = [[1, 1], [2, 0.25], [3, 0.1]] } = {}) {
+  const s = tau * 6;
+  let x = new Float32Array(len(s));
+  for (const [k, g] of octaves) x = mixIn(x, mul(osc(s, f * k), env(s, { a: 0.002, tau: tau / Math.sqrt(k) })), 0, g);
+  return x;
+}
+
+// Brighter than the plain cuts (anime cuts sparkle) but still nothing hissing above 11 kHz.
+const sparkle = (x) => lp(lp(x, 11000), 11000);
+
+// A part at a level (its loudest 30 ms, in dB, relative to the others), and parts laid out in
+// time: [[samples, at seconds], ...].
+const lvl = (x, d) => x.map((v) => (v * db(d)) / (loudness(x) || 1));
+const layers = (parts) => parts.reduce((out, [x, at]) => mixIn(out, x, at, 1), new Float32Array(1));
+
 const SOUNDS = {
   // Not a sword sound: card_land, reworked here (its old version came from the web tool).
   // A card played (a support with no cast of its own): a gentle slap of a card on the table.
@@ -330,13 +372,19 @@ const SOUNDS = {
 
   // (arrow_pierce is made by Tools~/pierce-sfx.mjs.)
 
-  // A sword cut (Slash, Blade Dance, Cross Slash, Afterimage, Pursuit's first hits): a quick
-  // swing whose blade passes 30 ms in, cutting there, and its follow-through.
+  // A sword cut (Slash, Blade Dance, Cross Slash, Afterimage, Pursuit's first hits): an anime
+  // cut, landing 20 ms in: the blade's thin rush, a sharp bright bite, the edge's whistle and a
+  // short clean shing.
   sword_slash: { variants: 3, trim: -6, make(rand, v) {
-    const at = 0.03;
-    const x = mixIn(swing(rand, { sec: 0.24, at, low: 500 + v * 60, high: 2200 + v * 200, end: 700, q: 1.2, edge: 0.35, decay: 0.05 }),
-      cut(rand, { c: 2400 + v * 250, tau: 0.018, body: 300 + v * 30 }), at, 0.9);
-    return darken(sat(x, 2));
+    const at = 0.02;
+    return sparkle(sat(layers([
+      [lvl(zip(rand, { at, from: 2500 + v * 200, to: 6500 + v * 300 }), -4), 0],
+      [lvl(bite(rand, { bright: 5200 + v * 300, mid: 2300 + v * 150 }), 0), at],
+      [lvl(edge(rand, { f0: 7000 + v * 300, f1: 4200 }), -9), at + 0.004],
+      // One ring pitch for every variant, and short: fast hits (Blade Dance) overlap, and close
+      // pitches ringing together clash.
+      [lvl(shing({ f: 3800, tau: 0.06 }), -11), at + 0.003],
+    ]), 1.6));
   } },
 
   // Cleave: the heavy chop. A big, low swing, a chop with real weight landing under it, and
@@ -365,10 +413,10 @@ const SOUNDS = {
 
   // Iai Slash, the whole move in one sound (played as the draw starts, IaiSlash.cs). The draw:
   // a crisp, small "ting" of the blade leaving the scabbard, a sharp contact tick and a bright,
-  // clean ring that fades fast, dry (no room). Then 0.3 s in (DrawRise + CutPause) the cut: one
-  // fast, clean, airy longsword stroke crossing the enemy 75 ms later, a bright edge on the
-  // swing, a clean slice and a little room. Each part is set to its own level first, the ring
-  // 8 dB under the cut, as when they were two sounds.
+  // clean ring that fades fast, dry (no room). Then 0.3 s in (DrawRise + CutPause) the cut, an
+  // anime cut crossing the enemy 75 ms later: a long thin rush of the blade rising to it, a
+  // sharp bright bite, a longer whistle of the edge and a high, clean shing, with a little room.
+  // Each part is set to its own level first, the ring 8 dB under the cut.
   iai_slash: { trim: -4, make(rand) {
     const cutAt = 0.3, f = 2960, s = 0.7;
     let ring = new Float32Array(len(s));
@@ -376,21 +424,30 @@ const SOUNDS = {
       ring = mixIn(ring, mul(osc(s, f * ratio), env(s, { a: 0.0004, tau })), 0, g);
     }
     ring = mixIn(ring, mul(hp(noise(0.004, rand), 6000), env(0.004, { a: 0.0001, tau: 0.0008 })), 0, 0.5);
-    let stroke = swing(rand, { sec: 0.4, at: 0.075, low: 700, high: 3600, end: 1200, q: 1.5, edge: 0.6, decay: 0.08 });
-    stroke = mixIn(stroke, cut(rand, { c: 3000, tau: 0.014, body: 340, bodyGain: 0.35, draw: 0.5, drawTau: 0.05 }), 0.075, 0.8);
-    stroke = room(darken(sat(stroke, 1.8), 9000), 0.3);
+    const at = 0.075;
+    const stroke = room(sparkle(sat(layers([
+      [lvl(zip(rand, { at, from: 2000, to: 7000 }), -3), 0],
+      [lvl(bite(rand, { bright: 5600, mid: 2600, weightGain: 0.25 }), 0), at],
+      [lvl(edge(rand, { f0: 7500, f1: 4000, slide: 0.12, tau: 0.07 }), -8), at + 0.004],
+      [lvl(shing({ f: 4400, tau: 0.16 }), -9), at + 0.003],
+    ]), 1.6)), 0.25);
     const level = (x, d) => x.map((v) => (v * db(d)) / (loudness(x) || 1));
     return mixIn(level(ring, -8), level(stroke, 0), cutAt, 1);
   } },
 
-  // Dragon Blade's cut: one heavy, fast downward stroke (its line takes 78 ms). A big, low
-  // swing, a powerful cut with a deep boom under it, and a longer room.
+  // Dragon Blade's cut: one heavy, fast downward stroke (its line takes 78 ms), an anime cut with
+  // weight: a wider rush of the blade, a big bright bite, a deep boom under it, the edge's
+  // whistle, a lower, longer shing, and a longer room.
   db_slash: { trim: -2, make(rand) {
     const at = 0.065;
-    let x = swing(rand, { sec: 0.8, at, low: 300, high: 1800, end: 300, q: 1, edge: 0.4, decay: 0.1 });
-    x = mixIn(x, cut(rand, { c: 2000, tau: 0.03, body: 180, bodyGain: 0.7, draw: 0.55, drawTau: 0.06 }), at + 0.005, 1.1);
-    x = mixIn(x, thump(80, 0.18, 0.8), at + 0.005, 1);
-    return reverb(darken(sat(x, 2.4)), { mix: 0.15, size: 1.1, tail: 0.7 });
+    const x = sat(layers([
+      [lvl(zip(rand, { at, from: 1200, to: 5500, q: 2.5 }), -4), 0],
+      [lvl(bite(rand, { bright: 4500, mid: 2000, weight: 180, weightGain: 0.7, tau: 0.03 }), 0), at],
+      [lvl(thump(80, 0.18, 0.8), -3), at],
+      [lvl(edge(rand, { f0: 6500, f1: 3000, slide: 0.1, tau: 0.08 }), -10), at + 0.005],
+      [lvl(shing({ f: 2900, tau: 0.3 }), -9), at + 0.004],
+    ]), 2.2);
+    return reverb(sparkle(x), { mix: 0.15, size: 1.1, tail: 0.7 });
   } },
 };
 
