@@ -249,10 +249,10 @@ const SOUNDS = {
   // A card played (a support with no cast of its own): a gentle slap of a card on the table.
   // Dark, soft-edged noise in the low mids, swelling in over a few milliseconds so there's no
   // click at the front, and gone quickly. No low body and nothing bright. Very quiet.
-  card_land: { variants: 3, trim: -19, make(rand, v) {
-    const s = 0.12;
-    let x = mul(lp(hp(noise(s, rand), 250), glide(1600 + v * 100, 700, 0.05)), env(s, { a: 0.007, tau: 0.022 }));
-    x = mixIn(x, mul(bp(noise(s, rand), 800 + v * 60, 0.9), env(s, { a: 0.006, tau: 0.026 })), 0, 0.5);
+  card_land: { variants: 3, trim: -24, make(rand, v) {
+    const s = 0.13;
+    let x = mul(lp(hp(noise(s, rand), 200), glide(1100 + v * 80, 500, 0.06)), env(s, { a: 0.01, tau: 0.024 }));
+    x = mixIn(x, mul(bp(noise(s, rand), 600 + v * 50, 0.8), env(s, { a: 0.009, tau: 0.028 })), 0, 0.5);
     return x;
   } },
 
