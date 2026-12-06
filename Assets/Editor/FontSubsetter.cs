@@ -234,14 +234,16 @@ public static class FontSubsetter
     }
 
     // Every character the game can show: everything in the text files (Assets/Data, all
-    // languages, keys and all, \u escapes read) and typed into scenes and prefabs, plus
-    // printable ASCII, Latin-1, general punctuation, CJK punctuation, the kana and the
-    // full-width forms, whatever the text uses today.
+    // languages, keys and all, \u escapes read), typed into scenes and prefabs, and written
+    // in the scripts (the shop's token mark ●, the HP preview's −), plus printable ASCII,
+    // Latin-1, general punctuation, arrows, math signs, shapes, common symbols, CJK
+    // punctuation, the kana and the full-width forms, whatever the text uses today.
     public static SortedSet<int> GameCharacters(string assets)
     {
         var chars = new SortedSet<int>();
         void Range(int from, int to) { for (int c = from; c <= to; c++) chars.Add(c); }
-        Range(0x20, 0x7E); Range(0xA0, 0xFF); Range(0x2000, 0x206F); Range(0x3000, 0x30FF); Range(0xFF00, 0xFFEF);
+        Range(0x20, 0x7E); Range(0xA0, 0xFF); Range(0x2000, 0x206F); Range(0x2190, 0x22FF); Range(0x25A0, 0x26FF);
+        Range(0x3000, 0x30FF); Range(0xFF00, 0xFFEF);
         chars.Add(0x25A1); // □, TMP's missing-character mark
         var escape = new System.Text.RegularExpressions.Regex(@"\\u([0-9a-fA-F]{4})");
         void Add(string text)
@@ -255,6 +257,8 @@ public static class FontSubsetter
             }
         }
         foreach (var f in Directory.EnumerateFiles(Path.Combine(assets, "Data"), "*.json", SearchOption.AllDirectories)) Add(File.ReadAllText(f));
+        foreach (var f in Directory.EnumerateFiles(assets, "*.cs", SearchOption.AllDirectories))
+            if (!f.Contains("Legacy~")) Add(File.ReadAllText(f));
         foreach (var pattern in new[] { "*.prefab", "*.unity" })
             foreach (var f in Directory.EnumerateFiles(assets, pattern, SearchOption.AllDirectories))
             {
