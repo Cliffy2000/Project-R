@@ -6,10 +6,11 @@
     <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes">
     <title>{{{ PRODUCT_NAME }}}</title>
     <style>
-      /* The game always renders at 1920 x 1080 (the player's default size, see the canvas and
-         matchWebGLToCanvasSize below) and is shown at that size at most: in a smaller frame it is
-         scaled down to fit, in a bigger one it stays 1920 x 1080 (never upscaled), centered,
-         letterboxed on the game's background color, with no scrollbars. */
+      /* The game's frame is 1920 x 1080 at most on the page: in a smaller window it is scaled
+         down to fit, in a bigger one it stays 1920 x 1080 (never upscaled), centered,
+         letterboxed on the game's background color, with no scrollbars. The game draws at the
+         frame's real size in screen pixels (its size on the page times the display's scaling,
+         see devicePixelRatio below), so the browser never stretches it and it stays sharp. */
       html, body {
         margin: 0;
         padding: 0;
@@ -87,8 +88,10 @@
         symbolsUrl: buildUrl + "/{{{ SYMBOLS_FILENAME }}}",
 #endif
         streamingAssetsUrl: "StreamingAssets",
-        // Keep the canvas's own 1920 x 1080 drawing size whatever its on-page size.
-        matchWebGLToCanvasSize: false,
+        // Draw at the canvas's on-page size in screen pixels: at 125% display scaling, a frame
+        // 1600 px wide on the page draws 2000 pixels across.
+        matchWebGLToCanvasSize: true,
+        devicePixelRatio: window.devicePixelRatio || 1,
         companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
         productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
         productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
