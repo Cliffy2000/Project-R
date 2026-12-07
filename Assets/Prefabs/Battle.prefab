@@ -16547,10 +16547,6 @@ MonoBehaviour:
   holdTime: 1.2
   secondsPerCharacter: 0.08
   fadeTime: 0.2
-  wobbleAngle: 7.2
-  wobbleSwings: 3
-  wobbleTime: 0.6
-  wobbleSquash: 0
 --- !u!1 &8377196745686053631
 GameObject:
   m_ObjectHideFlags: 0
