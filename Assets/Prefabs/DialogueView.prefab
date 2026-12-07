@@ -766,6 +766,8 @@ MonoBehaviour:
     art: {fileID: 21300000, guid: 60bb5eea0fb242bdae4c6fe67311e688, type: 3}
   - id: freude4
     art: {fileID: 21300000, guid: 1184cefd987d41ad93cfd14b8db55b30, type: 3}
+  - id: freude5
+    art: {fileID: 21300000, guid: e1b4cf78affb4c644b4ac2d80516d41e, type: 3}
   - id: namiki1
     art: {fileID: 21300000, guid: 7095cbd4cf774e38a1fa0c7982f52aee, type: 3}
   - id: namiki2
