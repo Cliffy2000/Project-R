@@ -17,6 +17,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
+[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] // SECONDS_PER_CHARACTER: a fixed table, never changed
 public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
 {
     [Serializable]
