@@ -7,7 +7,7 @@
 // fight goes on underneath. A click on the bubble shows the whole line, or moves on once
 // it's shown. Game time throughout, so fast mode speeds it up.
 // A line with the wobble style is the same bubble, in the same place, shaking as it appears:
-// a few swings either side of upright, on the tail's tip, with a slight squash.
+// a few swings either side of upright, on the tail's tip.
 
 using System;
 using System.Collections;
@@ -56,13 +56,13 @@ public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
 
     [Header("Wobble (wobble lines)")]
     [Tooltip("The first swing's tilt, in degrees; each swing after is smaller.")]
-    [SerializeField] float wobbleAngle = 9f;
+    [SerializeField] float wobbleAngle = 7.2f;
     [Tooltip("How many swings back and forth.")]
     [SerializeField] float wobbleSwings = 3f;
     [Tooltip("Seconds the wobble takes, from the bubble appearing to still.")]
     [SerializeField] float wobbleTime = 0.6f;
     [Tooltip("How much the bubble squashes with each swing (0.06: 6% wider and shorter at most).")]
-    [SerializeField] float wobbleSquash = 0.06f;
+    [SerializeField] float wobbleSquash = 0f;
 
     TMP_Text _text;
     Standee _speaker;         // who's talking now
