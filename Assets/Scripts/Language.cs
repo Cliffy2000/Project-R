@@ -66,9 +66,18 @@ public sealed class Language : MonoBehaviour
         _locked = false;
         _tables.Clear();
         _fallback = Table(languages[0]);
-        string saved = PlayerPrefs.GetString(SavedKey, languages[0].code);
+        string saved = PlayerPrefs.GetString(SavedKey, SystemCode());
         Use(Find(saved) ?? languages[0]);
     }
+
+    // With no saved choice: the system's language (the browser's, in a web build) if it's one
+    // of ours, else the default.
+    string SystemCode() => Application.systemLanguage switch
+    {
+        SystemLanguage.Chinese or SystemLanguage.ChineseSimplified or SystemLanguage.ChineseTraditional => "zh",
+        SystemLanguage.Japanese => "ja",
+        _ => languages[0].code,
+    };
 
     void OnDestroy()
     {
