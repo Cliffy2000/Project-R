@@ -11,6 +11,7 @@
 
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using TMPro;
 using UnityEngine;
@@ -45,18 +46,24 @@ public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
     [Tooltip("How far above the speaker's head the tail's tip sits.")]
     [SerializeField] float gap = 10f;
 
-    [Header("Timing")]
-    [SerializeField] float charactersPerSecond = 40f;
-    [Tooltip("Seconds a fully shown line stays, before its length is added.")]
-    [SerializeField] float holdTime = 1.2f;
-    [Tooltip("Seconds a line stays per character, on top of the hold time.")]
-    [SerializeField] float secondsPerCharacter = 0.08f;
-    [Tooltip("Seconds for a bubble to fade in or out.")]
-    [SerializeField] float fadeTime = 0.2f;
+    // ---------- Tuning ----------
+    // Timing: characters typed per second; how long a fully shown line stays (HOLD_SECONDS plus
+    // SECONDS_PER_CHARACTER x characters, by language: a character of Japanese or Chinese holds
+    // far more than one of English, so each language has its own; one missing uses English's);
+    // and each fade in or out. drill_yard1.1 comes to about 4 seconds in every language.
+    const float TYPING_SPEED = 40f;
+    const float HOLD_SECONDS = 1.2f;
+    const float FADE_SECONDS = 0.2f;
+    static readonly Dictionary<string, float> SECONDS_PER_CHARACTER = new()
+    {
+        ["en"] = 0.018f,
+        ["ja"] = 0.06f,
+        ["zh"] = 0.095f,
+    };
 
     // The wobble (wobble lines): the first swing's tilt in degrees (each swing after is smaller),
     // how many swings back and forth, and the seconds from the bubble appearing to still.
-    const float WobbleAngle = 7.2f, WobbleSwings = 3f, WobbleTime = 0.6f;
+    const float WOBBLE_ANGLE = 7.2f, WOBBLE_SWINGS = 3f, WOBBLE_TIME = 0.6f;
 
     TMP_Text _text;
     Standee _speaker;         // who's talking now
@@ -126,12 +133,13 @@ public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
             yield return Fade(0f, 1f);
             while (_shown < Total)
             {
-                _shown = Mathf.Min(Total, _shown + charactersPerSecond * Time.deltaTime);
+                _shown = Mathf.Min(Total, _shown + TYPING_SPEED * Time.deltaTime);
                 _text.maxVisibleCharacters = Mathf.FloorToInt(_shown);
                 yield return null;
             }
             _text.maxVisibleCharacters = Total;
-            float hold = holdTime + Total * secondsPerCharacter;
+            float perCharacter = SECONDS_PER_CHARACTER.TryGetValue(Language.Current ?? "", out var s) ? s : SECONDS_PER_CHARACTER["en"];
+            float hold = HOLD_SECONDS + Total * perCharacter;
             for (float t = 0f; t < hold && !_skip; t += Time.deltaTime) yield return null;
             yield return Fade(1f, 0f);
         }
@@ -177,11 +185,11 @@ public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
     IEnumerator Wobble()
     {
         var me = transform;
-        for (float t = 0f; t < WobbleTime; t += Time.deltaTime)
+        for (float t = 0f; t < WOBBLE_TIME; t += Time.deltaTime)
         {
-            float k = t / WobbleTime, left = 1f - k;
-            float swing = Mathf.Sin(k * WobbleSwings * 2f * Mathf.PI) * left;
-            me.localRotation = Quaternion.Euler(0f, 0f, WobbleAngle * swing);
+            float k = t / WOBBLE_TIME, left = 1f - k;
+            float swing = Mathf.Sin(k * WOBBLE_SWINGS * 2f * Mathf.PI) * left;
+            me.localRotation = Quaternion.Euler(0f, 0f, WOBBLE_ANGLE * swing);
             yield return null;
         }
         Still();
@@ -197,9 +205,9 @@ public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
     IEnumerator Fade(float from, float to)
     {
         group.blocksRaycasts = to > 0f;
-        for (float t = 0f; t < fadeTime; t += Time.deltaTime)
+        for (float t = 0f; t < FADE_SECONDS; t += Time.deltaTime)
         {
-            group.alpha = Mathf.Lerp(from, to, WorldMap.FadeEase(t / fadeTime));
+            group.alpha = Mathf.Lerp(from, to, WorldMap.FadeEase(t / FADE_SECONDS));
             yield return null;
         }
         group.alpha = to;
