@@ -54,15 +54,9 @@ public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
     [Tooltip("Seconds for a bubble to fade in or out.")]
     [SerializeField] float fadeTime = 0.2f;
 
-    [Header("Wobble (wobble lines)")]
-    [Tooltip("The first swing's tilt, in degrees; each swing after is smaller.")]
-    [SerializeField] float wobbleAngle = 7.2f;
-    [Tooltip("How many swings back and forth.")]
-    [SerializeField] float wobbleSwings = 3f;
-    [Tooltip("Seconds the wobble takes, from the bubble appearing to still.")]
-    [SerializeField] float wobbleTime = 0.6f;
-    [Tooltip("How much the bubble squashes with each swing (0.06: 6% wider and shorter at most).")]
-    [SerializeField] float wobbleSquash = 0f;
+    // The wobble (wobble lines): the first swing's tilt in degrees (each swing after is smaller),
+    // how many swings back and forth, and the seconds from the bubble appearing to still.
+    const float WobbleAngle = 7.2f, WobbleSwings = 3f, WobbleTime = 0.6f;
 
     TMP_Text _text;
     Standee _speaker;         // who's talking now
@@ -178,18 +172,16 @@ public sealed class SpeechBubbles : MonoBehaviour, IPointerClickHandler
         box.anchoredPosition = new Vector2(-_speaker.tailAt * maxWidth, rise);
     }
 
-    // Swings either side of upright on the tail's tip (the bubble's own origin), squashing a
-    // little with each swing, smaller each time, then still and upright.
+    // Swings either side of upright on the tail's tip (the bubble's own origin), smaller each
+    // time, then still and upright.
     IEnumerator Wobble()
     {
         var me = transform;
-        for (float t = 0f; t < wobbleTime; t += Time.deltaTime)
+        for (float t = 0f; t < WobbleTime; t += Time.deltaTime)
         {
-            float k = t / wobbleTime, left = 1f - k;
-            float swing = Mathf.Sin(k * wobbleSwings * 2f * Mathf.PI) * left;
-            me.localRotation = Quaternion.Euler(0f, 0f, wobbleAngle * swing);
-            float squash = wobbleSquash * Mathf.Abs(swing);
-            me.localScale = new Vector3(1f + squash, 1f - squash, 1f);
+            float k = t / WobbleTime, left = 1f - k;
+            float swing = Mathf.Sin(k * WobbleSwings * 2f * Mathf.PI) * left;
+            me.localRotation = Quaternion.Euler(0f, 0f, WobbleAngle * swing);
             yield return null;
         }
         Still();
