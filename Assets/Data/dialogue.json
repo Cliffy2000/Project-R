@@ -18,7 +18,6 @@
         { "speaker": "namiki2", "text": "dialogue.introduction1.6" },
         { "speaker": "namiki2", "text": "dialogue.introduction1.17" },
         { "speaker": "namiki2", "text": "dialogue.introduction1.18" },
-        { "speaker": "namiki2", "text": "dialogue.introduction1.7" },
         { "speaker": "namiki2", "text": "dialogue.introduction1.19" },
         { "speaker": "namiki2", "text": "dialogue.introduction1.20" },
         { "speaker": "freude1", "text": "dialogue.introduction1.8" },
@@ -62,15 +61,6 @@
         { "background": "prologue", "text": "dialogue.prologue.10" },
         { "background": "prologue", "text": "dialogue.prologue.11" },
         { "background": "prologue", "text": "dialogue.prologue.12" }
-      ]
-    },
-    {
-      "id": "introduction2",
-      "_about": "After the prologue, from a black screen and over black: the player wakes up from the dream.",
-      "black": 1.5,
-      "dim": 1,
-      "lines": [
-        { "speaker": "player", "text": "dialogue.introduction2.1" }
       ]
     },
     {
@@ -175,6 +165,7 @@
         { "speaker": "freude4", "text": "dialogue.demo_end.6" },
         { "speaker": "namiki4", "text": "dialogue.demo_end.7" },
         { "speaker": "freude4", "text": "dialogue.demo_end.8" },
+        { "speaker": "freude4", "text": "dialogue.demo_end.22" },
         { "speaker": "namiki4", "text": "dialogue.demo_end.9" },
         { "speaker": "namiki4", "text": "dialogue.demo_end.10" },
         { "speaker": "freude4", "text": "dialogue.demo_end.11" },
@@ -182,8 +173,10 @@
         { "speaker": "freude4", "text": "dialogue.demo_end.13" },
         { "speaker": "namiki4", "text": "dialogue.demo_end.14" },
         { "speaker": "namiki4", "text": "dialogue.demo_end.15" },
+        { "speaker": "namiki4", "text": "dialogue.demo_end.23" },
         { "speaker": "namiki4", "text": "dialogue.demo_end.16" },
         { "speaker": "freude4", "text": "dialogue.demo_end.17" },
+        { "speaker": "freude4", "text": "dialogue.demo_end.24" },
         { "speaker": "freude4", "text": "dialogue.demo_end.18" },
         { "speaker": "namiki4", "text": "dialogue.demo_end.19" },
         { "speaker": "freude4", "text": "dialogue.demo_end.20" },
