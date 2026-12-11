@@ -12,7 +12,7 @@ public sealed class MainMenu : MonoBehaviour
     [Tooltip("In the scene: the dialogue interface that plays the opening.")]
     [SerializeField] DialogueView dialogue;
     [Tooltip("The conversations Start game plays, in order (ids in Data/dialogue.json).")]
-    [SerializeField] string[] opening = { "introduction1", "prologue_reading", "prologue", "introduction2", "introduction3", "introduction4", "introduction5" };
+    [SerializeField] string[] opening = { "introduction1", "prologue_reading", "prologue", "introduction3", "introduction4", "introduction5" };
     [Tooltip("In the scene: the tutorial, begun when the opening ends.")]
     [SerializeField] Tutorial tutorial;
     [SerializeField] CanvasGroup group;

@@ -102,7 +102,6 @@ public sealed class Tutorial : MonoBehaviour
         IEnumerator to = passkey switch
         {
             "dev1" => Opening("prologue_reading"),
-            "dev2" => Opening("introduction2"),
             "dev3" => Opening("introduction4"),
             "dev4" => FirstFight(),
             "dev5" => SecondFight(),
